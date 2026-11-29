@@ -105,6 +105,38 @@ class BatchUpdateTest(unittest.TestCase):
                 report = self.assert_unverified(source, path=str(self.work))
                 self.assertIn("Lean", report["reason"])
 
+    def test_version_cli_admission_binds_artifacts_and_config_obligation(self):
+        distributions = PROBE.parent / "001-blind-cli/distributions"
+        spec = self.work / "contract.json"
+        contract = json.loads((PROBE.parent / "001-version-clis/contract.json").read_bytes())
+        spec.write_text(json.dumps(contract))
+        shutil.copytree(distributions, self.work / "dist")
+        releases = self.work / "dist"
+
+        def reject(wheel, reason):
+            run = subprocess.run([sys.executable, "-I", CHECKER, wheel, spec],
+                                 capture_output=True, text=True, env={**os.environ, "PATH": ""}, timeout=10)
+            result = json.loads(run.stdout)
+            self.assertEqual((run.returncode, result["status"]), (2, "unverified"))
+            self.assertIn(reason, result["reason"])
+            self.assertNotIn("lean_certificate", result)
+
+        for tool, dependency in [("tbump", "tomlkit"), ("bumpver", "click")]:
+            wheel = next(releases.glob(tool + "-*.whl"))
+            helper = next(releases.glob(dependency + "-*.whl"))
+            for archive in (wheel, helper):
+                with self.subTest(archive=archive.name):
+                    original = archive.read_bytes()
+                    archive.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+                    reject(wheel, "Unsupported release archive: " + archive.name)
+                    archive.write_bytes(original)
+            helper.unlink()
+            reject(wheel, "Missing or non-regular release archive: " + helper.name)
+            helper.symlink_to(distributions / helper.name)
+            reject(wheel, "Missing or non-regular release archive: " + helper.name)
+        spec.write_text(json.dumps({**contract, "config_included": 1}))
+        reject(wheel, "contract")
+
     def test_bumpversion_package_and_contract_are_bound_before_certification(self):
         release = PROBE.parent / "001-independent/upstream/bumpversion"
         package = self.work / "bumpversion"

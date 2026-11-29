@@ -89,6 +89,28 @@ between Python and the Lean model is a reviewed source binding. Other options,
 source packages, interpreter environments and commit-time failures require a
 separate analysis.
 
+For the configured version updater contract, run `verify_batch.py WHEEL CONTRACT.json`
+with `kind: configured-version-before-write-v1`, `function: cli`,
+`failure: required_target_pattern_mismatch`, numeric `required_exit: 1`,
+`required_writes: none`, `target_contents: unchanged`, boolean `config_included: true`,
+`profile: 001-blind-cli:version-updaters-v1` and a nonempty `reference`.
+Pass the tbump 6.11.0 or bumpver 2024.1130 release wheel alongside its pinned
+dependency archives. The checker hashes the archives without executing them.
+
+Match the reviewed configuration and arguments before using the report.
+The profile updates 1.0.0 to 2.0.0 on distinct literal filenames with no aliases,
+concurrent changes, I/O errors, hooks or VCS operations. The TOML configuration
+uses the version-updater fixtures from `docs/research/001-blind-cli/replay.py`.
+Assume POSIX CPython 3.11 using the pinned dependencies and no other importable
+code beyond the standard library. Data targets are single UTF-8 lines with LF.
+tbump uses its default literal search and prepares every patch before executing
+the configuration write. Its rejection proof covers any mismatch position in
+the modeled list. bumpver uses its configured SemVer pattern. Its concrete
+middle and last mismatch witnesses each report earlier writes; the model of
+successful matches uses the exact fixture line. Include the entire configuration
+file when checking the resulting disk and distinguish the reviewed source mapping
+from the kernel-checked claim about the model.
+
 For the pinned OpenAI Cookbook patch CLI, use the same checker with
 `kind: cookbook-context-before-write-v1`, `function: main`,
 `failure: target_context_mismatch`, `required_writes: none`,

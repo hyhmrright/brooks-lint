@@ -2,6 +2,8 @@
 
 **Keep general 001 advisory.** The checker produced zero conclusive verdicts on three previously untested releases. In the two version-mismatch profiles, it abstained both on a CLI that left every target untouched and on one that wrote earlier targets before reporting the mismatch. No false verified result was observed. Precision among verified results has a denominator of zero.
 
+The [follow-up on these two known version tools](../001-version-clis/) reuses this frozen evidence under a shared release-specific contract.
+
 ## Blind design and reproduction
 
 [The protocol, exact distributions and source-only predictions](https://github.com/hyhmrright/brooks-lint/commit/e3f8eac7aaf466c4a5f42afacb3cea56cc52ecab) were committed together before the first native run. The checker was frozen at `8b4dc4b8806baec9aeac780de3f4078f62096598`. All three console-entry implementation modules received the existing general validate-before-write contract. All three returned `unverified` at source admission (unsupported module initialization or imports), so no Lean certificate was generated. The earlier bump2version-specific contract binds a different release and invocation.

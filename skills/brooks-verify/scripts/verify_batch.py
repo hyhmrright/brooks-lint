@@ -305,6 +305,71 @@ def bump_report(source, contract):
     return dict(report, status="counterexample", targets=targets, witnesses=[witness])
 
 
+# Pinned distribution inputs for the two isolated CPython 3.11 CLI profiles.
+# Identity covers the entire CLI package and its runtime dependency archives.
+VERSION_CLI_CONTRACT = {**CONTRACT, "kind": "configured-version-before-write-v1", "function": "cli",
+                        "failure": "required_target_pattern_mismatch", "required_exit": 1,
+                        "config_included": True, "profile": "001-blind-cli:version-updaters-v1"}
+VERSION_ARCHIVES = {
+    "Unidecode": ("Unidecode-1.4.0-py3-none-any.whl", 235837,
+        "c3c7606c27503ad8d501270406e345ddb480a7b5f38827eafe4fa82a137f0021"),
+    "bumpver": ("bumpver-2024.1130-py2.py3-none-any.whl", 65273,
+        "8e54220aefe7db25148622f45959f7beb6b8513af0b0429b38b9072566665a49"),
+    "cli_ui": ("cli_ui-0.19.0-py3-none-any.whl", 13492,
+        "1cf1b93328f7377730db29507e10bcb29ccc1427ceef45714b522d1f2055e7cd"),
+    "click": ("click-8.5.1-py3-none-any.whl", 126163,
+        "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37"),
+    "colorama": ("colorama-0.4.6-py2.py3-none-any.whl", 25335,
+        "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"),
+    "docopt": ("docopt-0.6.2.tar.gz", 25901,
+        "49b3a825280bd66b3aa83585ef59c4a8c82f2c8a522dbe754a8bc8d08c85c491"),
+    "lexid": ("lexid-2021.1006-py2.py3-none-any.whl", 7587,
+        "5526bb5606fd74c7add23320da5f02805bddd7c77916f2dc1943e6bada8605ed"),
+    "schema": ("schema-0.7.8-py2.py3-none-any.whl", 19108,
+        "00bd977fadc7d9521bf289850cd8a8aa5f4948f575476b8daaa5c1b57af2dce1"),
+    "tabulate": ("tabulate-0.9.0-py3-none-any.whl", 35252,
+        "024ca478df22e9340661486f85298cff5f6dcdba14f3813e8830015b9ed1948f"),
+    "tbump": ("tbump-6.11.0-py3-none-any.whl", 35607,
+        "6b181fe6f3ae84ce0b9af8cc2009a8bca41ded34e73f623a7413b9684f1b4526"),
+    "toml": ("toml-0.10.2-py2.py3-none-any.whl", 16588,
+        "806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b"),
+    "tomlkit": ("tomlkit-0.11.8-py3-none-any.whl", 35807,
+        "8c726c4c202bdb148667835f68d68780b9a003a9ec34167b6c673b38eff2a171"),
+}
+VERSION_DEPENDENCIES = {
+    "tbump": ("cli_ui", "colorama", "docopt", "schema", "tabulate", "tomlkit", "Unidecode"),
+    "bumpver": ("click", "colorama", "lexid", "toml"),
+}
+
+
+def version_cli_report(source, contract):
+    wheel = Path(source)
+    tool = wheel.name.split("-", 1)[0]
+    if tool not in VERSION_DEPENDENCIES or wheel.name != VERSION_ARCHIVES[tool][0]:
+        raise ValueError("Expected the reviewed tbump or bumpver distribution wheel")
+    digests = {}
+    for package in (tool, *VERSION_DEPENDENCIES[tool]):
+        name, size, expected = VERSION_ARCHIVES[package]
+        archive = wheel.parent / name
+        if archive.is_symlink() or not archive.is_file():
+            raise ValueError(f"Missing or non-regular release archive: {name}")
+        with archive.open("rb") as stream:
+            raw = stream.read(size + 1)
+        digest = hashlib.sha256(raw).hexdigest()
+        if len(raw) != size or digest != expected:
+            raise ValueError(f"Unsupported release archive: {name}")
+        digests[name] = digest
+    program = batch_program(tool, "BumpVersion.lean.inc", "VersionCLIs.lean.inc")
+    certify(program)
+    report = dict(source=str(wheel), source_sha256=digests[wheel.name], archive_sha256=digests,
+                  model=wheel.name.split("-py")[0], contract=contract, lean_certificate=program)
+    if tool == "tbump":
+        return dict(report, status="verified")
+    paths = ["first.txt", "middle.txt", "last.txt"]
+    return dict(report, status="counterexample",
+                witnesses=[dict(failed_target=paths[i], exit=1, writes=paths[:i]) for i in (1, 2)])
+
+
 def batch_program(template, *preludes):
     folder = Path(__file__).resolve().parent
     files = ("BatchUpdate.lean", *preludes, f"batch-{template}.lean.inc")
@@ -314,7 +379,9 @@ def batch_program(template, *preludes):
 def check(source, contract_path):
     contract = json.loads(read_small(contract_path))
     kind = contract.get("kind") if isinstance(contract, dict) else None
-    if kind == BUMP_CONTRACT["kind"]:
+    if kind == VERSION_CLI_CONTRACT["kind"]:
+        expected = VERSION_CLI_CONTRACT
+    elif kind == BUMP_CONTRACT["kind"]:
         expected = BUMP_CONTRACT
     elif kind == HERMES_CONTRACT["kind"]:
         expected = HERMES_CONTRACT
@@ -329,6 +396,8 @@ def check(source, contract_path):
             or any(type(contract[key]) is not type(value) or contract[key] != value
                    for key, value in expected.items())):
         raise ValueError("Expected " + expected["kind"] + " contract with the required failure and effects")
+    if expected == VERSION_CLI_CONTRACT:
+        return version_cli_report(source, contract)
     if expected == BUMP_CONTRACT:
         return bump_report(source, contract)
     if expected == HERMES_CONTRACT:
