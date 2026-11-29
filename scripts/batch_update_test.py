@@ -204,13 +204,19 @@ class BatchUpdateTest(unittest.TestCase):
         self.assertIn("Missing or non-regular", self.archive_refusal(source, spec))
 
     def test_autoflake_binds_profile_and_pyflakes_for_both_wheels(self):
-        folder = PROBE.parent / "001-autoflake"
+        self.check_missing_input_wheels("001-autoflake", "pyflakes")
+
+    def test_reorder_python_imports_binds_profile_and_classify_imports_for_both_wheels(self):
+        self.check_missing_input_wheels("001-reorder-python-imports", "classify_imports")
+
+    def check_missing_input_wheels(self, probe, dependency_name):
+        folder = PROBE.parent / probe
         builder = runpy.run_path(str(folder / "build.py"))
         original = builder["ORIGINAL"]
         spec = folder / "contract.json"
         wheel = self.work / original.name
-        pyflakes, = original.parent.glob("pyflakes-*.whl")
-        dependency = self.work / pyflakes.name
+        runtime, = original.parent.glob(dependency_name + "-*.whl")
+        dependency = self.work / runtime.name
         for repair in (False, True):
             if repair:
                 builder["build"](wheel)
@@ -219,7 +225,7 @@ class BatchUpdateTest(unittest.TestCase):
             self.assertIn("Expected the reviewed isort",
                           self.archive_refusal(wheel, PROBE.parent / "001-isort/contract.json"))
             self.assertIn("Missing or non-regular", self.archive_refusal(wheel, spec))
-            shutil.copyfile(pyflakes, dependency)
+            shutil.copyfile(runtime, dependency)
             self.assertIn("Lean", self.archive_refusal(wheel, spec))
             for artifact in (wheel, dependency):
                 raw = artifact.read_bytes()

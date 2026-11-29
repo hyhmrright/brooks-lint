@@ -162,6 +162,20 @@ profile assumes isolated POSIX CPython 3.11, ordinary named files, successful
 I/O on present files and stable paths throughout the command. Stdin, concurrent
 filesystem changes and write failures require separate analysis.
 
+For reorder-python-imports 3.14.0 use the missing-input contract with
+`profile: reorder-python-imports --exit-zero-even-if-changed FILE...`.
+Supply the exact upstream or locally preflighted wheel alongside the pinned
+classify-imports 4.5.0 wheel. The CLI reads named inputs in argument order
+and opens a changed file for writing before reading the next file. A missing
+input terminates the process with exit 1. Inspect both prefix-write witnesses
+and the final bytes of all targets; an exit-code-only check misses those
+changes. The repair stats every named input before entering the rewrite loop.
+Its failure theorem covers any missing position independently of the content
+rewrite. Replay both certificates and the native UTF-8 fixture under
+`docs/research/001-reorder-python-imports/`. Use explicit distinct regular
+file paths on a stable filesystem. Stdin, concurrent path changes, other flags
+and I/O failures during writes require separate analysis.
+
 For autoflake 2.3.1 use the missing-input contract with
 `profile: autoflake --in-place FILE...` and the pinned pyflakes 4.1.0
 wheel beside the original or repaired autoflake wheel. Use distinct, explicit

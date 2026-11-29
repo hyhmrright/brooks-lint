@@ -71,3 +71,5 @@ standard library on its import path. The shared CPython audit hook records
 named target mutations in observed order; independent byte snapshots include
 absence. Sixteen native rows and both coverage tables must equal the committed
 evidence. Coverage counts projects once, irrespective of probes or file positions.
+
+The [reorder-python-imports follow-up](../001-reorder-python-imports/README.md) checks the two partial writes and the repaired preflight on these same inputs.

@@ -316,12 +316,19 @@ MISSING_INPUT_CONTRACT = {**CONTRACT, "kind": "missing-input-before-write-v1", "
                           "profile": "pyupgrade --py311-plus --exit-zero-even-if-changed FILE..."}
 ISORT_CONTRACT = {**MISSING_INPUT_CONTRACT, "profile": "isort FILE..."}
 AUTOFLAKE_CONTRACT = {**MISSING_INPUT_CONTRACT, "profile": "autoflake --in-place FILE..."}
+REORDER_IMPORTS_CONTRACT = {**MISSING_INPUT_CONTRACT,
+    "profile": "reorder-python-imports --exit-zero-even-if-changed FILE..."}
 MISSING_INPUT_PROFILES = (
+    ("reorder_python_imports", REORDER_IMPORTS_CONTRACT),
     ("pyupgrade", MISSING_INPUT_CONTRACT),
     ("isort", ISORT_CONTRACT),
     ("autoflake", AUTOFLAKE_CONTRACT),
 )
 CLI_ARCHIVES = {
+    "reorder_python_imports": ("reorder_python_imports-3.14.0-py2.py3-none-any.whl", 11733,
+        "5b0c4cdf1dbead8c415f96bebb93944fc7758b968132b5c56b610aeba0abf960"),
+    "classify_imports": ("classify_imports-4.5.0-py2.py3-none-any.whl", 5107,
+        "04f37f789241f2f35cb04b63de8f77b502405bba144402a97b75542582fbdcdc"),
     "autoflake": ("autoflake-2.3.1-py3-none-any.whl", 32483,
         "3ae7495db9084b7b32818b4140e6dc4fc280b712fb414f5b8fe57b0a8e85a840"),
     "pyflakes": ("pyflakes-4.1.0-py2.py3-none-any.whl", 66258,
@@ -381,6 +388,8 @@ CLI_ARCHIVES = {
 BUMPVER_STAGED = (216835, "735fc46571083af8bc8cbf9760f2ad7619e841a4a0fad1aa8677448d66f2938a")
 # Each local repair is reproducibly built from its release archive.
 CLI_REPAIRS = {
+    "reorder_python_imports": ("reorder-python-imports-staged", (41227,
+        "8b08560f885551d1155d7156c42c503f394c96b080e253470f47613277353194")),
     "autoflake": ("autoflake-staged", (164570,
         "dd7221f80e878c49b52a810806b12177b6e19c1934f10458214ca66721b50ee2")),
     "isort": ("isort-staged", (348396,
@@ -394,6 +403,7 @@ CLI_REPAIRS = {
         "9a216dae9a3b94f054153fba29d76808044bc6187cf6a47597046589450e2fbd")),
 }
 CLI_DEPENDENCIES = {
+    "reorder_python_imports": ("classify_imports",),
     "autoflake": ("pyflakes",),
     "isort": (),
     "punch.py": ("six", "jinja2"),
@@ -413,7 +423,7 @@ def release_cli_report(source, contract):
     if tool not in allowed or wheel.name != CLI_ARCHIVES[tool][0]:
         raise ValueError("Expected the reviewed " + " or ".join(allowed) + " distribution archive")
     digests = {}
-    template = "punch" if tool == "punch.py" else tool
+    template = {"punch.py": "punch", "reorder_python_imports": "reorder-python-imports"}.get(tool, tool)
     dependencies = CLI_DEPENDENCIES[tool]
     if tool in {"punch.py", "rpl"}:
         system = (platform.system(), platform.machine())
@@ -450,6 +460,10 @@ def release_cli_report(source, contract):
         preludes = ("Isort.lean.inc",)
     if tool == "autoflake":
         preludes = ("Autoflake.lean.inc",)
+    if tool == "reorder_python_imports":
+        preludes = ("PyUpgrade.lean.inc", "ReorderImports.lean.inc")
+        if template == "reorder-python-imports-staged":
+            preludes += ("batch-pyupgrade-preflight.lean.inc",)
     program = batch_program(template, *preludes)
     certify(program)
     report = dict(source=str(wheel), source_sha256=digests[wheel.name], archive_sha256=digests,
@@ -466,9 +480,9 @@ def release_cli_report(source, contract):
     if template == "punch":
         return dict(report, status="counterexample", witnesses=[
             dict(failed_target="first.txt", exit=0, writes=["punch_version.py"])])
-    if template not in {"bumpver", "pyupgrade"}:
+    if template not in {"bumpver", "pyupgrade", "reorder-python-imports"}:
         return dict(report, status="verified")
-    suffix = ".py" if tool == "pyupgrade" else ".txt"
+    suffix = ".txt" if tool == "bumpver" else ".py"
     paths = [stem + suffix for stem in ("first", "middle", "last")]
     return dict(report, status="counterexample",
                 witnesses=[dict(failed_target=paths[i], exit=1, writes=paths[:i]) for i in (1, 2)])
