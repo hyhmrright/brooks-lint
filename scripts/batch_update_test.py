@@ -203,6 +203,27 @@ class BatchUpdateTest(unittest.TestCase):
         dependencies[-1].unlink()
         self.assertIn("Missing or non-regular", self.archive_refusal(source, spec))
 
+    def test_isort_binds_original_and_repair_to_their_cli_profile(self):
+        folder = PROBE.parent / "001-isort"
+        builder = runpy.run_path(str(folder / "build.py"))
+        original = builder["ORIGINAL"]
+        wheel = self.work / original.name
+        spec = folder / "contract.json"
+        other = PROBE.parent / "001-pyupgrade/contract.json"
+        pyupgrade, = (PROBE.parent / "001-blind-cli/distributions").glob("pyupgrade-*.whl")
+        self.assertIn("Expected the reviewed isort", self.archive_refusal(pyupgrade, spec))
+        for repair in (False, True):
+            if repair:
+                builder["build"](wheel)
+            else:
+                shutil.copyfile(original, wheel)
+            self.assertIn("Lean", self.archive_refusal(wheel, spec))
+            self.assertIn("Expected the reviewed pyupgrade", self.archive_refusal(wheel, other))
+            raw = wheel.read_bytes()
+            wheel.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            self.assertEqual(self.archive_refusal(wheel, spec), "Unsupported release archive: " + wheel.name)
+            wheel.unlink()
+
     def test_missing_input_and_pattern_mismatch_obligations_are_distinct(self):
         distributions = PROBE.parent / "001-blind-cli/distributions"
         pyupgrade, = distributions.glob("pyupgrade-*.whl")

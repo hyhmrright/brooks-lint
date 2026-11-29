@@ -162,6 +162,18 @@ profile assumes isolated POSIX CPython 3.11, ordinary named files, successful
 I/O on present files and stable paths throughout the command. Stdin, concurrent
 filesystem changes and write failures require separate analysis.
 
+For isort 5.13.2 use the missing-input contract with `profile: isort FILE...`
+and the exact original or locally preflighted wheel. See the inputs and
+replay in `docs/research/001-isort/`. Use nonempty explicit, distinct Python
+file paths with default configuration, serial sorting, stable paths and
+successful I/O on existing files. Directory traversal, stdin, plugins and
+alternate flags require separate analysis. The original records missing paths
+and sorts the remaining files, exiting 0 if any sort was attempted. When
+every argument is absent it exits 1. Compare target renames and final bytes
+for each fixture. The repair rejects any missing input before sorting,
+preserving all named targets, including the absence of the missing path.
+The failure theorem is independent of how valid import text is sorted.
+
 For the pinned OpenAI Cookbook patch CLI, use the same checker with
 `kind: cookbook-context-before-write-v1`, `function: main`,
 `failure: target_context_mismatch`, `required_writes: none`,

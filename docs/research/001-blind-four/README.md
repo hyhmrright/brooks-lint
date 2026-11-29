@@ -37,3 +37,5 @@ Each CLI uses its real published entry point in an isolated process and a fresh 
 The [Punch follow-up](../001-punch/README.md) compares the sealed observations with a source-bound counterexample and a staged repair.
 
 The [rpl follow-up](../001-rpl/README.md) verifies the upstream skip-and-continue counterexample and the two-pass repair against the same fixtures.
+
+The [isort follow-up](../001-isort/README.md) checks the missing-input policy against upstream discovery and an eager existence check.
