@@ -93,9 +93,9 @@ supplying their own callbacks require separate contracts.
 
 For python-patch-ng 1.18.1, supply `kind: patch-ng-context-before-write-v1`
 with the same `main`, context mismatch and target-effect requirements as the
-Cookbook contract. This backend reads at most 44,934 bytes to check the size
-and digest of the reviewed 44,933-byte release file. The generic source limit
-remains 32 KiB. The certificate covers two existing LF-terminated regular
+Cookbook contract. This backend reads at most 44,950 bytes to check the size
+and digest of the release or the staged research repair. The generic source
+limit remains 32 KiB. The release certificate covers two existing LF-terminated regular
 files, each addressed by a single one-line replacement hunk, with default
 options and successful filesystem operations on POSIX. On a mismatch,
 `PatchSet.apply` records an error and keeps processing. A matching target is
@@ -103,6 +103,15 @@ renamed to its backup and opened for writing. Preserve both witnesses,
 including the exit status, ordered target mutation events and final bytes.
 The source binding trusts the reviewed correspondence between this release
 and the Lean model for the two concrete inputs.
+
+For the exact staged repair, the certificate covers any list of ordinary updates
+to distinct existing regular files. If even one strict source-context check
+rejects, the CLI exits 255 on POSIX, the target mutation trace is empty, and
+the disk is unchanged. The model treats hunk validation and rendering as pure
+functions and counts failures before it starts the commit. Report the trusted
+mapping from the pinned Python to those functions. Fuzzy matching, file
+creation/deletion, aliased paths, concurrent modifications and commit-time I/O
+failures are outside this proof.
 
 For the pinned Hermes Agent release helper, use `scripts/verify_batch.py`
 with `kind: hermes-required-version-before-write-v1`, `function: update_version_files`,

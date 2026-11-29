@@ -1,0 +1,115 @@
+--- a/patch_ng.py
++++ b/patch_ng.py
+@@ -972,21 +972,8 @@
+         :param fuzz: Accept fuzzy patches
+         return True on success
+     """
+-    items = []
+-    for item in self.items:
+-      source = self.decode_clean(item.source, "a/")
+-      target = self.decode_clean(item.target, "b/")
+-      if "dev/null" in source:
+-        target = self.strip_path(target, root, strip)
+-        hunks = [s.decode("utf-8") for s in item.hunks[0].text]
+-        new_file = "".join(hunk[1:] for hunk in hunks)
+-        save(target, new_file)
+-      elif "dev/null" in target:
+-        source = self.strip_path(source, root, strip)
+-        safe_unlink(source)
+-      else:
+-        items.append(item)
+-    self.items = items
++    special_files = []
++    updates = []
+
+     if root:
+       prevdir = os.getcwd()
+@@ -1007,6 +994,18 @@
+
+     #for fileno, filename in enumerate(self.source):
+     for i,p in enumerate(self.items):
++      creating = p.source == b'/dev/null'
++      deleting = p.target == b'/dev/null'
++      if creating:
++        target = self.strip_path(self.decode_clean(p.target, "b/"), None, strip)
++        if os.path.lexists(target):
++          error("target already exists - %s" % target)
++          errors += 1
++        else:
++          hunks = [line.decode("utf-8") for line in p.hunks[0].text]
++          special_files.append((target, "".join(line[1:] for line in hunks)))
++        continue
++
+       if strip:
+         debug("stripping %s leading component(s) from:" % strip)
+         debug("   %s" % p.source)
+@@ -1016,7 +1015,10 @@
+       else:
+         old, new = p.source, p.target
+
+-      filenameo, filenamen = self.findfiles(old, new)
++      if deleting:
++        filenameo = filenamen = self.strip_path(self.decode_clean(p.source, "a/"), None, strip)
++      else:
++        filenameo, filenamen = self.findfiles(old, new)
+
+       if not filenameo or not filenamen:
+         error("source/target file does not exist:\n  --- %s\n  +++ %s" % (old, new))
+@@ -1096,7 +1098,7 @@
+       f2fp.close()
+
+       if validhunks < len(p.hunks):
+-        if self._match_file_hunks(filenameo, p.hunks):
++        if fuzz and self._match_file_hunks(filenameo, p.hunks):
+           warning("already patched  %s" % filenameo)
+         else:
+           if fuzz:
+@@ -1105,27 +1107,31 @@
+             error("source file is different - %s" % filenameo)
+             errors += 1
+       if canpatch:
++        if deleting:
++          special_files.append((filenamen, None))
++          continue
+         backupname = filenamen+b".orig"
+-        if exists(backupname):
++        if os.path.lexists(backupname):
+           warning("can't backup original file to %s - aborting" % backupname)
+           errors += 1
+         else:
+-          shutil.move(filenamen, backupname)
+-          if self.write_hunks(backupname if filenameo == filenamen else filenameo, filenamen, p.hunks):
+-            info("successfully patched %d/%d:\t %s" % (i+1, total, filenamen))
+-            safe_unlink(backupname)
+-            if new == b'/dev/null':
+-              # check that filename is of size 0 and delete it.
+-              if os.path.getsize(filenamen) > 0:
+-                warning("expected patched file to be empty as it's marked as deletion:\t %s" % filenamen)
+-              safe_unlink(filenamen)
+-          else:
+-            errors += 1
+-            warning("error patching file %s" % filenamen)
+-            shutil.copy(filenamen, filenamen+".invalid")
+-            warning("invalid version is saved to %s" % filenamen+".invalid")
+-            # todo: proper rejects
+-            shutil.move(backupname, filenamen)
++          updates.append((i, filenameo, filenamen, backupname, p.hunks))
++
++    if errors == 0:
++      for path, content in special_files:
++        if content is None:
++          safe_unlink(path)
++        else:
++          save(path, content)
++      for i, filenameo, filenamen, backupname, hunks in updates:
++        shutil.move(filenamen, backupname)
++        if self.write_hunks(backupname if filenameo == filenamen else filenameo, filenamen, hunks):
++          info("successfully patched %d/%d:\t %s" % (i+1, total, filenamen))
++          safe_unlink(backupname)
++        else:
++          errors += 1
++          warning("error patching file %s" % filenamen)
++          shutil.move(backupname, filenamen)
+
+     if root:
+       os.chdir(prevdir)

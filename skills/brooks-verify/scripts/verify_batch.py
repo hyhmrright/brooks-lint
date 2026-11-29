@@ -171,13 +171,23 @@ def cookbook_model(raw):
 PATCH_NG_CONTRACT = {**COOKBOOK_CONTRACT, "kind": "patch-ng-context-before-write-v1"}
 PATCH_NG_SIZE = 44_933
 PATCH_NG_SHA256 = "a6308eef215a2c9ae75489faa48eef2798da40172d234404a5fea22ba06f14f4"
+PATCH_NG_STAGED_SIZE = 44_949
+PATCH_NG_STAGED_SHA256 = "aea87dd9e1033068dfe36788918be9794cc9e9b871c0d9520bad905c637cea69"
 
 
 def patch_ng_report(source, contract):
-    # Admit only the complete reviewed release. Never parse arbitrary larger Python inputs.
+    # Bound the read before selecting either reviewed model by full length and hash.
     with open(source, "rb") as stream:
-        raw = stream.read(PATCH_NG_SIZE + 1)
-    if len(raw) != PATCH_NG_SIZE or hashlib.sha256(raw).hexdigest() != PATCH_NG_SHA256:
+        raw = stream.read(max(PATCH_NG_SIZE, PATCH_NG_STAGED_SIZE) + 1)
+    identity = len(raw), hashlib.sha256(raw).hexdigest()
+    if identity == (PATCH_NG_STAGED_SIZE, PATCH_NG_STAGED_SHA256):
+        program = batch_program("patch-ng-staged")
+        certify(program)
+        line = raw[:raw.index(b"shutil.move(filenamen, backupname)")].count(b"\n") + 1
+        return dict(status="verified", source=str(source), source_sha256=identity[1],
+                    model="patch-ng-staged-1.18.1", line=line, targets=None,
+                    contract=contract, lean_certificate=program)
+    if identity != (PATCH_NG_SIZE, PATCH_NG_SHA256):
         raise ValueError("Unsupported patch-ng source: expected the exact 1.18.1 release file")
     program = batch_program("patch-ng")
     certify(program)
