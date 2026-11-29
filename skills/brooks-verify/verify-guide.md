@@ -89,7 +89,7 @@ between Python and the Lean model is a reviewed source binding. Other options,
 source packages, interpreter environments and commit-time failures require a
 separate analysis.
 
-For the configured version updater contract, run `verify_batch.py WHEEL CONTRACT.json`
+For the configured version updater contract, run `verify_batch.py ARCHIVE CONTRACT.json`
 with `kind: configured-version-before-write-v1`, `function: cli`,
 `failure: required_target_pattern_mismatch`, numeric `required_exit: 1`,
 `required_writes: none`, `target_contents: unchanged`, boolean `config_included: true`,
@@ -119,6 +119,18 @@ before the first write open. The rejection proof allows each target to have its
 own pure matcher: any rejected target yields exit 1, an empty write trace and
 the original disk. On successful inputs the prepared replacements are written
 in order. Commit-time write failures require a separate contract.
+
+For Punch 2.0.0, use the configured version updater contract with the original
+or locally repaired `punch.py-2.0.0.tar.gz`. Supply the pinned six, Jinja2 and
+host-specific MarkupSafe wheels beside it. Match the no-VCS `--part major`
+fixture from `docs/research/001-blind-four/samples.py`, including its literal
+data lines, executable configuration and version record. Other Python
+configurations can execute arbitrary code and require independent analysis.
+The original warns on the first rejected file, advances `punch_version.py`
+and exits 0. The staged repair finishes every pure data check before it opens
+any write handle. Its theorem gives exit 1, an empty write trace and unchanged
+disk for a rejection anywhere in the list. Compare the model's exit, ordered
+writes and bytes with the native replay in `docs/research/001-punch/`.
 
 For pyupgrade 3.19.1 use its separate missing-input contract with
 `verify_batch.py WHEEL CONTRACT.json`. Supply `kind: missing-input-before-write-v1`,

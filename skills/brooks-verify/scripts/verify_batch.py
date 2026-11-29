@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import json
+import platform
 from pathlib import Path
 import sys
 from subprocess import TimeoutExpired
@@ -314,6 +315,16 @@ MISSING_INPUT_CONTRACT = {**CONTRACT, "kind": "missing-input-before-write-v1", "
                           "failure": "listed_input_absent", "required_exit": 1,
                           "profile": "pyupgrade --py311-plus --exit-zero-even-if-changed FILE..."}
 CLI_ARCHIVES = {
+    "punch.py": ("punch.py-2.0.0.tar.gz", 38260,
+        "851b9ae1616a5f3a13c88cd275bb7b066e3a7966570e936a355aa173c90b1a98"),
+    "jinja2": ("jinja2-3.1.6-py3-none-any.whl", 134899,
+        "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"),
+    "six": ("six-1.17.0-py2.py3-none-any.whl", 11050,
+        "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"),
+    "markupsafe-macos": ("markupsafe-3.0.4-cp311-cp311-macosx_11_0_arm64.whl", 12063,
+        "7d3391b2188d18737cb2fa147028b1096236eaa7e156446c650a489fa2cadc91"),
+    "markupsafe-linux": ("markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", 22961,
+        "6da83a088f8ef93b2d483a8232a4dbf4d69d3d8496b568a03c56becac43e1808"),
     "pyupgrade": ("pyupgrade-3.19.1-py2.py3-none-any.whl", 62412,
         "8c5b0bfacae5ff30fa136a53eb7f22c34ba007450d4099e9da8089dabb9e67c9"),
     "tokenize_rt": ("tokenize_rt-6.2.0-py2.py3-none-any.whl", 6004,
@@ -345,8 +356,10 @@ CLI_ARCHIVES = {
 }
 # Deterministic archive built by docs/research/001-bumpver-staged/build.py.
 BUMPVER_STAGED = (216835, "735fc46571083af8bc8cbf9760f2ad7619e841a4a0fad1aa8677448d66f2938a")
-# Each local repair is reproducibly built from its release wheel.
+# Each local repair is reproducibly built from its release archive.
 CLI_REPAIRS = {
+    "punch.py": ("punch-staged", (317483,
+        "128b1ba638b5bd27ce13d9c449034d15ed26ce9dfd82f8bd9fd1be5ed28f0d31")),
     "bumpver": ("bumpver-staged", BUMPVER_STAGED),
     "pyupgrade": ("pyupgrade-preflight", (198163,
         "9a216dae9a3b94f054153fba29d76808044bc6187cf6a47597046589450e2fbd")),
@@ -361,12 +374,21 @@ CLI_DEPENDENCIES = {
 def release_cli_report(source, contract):
     wheel = Path(source)
     tool = wheel.name.split("-", 1)[0]
-    allowed = ("pyupgrade",) if contract["kind"] == MISSING_INPUT_CONTRACT["kind"] else ("tbump", "bumpver")
+    allowed = ("pyupgrade",) if contract["kind"] == MISSING_INPUT_CONTRACT["kind"] else ("tbump", "bumpver", "punch.py")
     if tool not in allowed or wheel.name != CLI_ARCHIVES[tool][0]:
-        raise ValueError("Expected the reviewed " + " or ".join(allowed) + " distribution wheel")
+        raise ValueError("Expected the reviewed " + " or ".join(allowed) + " distribution archive")
     digests = {}
-    template = tool
-    for package in (tool, *CLI_DEPENDENCIES[tool]):
+    if tool == "punch.py":
+        system = (platform.system(), platform.machine())
+        native = {("Darwin", "arm64"): "markupsafe-macos", ("Linux", "x86_64"): "markupsafe-linux"}
+        if system not in native:
+            raise ValueError(f"No pinned Punch dependency set for {system}")
+        dependencies = ("six", "jinja2", native[system])
+        template = "punch"
+    else:
+        dependencies = CLI_DEPENDENCIES[tool]
+        template = tool
+    for package in (tool, *dependencies):
         name, size, expected = CLI_ARCHIVES[package]
         archive = wheel.parent / name
         if archive.is_symlink() or not archive.is_file():
@@ -383,10 +405,17 @@ def release_cli_report(source, contract):
             raise ValueError(f"Unsupported release archive: {name}")
         digests[name] = digest
     preludes = ("PyUpgrade.lean.inc",) if tool == "pyupgrade" else ("BumpVersion.lean.inc", "VersionCLIs.lean.inc")
+    model = wheel.name.split("-py")[0].replace(tool, template, 1)
+    if tool == "punch.py":
+        preludes = ("Punch.lean.inc",)
+        model = template + "-2.0.0"
     program = batch_program(template, *preludes)
     certify(program)
     report = dict(source=str(wheel), source_sha256=digests[wheel.name], archive_sha256=digests,
-                  model=wheel.name.split("-py")[0].replace(tool, template, 1), contract=contract, lean_certificate=program)
+                  model=model, contract=contract, lean_certificate=program)
+    if template == "punch":
+        return dict(report, status="counterexample", witnesses=[
+            dict(failed_target="first.txt", exit=0, writes=["punch_version.py"])])
     if template not in {"bumpver", "pyupgrade"}:
         return dict(report, status="verified")
     suffix = ".py" if tool == "pyupgrade" else ".txt"
