@@ -240,15 +240,83 @@ def hermes_report(source, contract):
     return dict(report, status="counterexample", model="hermes-version-update", witnesses=witnesses)
 
 
-def batch_program(template):
+BUMP_CONTRACT = {**CONTRACT, "kind": "bump2version-default-version-before-write-v1",
+                 "failure": "missing_current_version", "required_exit": 1,
+                 "invocation": "--current-version 1.0.0 major TARGET..."}
+# Independently anchored SHA-256 digests of every importable sibling in the
+# release wheel. Reading a RECORD supplied by the candidate would trust it.
+BUMP_MODULES = {
+    "__init__.py": (68, "1cd5155b07a3efa46b754ad4d17ac8840db39c5ad8fba00d2a9d283e919fcac5"),
+    "__main__.py": (42, "11fc90b16677fcadfccb7fe4e7b63a298aea1a24fa620dfd6f37d24019b1053b"),
+    "cli.py": (23629, "8c9697cf9ddc00132828af955adf3b5aca55945e5954f28cb0b51e81d73c6451"),
+    "exceptions.py": (756, "452042b1ebab068d5c378cb0aa7d90ddd14be6fdffce37c39bac332170d0090a"),
+    "functions.py": (2998, "236ff16b80c6f20acbab9905ed5e2e25729607a3c1246816cf5cc420e6de7649"),
+    "utils.py": (5182, "5e592a0da381bf9e98951db37a16158e3e9147b279008eb18d3fd2498f896a09"),
+    "vcs.py": (5080, "ad9fd6739ce2c4fd13a1b6954dc50b03fdff4ae4804a3e563cf2a5777c2b2585"),
+    "version_part.py": (8160, "ad4becb06edabe71b81d613065a3efd4376d27e3ef38ddea6d887bbec9606c69"),
+}
+BUMP_EAGER = (23668, "d2da0c06c0aaa8254b2b2d6967d47f041453f7595374d4515fee13b9f8fc0be1")
+
+
+def bump_report(source, contract):
+    cli = Path(source)
+    package = cli.parent
+    if cli.name != "cli.py" or package.name != "bumpversion" or package.is_symlink():
+        raise ValueError("Expected the reviewed bumpversion/cli.py package entry")
+    # Reject extra importable modules, shadow packages and bytecode as well as
+    # missing dependencies. This certificate applies to a clean source package.
+    for entry in package.iterdir():
+        if entry.name not in BUMP_MODULES:
+            raise ValueError(f"Unexpected bumpversion package entry: {entry.name}")
+    digests = {}
+    eager = False
+    for name, expected in BUMP_MODULES.items():
+        path = package / name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Missing or non-regular bumpversion module: {name}")
+        limit = BUMP_EAGER[0] if name == "cli.py" else expected[0]
+        with path.open("rb") as stream:
+            raw = stream.read(limit + 1)
+        digest = hashlib.sha256(raw).hexdigest()
+        identity = (len(raw), digest)
+        if name == "cli.py":
+            eager = identity == BUMP_EAGER
+            cli_bytes = raw
+        if identity != expected and not (name == "cli.py" and eager):
+            raise ValueError(f"Unsupported bumpversion module: {name}")
+        digests[name] = digest
+
+    schedule = "eager" if eager else "staged"
+    program = batch_program(f"bump2version-{schedule}", "BumpVersion.lean.inc")
+    certify(program)
+    site = b"_replace_version_in_files([target]," if eager else b"_replace_version_in_files(files,"
+    line = cli_bytes[:cli_bytes.index(site)].count(b"\n") + 1
+    report = dict(source=str(cli), source_sha256=digests["cli.py"], package_sha256=digests,
+                  model=f"bump2version-1.0.1-{schedule}", line=line, contract=contract,
+                  lean_certificate=program)
+    if not eager:
+        return dict(report, status="verified", targets=None)
+    targets = ["first.txt", "second.txt", "third.txt"]
+    before = dict.fromkeys(targets[:2], "1.0.0\n")
+    before[targets[-1]] = "missing\n"
+    after = {**before, **dict.fromkeys(targets[:2], "2.0.0\n")}
+    witness = dict(scenario="last-missing", failed_target=targets[-1], exit=1,
+                   writes=targets[:2], before=before, after=after)
+    return dict(report, status="counterexample", targets=targets, witnesses=[witness])
+
+
+def batch_program(template, *preludes):
     folder = Path(__file__).resolve().parent
-    return (folder / "BatchUpdate.lean").read_text() + "\n" + (folder / f"batch-{template}.lean.inc").read_text()
+    files = ("BatchUpdate.lean", *preludes, f"batch-{template}.lean.inc")
+    return "\n".join((folder / name).read_text() for name in files)
 
 
 def check(source, contract_path):
     contract = json.loads(read_small(contract_path))
     kind = contract.get("kind") if isinstance(contract, dict) else None
-    if kind == HERMES_CONTRACT["kind"]:
+    if kind == BUMP_CONTRACT["kind"]:
+        expected = BUMP_CONTRACT
+    elif kind == HERMES_CONTRACT["kind"]:
         expected = HERMES_CONTRACT
     elif kind == PATCH_NG_CONTRACT["kind"]:
         expected = PATCH_NG_CONTRACT
@@ -258,8 +326,11 @@ def check(source, contract_path):
         expected = CONTRACT
     if (not isinstance(contract, dict) or set(contract) != set(expected) | {"reference"}
             or not isinstance(contract["reference"], str) or not contract["reference"].strip()
-            or any(contract[key] != value for key, value in expected.items())):
+            or any(type(contract[key]) is not type(value) or contract[key] != value
+                   for key, value in expected.items())):
         raise ValueError("Expected " + expected["kind"] + " contract with the required failure and effects")
+    if expected == BUMP_CONTRACT:
+        return bump_report(source, contract)
     if expected == HERMES_CONTRACT:
         return hermes_report(source, contract)
     if expected == PATCH_NG_CONTRACT:

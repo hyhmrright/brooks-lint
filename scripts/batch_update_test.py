@@ -105,6 +105,40 @@ class BatchUpdateTest(unittest.TestCase):
                 report = self.assert_unverified(source, path=str(self.work))
                 self.assertIn("Lean", report["reason"])
 
+    def test_bumpversion_package_and_contract_are_bound_before_certification(self):
+        release = PROBE.parent / "001-independent/upstream/bumpversion"
+        package = self.work / "bumpversion"
+        shutil.copytree(release, package)
+        contract = json.loads((PROBE.parent / "001-bump2version/contract.json").read_bytes())
+        spec = self.work / "contract.json"
+
+        def reject(reason):
+            # Absence of Lean cannot mask a checker that admitted the wrong source.
+            result = subprocess.run([sys.executable, "-I", CHECKER, package / "cli.py", spec],
+                                    capture_output=True, text=True, cwd=self.work,
+                                    env={**os.environ, "PATH": ""}, timeout=10)
+            report = json.loads(result.stdout)
+            self.assertEqual((result.returncode, report["status"]), (2, "unverified"))
+            self.assertIn(reason, report["reason"])
+            self.assertNotIn("lean_certificate", report)
+
+        spec.write_text(json.dumps({**contract, "required_exit": True}))
+        reject("contract")
+        spec.write_text(json.dumps(contract))
+        for name in ["cli.py", "__main__.py", "utils.py", "exceptions.py", "version_part.py"]:
+            with self.subTest(module=name):
+                path = package / name
+                path.write_bytes(path.read_bytes() + b"# changed")
+                reject("Unsupported bumpversion module: " + name)
+                shutil.copyfile(release / name, path)
+        (package / "cli").mkdir()
+        reject("Unexpected bumpversion package entry: cli")
+        (package / "cli").rmdir()
+        (package / "functions.py").unlink()
+        reject("Missing or non-regular bumpversion module: functions.py")
+        (package / "functions.py").symlink_to(release / "functions.py")
+        reject("Missing or non-regular bumpversion module: functions.py")
+
     @unittest.skipUnless(LEAN, "Lean 4 unavailable; batch kernel checks skipped")
     def test_both_pinned_sources(self):
         for text, exit_code, status, model in [(BUGGY, 1, "counterexample", "eager"),

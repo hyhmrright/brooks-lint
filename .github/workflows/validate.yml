@@ -2,7 +2,7 @@ name: Validate
 
 on:
   push:
-    branches: [main, research/flt-reliability]
+    branches: [main, research/flt-reliability, research/001-independent-gate]
   pull_request:
     branches: [main]
 
@@ -57,6 +57,9 @@ jobs:
       - name: Replay the frozen 001 verifier on independent upstream implementations
         if: matrix.node-version == 22
         run: python3.11 -I -B docs/research/001-independent/holdout/replay.py
+      - name: Verify bump2version batch validation and replay its CLI
+        if: matrix.node-version == 22
+        run: python3.11 -I -B docs/research/001-bump2version/replay.py
       - name: Replay the Cookbook patch certificates and native write traces
         if: matrix.node-version == 22
         run: python3.11 -I -B docs/research/001-cookbook/replay.py

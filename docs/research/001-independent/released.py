@@ -54,7 +54,7 @@ def observe(package, failure, eager):
                     changed=[n for n in TARGETS if before[n] != after[n]])
 
 
-def observe_released(work):
+def released_packages(work):
     with (UPSTREAM / "RECORD").open() as record:
         for name, digest, size in csv.reader(record):
             if name.startswith("bumpversion/"):
@@ -76,5 +76,10 @@ def observe_released(work):
             if original.count(before) != 1:
                 raise ValueError("Unexpected release CLI")
             cli.write_text(original.replace(before, after))
+        yield package, eager
+
+
+def observe_released(work):
+    for package, eager in released_packages(work):
         yield ("bump2version-eager" if eager else "bump2version-1.0.1",
                package / "bumpversion/cli.py", [observe(package, t, eager) for t in [*TARGETS, None]])

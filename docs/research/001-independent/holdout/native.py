@@ -41,6 +41,9 @@ try:
             Path("return.json").write_text(json.dumps(receipt))
             raise
         Path("return.json").write_text(json.dumps({"outcome": "returned", "value": value}))
+    elif Path(source).name == "__main__.py" and Path(source).parent.name == "bumpversion":
+        sys.path.insert(0, str(Path(source).parents[1]))
+        runpy.run_module("bumpversion", run_name="__main__", alter_sys=True)
     else:
         runpy.run_path(source, run_name="__main__")
 finally:

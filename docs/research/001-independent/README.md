@@ -1,5 +1,7 @@
 # Can 001 gate multi-file updates?
 
+The [bump2version follow-up](../001-bump2version/) revisits the two CLI rows below under a release-specific contract. The tables here retain the original measurements.
+
 ## Expanded checker, same seven samples
 
 The installed checker now proves the explicit collection loop and certifies the

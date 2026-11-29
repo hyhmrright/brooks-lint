@@ -74,6 +74,21 @@ write order and byte changes against reachable inputs. Unknown workflows yield
 write failure and a crash are separate obligations. Preserve the supplied disk
 witness and write trace when reporting a counterexample.
 
+For bump2version 1.0.1, pass a clean `bumpversion/cli.py` and
+`kind: bump2version-default-version-before-write-v1`, `function: main`,
+`failure: missing_current_version`, `invocation: --current-version 1.0.0 major TARGET...`,
+numeric `required_exit: 1`, `required_writes: none`, `target_contents: unchanged`,
+and a nonempty `reference`. Check the reported digests of all eight package
+modules. The verifier expects the isolated CPython module entry point, default
+literal search, no configuration or VCS, distinct regular UTF-8/LF targets,
+successful I/O, independent diagnostic streams and no concurrent changes.
+The release checks every target before replacing any. A missing match anywhere
+causes the uncaught CLI error, an empty write trace and an unchanged disk. The
+reviewed per-file mutant has a concrete three-target counterexample. The link
+between Python and the Lean model is a reviewed source binding. Other options,
+source packages, interpreter environments and commit-time failures require a
+separate analysis.
+
 For the pinned OpenAI Cookbook patch CLI, use the same checker with
 `kind: cookbook-context-before-write-v1`, `function: main`,
 `failure: target_context_mismatch`, `required_writes: none`,
