@@ -162,6 +162,18 @@ profile assumes isolated POSIX CPython 3.11, ordinary named files, successful
 I/O on present files and stable paths throughout the command. Stdin, concurrent
 filesystem changes and write failures require separate analysis.
 
+For ssort 0.13.0 use the missing-input contract with `profile: ssort FILE...`
+and the pinned pathspec 0.12.1 wheel beside the reviewed ssort wheel. On
+distinct, explicitly named Python files the CLI preserves argument order,
+counts missing paths as unsortable, and continues rewriting other files.
+Check the first-missing witness against both subsequent write opens and the
+final bytes. The local repair checks every discovered path before sorting.
+Its proof establishes exit 1, an empty write trace and the original disk for
+any absent input. Replay the eight native runs and both certificates in
+`docs/research/001-ssort/`. The successful sort model covers the recorded
+dependency-order fixture. Directory traversal, other flags, concurrent path
+changes and I/O failures after preflight require separate evidence.
+
 For reorder-python-imports 3.14.0 use the missing-input contract with
 `profile: reorder-python-imports --exit-zero-even-if-changed FILE...`.
 Supply the exact upstream or locally preflighted wheel alongside the pinned

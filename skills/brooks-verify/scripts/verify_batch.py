@@ -318,13 +318,19 @@ ISORT_CONTRACT = {**MISSING_INPUT_CONTRACT, "profile": "isort FILE..."}
 AUTOFLAKE_CONTRACT = {**MISSING_INPUT_CONTRACT, "profile": "autoflake --in-place FILE..."}
 REORDER_IMPORTS_CONTRACT = {**MISSING_INPUT_CONTRACT,
     "profile": "reorder-python-imports --exit-zero-even-if-changed FILE..."}
+SSORT_CONTRACT = {**MISSING_INPUT_CONTRACT, "profile": "ssort FILE..."}
 MISSING_INPUT_PROFILES = (
+    ("ssort", SSORT_CONTRACT),
     ("reorder_python_imports", REORDER_IMPORTS_CONTRACT),
     ("pyupgrade", MISSING_INPUT_CONTRACT),
     ("isort", ISORT_CONTRACT),
     ("autoflake", AUTOFLAKE_CONTRACT),
 )
 CLI_ARCHIVES = {
+    "pathspec": ("pathspec-0.12.1-py3-none-any.whl", 31191,
+        "a0d503e138a4c123b27490a4f7beda6a01c6f288df0e4a8b79c7eb0dc7b4cc08"),
+    "ssort": ("ssort-0.13.0-py3-none-any.whl", 26735,
+        "bb33a64403c3769aec9f5d63f086e4355b6fc1dc62b91e1af6117781fb0b6810"),
     "reorder_python_imports": ("reorder_python_imports-3.14.0-py2.py3-none-any.whl", 11733,
         "5b0c4cdf1dbead8c415f96bebb93944fc7758b968132b5c56b610aeba0abf960"),
     "classify_imports": ("classify_imports-4.5.0-py2.py3-none-any.whl", 5107,
@@ -388,6 +394,8 @@ CLI_ARCHIVES = {
 BUMPVER_STAGED = (216835, "735fc46571083af8bc8cbf9760f2ad7619e841a4a0fad1aa8677448d66f2938a")
 # Each local repair is reproducibly built from its release archive.
 CLI_REPAIRS = {
+    "ssort": ("ssort-staged", (92963,
+        "b571dad9ad774e77fb66fb7d8392171b455832f7891b5465361dc9686e522b31")),
     "reorder_python_imports": ("reorder-python-imports-staged", (41227,
         "8b08560f885551d1155d7156c42c503f394c96b080e253470f47613277353194")),
     "autoflake": ("autoflake-staged", (164570,
@@ -403,6 +411,7 @@ CLI_REPAIRS = {
         "9a216dae9a3b94f054153fba29d76808044bc6187cf6a47597046589450e2fbd")),
 }
 CLI_DEPENDENCIES = {
+    "ssort": ("pathspec",),
     "reorder_python_imports": ("classify_imports",),
     "autoflake": ("pyflakes",),
     "isort": (),
@@ -460,6 +469,10 @@ def release_cli_report(source, contract):
         preludes = ("Isort.lean.inc",)
     if tool == "autoflake":
         preludes = ("Autoflake.lean.inc",)
+    if tool == "ssort":
+        preludes = ("Autoflake.lean.inc", "Ssort.lean.inc")
+        if template == "ssort-staged":
+            preludes += ("batch-autoflake-staged.lean.inc",)
     if tool == "reorder_python_imports":
         preludes = ("PyUpgrade.lean.inc", "ReorderImports.lean.inc")
         if template == "reorder-python-imports-staged":
@@ -468,7 +481,7 @@ def release_cli_report(source, contract):
     certify(program)
     report = dict(source=str(wheel), source_sha256=digests[wheel.name], archive_sha256=digests,
                   model=model, contract=contract, lean_certificate=program)
-    if template == "autoflake":
+    if template in {"autoflake", "ssort"}:
         return dict(report, status="counterexample", witnesses=[
             dict(failed_target="first.py", exit=1, writes=["middle.py", "last.py"])])
     if template == "isort":

@@ -209,6 +209,9 @@ class BatchUpdateTest(unittest.TestCase):
     def test_reorder_python_imports_binds_profile_and_classify_imports_for_both_wheels(self):
         self.check_missing_input_wheels("001-reorder-python-imports", "classify_imports")
 
+    def test_ssort_binds_profile_and_pathspec_for_both_wheels(self):
+        self.check_missing_input_wheels("001-ssort", "pathspec")
+
     def check_missing_input_wheels(self, probe, dependency_name):
         folder = PROBE.parent / probe
         builder = runpy.run_path(str(folder / "build.py"))
