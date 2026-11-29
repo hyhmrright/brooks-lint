@@ -132,6 +132,18 @@ any write handle. Its theorem gives exit 1, an empty write trace and unchanged
 disk for a rejection anywhere in the list. Compare the model's exit, ordered
 writes and bytes with the native replay in `docs/research/001-punch/`.
 
+For rpl 1.18.1 use the same configured version contract with the original or
+staged wheel and its pinned chainstream, chardet and host-specific regex wheels.
+Match the invocation `--encoding UTF-8 --fixed-strings 1.0.0 2.0.0 FILE...`
+on distinct, stable regular files. Upstream skips a zero-match file and still
+installs the matching outputs in argument order before returning success. The
+repair counts matches on the original inputs first. Any zero count yields exit
+1, no target mutations and the original disk. Only after all checks pass does
+the original replacement loop run. Check the ordered target renames and final
+bytes against `docs/research/001-rpl/`. The fixture uses same-filesystem moves;
+writes to scratch files and the preflight discard stream fall outside the target
+write trace. This profile covers successful I/O and excludes concurrent changes.
+
 For pyupgrade 3.19.1 use its separate missing-input contract with
 `verify_batch.py WHEEL CONTRACT.json`. Supply `kind: missing-input-before-write-v1`,
 `function: cli`, `failure: listed_input_absent`, numeric `required_exit: 1`,

@@ -315,6 +315,16 @@ MISSING_INPUT_CONTRACT = {**CONTRACT, "kind": "missing-input-before-write-v1", "
                           "failure": "listed_input_absent", "required_exit": 1,
                           "profile": "pyupgrade --py311-plus --exit-zero-even-if-changed FILE..."}
 CLI_ARCHIVES = {
+    "chainstream": ("chainstream-1.0.2-py3-none-any.whl", 2814,
+        "a726807fd5eae4a66c262b2c68006de9fe9d8874f1ce6c8a73cde0ac8c2b4a3b"),
+    "chardet": ("chardet-5.2.0-py3-none-any.whl", 199385,
+        "e1cf59446890a00105fe7b7912492ea04b6e6f06d4b742b2c788469e34c82970"),
+    "regex-macos": ("regex-2026.11.25-cp311-cp311-macosx_11_0_arm64.whl", 295894,
+        "f1594d917658492718c0653c6bd418134fb3a380de56a1df9c33e3cae0d25f10"),
+    "regex-linux": ("regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", 818889,
+        "78ac899483690c7b5981afd519f0806e5b4303e9e3055f8d40b02dbd5b94cb43"),
+    "rpl": ("rpl-1.18.1-py3-none-any.whl", 21888,
+        "850ddedc3c55dfe3114eb3c70f8b92dfc6c945b294f45edf461d437521ec6150"),
     "punch.py": ("punch.py-2.0.0.tar.gz", 38260,
         "851b9ae1616a5f3a13c88cd275bb7b066e3a7966570e936a355aa173c90b1a98"),
     "jinja2": ("jinja2-3.1.6-py3-none-any.whl", 134899,
@@ -358,6 +368,8 @@ CLI_ARCHIVES = {
 BUMPVER_STAGED = (216835, "735fc46571083af8bc8cbf9760f2ad7619e841a4a0fad1aa8677448d66f2938a")
 # Each local repair is reproducibly built from its release archive.
 CLI_REPAIRS = {
+    "rpl": ("rpl-staged", (60839,
+        "13c48bc4b6112c1ae700789786f66cdb03a7c751132e6a9f5e8d90f55d659e2b")),
     "punch.py": ("punch-staged", (317483,
         "128b1ba638b5bd27ce13d9c449034d15ed26ce9dfd82f8bd9fd1be5ed28f0d31")),
     "bumpver": ("bumpver-staged", BUMPVER_STAGED),
@@ -365,6 +377,8 @@ CLI_REPAIRS = {
         "9a216dae9a3b94f054153fba29d76808044bc6187cf6a47597046589450e2fbd")),
 }
 CLI_DEPENDENCIES = {
+    "punch.py": ("six", "jinja2"),
+    "rpl": ("chainstream", "chardet"),
     "pyupgrade": ("tokenize_rt",),
     "tbump": ("cli_ui", "colorama", "docopt", "schema", "tabulate", "tomlkit", "Unidecode"),
     "bumpver": ("click", "colorama", "lexid", "toml"),
@@ -374,20 +388,20 @@ CLI_DEPENDENCIES = {
 def release_cli_report(source, contract):
     wheel = Path(source)
     tool = wheel.name.split("-", 1)[0]
-    allowed = ("pyupgrade",) if contract["kind"] == MISSING_INPUT_CONTRACT["kind"] else ("tbump", "bumpver", "punch.py")
+    allowed = ("pyupgrade",) if contract["kind"] == MISSING_INPUT_CONTRACT["kind"] else ("tbump", "bumpver", "punch.py", "rpl")
     if tool not in allowed or wheel.name != CLI_ARCHIVES[tool][0]:
         raise ValueError("Expected the reviewed " + " or ".join(allowed) + " distribution archive")
     digests = {}
-    if tool == "punch.py":
+    template = "punch" if tool == "punch.py" else tool
+    dependencies = CLI_DEPENDENCIES[tool]
+    if tool in {"punch.py", "rpl"}:
         system = (platform.system(), platform.machine())
-        native = {("Darwin", "arm64"): "markupsafe-macos", ("Linux", "x86_64"): "markupsafe-linux"}
-        if system not in native:
-            raise ValueError(f"No pinned Punch dependency set for {system}")
-        dependencies = ("six", "jinja2", native[system])
-        template = "punch"
-    else:
-        dependencies = CLI_DEPENDENCIES[tool]
-        template = tool
+        platforms = {("Darwin", "arm64"): "macos", ("Linux", "x86_64"): "linux"}
+        if system not in platforms:
+            label = "Punch" if tool == "punch.py" else "rpl"
+            raise ValueError(f"No pinned {label} dependency set for {system}")
+        native = "markupsafe" if tool == "punch.py" else "regex"
+        dependencies = (*dependencies, native + "-" + platforms[system])
     for package in (tool, *dependencies):
         name, size, expected = CLI_ARCHIVES[package]
         archive = wheel.parent / name
@@ -409,10 +423,15 @@ def release_cli_report(source, contract):
     if tool == "punch.py":
         preludes = ("Punch.lean.inc",)
         model = template + "-2.0.0"
+    if tool == "rpl":
+        preludes = ("Rpl.lean.inc",)
     program = batch_program(template, *preludes)
     certify(program)
     report = dict(source=str(wheel), source_sha256=digests[wheel.name], archive_sha256=digests,
                   model=model, contract=contract, lean_certificate=program)
+    if template == "rpl":
+        return dict(report, status="counterexample", witnesses=[
+            dict(failed_target="first.txt", exit=0, writes=["middle.txt", "last.txt"])])
     if template == "punch":
         return dict(report, status="counterexample", witnesses=[
             dict(failed_target="first.txt", exit=0, writes=["punch_version.py"])])

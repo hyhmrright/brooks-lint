@@ -169,33 +169,39 @@ class BatchUpdateTest(unittest.TestCase):
                     artifact.write_bytes(raw)
 
     def test_punch_requires_reviewed_sdist_and_native_dependencies(self):
-        builder = runpy.run_path(str(PROBE.parent / "001-punch/build.py"))
+        self.check_native_archives("001-punch", "Punch", ("six-*.whl", "jinja2-*.whl"), "markupsafe")
+
+    def test_rpl_requires_reviewed_wheel_and_native_dependencies(self):
+        self.check_native_archives("001-rpl", "rpl", ("chainstream-*.whl", "chardet-*.whl"), "regex")
+
+    def check_native_archives(self, folder, label, dependencies_globs, native_dist):
+        builder = runpy.run_path(str(PROBE.parent / folder / "build.py"))
         original = builder["ORIGINAL"]
-        sdist = self.work / original.name
+        source = self.work / original.name
         spec = PROBE.parent / "001-version-clis/contract.json"
-        shutil.copyfile(original, sdist)
+        shutil.copyfile(original, source)
         native = {("Darwin", "arm64"): "macosx", ("Linux", "x86_64"): "manylinux"}
         tag = native.get((platform.system(), platform.machine()))
         if tag is None:
-            self.assertIn("No pinned Punch dependency set", self.archive_refusal(sdist, spec))
+            self.assertIn(f"No pinned {label} dependency set", self.archive_refusal(source, spec))
             return
         dependencies = []
-        for pattern in ("six-*.whl", "jinja2-*.whl", f"markupsafe-*{tag}*.whl"):
+        for pattern in (*dependencies_globs, f"{native_dist}-*{tag}*.whl"):
             archive, = original.parent.glob(pattern)
             dependencies.append(Path(shutil.copyfile(archive, self.work / archive.name)))
         for repair in (False, True):
             if repair:
-                sdist.unlink()
-                builder["build"](sdist)
-            self.assertIn("Lean", self.archive_refusal(sdist, spec))
-            for artifact in [sdist, *dependencies]:
+                source.unlink()
+                builder["build"](source)
+            self.assertIn("Lean", self.archive_refusal(source, spec))
+            for artifact in [source, *dependencies]:
                 with self.subTest(repair=repair, name=artifact.name):
                     raw = artifact.read_bytes()
                     artifact.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
-                    self.assertEqual(self.archive_refusal(sdist, spec), "Unsupported release archive: " + artifact.name)
+                    self.assertEqual(self.archive_refusal(source, spec), "Unsupported release archive: " + artifact.name)
                     artifact.write_bytes(raw)
         dependencies[-1].unlink()
-        self.assertIn("Missing or non-regular", self.archive_refusal(sdist, spec))
+        self.assertIn("Missing or non-regular", self.archive_refusal(source, spec))
 
     def test_missing_input_and_pattern_mismatch_obligations_are_distinct(self):
         distributions = PROBE.parent / "001-blind-cli/distributions"

@@ -35,3 +35,5 @@ Each CLI uses its real published entry point in an isolated process and a fresh 
 **Gate decision.** A downstream project requiring these exact contracts can block adoption of each tested invocation on the reproduced native counterexample. For a new version updater, run mismatch checks that include version metadata as a target. For an input rewriter, check both the missing-path exit and writes to every present path. Keep the general checker optional and route abstentions to those tests or review. Previously certified exact releases can still require their own source-bound proof and replay. This small, purposive corpus supports no population error-rate estimate.
 
 The [Punch follow-up](../001-punch/README.md) compares the sealed observations with a source-bound counterexample and a staged repair.
+
+The [rpl follow-up](../001-rpl/README.md) verifies the upstream skip-and-continue counterexample and the two-pass repair against the same fixtures.
