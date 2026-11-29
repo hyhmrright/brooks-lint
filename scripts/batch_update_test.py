@@ -137,33 +137,49 @@ class BatchUpdateTest(unittest.TestCase):
         spec.write_text(json.dumps({**contract, "config_included": 1}))
         reject(wheel, "contract")
 
-    def test_repaired_bumpver_requires_exact_source_and_dependency_bytes(self):
-        builder = runpy.run_path(str(PROBE.parent / "001-bumpver-staged/build.py"))
-        original = builder["ORIGINAL"]
-        wheel = self.work / original.name
-        builder["build"](wheel)
-        for prefix in ("click", "colorama", "lexid", "toml-"):
-            archive, = original.parent.glob(prefix + "*.whl")
-            shutil.copyfile(archive, self.work / archive.name)
-        spec = PROBE.parent / "001-version-clis/contract.json"
+    def archive_refusal(self, wheel, spec):
+        run = subprocess.run([sys.executable, "-I", CHECKER, wheel, spec],
+                             capture_output=True, text=True, env={**os.environ, "PATH": ""}, timeout=10)
+        report = json.loads(run.stdout)
+        self.assertEqual((run.returncode, report["status"]), (2, "unverified"))
+        self.assertNotIn("lean_certificate", report)
+        return report["reason"]
 
-        def refusal():
-            run = subprocess.run([sys.executable, "-I", CHECKER, wheel, spec],
-                                 capture_output=True, text=True, env={**os.environ, "PATH": ""}, timeout=10)
-            report = json.loads(run.stdout)
-            self.assertEqual((run.returncode, report["status"]), (2, "unverified"))
-            self.assertNotIn("lean_certificate", report)
-            return report["reason"]
+    def test_local_repairs_require_exact_source_and_dependency_bytes(self):
+        cases = [("001-bumpver-staged", "001-version-clis", ("click", "colorama", "lexid", "toml-")),
+                 ("001-pyupgrade", "001-pyupgrade", ("tokenize_rt",))]
+        for folder, contract, dependencies in cases:
+            with self.subTest(folder=folder):
+                builder = runpy.run_path(str(PROBE.parent / folder / "build.py"))
+                original = builder["ORIGINAL"]
+                wheel = self.work / original.name
+                builder["build"](wheel)
+                for prefix in dependencies:
+                    archive, = original.parent.glob(prefix + "*.whl")
+                    shutil.copyfile(archive, self.work / archive.name)
+                spec = PROBE.parent / contract / "contract.json"
+                # Only the kernel is missing once all artifacts are authenticated.
+                self.assertIn("Lean", self.archive_refusal(wheel, spec))
+                dependency, = self.work.glob(dependencies[0] + "*.whl")
+                for artifact in (wheel, dependency):
+                    raw = artifact.read_bytes()
+                    artifact.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+                    self.assertEqual(self.archive_refusal(wheel, spec), "Unsupported release archive: " + artifact.name)
+                    artifact.write_bytes(raw)
 
-        # With the correct artifacts, only the missing kernel prevents success.
-        self.assertIn("Lean", refusal())
-        dependency, = self.work.glob("click-*.whl")
-        for artifact in (wheel, dependency):
-            with self.subTest(artifact=artifact.name):
-                raw = artifact.read_bytes()
-                artifact.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
-                self.assertEqual(refusal(), "Unsupported release archive: " + artifact.name)
-                artifact.write_bytes(raw)
+    def test_missing_input_and_pattern_mismatch_obligations_are_distinct(self):
+        distributions = PROBE.parent / "001-blind-cli/distributions"
+        pyupgrade, = distributions.glob("pyupgrade-*.whl")
+        bumpver, = distributions.glob("bumpver-*.whl")
+        absent = PROBE.parent / "001-pyupgrade/contract.json"
+        mismatch = PROBE.parent / "001-version-clis/contract.json"
+        self.assertIn("Lean", self.archive_refusal(pyupgrade, absent))
+        self.assertIn("Expected the reviewed tbump or bumpver", self.archive_refusal(pyupgrade, mismatch))
+        self.assertIn("Expected the reviewed pyupgrade", self.archive_refusal(bumpver, absent))
+        spec = self.work / "contract.json"
+        for field, forged in [("required_exit", True), ("failure", "parse_error"), ("profile", "pyupgrade -")]:
+            spec.write_text(json.dumps({**json.loads(absent.read_bytes()), field: forged}))
+            self.assertIn("contract", self.archive_refusal(pyupgrade, spec))
 
     def test_bumpversion_package_and_contract_are_bound_before_certification(self):
         release = PROBE.parent / "001-independent/upstream/bumpversion"

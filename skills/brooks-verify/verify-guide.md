@@ -120,6 +120,24 @@ own pure matcher: any rejected target yields exit 1, an empty write trace and
 the original disk. On successful inputs the prepared replacements are written
 in order. Commit-time write failures require a separate contract.
 
+For pyupgrade 3.19.1 use its separate missing-input contract with
+`verify_batch.py WHEEL CONTRACT.json`. Supply `kind: missing-input-before-write-v1`,
+`function: cli`, `failure: listed_input_absent`, numeric `required_exit: 1`,
+`required_writes: none`, `target_contents: unchanged`, a nonempty `reference` and
+`profile: pyupgrade --py311-plus --exit-zero-even-if-changed FILE...`. Place the
+pinned tokenize_rt 6.2.0 wheel beside the original or preflight-repaired wheel.
+
+The release processes each named input immediately. Preserve its certified
+middle and last missing-file witnesses and check the ordered writes and final
+bytes against the blind fixtures. Model an absent path separately from a present
+empty file. The repair checks all named paths before the first rewrite. For
+any missing input, the proof yields exit 1, zero target write opens and the
+original disk independently of how present text would be rewritten. Check the
+wheel and dependency digests, model name and invocation in the report. This
+profile assumes isolated POSIX CPython 3.11, ordinary named files, successful
+I/O on present files and stable paths throughout the command. Stdin, concurrent
+filesystem changes and write failures require separate analysis.
+
 For the pinned OpenAI Cookbook patch CLI, use the same checker with
 `kind: cookbook-context-before-write-v1`, `function: main`,
 `failure: target_context_mismatch`, `required_writes: none`,

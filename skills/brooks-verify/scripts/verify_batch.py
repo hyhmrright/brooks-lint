@@ -305,12 +305,19 @@ def bump_report(source, contract):
     return dict(report, status="counterexample", targets=targets, witnesses=[witness])
 
 
-# Pinned distribution inputs for the two isolated CPython 3.11 CLI profiles.
+# Pinned distribution inputs for the isolated CPython 3.11 CLI profiles.
 # Identity covers the entire CLI package and its runtime dependency archives.
 VERSION_CLI_CONTRACT = {**CONTRACT, "kind": "configured-version-before-write-v1", "function": "cli",
                         "failure": "required_target_pattern_mismatch", "required_exit": 1,
                         "config_included": True, "profile": "001-blind-cli:version-updaters-v1"}
-VERSION_ARCHIVES = {
+MISSING_INPUT_CONTRACT = {**CONTRACT, "kind": "missing-input-before-write-v1", "function": "cli",
+                          "failure": "listed_input_absent", "required_exit": 1,
+                          "profile": "pyupgrade --py311-plus --exit-zero-even-if-changed FILE..."}
+CLI_ARCHIVES = {
+    "pyupgrade": ("pyupgrade-3.19.1-py2.py3-none-any.whl", 62412,
+        "8c5b0bfacae5ff30fa136a53eb7f22c34ba007450d4099e9da8089dabb9e67c9"),
+    "tokenize_rt": ("tokenize_rt-6.2.0-py2.py3-none-any.whl", 6004,
+        "a152bf4f249c847a66497a4a95f63376ed68ac6abf092a2f7cfb29d044ecff44"),
     "Unidecode": ("Unidecode-1.4.0-py3-none-any.whl", 235837,
         "c3c7606c27503ad8d501270406e345ddb480a7b5f38827eafe4fa82a137f0021"),
     "bumpver": ("bumpver-2024.1130-py2.py3-none-any.whl", 65273,
@@ -338,41 +345,52 @@ VERSION_ARCHIVES = {
 }
 # Deterministic archive built by docs/research/001-bumpver-staged/build.py.
 BUMPVER_STAGED = (216835, "735fc46571083af8bc8cbf9760f2ad7619e841a4a0fad1aa8677448d66f2938a")
-VERSION_DEPENDENCIES = {
+# Each local repair is reproducibly built from its release wheel.
+CLI_REPAIRS = {
+    "bumpver": ("bumpver-staged", BUMPVER_STAGED),
+    "pyupgrade": ("pyupgrade-preflight", (198163,
+        "9a216dae9a3b94f054153fba29d76808044bc6187cf6a47597046589450e2fbd")),
+}
+CLI_DEPENDENCIES = {
+    "pyupgrade": ("tokenize_rt",),
     "tbump": ("cli_ui", "colorama", "docopt", "schema", "tabulate", "tomlkit", "Unidecode"),
     "bumpver": ("click", "colorama", "lexid", "toml"),
 }
 
 
-def version_cli_report(source, contract):
+def release_cli_report(source, contract):
     wheel = Path(source)
     tool = wheel.name.split("-", 1)[0]
-    if tool not in VERSION_DEPENDENCIES or wheel.name != VERSION_ARCHIVES[tool][0]:
-        raise ValueError("Expected the reviewed tbump or bumpver distribution wheel")
+    allowed = ("pyupgrade",) if contract["kind"] == MISSING_INPUT_CONTRACT["kind"] else ("tbump", "bumpver")
+    if tool not in allowed or wheel.name != CLI_ARCHIVES[tool][0]:
+        raise ValueError("Expected the reviewed " + " or ".join(allowed) + " distribution wheel")
     digests = {}
     template = tool
-    for package in (tool, *VERSION_DEPENDENCIES[tool]):
-        name, size, expected = VERSION_ARCHIVES[package]
+    for package in (tool, *CLI_DEPENDENCIES[tool]):
+        name, size, expected = CLI_ARCHIVES[package]
         archive = wheel.parent / name
         if archive.is_symlink() or not archive.is_file():
             raise ValueError(f"Missing or non-regular release archive: {name}")
+        repair = CLI_REPAIRS.get(package)
+        limit = max(size, repair[1][0]) if repair else size
         with archive.open("rb") as stream:
-            limit = max(size, BUMPVER_STAGED[0]) if package == "bumpver" else size
             raw = stream.read(limit + 1)
         digest = hashlib.sha256(raw).hexdigest()
         identity = (len(raw), digest)
-        if package == "bumpver" and identity == BUMPVER_STAGED:
-            template = "bumpver-staged"
+        if repair and identity == repair[1]:
+            template = repair[0]
         elif identity != (size, expected):
             raise ValueError(f"Unsupported release archive: {name}")
         digests[name] = digest
-    program = batch_program(template, "BumpVersion.lean.inc", "VersionCLIs.lean.inc")
+    preludes = ("PyUpgrade.lean.inc",) if tool == "pyupgrade" else ("BumpVersion.lean.inc", "VersionCLIs.lean.inc")
+    program = batch_program(template, *preludes)
     certify(program)
     report = dict(source=str(wheel), source_sha256=digests[wheel.name], archive_sha256=digests,
                   model=wheel.name.split("-py")[0].replace(tool, template, 1), contract=contract, lean_certificate=program)
-    if template != "bumpver":
+    if template not in {"bumpver", "pyupgrade"}:
         return dict(report, status="verified")
-    paths = ["first.txt", "middle.txt", "last.txt"]
+    suffix = ".py" if tool == "pyupgrade" else ".txt"
+    paths = [stem + suffix for stem in ("first", "middle", "last")]
     return dict(report, status="counterexample",
                 witnesses=[dict(failed_target=paths[i], exit=1, writes=paths[:i]) for i in (1, 2)])
 
@@ -386,7 +404,9 @@ def batch_program(template, *preludes):
 def check(source, contract_path):
     contract = json.loads(read_small(contract_path))
     kind = contract.get("kind") if isinstance(contract, dict) else None
-    if kind == VERSION_CLI_CONTRACT["kind"]:
+    if kind == MISSING_INPUT_CONTRACT["kind"]:
+        expected = MISSING_INPUT_CONTRACT
+    elif kind == VERSION_CLI_CONTRACT["kind"]:
         expected = VERSION_CLI_CONTRACT
     elif kind == BUMP_CONTRACT["kind"]:
         expected = BUMP_CONTRACT
@@ -403,8 +423,8 @@ def check(source, contract_path):
             or any(type(contract[key]) is not type(value) or contract[key] != value
                    for key, value in expected.items())):
         raise ValueError("Expected " + expected["kind"] + " contract with the required failure and effects")
-    if expected == VERSION_CLI_CONTRACT:
-        return version_cli_report(source, contract)
+    if expected in (VERSION_CLI_CONTRACT, MISSING_INPUT_CONTRACT):
+        return release_cli_report(source, contract)
     if expected == BUMP_CONTRACT:
         return bump_report(source, contract)
     if expected == HERMES_CONTRACT:
