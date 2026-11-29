@@ -1,0 +1,81 @@
+--- a/release.py
++++ b/release.py
+@@ -23,2 +23,4 @@
+ import argparse
++import ast
++import json
+ import re
+@@ -27,2 +29,3 @@
+ import sys
++import tomllib
+ from collections import defaultdict
+@@ -189,25 +192,48 @@
+ def update_version_files(semver: str, calver_date: str):
+-    """Update version strings in source files."""
+-    # Update __init__.py
++    """Prepare both metadata updates before opening either file for writing."""
+     content = VERSION_FILE.read_text()
+-    content = re.sub(
+-        r'__version__\s*=\s*"[^"]+"',
+-        f'__version__ = "{semver}"',
+-        content,
+-    )
+-    content = re.sub(
+-        r'__release_date__\s*=\s*"[^"]+"',
+-        f'__release_date__ = "{calver_date}"',
+-        content,
+-    )
++    lines = content.splitlines(keepends=True)
++    fields = {"__version__": semver, "__release_date__": calver_date}
++    fields_found = []
++    found_version = False
++    for node in ast.parse(content).body:
++        if not isinstance(node, ast.Assign) or len(node.targets) != 1:
++            continue
++        target = node.targets[0]
++        if not isinstance(target, ast.Name) or target.id not in fields:
++            continue
++        value = node.value
++        if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
++            raise ValueError(f"Expected string literal for {target.id}")
++        if value.lineno != value.end_lineno:
++            raise ValueError(f"Expected single-line literal for {target.id}")
++        # AST columns are UTF-8 byte offsets. Apply replacements right-to-left below.
++        fields_found.append((value.lineno - 1, value.col_offset, value.end_col_offset, fields[target.id]))
++        if target.id == "__version__":
++            found_version = True
++    if not found_version:
++        raise ValueError("Missing __version__")
++    for i, start, end, replacement in reversed(fields_found):
++        line = lines[i].encode("utf-8")
++        lines[i] = (line[:start] + json.dumps(replacement).encode() + line[end:]).decode("utf-8")
++    content = "".join(lines)
++
++    pyproject = PYPROJECT_FILE.read_text()
++    metadata = tomllib.loads(pyproject)
++    project = metadata.get("project")
++    if not isinstance(project, dict) or not isinstance(project.get("version"), str):
++        raise ValueError("Missing [project].version")
++    if project["version"] != semver:
++        project["version"] = semver
++        # Preserve formatting and other tables, even when they have their own version key.
++        for match in re.finditer(r"""(?m)^[ \t]*version[ \t]*=[ \t]*(?P<value>"[^"\n]*"|'[^'\n]*')""", pyproject):
++            start, end = match.span("value")
++            candidate = pyproject[:start] + json.dumps(semver) + pyproject[end:]
++            if tomllib.loads(candidate) == metadata:
++                pyproject = candidate
++                break
++        else:
++            raise ValueError("Unsupported [project].version spelling")
++
+     VERSION_FILE.write_text(content)
+-
+-    # Update pyproject.toml
+-    pyproject = PYPROJECT_FILE.read_text()
+-    pyproject = re.sub(
+-        r'^version\s*=\s*"[^"]+"',
+-        f'version = "{semver}"',
+-        pyproject,
+-        flags=re.MULTILINE,
+-    )
+     PYPROJECT_FILE.write_text(pyproject)
