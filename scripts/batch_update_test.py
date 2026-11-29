@@ -137,6 +137,34 @@ class BatchUpdateTest(unittest.TestCase):
         spec.write_text(json.dumps({**contract, "config_included": 1}))
         reject(wheel, "contract")
 
+    def test_repaired_bumpver_requires_exact_source_and_dependency_bytes(self):
+        builder = runpy.run_path(str(PROBE.parent / "001-bumpver-staged/build.py"))
+        original = builder["ORIGINAL"]
+        wheel = self.work / original.name
+        builder["build"](wheel)
+        for prefix in ("click", "colorama", "lexid", "toml-"):
+            archive, = original.parent.glob(prefix + "*.whl")
+            shutil.copyfile(archive, self.work / archive.name)
+        spec = PROBE.parent / "001-version-clis/contract.json"
+
+        def refusal():
+            run = subprocess.run([sys.executable, "-I", CHECKER, wheel, spec],
+                                 capture_output=True, text=True, env={**os.environ, "PATH": ""}, timeout=10)
+            report = json.loads(run.stdout)
+            self.assertEqual((run.returncode, report["status"]), (2, "unverified"))
+            self.assertNotIn("lean_certificate", report)
+            return report["reason"]
+
+        # With the correct artifacts, only the missing kernel prevents success.
+        self.assertIn("Lean", refusal())
+        dependency, = self.work.glob("click-*.whl")
+        for artifact in (wheel, dependency):
+            with self.subTest(artifact=artifact.name):
+                raw = artifact.read_bytes()
+                artifact.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+                self.assertEqual(refusal(), "Unsupported release archive: " + artifact.name)
+                artifact.write_bytes(raw)
+
     def test_bumpversion_package_and_contract_are_bound_before_certification(self):
         release = PROBE.parent / "001-independent/upstream/bumpversion"
         package = self.work / "bumpversion"

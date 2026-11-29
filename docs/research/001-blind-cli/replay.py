@@ -37,9 +37,8 @@ def fixture(tool, missing):
     return targets, data, args
 
 
-def observe(site, folder, tool, missing):
+def run_files(site, folder, tool, before, args):
     folder.mkdir()
-    targets, before, args = fixture(tool, missing)
     for path, content in before.items():
         if content is not None:
             (folder / path).write_bytes(content)
@@ -50,11 +49,21 @@ def observe(site, folder, tool, missing):
     mutations = json.loads((folder / 'trace.json').read_bytes())
     after = {p: (folder / p).read_bytes() if (folder / p).exists() else None for p in before}
     changed = [p for p in before if before[p] != after[p]]
+    def encoded(files):
+        return {p: content.hex() if content is not None else None for p, content in files.items()}
+    row = dict(argv=args, exit_code=run.returncode, mutations=mutations, changed=changed,
+               before_hex=encoded(before), after_hex=encoded(after))
+    return run, row
+
+
+def observe(site, folder, tool, missing):
+    targets, before, args = fixture(tool, missing)
+    run, row = run_files(site, folder, tool, before, args)
     failure_diagnostic = None
     if missing is None:
         expected_bytes = b'value = {1, 2}\n' if tool == 'pyupgrade' else b'version = 2.0.0\n'
-        if run.returncode != 0 or any(after[p] != expected_bytes for p in targets):
-            raise ValueError((tool, args, run.returncode, changed, run.stdout, run.stderr))
+        if run.returncode != 0 or any(row["after_hex"][p] != expected_bytes.hex() for p in targets):
+            raise ValueError((tool, args, run.returncode, row, run.stdout, run.stderr))
     else:
         diagnostic = (run.stdout + run.stderr).replace(str(folder), '.')
         expected = {
@@ -65,11 +74,9 @@ def observe(site, folder, tool, missing):
         if run.returncode == 0 or expected not in diagnostic:
             raise ValueError((tool, missing, run.returncode, diagnostic))
         failure_diagnostic = expected
-    def encoded(files):
-        return {p: content.hex() if content is not None else None for p, content in files.items()}
-    return dict(missing=targets[missing] if missing is not None else None, argv=args,
-                exit_code=run.returncode, diagnostic=failure_diagnostic, mutations=mutations, changed=changed,
-                before_hex=encoded(before), after_hex=encoded(after))
+    return dict(missing=targets[missing] if missing is not None else None, argv=args, exit_code=run.returncode,
+                diagnostic=failure_diagnostic, mutations=row['mutations'], changed=row['changed'],
+                before_hex=row['before_hex'], after_hex=row['after_hex'])
 
 
 def replay(work):

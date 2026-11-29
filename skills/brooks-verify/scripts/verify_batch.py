@@ -336,6 +336,8 @@ VERSION_ARCHIVES = {
     "tomlkit": ("tomlkit-0.11.8-py3-none-any.whl", 35807,
         "8c726c4c202bdb148667835f68d68780b9a003a9ec34167b6c673b38eff2a171"),
 }
+# Deterministic archive built by docs/research/001-bumpver-staged/build.py.
+BUMPVER_STAGED = (216835, "735fc46571083af8bc8cbf9760f2ad7619e841a4a0fad1aa8677448d66f2938a")
 VERSION_DEPENDENCIES = {
     "tbump": ("cli_ui", "colorama", "docopt", "schema", "tabulate", "tomlkit", "Unidecode"),
     "bumpver": ("click", "colorama", "lexid", "toml"),
@@ -348,22 +350,27 @@ def version_cli_report(source, contract):
     if tool not in VERSION_DEPENDENCIES or wheel.name != VERSION_ARCHIVES[tool][0]:
         raise ValueError("Expected the reviewed tbump or bumpver distribution wheel")
     digests = {}
+    template = tool
     for package in (tool, *VERSION_DEPENDENCIES[tool]):
         name, size, expected = VERSION_ARCHIVES[package]
         archive = wheel.parent / name
         if archive.is_symlink() or not archive.is_file():
             raise ValueError(f"Missing or non-regular release archive: {name}")
         with archive.open("rb") as stream:
-            raw = stream.read(size + 1)
+            limit = max(size, BUMPVER_STAGED[0]) if package == "bumpver" else size
+            raw = stream.read(limit + 1)
         digest = hashlib.sha256(raw).hexdigest()
-        if len(raw) != size or digest != expected:
+        identity = (len(raw), digest)
+        if package == "bumpver" and identity == BUMPVER_STAGED:
+            template = "bumpver-staged"
+        elif identity != (size, expected):
             raise ValueError(f"Unsupported release archive: {name}")
         digests[name] = digest
-    program = batch_program(tool, "BumpVersion.lean.inc", "VersionCLIs.lean.inc")
+    program = batch_program(template, "BumpVersion.lean.inc", "VersionCLIs.lean.inc")
     certify(program)
     report = dict(source=str(wheel), source_sha256=digests[wheel.name], archive_sha256=digests,
-                  model=wheel.name.split("-py")[0], contract=contract, lean_certificate=program)
-    if tool == "tbump":
+                  model=wheel.name.split("-py")[0].replace(tool, template, 1), contract=contract, lean_certificate=program)
+    if template != "bumpver":
         return dict(report, status="verified")
     paths = ["first.txt", "middle.txt", "last.txt"]
     return dict(report, status="counterexample",

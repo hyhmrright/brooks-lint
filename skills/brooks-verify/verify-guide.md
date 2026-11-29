@@ -111,6 +111,15 @@ successful matches uses the exact fixture line. Include the entire configuration
 file when checking the resulting disk and distinguish the reviewed source mapping
 from the kernel-checked claim about the model.
 
+The local staged repair of bumpver 2024.1130 uses this same contract and CLI
+profile. Supply the rebuilt wheel alongside the original pinned dependencies.
+Check its digest and the model name `bumpver-staged-2024.1130`. Materializing
+the release's rewrite iterator prepares the data and configuration replacements
+before the first write open. The rejection proof allows each target to have its
+own pure matcher: any rejected target yields exit 1, an empty write trace and
+the original disk. On successful inputs the prepared replacements are written
+in order. Commit-time write failures require a separate contract.
+
 For the pinned OpenAI Cookbook patch CLI, use the same checker with
 `kind: cookbook-context-before-write-v1`, `function: main`,
 `failure: target_context_mismatch`, `required_writes: none`,

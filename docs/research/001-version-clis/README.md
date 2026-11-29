@@ -11,6 +11,8 @@ When any configured data target lacks the required version match, the command mu
 
 The failure runs preserve the configuration bytes for both tools. With the last target missing its match, bumpver leaves the first two files at 2.0.0 and its config at 1.0.0. The exit code alone cannot distinguish this split state from tbump’s unchanged directory. The [machine-readable results](results.json) record the command arguments, diagnostic, ordered mutations and before/after hex for all four files on all eight runs, including the successful TOML serialization.
 
+The [staged bumpver repair](../001-bumpver-staged/) rechecks both original witnesses against the repaired release and also exercises a mismatch in the configuration itself.
+
 ## Reproduce
 
 Use a full Git checkout, POSIX CPython 3.11, Node.js and Lean 4.19.0 on PATH. The Linux Node 22 job runs this offline command:
