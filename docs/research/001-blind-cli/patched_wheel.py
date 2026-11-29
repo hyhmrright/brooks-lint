@@ -17,7 +17,7 @@ def build_patched_wheel(original, module, patch, output):
         raise ValueError('Use a separate output directory')
     with zipfile.ZipFile(original) as source, tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / module
-        path.parent.mkdir()
+        path.parent.mkdir(parents=True, exist_ok=True)
         old = source.read(module)
         path.write_bytes(old)
         subprocess.run(['git', 'apply', '--no-index', patch], cwd=tmp, check=True)

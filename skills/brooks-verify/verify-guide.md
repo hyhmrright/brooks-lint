@@ -162,6 +162,20 @@ profile assumes isolated POSIX CPython 3.11, ordinary named files, successful
 I/O on present files and stable paths throughout the command. Stdin, concurrent
 filesystem changes and write failures require separate analysis.
 
+For autoflake 2.3.1 use the missing-input contract with
+`profile: autoflake --in-place FILE...` and the pinned pyflakes 4.1.0
+wheel beside the original or repaired autoflake wheel. Use distinct, explicit
+regular files, default settings, no excludes, and a stable filesystem. The
+original deduplicates names with a set and can dispatch work to a pool. An
+absent input contributes exit 1 while workers can still rewrite other files.
+The certificate gives one admissible write order; compare each native trace in
+its observed order with a permutation of the same targets. The repaired CLI
+checks every named input before dispatch. Its absence theorem covers arbitrary
+cleaning functions and worker schedules. Run the eight real CLI comparisons
+and certificate checks in `docs/research/001-autoflake/`. The successful cleanup
+model covers the recorded unused-import fixture. I/O errors after preflight,
+recursive discovery and concurrent changes need separate evidence.
+
 For isort 5.13.2 use the missing-input contract with `profile: isort FILE...`
 and the exact original or locally preflighted wheel. See the inputs and
 replay in `docs/research/001-isort/`. Use nonempty explicit, distinct Python

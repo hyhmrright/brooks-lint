@@ -203,6 +203,32 @@ class BatchUpdateTest(unittest.TestCase):
         dependencies[-1].unlink()
         self.assertIn("Missing or non-regular", self.archive_refusal(source, spec))
 
+    def test_autoflake_binds_profile_and_pyflakes_for_both_wheels(self):
+        folder = PROBE.parent / "001-autoflake"
+        builder = runpy.run_path(str(folder / "build.py"))
+        original = builder["ORIGINAL"]
+        spec = folder / "contract.json"
+        wheel = self.work / original.name
+        pyflakes, = original.parent.glob("pyflakes-*.whl")
+        dependency = self.work / pyflakes.name
+        for repair in (False, True):
+            if repair:
+                builder["build"](wheel)
+            else:
+                shutil.copyfile(original, wheel)
+            self.assertIn("Expected the reviewed isort",
+                          self.archive_refusal(wheel, PROBE.parent / "001-isort/contract.json"))
+            self.assertIn("Missing or non-regular", self.archive_refusal(wheel, spec))
+            shutil.copyfile(pyflakes, dependency)
+            self.assertIn("Lean", self.archive_refusal(wheel, spec))
+            for artifact in (wheel, dependency):
+                raw = artifact.read_bytes()
+                artifact.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+                self.assertEqual(self.archive_refusal(wheel, spec), "Unsupported release archive: " + artifact.name)
+                artifact.write_bytes(raw)
+            wheel.unlink()
+            dependency.unlink()
+
     def test_isort_binds_original_and_repair_to_their_cli_profile(self):
         folder = PROBE.parent / "001-isort"
         builder = runpy.run_path(str(folder / "build.py"))

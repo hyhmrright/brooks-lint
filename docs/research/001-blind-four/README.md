@@ -39,3 +39,5 @@ The [Punch follow-up](../001-punch/README.md) compares the sealed observations w
 The [rpl follow-up](../001-rpl/README.md) verifies the upstream skip-and-continue counterexample and the two-pass repair against the same fixtures.
 
 The [isort follow-up](../001-isort/README.md) checks the missing-input policy against upstream discovery and an eager existence check.
+
+The [autoflake follow-up](../001-autoflake/README.md) checks actual worker writes after a missing input and a repair that rejects the batch before dispatch. All four tools now have follow-ups on the previously observed inputs. The frozen blind-study coverage remains unchanged.
