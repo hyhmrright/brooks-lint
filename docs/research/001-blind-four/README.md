@@ -41,3 +41,5 @@ The [rpl follow-up](../001-rpl/README.md) verifies the upstream skip-and-continu
 The [isort follow-up](../001-isort/README.md) checks the missing-input policy against upstream discovery and an eager existence check.
 
 The [autoflake follow-up](../001-autoflake/README.md) checks actual worker writes after a missing input and a repair that rejects the batch before dispatch. All four tools now have follow-ups on the previously observed inputs. The frozen blind-study coverage remains unchanged.
+
+The [next independent holdout](../001-blind-next/README.md) freezes the checker after these extensions and measures coverage on four additional projects.
