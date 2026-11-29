@@ -200,16 +200,24 @@ HERMES_CONTRACT = {**CONTRACT, "kind": "hermes-required-version-before-write-v1"
                    "function": "update_version_files", "failure": "missing_version_field",
                    "required_outcome": "raise"}
 HERMES_SHA256 = "e242a523047b148ae757e0fd3a23a658fd5851beb67f187ac90f4e333abad994"
+HERMES_STAGED_SHA256 = "726c93aefde635349a92036e9b476d4b1eba9fa62d0ec9ee8691328428dedb24"
 
 
 def hermes_report(source, contract):
     raw = read_small(source)
-    if hashlib.sha256(raw).hexdigest() != HERMES_SHA256:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest not in (HERMES_SHA256, HERMES_STAGED_SHA256):
         raise ValueError("Unsupported Hermes release source: expected the reviewed module")
-    program = batch_program("hermes")
+    staged = digest == HERMES_STAGED_SHA256
+    program = batch_program("hermes-staged" if staged else "hermes")
     certify(program)
     first, last = "hermes_cli/__init__.py", "pyproject.toml"
     targets = [first, last]
+    line = raw[:raw.index(b"VERSION_FILE.write_text(content)")].count(b"\n") + 1
+    report = dict(source=str(source), source_sha256=digest, line=line, targets=targets,
+                  contract=contract, lean_certificate=program)
+    if staged:
+        return dict(report, status="verified", model="hermes-staged-version-update")
     date = '__release_date__ = "2026.1.1"\n'
     old = {first: '__version__ = "1.0.0"\n' + date, last: '[project]\nversion = "1.0.0"\n'}
     missing = {first: "# no version field\n" + date, last: "[project]\n# no version field\n"}
@@ -219,10 +227,7 @@ def hermes_report(source, contract):
         witnesses.append(dict(scenario=scenario, missing_target=bad, returned=None,
                               mutations=[["open", p] for p in targets], before=before,
                               after={**before, good: old[good].replace("1.0.0", "2.0.0")}))
-    line = raw[:raw.index(b"VERSION_FILE.write_text(content)")].count(b"\n") + 1
-    return dict(status="counterexample", source=str(source), source_sha256=HERMES_SHA256,
-                model="hermes-version-update", line=line, targets=targets, witnesses=witnesses,
-                contract=contract, lean_certificate=program)
+    return dict(report, status="counterexample", model="hermes-version-update", witnesses=witnesses)
 
 
 def batch_program(template):

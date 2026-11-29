@@ -17,7 +17,7 @@ def check(checker, source, contract, cwd, verdict):
     result = invoke([sys.executable, "-I", checker, source, contract], cwd, check=False)
     report = json.loads(result.stdout)
     require(report["status"] == verdict and result.returncode ==
-            {"unverified": 2, "counterexample": 1}[verdict], report)
+            {"unverified": 2, "counterexample": 1, "verified": 0}[verdict], report)
     if verdict == "unverified":
         require("lean_certificate" not in report, report)
     return report

@@ -115,7 +115,15 @@ its input unchanged, but both files are still opened for writing and the
 matching assignment changes. Record the helper's normal Python return value
 (`None`), the ordered write events and the before/after bytes. The certificate
 assumes successful I/O and binds the reviewed whole module to these two calls.
-Other release steps and arbitrary Python/TOML syntax are outside this model.
+For the pinned staged repair, the same contract yields a universal theorem over
+the read-only preparation results of both targets. A missing required field
+rejects preparation. Rejection of either target raises an error, leaves the write
+trace empty and preserves the entire disk. With two prepared texts, commit
+writes the Python target then the TOML target and returns `None`. Report the
+trusted link between the repair's field checks and these preparation results.
+The theorem assumes distinct ordinary target files, no concurrent changes and
+successful commit I/O. Failure during a write and the rest of the release CLI
+are outside its scope.
 
 For the supported exported Bash worker and its parallel xargs pipeline, use
 `scripts/verify_worker.py`. Supply the contract kind

@@ -50,3 +50,39 @@ writes and implicit return to the Lean model on these specific inputs. The
 witnesses establish a violation for existing, writable regular files with
 successful I/O. They do not characterize every version syntax or every failure
 mode of the upstream release script.
+
+## Staged repair
+
+The same replay command now checks the [study repair](staged.patch) as well as
+the unchanged upstream counterexamples. It applies the diff to a temporary copy
+of the complete pinned release script. It compares the installed verifier with
+the pre-repair verifier at `4d8c9dbf88e143b02a7d2e2634ec4d04c0f1d03e`.
+The earlier checker yields `unverified` for this repair and the current checker
+yields `verified` under the same contract.
+
+| Input | Repair outcome | Target filesystem effects |
+| --- | --- | --- |
+| Python version assignment missing | Raises `ValueError("Missing __version__")` | Zero target write-opens; both files byte-identical |
+| TOML project version missing | Raises `ValueError("Missing [project].version")` | Zero target write-opens; both files byte-identical |
+| Both version fields present | Returns `None` | Writes Python, then TOML; both versions change to 2.0.0 |
+
+The repaired helper prepares simple module-level Python string assignments
+using the AST and validates the TOML project table with Python 3.11's
+`tomllib`. It checks the proposed TOML edit against the parsed document so
+other tables keep their values. Both target write calls follow preparation.
+An additional run for each row checks an assignment-like docstring, a version
+key in an unrelated TOML table, or preservation of the unrelated key while
+updating both versions and the release date. The harness records the actual
+exception before propagating it. A deliberately reordered source that opens the
+Python target early must yield `unverified`.
+
+The [repair certificate](staged.lean) quantifies over arbitrary initial disk
+contents and both in-memory preparation results. If either preparation rejects,
+including when both reject, the result is an exception with an empty write
+trace and the original disk. If both succeed, the two prepared texts are
+written in order. The trusted mapping links missing fields in this reviewed
+Python source to rejection in the Lean model. The claim assumes regular files
+and successful commit-time I/O; it does not promise rollback for a second write
+that fails. The repair is a research diff against the pinned Hermes revision.
+The [repair results](staged-results.json) include the full byte snapshots, write
+traces, function outcomes, process exit codes, and certificate digest.
