@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 코드 리뷰, 아키텍처, 기술 부채, 테스트 품질, 상태 대시보드, 범위를 제한한 수정까지 여섯 워크플로를 제공합니다. 열두 권의 소프트웨어 공학 고전에 기반합니다. 일곱 번째 스킬은 Lean 4로 명시적인 코드 계약을 검증합니다.
@@ -32,7 +32,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+에서 최신 공개 버전을 설치하려면: `npx brooks-lint@latest install codex`. 다른 설치 대상은 [시작 안내](docs/getting-started.md)를 참고하세요.
 
-`brooks-verify`를 사용하려면 main 브랜치에서 설치하세요. 배포된 2.0.0 패키지에는 분석 스킬 여섯 개가 들어 있습니다.
+일곱 스킬을 모두 설치하려면 `main`을 사용하세요. npm 2.0.0에는 코드 품질 스킬 여섯 개가 들어 있습니다. 2.1.0이 배포되면 npm에서도 `brooks-verify`를 설치할 수 있습니다. Verify를 실행하려면 Python 3, PATH에 등록된 신뢰할 수 있는 Lean 4 실행 파일, 쓰기 가능한 임시 디렉터리가 필요합니다.
 
 ## 작업 범위에 맞는 스킬 선택
 
@@ -126,7 +126,7 @@ Sweep은 최초 및 Critical 전용 라운드를 포함해 기본 **총 세 번�
 | `$brooks-health` | 하나의 발견 원장으로 이 범위를 평가하고 근거 있는 문제, 발견 없음, 미확인을 구분해 줘. |
 | `$brooks-sweep` | 승인된 범위를 총 3회 이내로 진단·수정하고 가능한 검증을 실행한 뒤 잔여 문제를 보고해 줘. |
 
-관련된 개발용 자체 사례와 비독립 채점을 사용합니다. 반복 응답은 독립 프로젝트가 아닙니다. 정적으로 제공한 지침은 네이티브 스킬 발견, 모든 모델 또는 현재2.0.0 전체를 검증하지 않습니다.
+관련된 개발용 자체 사례와 비독립 채점을 사용합니다. 반복 응답은 독립 프로젝트가 아닙니다. 정적으로 제공한 지침은 네이티브 스킬 발견, 모든 모델 또는 전체 소스 트리를 검증하지 않습니다.
 
 | 근거 | 검증 대상 |
 |---|---|
@@ -174,7 +174,7 @@ sweep:
 GitHub Action은 Codex 로그인이 아닌 **Anthropic 호환 API**를 사용합니다. 수집한 diff의 review만 수행하며 대화형 파일 도구나 수정 기능은 없습니다. 이 과거 제공자 경로는 현재 실시간 검증 대상 밖입니다. 해당 태그가 공개된 후 아래 예제를 사용하세요.
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.0.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

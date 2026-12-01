@@ -1,8 +1,8 @@
 # Antigravity Setup
 
 Google's [Antigravity](https://antigravity.google) uses Claude-compatible
-[Agent Skills](https://agentskills.io) and reads `AGENTS.md` / `GEMINI.md`, so all six brooks-lint
-modes run with no conversion.
+[Agent Skills](https://agentskills.io) and reads `AGENTS.md` / `GEMINI.md`.
+The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install
 

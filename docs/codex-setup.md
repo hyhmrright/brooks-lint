@@ -16,6 +16,7 @@ The shell installer maps global Codex installation to `~/.codex/skills`, and
 `--project` to `.codex/skills` beneath the current working directory. The portable
 npm installer supports the same target and custom `--dir` destinations. For the
 latest published package, use `npx brooks-lint@latest install codex` with Node.js 20+.
+npm 2.0.0 installs six code quality skills. The 2.1.0 source includes Verify as a seventh skill.
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for available versions.
 
 Keep `_shared` beside the `brooks-*` directories. Preserve health's
@@ -26,7 +27,7 @@ from the installer's copied layout. See [getting started](getting-started.md).
 ## Invoke and verify scope
 
 Start a new Codex session after installation if discovery has not refreshed.
-For a Lean check, install Python 3 and a trusted Lean executable on PATH. The release fixtures use Lean 4.19.0. [Runnable shipping-policy example](lean-review.md).
+For a Lean check, install Python 3 and a trusted Lean executable on PATH, and provide a writable temporary directory. The release fixtures use Lean 4.19.0. [Runnable shipping-policy example](lean-review.md).
 
 Ask for a concrete scope:
 

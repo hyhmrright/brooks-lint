@@ -56,7 +56,7 @@ Complete these checks before publication:
    and any account-required second factor must be satisfied by the publisher. Keep all three
    version numbers aligned and include specific contributor credits in the release notes.
 4. Verify `npm view brooks-lint version` and install the registry artifact in an isolated
-   directory. Verify both the CLI installer and all six DSH provider skills.
+   directory. Verify the CLI installer and all seven DSH provider skills. Run the [shipping-policy example](lean-review.md) using the installed `brooks-verify/scripts/lean_review.py`, Python 3, Lean 4.19.0 on PATH and a writable temporary directory. Check for a counterexample at 5,000 (exit 1), then correct the boundary and check for a proof (exit 0). Replay both returned certificates with Lean.
 5. Run `npm run market:generate` after publication. It reads the exact local version
    from npm and uses the registry's publication timestamp; unpublished versions fail.
 6. Commit and push `docs/dsh/index.json`, then check the Pages URL returns the new index:

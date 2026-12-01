@@ -2,7 +2,8 @@
 
 AWS [Kiro](https://kiro.dev) (IDE & CLI) natively loads Claude-compatible
 [Agent Skills](https://agentskills.io), reads `AGENTS.md`, and **auto-registers each skill as a slash
-command**, so all six brooks-lint modes run with no conversion.
+command**.
+The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install
 

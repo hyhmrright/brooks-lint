@@ -9,6 +9,8 @@ retained, but layout tests are not an end-to-end host compatibility claim.
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
 
+The 2.1.0 source includes Verify. npm 2.0.0 contains the six code quality skills. Once 2.1.0 is published, its npm package also includes Verify.
+
 For the published package, with Node.js 20+:
 
 ```bash
@@ -65,7 +67,7 @@ rounds, including Critical-only rounds. No host is promised identical behavior.
 For an explicit behavior contract, invoke `$brooks-verify` with the source file
 and an independently derived contract. Keep the bundled Python checker and Lean
 templates in the installed skill directory. Install Python 3 and put Lean 4.19.0
-on PATH to reproduce the release checks. [Worked example and supported contracts](lean-review.md).
+on PATH to reproduce the release checks. Give the checker a writable temporary directory for the generated Lean obligation. [Worked example and supported contracts](lean-review.md).
 
 For multi-file updates on a new project, start with an optional check. An
 `unverified` result leaves the obligation open for native tests or review. For

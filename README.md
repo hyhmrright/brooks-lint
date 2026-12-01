@@ -4,7 +4,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 Six focused workflows for code review, architecture, technical debt, test quality, a health dashboard, and scoped repairs — grounded in twelve classic engineering books. The seventh skill checks explicit code contracts with Lean 4.
@@ -32,7 +32,7 @@ This installs the current source into the global Codex skills directory. Start a
 
 Install the latest published package with Node.js 20+: `npx brooks-lint@latest install codex`. See [getting started](docs/getting-started.md) for other installation targets.
 
-For `brooks-verify`, install from the main branch. The published 2.0.0 package contains the six analysis skills.
+Install from `main` for all seven skills. npm 2.0.0 contains the six code quality skills. The 2.1.0 package adds `brooks-verify` when published. Verify needs Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory.
 
 ## Choose the smallest workflow that fits
 
@@ -126,7 +126,7 @@ These are starting prompts and intended deliverables, not additional benchmark w
 | `$brooks-health` | Assess this scope with one finding ledger; separate supported findings, clean dimensions and unknowns. |
 | `$brooks-sweep` | Diagnose and repair this authorized scope within three total rounds; run available checks and report what remains. |
 
-These studies use related development-authored cases and non-independent grading. Repeated answers are not independent projects. Static supplied instructions do not test native skill discovery, all models or the whole current 2.0.0 source tree.
+These studies use related development-authored cases and non-independent grading. Repeated answers are not independent projects. Static supplied instructions do not test native skill discovery, all models or the entire source tree.
 
 | Evidence | What it checks |
 |---|---|
@@ -171,10 +171,10 @@ Copy [`.brooks-lint.example.yaml`](.brooks-lint.example.yaml). The shared contra
 
 ## CI integration is a separate path
 
-The shipped GitHub Action uses an **Anthropic-compatible API**, not Codex login. It supports **review of the collected diff only**, without interactive repository tools or repairs. This historical provider path is not part of current maintainer live verification. Use a published tag in this example.
+The shipped GitHub Action uses an **Anthropic-compatible API**, not Codex login. It supports **review of the collected diff only**, without interactive repository tools or repairs. This historical provider path is not part of current maintainer live verification. Use the example below after its matching tag appears in GitHub Releases.
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.0.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

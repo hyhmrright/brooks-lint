@@ -1,7 +1,8 @@
 # Cursor Setup
 
 [Cursor](https://cursor.com) added native [Agent Skills](https://agentskills.io) support in 2.4. It
-loads `SKILL.md` skills and reads `AGENTS.md`, so all six brooks-lint modes run with no conversion.
+loads `SKILL.md` skills and reads `AGENTS.md`.
+The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install
 

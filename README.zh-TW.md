@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 六個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板與限定範圍的修復，以十二本經典軟體工程書籍為基礎。 第七個技能使用 Lean 4 驗證明確寫出的程式碼契約。
@@ -32,7 +32,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 使用 Node.js 20+ 安裝最新發布版本：`npx brooks-lint@latest install codex`。其他安裝目標見[入門指南](docs/getting-started.md)。
 
-使用 `brooks-verify` 請從 main 分支安裝。已發布的 2.0.0 包含六個分析技能。
+從 `main` 可安裝全部七個技能。npm 2.0.0 包含六個程式碼品質技能，2.1.0 發布後可從 npm 安裝新增的 `brooks-verify`。 Verify 需要 Python 3、PATH 中可信任的 Lean 4 執行檔和可寫入的暫存目錄。
 
 ## 選擇符合任務範圍的技能
 
@@ -126,7 +126,7 @@ Sweep 預設最多 **三輪修復總計**，包括首輪及僅處理 Critical �
 | `$brooks-health` | 用一份發現清單評估這個範圍，區分有依據的問題、無發現維度和未知項。 |
 | `$brooks-sweep` | 在最多三輪內診斷並修復這個已授權範圍，執行可用檢查，報告剩餘問題。 |
 
-研究使用相關的開發自編案例與非獨立評分；重複回答不是獨立專案。靜態提供指引不驗證原生技能探索、所有模型或目前 2.0.0 的全部原始碼。
+研究使用相關的開發自編案例與非獨立評分；重複回答不是獨立專案。靜態提供指引不驗證原生技能探索、所有模型或整個專案的原始碼。
 
 | 證據 | 驗證什麼 |
 |---|---|
@@ -174,7 +174,7 @@ sweep:
 現有 GitHub Action 使用 **Anthropic 相容 API**，不使用 Codex 登錄額度。它只審查收集的 diff，沒有互動式儲存庫工具或修復能力；該歷史提供者路徑不屬於目前維護者的即時驗證範圍。請在對應標籤發布後使用下方範例。
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.0.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

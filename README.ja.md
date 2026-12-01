@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボード、範囲を限定した修正の六つのワークフロー。十二冊のソフトウェア工学の古典に基づきます。 7 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
@@ -32,7 +32,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+ で公開済みの最新版をインストール：`npx brooks-lint@latest install codex`。詳しくは[入門ガイド](docs/getting-started.md)を参照してください。
 
-`brooks-verify` を使うには main ブランチからインストールしてください。公開済みの 2.0.0 パッケージには六つの分析スキルが含まれています。
+七つのスキルは `main` からインストールできます。npm 2.0.0 には六つのコード品質スキルが含まれます。2.1.0 の公開後は npm からも `brooks-verify` をインストールできます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
 
 ## 目的に合う最小のワークフローを選ぶ
 
@@ -126,7 +126,7 @@ Sweep は初回と Critical のみの回も含めて、既定で**合計三回�
 | `$brooks-health` | 1つの所見台帳でこの範囲を評価し、根拠のある問題、所見なし、未知を区別する。 |
 | `$brooks-sweep` | 許可済みの範囲を最大3ラウンドで診断・修復し、利用可能な検証を実行して残件を報告する。 |
 
-関連する開発用自作ケースと非独立の採点を使用しています。反復回答は独立したプロジェクトではありません。静的に渡した指示は、ネイティブなスキル発見、全モデル、現在の2.0.0全体を検証しません。
+関連する開発用自作ケースと非独立の採点を使用しています。反復回答は独立したプロジェクトではありません。静的に渡した指示は、ネイティブなスキル発見、全モデル、ソースツリー全体を検証しません。
 
 | 証拠 | 検証対象 |
 |---|---|
@@ -174,7 +174,7 @@ sweep:
 GitHub Action は Codex ログインではなく **Anthropic 互換 API** を使います。収集した diff の review のみで、対話型のファイル操作や修正はありません。この過去の提供者経路は現在のライブ検証対象外です。対応するタグの公開後に以下の例を使用してください。
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.0.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

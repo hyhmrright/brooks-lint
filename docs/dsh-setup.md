@@ -3,7 +3,8 @@
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`) is DeepSeek AI's
 open-source agent harness — an "everything is a plugin" architecture with a Web UI, started with
 `npx @deepseek-ai/dsh web`. It natively loads [Agent Skills](https://agentskills.io) and reads
-`AGENTS.md`, so all six brooks-lint modes run with no conversion.
+`AGENTS.md`.
+The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install the npm plugin
 
@@ -14,8 +15,7 @@ dsh plugin --profile web add brooks-lint
 ```
 
 For the desktop app, use `dsh plugin --profile desktop add brooks-lint`. Fully quit the desktop
-app before changing its profile from the CLI, then reopen it. The plugin registers all six modes
-and provides their shared framework resources.
+app before changing its profile from the CLI, then reopen it. npm 2.0.0 registers six code quality skills and their shared framework. The 2.1.0 package adds Verify when published. Discover follows the version pinned in the deployed market index.
 
 Many thanks to [@Sad-happy](https://github.com/Sad-happy) for implementing the native DSH bundle
 and skill provider in [PR #44](https://github.com/hyhmrright/brooks-lint/pull/44), then verifying
@@ -79,7 +79,7 @@ Just ask — dsh routes to a skill from its `description`:
 - "where's our worst tech debt?" → `brooks-debt`
 
 For explicit invocation, type `/` in the Web UI prompt and pick the skill, or type the token by hand:
-`/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`, `/brooks-sweep`.
+`/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`, `/brooks-sweep`. With the seventh skill installed, use `/brooks-verify` for a supported contract.
 dsh recognises a whitespace-bounded `/name` anywhere in a message and injects that skill's body
 deterministically. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source → Consequence →
 Remedy) and the Health Score rules; dsh also loads `$DSH_HOME/AGENTS.md` plus every `AGENTS.md` from

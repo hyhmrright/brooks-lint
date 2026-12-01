@@ -2,17 +2,24 @@
 
 All notable changes to brooks-lint are documented here.
 
-## [Unreleased]
+## [2.1.0] - 2026-12-02
 
 ### Added
 
-- Add the independent `brooks-verify` Agent Skill. Its Python frontends recognize bounded Python, Bash, Go, Java and JavaScript source forms and submit explicit contract obligations to Lean 4. Reports include a proof or counterexample for the recognized model, or explain why verification stopped.
-- Include original logic-lens inputs, contracts, certificate evidence, native runtime comparisons and Linux CI replays. The [current evidence table](docs/research/verify-evidence.md) distinguishes the original defects from narrower properties, fixed-only controls and an independent transfer experiment.
-- Extend the multi-file updater checker to pinned CLI releases and repaired implementations. The [001 evidence index](docs/research/001-evidence.md) links frozen blind predictions, Lean certificates and native traces for version mismatches and missing inputs.
+- Add the independent `brooks-verify` Agent Skill. Its Python frontends recognize bounded Python, Bash, Go, Java and JavaScript source forms and submit explicit contract obligations to Lean 4. Reports include a proof or counterexample for the recognized model, or explain why verification stopped. The skill has a separate entry point from PR review, paired evals, and a [shipping-policy walkthrough](docs/lean-review.md) (#51).
+- Include original logic-lens inputs, contracts, certificate evidence, native runtime comparisons and Linux CI replays for update ordering, exit propagation, resource lifetimes, concurrency, predicate boundaries, cache invariants, word-list acceptance and deduplication costs. An independent Node.js updater exercises transfer beyond the original cases. The [current evidence table](docs/research/verify-evidence.md) distinguishes the original defects from narrower properties, fixed-only controls and an independent transfer experiment.
+- Extend the multi-file updater checker to pinned CLI releases and repaired implementations. The [001 evidence index](docs/research/001-evidence.md) links frozen blind predictions, Lean certificates and native traces for version mismatches and missing inputs. The frozen checkers abstained on all 13 previously unseen CLI tools. Later source-bound profiles cover specific tools and repairs. Keep the check optional for new implementations (#52).
 
 ### Changed
 
 - Diagnose the six skills' limited comparative evidence and add bounded causal checks for change attribution, graph edge types, test witnesses, debt priority uncertainty, capped dashboard completeness and sweep repair verification. These offline improvements do not establish new model efficacy (#50).
+- Pin the DSH market entry to the published 2.0.0 artifact. The next index refresh follows registry publication and verification.
+- Align GitHub About, topics, labels and Pages previews with the supported contract families. The six-language site distinguishes source and registry installations and links the underlying experiments, including adverse results.
+- Document the writable temporary directory used for certificate checking and the original checker's exit status when the kernel cannot run.
+
+### Fixed
+
+- Correct the gallery count, historical score descriptions and platform-specific installation commands. Serve architecture diagrams locally, repair narrow-screen layouts and add offline Pages checks for links, locale coverage and example counts.
 
 ## [2.0.0] - 2026-11-16
 

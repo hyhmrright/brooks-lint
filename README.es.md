@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español**
 
-![Source version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 Seis flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas, un panel de salud y reparaciones acotadas, basados en doce libros clásicos de ingeniería de software. La séptima habilidad verifica contratos explícitos de código con Lean 4.
@@ -32,7 +32,7 @@ Esto instala el código actual en el directorio global de habilidades de Codex. 
 
 Instala la última versión publicada con Node.js 20+: `npx brooks-lint@latest install codex`. Consulta [primeros pasos](docs/getting-started.md) para otros destinos.
 
-Para usar `brooks-verify`, instala desde la rama main. El paquete 2.0.0 publicado contiene las seis habilidades de análisis.
+Instala desde `main` para obtener las siete habilidades. El paquete npm 2.0.0 incluye las seis de calidad del código. Cuando se publique la versión 2.1.0, también podrás instalar `brooks-verify` desde npm. Verify requiere Python 3, un ejecutable de confianza de Lean 4 en PATH y un directorio temporal con permisos de escritura.
 
 ## Elegir el flujo más acotado para la tarea
 
@@ -126,7 +126,7 @@ Son instrucciones iniciales y entregables previstos, no victorias adicionales de
 | `$brooks-health` | Evalúa este alcance con un único registro de hallazgos; separa problemas respaldados, dimensiones sin hallazgos y desconocidas. |
 | `$brooks-sweep` | Diagnostica y repara este alcance autorizado en un máximo de tres rondas; ejecuta las comprobaciones disponibles e informa de lo pendiente. |
 
-Son casos de desarrollo relacionados, con evaluación no independiente. Las repeticiones no son proyectos independientes. Las instrucciones estáticas no prueban el descubrimiento nativo, todos los modelos ni todo el código actual de 2.0.0.
+Son casos de desarrollo relacionados, con evaluación no independiente. Las repeticiones no son proyectos independientes. Las instrucciones estáticas no prueban el descubrimiento nativo, todos los modelos ni todo el árbol de código fuente.
 
 | Evidencia | Qué verifica |
 |---|---|
@@ -174,7 +174,7 @@ Empieza con [`.brooks-lint.example.yaml`](.brooks-lint.example.yaml). El contrat
 La GitHub Action usa una **API compatible con Anthropic**, no el inicio de sesión de Codex. Solo revisa el diff recopilado, sin herramientas interactivas ni reparaciones. Esta vía histórica no forma parte de la verificación actual en vivo. Usa el ejemplo cuando se publique la etiqueta correspondiente.
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.0.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
