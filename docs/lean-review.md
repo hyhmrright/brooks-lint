@@ -62,6 +62,8 @@ Both successful checks and confirmed counterexamples include a source SHA-256 di
 
 Attach the PR revision, file and line, independent contract reference and witness to the review. Compare the base revision before calling a finding newly introduced. If the contract admits only nonnegative subtotals, ensure the witness satisfies that precondition. An unreachable witness leaves the reviewed behavior unresolved. Determine severity from the effect on callers. A failed proof alone supplies no evidence of a defect.
 
+The [public npm 2.1.0 acceptance record](research/npm-2.1.0/) includes the release-day Codex calls, checker outputs, standalone Lean certificates and a one-command replay.
+
 ## Coverage and trust
 
 For the integer-predicate contract, use a standalone module containing one plain function with one positional parameter and one return statement. The supported fragment represents Boolean predicates built from integer comparisons against literals, Boolean constants, parentheses, and `and`, `or` and `not`. Plain int and bool annotations and module or function docstrings are accepted. Comparisons accept the parameter itself or its remainder modulo a nonzero integer literal on the left, and an integer literal on the right. For example, `year % 100 == 0` identifies century years. The input domain is plain Python integers. Calls, decorators, other arithmetic, side effects, floating point, overloaded operators and module initialization require a different analysis. Retain a complete revision and an attributable source for the expected behavior so another reviewer can reproduce the check.
