@@ -32,7 +32,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+에서 최신 공개 버전을 설치하려면: `npx brooks-lint@latest install codex`. 다른 설치 대상은 [시작 안내](docs/getting-started.md)를 참고하세요.
 
-일곱 스킬을 모두 설치하려면 `main`을 사용하세요. npm 2.0.0에는 코드 품질 스킬 여섯 개가 들어 있습니다. 2.1.0이 배포되면 npm에서도 `brooks-verify`를 설치할 수 있습니다. Verify를 실행하려면 Python 3, PATH에 등록된 신뢰할 수 있는 Lean 4 실행 파일, 쓰기 가능한 임시 디렉터리가 필요합니다.
+npm의 2.1.0 패키지 또는 `main`에서 `brooks-verify`를 포함한 일곱 스킬을 설치할 수 있습니다. Verify를 실행하려면 Python 3, PATH에 등록된 신뢰할 수 있는 Lean 4 실행 파일, 쓰기 가능한 임시 디렉터리가 필요합니다.
 
 ## 작업 범위에 맞는 스킬 선택
 

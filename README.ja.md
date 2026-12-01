@@ -32,7 +32,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+ で公開済みの最新版をインストール：`npx brooks-lint@latest install codex`。詳しくは[入門ガイド](docs/getting-started.md)を参照してください。
 
-七つのスキルは `main` からインストールできます。npm 2.0.0 には六つのコード品質スキルが含まれます。2.1.0 の公開後は npm からも `brooks-verify` をインストールできます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
+npm の 2.1.0 または `main` から、`brooks-verify` を含む七つのスキルをインストールできます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
 
 ## 目的に合う最小のワークフローを選ぶ
 

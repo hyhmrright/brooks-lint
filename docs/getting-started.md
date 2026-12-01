@@ -9,7 +9,7 @@ retained, but layout tests are not an end-to-end host compatibility claim.
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
 
-The 2.1.0 source includes Verify. npm 2.0.0 contains the six code quality skills. Once 2.1.0 is published, its npm package also includes Verify.
+Install from npm 2.1.0 or from source to get all seven skills, including Verify.
 
 For the published package, with Node.js 20+:
 

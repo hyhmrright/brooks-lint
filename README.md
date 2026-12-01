@@ -32,7 +32,7 @@ This installs the current source into the global Codex skills directory. Start a
 
 Install the latest published package with Node.js 20+: `npx brooks-lint@latest install codex`. See [getting started](docs/getting-started.md) for other installation targets.
 
-Install from `main` for all seven skills. npm 2.0.0 contains the six code quality skills. The 2.1.0 package adds `brooks-verify` when published. Verify needs Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory.
+Install from npm 2.1.0 or from `main` for all seven skills, including `brooks-verify`. Verify needs Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory.
 
 ## Choose the smallest workflow that fits
 

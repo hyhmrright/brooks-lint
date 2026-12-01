@@ -15,7 +15,7 @@ dsh plugin --profile web add brooks-lint
 ```
 
 For the desktop app, use `dsh plugin --profile desktop add brooks-lint`. Fully quit the desktop
-app before changing its profile from the CLI, then reopen it. npm 2.0.0 registers six code quality skills and their shared framework. The 2.1.0 package adds Verify when published. Discover follows the version pinned in the deployed market index.
+app before changing its profile from the CLI, then reopen it. npm 2.1.0 registers six code quality skills and Verify alongside their shared framework. Discover follows the version pinned in the deployed market index.
 
 Many thanks to [@Sad-happy](https://github.com/Sad-happy) for implementing the native DSH bundle
 and skill provider in [PR #44](https://github.com/hyhmrright/brooks-lint/pull/44), then verifying

@@ -32,7 +32,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 使用 Node.js 20+ 安装最新发布版本：`npx brooks-lint@latest install codex`。其他安装目标见[入门指南](docs/getting-started.md)。
 
-从 `main` 可安装全部七个技能。npm 2.0.0 包含六个代码质量技能，2.1.0 发布后可从 npm 安装新增的 `brooks-verify`。 Verify 需要 Python 3、PATH 中可信的 Lean 4 可执行文件和可写的临时目录。
+从 npm 安装 2.1.0 或从 `main` 安装，均可获得包括 `brooks-verify` 在内的七个技能。 Verify 需要 Python 3、PATH 中可信的 Lean 4 可执行文件和可写的临时目录。
 
 ## 选择符合任务范围的技能
 
