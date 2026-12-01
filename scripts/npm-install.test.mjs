@@ -116,6 +116,29 @@ test('npm packed artifact can install without repository files or network', asyn
     assert.deepEqual(await readFile(path.join(installed, scripts, file.name)),
       await readFile(path.join(root, 'skills', scripts, file.name)), file.name);
   }
+  await t.test('installed Verify certifies both sides of the shipping boundary', async t => {
+    if (spawnSync('lean', ['--version']).error?.code === 'ENOENT') {
+      t.skip('Lean 4 is required to replay the installed checker');
+      return;
+    }
+    const checker = path.join(installed, scripts, 'lean_review.py');
+    const source = path.join(f.cwd, 'shipping.py');
+    const contract = path.join(f.cwd, 'shipping.contract.json');
+    await writeFile(contract, JSON.stringify({
+      function: 'free_shipping', parameter: 'subtotal', reference: 'Shipping policy §2', predicate: 'subtotal >= 5000',
+    }));
+    for (const [op, status, exit] of [['>', 'counterexample', 1], ['>=', 'verified', 0]]) {
+      await writeFile(source, `def free_shipping(subtotal):\n    return subtotal ${op} 5000\n`);
+      const run = spawnSync('python3', ['-I', checker, source, contract], { cwd: f.cwd, env: f.env, encoding: 'utf8' });
+      assert.equal(run.status, exit, run.stdout + run.stderr);
+      const report = JSON.parse(run.stdout);
+      assert.equal(report.status, status);
+      if (status === 'counterexample') assert.equal(report.input, 5000);
+      const certificate = path.join(f.cwd, status + '.lean');
+      await writeFile(certificate, report.lean_certificate);
+      execFileSync('lean', [certificate], { cwd: f.cwd, env: f.env });
+    }
+  });
 });
 test('shell-installed health helper works in a standalone skill directory', async t => {
   const f = await fixture(t), destination = path.join(f.dir, 'shell-skills');

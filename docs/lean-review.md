@@ -26,7 +26,7 @@ The [evidence table and one-command replay](research/verify-evidence.md) cover a
 
 Invoke `$brooks-verify Check shipping.py against shipping.contract.json` in an interactive agent with the skill installed. For direct use, select the checker for your contract family. The example below calls the integer-predicate checker. [Contract schemas and checker commands](../skills/brooks-verify/verify-guide.md).
 
-Use Python 3 and a trusted Lean 4 executable on PATH. Use the checker from your brooks-lint installation and the complete source file at the revision to verify. A PR is optional. The checker reads the complete source as data. The separate process replays execute only the pinned fixtures.
+Use Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory. Use the checker from your brooks-lint installation and the complete source file at the revision to verify. A PR is optional. The checker reads the complete source as data. The separate process replays execute only the pinned fixtures.
 
 For a local demonstration, save the following as `shipping.py`.
 

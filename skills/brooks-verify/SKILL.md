@@ -23,7 +23,7 @@ metadata:
 
 Read `verify-guide.md` in this directory and the Iron Law in
 `../_shared/common.md`. Use the verification result format in the guide.
-Python 3 and a trusted Lean 4 executable on PATH are required to run the checker.
+Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory are required to run the checker.
 
 ## Process
 

@@ -431,6 +431,8 @@ result concerns Boolean acceptance only. Matching cost remains unverified.
 
 ### Step 3: Run the installed checker
 
+The checker writes the Lean obligation in a temporary directory. The reviewed project may be read-only if the process can write temporary files elsewhere. If the sandbox prevents this, report the installed command's actual `unverified` status and exit code 2. A separately replayed certificate can be reported as a separate experiment. To obtain a verdict from the installed checker, rerun it unchanged with a writable temporary directory.
+
 From this skill's directory, pass paths to the original module and contract:
 
 ```sh
