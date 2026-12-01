@@ -1,5 +1,9 @@
 # Can 001 gate multi-file updates?
 
+The [bump2version follow-up](../001-bump2version/) revisits the two CLI rows below under a release-specific contract. The tables here retain the original measurements.
+
+A [subsequent blind CLI batch](../001-blind-cli/) measures the frozen post-bump2version checker on three other releases.
+
 ## Expanded checker, same seven samples
 
 The installed checker now proves the explicit collection loop and certifies the

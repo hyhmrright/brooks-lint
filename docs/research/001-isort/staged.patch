@@ -1,0 +1,16 @@
+--- a/isort/main.py
++++ b/isort/main.py
+@@ -1170,6 +1170,13 @@
+         skipped: List[str] = []
+         broken: List[str] = []
+
++        # Check every explicit input before the lazy discovery/sort loop can replace a target.
++        missing = [path for path in file_names if not os.path.exists(path)]
++        if missing:
++            if not config.quiet:
++                print(f"Broken {len(missing)} paths")
++            sys.exit(1)
++
+         if config.filter_files:
+             filtered_files = []
+             for file_name in file_names:

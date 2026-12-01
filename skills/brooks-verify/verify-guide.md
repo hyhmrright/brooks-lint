@@ -74,6 +74,158 @@ write order and byte changes against reachable inputs. Unknown workflows yield
 write failure and a crash are separate obligations. Preserve the supplied disk
 witness and write trace when reporting a counterexample.
 
+For bump2version 1.0.1, pass a clean `bumpversion/cli.py` and
+`kind: bump2version-default-version-before-write-v1`, `function: main`,
+`failure: missing_current_version`, `invocation: --current-version 1.0.0 major TARGET...`,
+numeric `required_exit: 1`, `required_writes: none`, `target_contents: unchanged`,
+and a nonempty `reference`. Check the reported digests of all eight package
+modules. The verifier expects the isolated CPython module entry point, default
+literal search, no configuration or VCS, distinct regular UTF-8/LF targets,
+successful I/O, independent diagnostic streams and no concurrent changes.
+The release checks every target before replacing any. A missing match anywhere
+causes the uncaught CLI error, an empty write trace and an unchanged disk. The
+reviewed per-file mutant has a concrete three-target counterexample. The link
+between Python and the Lean model is a reviewed source binding. Other options,
+source packages, interpreter environments and commit-time failures require a
+separate analysis.
+
+For the configured version updater contract, run `verify_batch.py ARCHIVE CONTRACT.json`
+with `kind: configured-version-before-write-v1`, `function: cli`,
+`failure: required_target_pattern_mismatch`, numeric `required_exit: 1`,
+`required_writes: none`, `target_contents: unchanged`, boolean `config_included: true`,
+`profile: 001-blind-cli:version-updaters-v1` and a nonempty `reference`.
+Pass the tbump 6.11.0 or bumpver 2024.1130 release wheel alongside its pinned
+dependency archives. The checker hashes the archives without executing them.
+
+Match the reviewed configuration and arguments before using the report.
+The profile updates 1.0.0 to 2.0.0 on distinct literal filenames with no aliases,
+concurrent changes, I/O errors, hooks or VCS operations. The TOML configuration
+uses the version-updater fixtures from `docs/research/001-blind-cli/replay.py`.
+Assume POSIX CPython 3.11 using the pinned dependencies and no other importable
+code beyond the standard library. Data targets are single UTF-8 lines with LF.
+tbump uses its default literal search and prepares every patch before executing
+the configuration write. Its rejection proof covers any mismatch position in
+the modeled list. bumpver uses its configured SemVer pattern. Its concrete
+middle and last mismatch witnesses each report earlier writes; the model of
+successful matches uses the exact fixture line. Include the entire configuration
+file when checking the resulting disk and distinguish the reviewed source mapping
+from the kernel-checked claim about the model.
+
+The local staged repair of bumpver 2024.1130 uses this same contract and CLI
+profile. Supply the rebuilt wheel alongside the original pinned dependencies.
+Check its digest and the model name `bumpver-staged-2024.1130`. Materializing
+the release's rewrite iterator prepares the data and configuration replacements
+before the first write open. The rejection proof allows each target to have its
+own pure matcher: any rejected target yields exit 1, an empty write trace and
+the original disk. On successful inputs the prepared replacements are written
+in order. Commit-time write failures require a separate contract.
+
+For Punch 2.0.0, use the configured version updater contract with the original
+or locally repaired `punch.py-2.0.0.tar.gz`. Supply the pinned six, Jinja2 and
+host-specific MarkupSafe wheels beside it. Match the no-VCS `--part major`
+fixture from `docs/research/001-blind-four/samples.py`, including its literal
+data lines, executable configuration and version record. Other Python
+configurations can execute arbitrary code and require independent analysis.
+The original warns on the first rejected file, advances `punch_version.py`
+and exits 0. The staged repair finishes every pure data check before it opens
+any write handle. Its theorem gives exit 1, an empty write trace and unchanged
+disk for a rejection anywhere in the list. Compare the model's exit, ordered
+writes and bytes with the native replay in `docs/research/001-punch/`.
+
+For rpl 1.18.1 use the same configured version contract with the original or
+staged wheel and its pinned chainstream, chardet and host-specific regex wheels.
+Match the invocation `--encoding UTF-8 --fixed-strings 1.0.0 2.0.0 FILE...`
+on distinct, stable regular files. Upstream skips a zero-match file and still
+installs the matching outputs in argument order before returning success. The
+repair counts matches on the original inputs first. Any zero count yields exit
+1, no target mutations and the original disk. Only after all checks pass does
+the original replacement loop run. Check the ordered target renames and final
+bytes against `docs/research/001-rpl/`. The fixture uses same-filesystem moves;
+writes to scratch files and the preflight discard stream fall outside the target
+write trace. This profile covers successful I/O and excludes concurrent changes.
+
+For sedeuce 0.1.1 use the configured version contract with the reviewed wheel
+and the exact no-backup command `sedeuce -i -- 's/1[.]0[.]0/2.0.0/g' FILE...`.
+Each named, stable regular file must contain the old literal at least once.
+On a mismatch upstream skips that file, deletes and recreates each matching
+target in argument order, and exits 0. The staged repair renders into scratch
+files, checks for a substitution in each target, then installs the prepared
+outputs. A mismatch gives exit 1, no target deletes or writes, and the original
+disk. Check both event types and final bytes using `docs/research/001-sedeuce/`.
+The model covers distinct target paths, successful I/O and UTF-8 lines up to
+the upstream reader's 128 KiB limit including the line terminator. Other sed
+programs, backup suffixes and failures during installation need separate evidence.
+
+For pyupgrade 3.19.1 use its separate missing-input contract with
+`verify_batch.py WHEEL CONTRACT.json`. Supply `kind: missing-input-before-write-v1`,
+`function: cli`, `failure: listed_input_absent`, numeric `required_exit: 1`,
+`required_writes: none`, `target_contents: unchanged`, a nonempty `reference` and
+`profile: pyupgrade --py311-plus --exit-zero-even-if-changed FILE...`. Place the
+pinned tokenize_rt 6.2.0 wheel beside the original or preflight-repaired wheel.
+
+The release processes each named input immediately. Preserve its certified
+middle and last missing-file witnesses and check the ordered writes and final
+bytes against the blind fixtures. Model an absent path separately from a present
+empty file. The repair checks all named paths before the first rewrite. For
+any missing input, the proof yields exit 1, zero target write opens and the
+original disk independently of how present text would be rewritten. Check the
+wheel and dependency digests, model name and invocation in the report. This
+profile assumes isolated POSIX CPython 3.11, ordinary named files, successful
+I/O on present files and stable paths throughout the command. Stdin, concurrent
+filesystem changes and write failures require separate analysis.
+
+For ssort 0.13.0 use the missing-input contract with `profile: ssort FILE...`
+and the pinned pathspec 0.12.1 wheel beside the reviewed ssort wheel. On
+distinct, explicitly named Python files the CLI preserves argument order,
+counts missing paths as unsortable, and continues rewriting other files.
+Check the first-missing witness against both subsequent write opens and the
+final bytes. The local repair checks every discovered path before sorting.
+Its proof establishes exit 1, an empty write trace and the original disk for
+any absent input. Replay the eight native runs and both certificates in
+`docs/research/001-ssort/`. The successful sort model covers the recorded
+dependency-order fixture. Directory traversal, other flags, concurrent path
+changes and I/O failures after preflight require separate evidence.
+
+For reorder-python-imports 3.14.0 use the missing-input contract with
+`profile: reorder-python-imports --exit-zero-even-if-changed FILE...`.
+Supply the exact upstream or locally preflighted wheel alongside the pinned
+classify-imports 4.5.0 wheel. The CLI reads named inputs in argument order
+and opens a changed file for writing before reading the next file. A missing
+input terminates the process with exit 1. Inspect both prefix-write witnesses
+and the final bytes of all targets; an exit-code-only check misses those
+changes. The repair stats every named input before entering the rewrite loop.
+Its failure theorem covers any missing position independently of the content
+rewrite. Replay both certificates and the native UTF-8 fixture under
+`docs/research/001-reorder-python-imports/`. Use explicit distinct regular
+file paths on a stable filesystem. Stdin, concurrent path changes, other flags
+and I/O failures during writes require separate analysis.
+
+For autoflake 2.3.1 use the missing-input contract with
+`profile: autoflake --in-place FILE...` and the pinned pyflakes 4.1.0
+wheel beside the original or repaired autoflake wheel. Use distinct, explicit
+regular files, default settings, no excludes, and a stable filesystem. The
+original deduplicates names with a set and can dispatch work to a pool. An
+absent input contributes exit 1 while workers can still rewrite other files.
+The certificate gives one admissible write order; compare each native trace in
+its observed order with a permutation of the same targets. The repaired CLI
+checks every named input before dispatch. Its absence theorem covers arbitrary
+cleaning functions and worker schedules. Run the eight real CLI comparisons
+and certificate checks in `docs/research/001-autoflake/`. The successful cleanup
+model covers the recorded unused-import fixture. I/O errors after preflight,
+recursive discovery and concurrent changes need separate evidence.
+
+For isort 5.13.2 use the missing-input contract with `profile: isort FILE...`
+and the exact original or locally preflighted wheel. See the inputs and
+replay in `docs/research/001-isort/`. Use nonempty explicit, distinct Python
+file paths with default configuration, serial sorting, stable paths and
+successful I/O on existing files. Directory traversal, stdin, plugins and
+alternate flags require separate analysis. The original records missing paths
+and sorts the remaining files, exiting 0 if any sort was attempted. When
+every argument is absent it exits 1. Compare target renames and final bytes
+for each fixture. The repair rejects any missing input before sorting,
+preserving all named targets, including the absence of the missing path.
+The failure theorem is independent of how valid import text is sorted.
+
 For the pinned OpenAI Cookbook patch CLI, use the same checker with
 `kind: cookbook-context-before-write-v1`, `function: main`,
 `failure: target_context_mismatch`, `required_writes: none`,

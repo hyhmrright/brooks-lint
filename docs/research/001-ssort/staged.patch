@@ -1,0 +1,18 @@
+--- a/ssort/_main.py
++++ b/ssort/_main.py
+@@ -53,7 +53,14 @@
+     unsortable = 0
+     unchanged = 0
+
+-    for path in find_python_files(args.files):
++    # Validate every target before sorting can change any file.
++    paths = list(find_python_files(args.files))
++    for path in paths:
++        if not path.exists():
++            sys.stderr.write(f"ERROR: {escape_path(path)} does not exist\n")
++            sys.exit(1)
++
++    for path in paths:
+         errors = False
+
+         try:
