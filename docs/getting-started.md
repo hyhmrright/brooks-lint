@@ -67,6 +67,12 @@ and an independently derived contract. Keep the bundled Python checker and Lean
 templates in the installed skill directory. Install Python 3 and put Lean 4.19.0
 on PATH to reproduce the release checks. [Worked example and supported contracts](lean-review.md).
 
+For multi-file updates on a new project, start with an optional check. An
+`unverified` result leaves the obligation open for native tests or review. For
+a pinned release and invocation, CI can require both the source-bound proof
+and the native replay under the documented filesystem assumptions.
+[Batch-update evidence and replay commands](research/001-evidence.md).
+
 In Codex, try `$brooks-review` with a concrete scope. Use the host's native skill
 syntax elsewhere. Natural-language auto-discovery depends on the host and model.
 If a skill is unavailable, start a fresh session and inspect the actual installed

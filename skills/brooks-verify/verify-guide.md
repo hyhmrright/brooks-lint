@@ -480,3 +480,10 @@ the returned witness, retain the mathematical result and mark behavior on the
 permitted domain unresolved. Before attributing a regression to a change, check
 the base revision against its applicable contract. Keep this result scoped to
 contract verification and omit decay risk codes and Health Scores.
+
+For multi-file CI gates, identify the exact source digest, invocation, contract
+and filesystem assumptions. Require the source-bound Lean proof and replay the
+real CLI on isolated files. Compare exits, ordered target mutations and final
+bytes for failure at each tested position and for a successful update. Keep
+verification optional on new implementations and route `unverified` to native
+tests or review. [Experiment index and replay commands](https://github.com/hyhmrright/brooks-lint/blob/main/docs/research/001-evidence.md).
