@@ -19,7 +19,9 @@ Use Node.js 20+ with npm, Python 3, Lean 4.19.0 on PATH, network access to the p
 python3 -I docs/research/npm-2.1.0/replay.py
 ```
 
-To repeat the interactive-agent part as well, use Git and an authenticated Codex CLI with model access. This command makes a live model call, then independently checks both outputs against the release record. The comparison resolves the reported input path within the temporary project and compares every other checker field verbatim after JSON decoding. Model narration may vary.
+On Linux, the [Validate workflow](../../../.github/workflows/validate.yml) runs this command with Node.js 22 and the pinned Lean kernel. Open a [Validate run](https://github.com/hyhmrright/brooks-lint/actions/workflows/validate.yml), select `validate (22)`, then expand **Replay public npm 2.1.0 shipping acceptance**. The log records checker exits 1 and 0 for the original and fix respectively, followed on each line by Lean replay exit 0. A mismatch fails the job.
+
+To repeat the interactive-agent part manually, use Git and an authenticated Codex CLI with model access. This command makes a live model call, then independently checks both outputs against the release record. The comparison resolves the reported input path within the temporary project and compares every other checker field verbatim after JSON decoding. Model narration may vary.
 
 ```sh
 python3 -I docs/research/npm-2.1.0/replay.py --codex
