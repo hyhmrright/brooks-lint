@@ -171,6 +171,24 @@ class BatchUpdateTest(unittest.TestCase):
     def test_punch_requires_reviewed_sdist_and_native_dependencies(self):
         self.check_native_archives("001-punch", "Punch", ("six-*.whl", "jinja2-*.whl"), "markupsafe")
 
+    def test_sedeuce_binds_both_wheels_to_the_configured_version_contract(self):
+        builder = runpy.run_path(str(PROBE.parent / "001-sedeuce/build.py"))
+        original = builder["ORIGINAL"]
+        wheel = self.work / original.name
+        spec = PROBE.parent / "001-version-clis/contract.json"
+        for repair in (False, True):
+            if repair:
+                builder["build"](wheel)
+            else:
+                shutil.copyfile(original, wheel)
+            self.assertIn("Expected the reviewed isort",
+                          self.archive_refusal(wheel, PROBE.parent / "001-isort/contract.json"))
+            self.assertIn("Lean", self.archive_refusal(wheel, spec))
+            raw = wheel.read_bytes()
+            wheel.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            self.assertEqual(self.archive_refusal(wheel, spec), "Unsupported release archive: " + wheel.name)
+            wheel.unlink()
+
     def test_rpl_requires_reviewed_wheel_and_native_dependencies(self):
         self.check_native_archives("001-rpl", "rpl", ("chainstream-*.whl", "chardet-*.whl"), "regex")
 

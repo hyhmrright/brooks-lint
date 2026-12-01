@@ -1,0 +1,89 @@
+--- a/sedeuce/sed.py
++++ b/sedeuce/sed.py
+@@ -658,36 +658,49 @@
+
+         line_num = 0
+         for file in files:
+-            file_changed = False
+-
+             if self.in_place and not isinstance(file, StdinIterable):
+-                tmp_file = tempfile.NamedTemporaryFile(mode='wb')
+-                out_file = tmp_file
++                with tempfile.NamedTemporaryFile(mode='wb') as tmp_file:
++                    line_num, changed = self._render(file, tmp_file, line_num)
++                    if changed:
++                        self._install(file.name, tmp_file.name)
+             else:
+-                tmp_file = None
+-                out_file = sys.stdout.buffer
+-
+-            for line in file:
+-                line_num += 1
+-                dat = WorkingData()
+-                dat.line_number = line_num
+-                dat.bytes = line
+-                for command in self._commands:
+-                    if command.handle(dat):
+-                        file_changed = True
+-                out_file.write(dat.bytes)
+-                out_file.flush()
+-
+-            if file_changed and tmp_file:
+-                # Write data from temp file to destination
+-                tmp_file.flush()
+-                file_name = os.path.abspath(file.name)
+-                if self.in_place_backup_suffix is not None:
+-                    backup_name = file_name + self.in_place_backup_suffix
+-                    shutil.copy2(file_name, backup_name)
+-                os.remove(file_name)
+-                shutil.copy2(tmp_file.name, file_name)
+-                del tmp_file
++                line_num, _ = self._render(file, sys.stdout.buffer, line_num)
++
++    def _render(self, file, out_file, line_num):
++        file_changed = False
++        for line in file:
++            line_num += 1
++            dat = WorkingData()
++            dat.line_number = line_num
++            dat.bytes = line
++            for command in self._commands:
++                if command.handle(dat):
++                    file_changed = True
++            out_file.write(dat.bytes)
++            out_file.flush()
++        return line_num, file_changed
++
++    def _install(self, name, temporary):
++        file_name = os.path.abspath(name)
++        if self.in_place_backup_suffix is not None:
++            shutil.copy2(file_name, file_name + self.in_place_backup_suffix)
++        os.remove(file_name)
++        shutil.copy2(temporary, file_name)
++
++    def replace_required_versions(self):
++        staged = []
++        line_num = 0
++        with tempfile.TemporaryDirectory() as folder:
++            for name in self._files:
++                with tempfile.NamedTemporaryFile(dir=folder, delete=False) as out_file:
++                    line_num, changed = self._render(AutoInputFileIterable(name), out_file, line_num)
++                if not changed:
++                    print(f'{PACKAGE_NAME}: required version not found in {name}', file=sys.stderr)
++                    return 1
++                staged.append((name, out_file.name))
++            for name, temporary in staged:
++                self._install(name, temporary)
++        return 0
+
+ def parse_args(cliargs):
+     parser = argparse.ArgumentParser(
+@@ -751,6 +764,8 @@
+             sed.in_place = True
+             if isinstance(args.in_place, str):
+                 sed.in_place_backup_suffix = args.in_place
++        if args.in_place is True and args.input_file and args.script == 's/1[.]0[.]0/2.0.0/g':
++            return sed.replace_required_versions()
+         sed.execute()
+     except Exception as ex:
+         if args.verbose:

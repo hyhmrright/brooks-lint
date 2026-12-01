@@ -144,6 +144,18 @@ bytes against `docs/research/001-rpl/`. The fixture uses same-filesystem moves;
 writes to scratch files and the preflight discard stream fall outside the target
 write trace. This profile covers successful I/O and excludes concurrent changes.
 
+For sedeuce 0.1.1 use the configured version contract with the reviewed wheel
+and the exact no-backup command `sedeuce -i -- 's/1[.]0[.]0/2.0.0/g' FILE...`.
+Each named, stable regular file must contain the old literal at least once.
+On a mismatch upstream skips that file, deletes and recreates each matching
+target in argument order, and exits 0. The staged repair renders into scratch
+files, checks for a substitution in each target, then installs the prepared
+outputs. A mismatch gives exit 1, no target deletes or writes, and the original
+disk. Check both event types and final bytes using `docs/research/001-sedeuce/`.
+The model covers distinct target paths, successful I/O and UTF-8 lines up to
+the upstream reader's 128 KiB limit including the line terminator. Other sed
+programs, backup suffixes and failures during installation need separate evidence.
+
 For pyupgrade 3.19.1 use its separate missing-input contract with
 `verify_batch.py WHEEL CONTRACT.json`. Supply `kind: missing-input-before-write-v1`,
 `function: cli`, `failure: listed_input_absent`, numeric `required_exit: 1`,

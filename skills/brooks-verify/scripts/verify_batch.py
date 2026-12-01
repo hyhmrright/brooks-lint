@@ -327,6 +327,8 @@ MISSING_INPUT_PROFILES = (
     ("autoflake", AUTOFLAKE_CONTRACT),
 )
 CLI_ARCHIVES = {
+    "sedeuce": ("sedeuce-0.1.1-py3-none-any.whl", 10240,
+        "2a9c3fd0bf2a2d49166e8cba4f2ddbd94ae317eb532f8ee1c957f512bce63211"),
     "pathspec": ("pathspec-0.12.1-py3-none-any.whl", 31191,
         "a0d503e138a4c123b27490a4f7beda6a01c6f288df0e4a8b79c7eb0dc7b4cc08"),
     "ssort": ("ssort-0.13.0-py3-none-any.whl", 26735,
@@ -394,6 +396,8 @@ CLI_ARCHIVES = {
 BUMPVER_STAGED = (216835, "735fc46571083af8bc8cbf9760f2ad7619e841a4a0fad1aa8677448d66f2938a")
 # Each local repair is reproducibly built from its release archive.
 CLI_REPAIRS = {
+    "sedeuce": ("sedeuce-staged", (34028,
+        "ff32908db6937ea657a5e1ddd9b2ed78ec747335cb6a22b190a0d0dbd7adc923")),
     "ssort": ("ssort-staged", (92963,
         "b571dad9ad774e77fb66fb7d8392171b455832f7891b5465361dc9686e522b31")),
     "reorder_python_imports": ("reorder-python-imports-staged", (41227,
@@ -411,6 +415,7 @@ CLI_REPAIRS = {
         "9a216dae9a3b94f054153fba29d76808044bc6187cf6a47597046589450e2fbd")),
 }
 CLI_DEPENDENCIES = {
+    "sedeuce": (),
     "ssort": ("pathspec",),
     "reorder_python_imports": ("classify_imports",),
     "autoflake": ("pyflakes",),
@@ -426,7 +431,7 @@ CLI_DEPENDENCIES = {
 def release_cli_report(source, contract):
     wheel = Path(source)
     tool = wheel.name.split("-", 1)[0]
-    allowed = ("tbump", "bumpver", "punch.py", "rpl")
+    allowed = ("tbump", "bumpver", "punch.py", "rpl", "sedeuce")
     if contract["kind"] == MISSING_INPUT_CONTRACT["kind"]:
         allowed = tuple(name for name, spec in MISSING_INPUT_PROFILES if spec["profile"] == contract["profile"])
     if tool not in allowed or wheel.name != CLI_ARCHIVES[tool][0]:
@@ -465,6 +470,8 @@ def release_cli_report(source, contract):
         model = template + "-2.0.0"
     if tool == "rpl":
         preludes = ("Rpl.lean.inc",)
+    if tool == "sedeuce":
+        preludes = ("Rpl.lean.inc", "Sedeuce.lean.inc")
     if tool == "isort":
         preludes = ("Isort.lean.inc",)
     if tool == "autoflake":
@@ -487,6 +494,11 @@ def release_cli_report(source, contract):
     if template == "isort":
         return dict(report, status="counterexample", witnesses=[
             dict(failed_target="first.py", exit=0, writes=["middle.py", "last.py"])])
+    if template == "sedeuce":
+        paths = ["middle.txt", "last.txt"]
+        events = [[event, path] for path in paths for event in ("os.remove", "open")]
+        return dict(report, status="counterexample", witnesses=[
+            dict(failed_target="first.txt", exit=0, writes=paths, events=events)])
     if template == "rpl":
         return dict(report, status="counterexample", witnesses=[
             dict(failed_target="first.txt", exit=0, writes=["middle.txt", "last.txt"])])

@@ -75,3 +75,5 @@ evidence. Coverage counts projects once, irrespective of probes or file position
 The [reorder-python-imports follow-up](../001-reorder-python-imports/README.md) checks the two partial writes and the repaired preflight on these same inputs.
 
 The [ssort follow-up](../001-ssort/README.md) checks the original continue-on-error behavior and the repaired all-input preflight against the same paths and bytes.
+
+The [sedeuce follow-up](../001-sedeuce/README.md) replays the original delete/write counterexample and the staged repair on the sealed version fixtures.
