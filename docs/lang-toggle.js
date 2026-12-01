@@ -13,6 +13,8 @@
   var STORE = "brooks-lint-lang";
   var HTML_LANG = { en: "en", zh: "zh-CN", zhtw: "zh-TW", ja: "ja", ko: "ko", es: "es" };
 
+  var names = { en: "English", zh: "简体中文", zhtw: "繁體中文", ja: "日本語", ko: "한국어", es: "Español" };
+
   function apply(lang) {
     document.documentElement.lang = HTML_LANG[lang] || "en";
     document.querySelectorAll("[data-en]").forEach(function (el) {
@@ -29,7 +31,9 @@
       if (s != null) el.setAttribute("src", s);
     });
     document.querySelectorAll(".lang-toggle button").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-set-lang") === lang);
+      var selected = b.getAttribute("data-set-lang") === lang;
+      b.classList.toggle("active", selected);
+      b.setAttribute("aria-pressed", String(selected));
     });
     try { localStorage.setItem(STORE, lang); } catch (e) {}
   }
@@ -46,10 +50,14 @@
   }
 
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+    var lang = b.getAttribute("data-set-lang");
+    b.lang = HTML_LANG[lang];
+    b.setAttribute("aria-label", names[lang]);
+    b.title = names[lang];
     b.addEventListener("click", function () { apply(b.getAttribute("data-set-lang")); });
   });
 
   var saved;
   try { saved = localStorage.getItem(STORE); } catch (e) {}
-  apply(saved || preferredLang());
+  apply(Object.prototype.hasOwnProperty.call(HTML_LANG, saved) ? saved : preferredLang());
 })();
