@@ -46,6 +46,8 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 | `$brooks-sweep` | 在限定范围内诊断并执行已授权、可验证的修复。 | 是 |
 | [`$brooks-verify`](docs/lean-review.md) | 用 Lean 4 核对支持的源文件与独立契约，给出可复验的证明、经过验证的反例，或无法验证的原因。 | 否 |
 
+新项目可选用 Verify 检查多文件更新。对固定版本和调用方式启用 CI 门禁时，须同时复验绑定源码的 Lean 证明，并运行真实 CLI，核对退出码、目标文件的改动顺序和最终字节。[实验结果与复现命令](docs/research/001-evidence.md)。
+
 Codex 使用 `$brooks-review`；其他宿主使用自己的调用方式。自然语言触发取决于宿主和模型。Health 是摘要，不是四次穷尽式审计。Sweep 需要编辑和验证能力，并沿用已有授权；不会仅因修改多个文件就再次要求确认。
 
 ## 如何理解报告

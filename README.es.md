@@ -46,6 +46,8 @@ Para usar `brooks-verify`, instala desde la rama main. El paquete 2.0.0 publicad
 | `$brooks-sweep` | Diagnosticar y aplicar reparaciones autorizadas y verificables dentro de un alcance definido. | Sí |
 | [`$brooks-verify`](docs/lean-review.md) | Contrastar un archivo fuente admitido con un contrato independiente mediante Lean 4. Devuelve una prueba reproducible, un contraejemplo certificado o el motivo por el que no pudo verificar el contrato. | No |
 
+En proyectos nuevos, la verificación de actualizaciones de varios archivos es opcional. Para exigirla en CI, fija la versión y la invocación de la herramienta, comprueba la prueba de Lean vinculada al código fuente y ejecuta la CLI real para contrastar el código de salida, el orden de los cambios y los bytes finales. [Resultados y comandos de reproducción](docs/research/001-evidence.md).
+
 Codex usa `$brooks-review`; los demás entornos tienen su propia sintaxis. La activación por lenguaje natural depende del entorno y del modelo. Health no sustituye cuatro auditorías exhaustivas. Sweep necesita herramientas de edición y verificación, respeta la autorización existente y no vuelve a pedir permiso solo porque cambien varios archivos.
 
 ## Cómo interpretar un informe

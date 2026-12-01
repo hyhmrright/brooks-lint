@@ -1,0 +1,19 @@
+--- a/rpl/__init__.py
++++ b/rpl/__init__.py
+@@ -380,6 +380,16 @@
+     if args.ignore_case:
+         opts += RegexFlag.IGNORECASE
+
++    # Strict batch updates for named files with a fixed string and explicit encoding.
++    # Count with the same replacement engine as the commit pass. Discard its
++    # output so a mismatch cannot truncate or replace any named target.
++    if args.fixed_strings and args.encoding and "-" not in files and not args.dry_run:
++        with open(os.devnull, "wb") as discard:
++            for path in files:
++                with open(path, "rb") as source:
++                    if replace(source, discard, regex_str, opts, new_str, encoding, args.ignore_case) == 0:
++                        die(1, f"Required pattern did not match {path}")
++
+     total_files = 0
+     matched_files = 0
+     total_matches = 0

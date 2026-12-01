@@ -8,6 +8,7 @@ All notable changes to brooks-lint are documented here.
 
 - Add the independent `brooks-verify` Agent Skill. Its Python frontends recognize bounded Python, Bash, Go, Java and JavaScript source forms and submit explicit contract obligations to Lean 4. Reports include a proof or counterexample for the recognized model, or explain why verification stopped.
 - Include original logic-lens inputs, contracts, certificate evidence, native runtime comparisons and Linux CI replays. The [current evidence table](docs/research/verify-evidence.md) distinguishes the original defects from narrower properties, fixed-only controls and an independent transfer experiment.
+- Extend the multi-file updater checker to pinned CLI releases and repaired implementations. The [001 evidence index](docs/research/001-evidence.md) links frozen blind predictions, Lean certificates and native traces for version mismatches and missing inputs.
 
 ### Changed
 

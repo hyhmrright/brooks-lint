@@ -35,3 +35,5 @@ The command stops at the first discrepancy. Run `python3 -I docs/research/verify
 The [independent 001 validation study](001-independent/README.md) compares the
 frozen batch verifier with target write opens and final bytes on a released
 third-party Python updater, equivalent rewrites and faulty edits.
+
+The [multi-file update evidence index](001-evidence.md) covers subsequent frozen-checker trials, release-specific repairs, native CLI results and the scope of CI enforcement.

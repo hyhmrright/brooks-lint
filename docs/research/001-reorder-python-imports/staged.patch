@@ -1,0 +1,14 @@
+--- a/reorder_python_imports.py
++++ b/reorder_python_imports.py
+@@ -880,6 +880,11 @@
+         unclassifiable_application_modules=frozenset(args.unclassifiable),
+     )
+
++    # Reject missing named inputs before any _fix_file call can write.
++    for filename in args.filenames:
++        if filename != '-':
++            os.stat(filename)
++
+     retv = 0
+     for filename in args.filenames:
+         retv |= _fix_file(

@@ -6,6 +6,8 @@ For list-processing code, the same skill supports a first-occurrence ordering an
 
 For multi-file updates, the batch checker can certify a partial-write counterexample or prove that rejecting a target match leaves all targets unchanged. [Replay case 001](research/logic-lens-001/README.md).
 
+For a pinned CLI, reproduce its source-bound certificate and run the native replay before enforcing that contract in CI. Check the exit code and ordered target mutations as well as the final bytes. Rewriting a target with identical bytes still violates a zero-write contract. Use this check optionally on new implementations and route `unverified` to native tests or review. [Multi-file update experiments, frozen predictions and replay commands](research/001-evidence.md).
+
 For the supported Bash worker, the checker traces the command status through the exported function, child shell and parallel xargs pipeline. The replay checks both original scripts against real processes. [Replay case 002](research/logic-lens-002/README.md).
 
 For the supported Go batch scanner, the checker models which function owns each deferred close. Lean checks peak live handles and the count at return. [Replay case 004](research/logic-lens-004/README.md).

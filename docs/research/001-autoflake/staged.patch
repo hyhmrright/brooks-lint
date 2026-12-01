@@ -1,0 +1,19 @@
+--- a/autoflake.py
++++ b/autoflake.py
+@@ -1536,6 +1536,16 @@
+             worker_count = min(worker_count, 60)
+         args["jobs"] = worker_count or 1
+
++    # Validate explicit in-place inputs before dispatching any file to a worker.
++    if args["in_place"]:
++        try:
++            for name in args["files"]:
++                if name != "-":
++                    os.stat(name)
++        except OSError as exception:
++            _LOGGER.error(str(exception))
++            return 1
++
+     filenames = list(set(args["files"]))
+
+     # convert argparse namespace to a dict so that it can be serialized
