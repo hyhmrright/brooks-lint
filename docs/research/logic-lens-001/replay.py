@@ -103,12 +103,13 @@ def observe(source, variant, failure=None, validator_rc=0, same_version=False):
                     initially_at_requested_version=same_version)
 
 
-def replay(corpus, work):
+def replay(corpus, work, checker=None):
     for name, digest in HASHES.items():
         require(sha((corpus / name).read_bytes()) == digest, f"Unrecognized source: {name}")
     require("version 4.19.0," in run(["lean", "--version"], work).stdout, "Expected Lean 4.19.0")
-    run(["node", ROOT / "bin/brooks-lint.mjs", "install", "--dir", work / "skills"], work)
-    checker = work / "skills/brooks-verify/scripts/verify_batch.py"
+    if checker is None:
+        run(["node", ROOT / "bin/brooks-lint.mjs", "install", "--dir", work / "skills"], work)
+        checker = work / "skills/brooks-verify/scripts/verify_batch.py"
     data = {"logic_lens_commit": "3b158e228127e21bff7be6530e3923de0793a907",
             "lean": "4.19.0", "source_hashes": HASHES, "checker_sha256": sha(checker.read_bytes()),
             "variants": {}}
@@ -146,14 +147,28 @@ def replay(corpus, work):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--corpus", type=Path, default=HERE / "upstream")
+    cli.add_argument("--installed-checker", nargs=2, metavar=("PATH", "SHA256"),
+                     help="use a separately installed checker with this pinned digest")
     cli.add_argument("--output", type=Path, help="save a separate measurement")
     args = cli.parse_args()
     for key in ("LEAN_PATH", "LEAN_SRC_PATH"):
         os.environ.pop(key, None)
     with tempfile.TemporaryDirectory() as tmp:
-        evidence = replay(args.corpus.resolve(), Path(tmp))
+        checker = None
+        if args.installed_checker:
+            path, digest = args.installed_checker
+            checker = Path(path).resolve()
+            require(sha(checker.read_bytes()) == digest, "Installed checker digest differs")
+        evidence = replay(args.corpus.resolve(), Path(tmp), checker)
     if args.output:
         args.output.write_text(json.dumps(evidence, indent=2) + "\n")
     else:
-        require(evidence == json.loads((HERE / "results.json").read_text()), "Evidence differs from record")
+        expected = json.loads((HERE / "results.json").read_text())
+        if args.installed_checker:
+            expected["checker_sha256"] = digest
+        require(evidence == expected, "Evidence differs from record")
+    for name, result in evidence["variants"].items():
+        witness = result["observations"][1]  # Second target has no match.
+        print(f"{name}: {result['report']['status']}; native exit {witness['exit_code']}; "
+              f"ordered target writes {witness['writes']}; changed targets {witness['changed']}")
     print("001 replay passed: original sources, both certificates, axiom audits, 18 disk checks.")

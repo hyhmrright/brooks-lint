@@ -27,4 +27,21 @@ To repeat the interactive-agent part manually, use Git and an authenticated Code
 python3 -I docs/research/npm-2.1.0/replay.py --codex
 ```
 
+## Case 001 · Multi-file version update
+
+From the repository root, use CPython 3.10+, Bash and `touch` alongside the npm and Lean prerequisites above:
+
+```sh
+python3 -I docs/research/npm-2.1.0/replay.py --case 001
+```
+
+The Linux `validate (22)` job runs this command in **Replay public npm 2.1.0 multi-file update acceptance**. A fresh npm installation supplies `verify_batch.py` and its Lean resources. The checkout supplies the [pinned logic-lens implementations and metadata](../logic-lens-001/upstream/), [contract](../logic-lens-001/contract.json) and [expected results](../logic-lens-001/results.json). The replay regenerates the two certificates, compares their bytes with the archived files, checks the theorem statements and audits their axioms with Lean 4.19.0.
+
+| Implementation | Installed checker | Observed when the second file lacks its version field |
+|---|---|---|
+| [Original certificate](../logic-lens-001/certificates/buggy.lean) | `counterexample`, exit 1 | The script exited 1 after opening `package.json` for writing. Its final bytes were `{"version": "2.0.0"}\n`. |
+| [Repair certificate](../logic-lens-001/certificates/fixed.lean) | `verified`, exit 0 | The script exited 1 with an empty write trace. All six files retained their initial bytes, including `{"version": "1.0.0"}\n` in `package.json`. |
+
+Here `\n` denotes one newline byte. Across 18 fresh filesystem runs, the harness checks ordered target write-opens and reads back every target byte. For each implementation it exercises a missing match at each of six positions, a successful update, a failing post-write validator and a same-version rewrite before a later mismatch. The last control distinguishes a write from a byte change. The repair theorem covers required-match failures during patch preparation. The post-write validator runs after the writes and has its own exit status.
+
 The [GitHub Release](https://github.com/hyhmrright/brooks-lint/releases/tag/v2.1.0) points to `d3caeb815a2447e425f8e432b4a1c1e29b5dd5a8`. Its [release CI](https://github.com/hyhmrright/brooks-lint/actions/runs/46688428823) validated the candidate. The public npm installation above took place after publication. The [post-publication CI](https://github.com/hyhmrright/brooks-lint/actions/runs/46693722874) and [Pages deployment](https://github.com/hyhmrright/brooks-lint/actions/runs/46693720519) cover the DSH index and installation guidance on `4b99247`.

@@ -1,4 +1,4 @@
-"""Replay the public npm 2.1.0 shipping example in a fresh project."""
+"""Replay the public npm 2.1.0 acceptance cases in a fresh project."""
 import argparse
 import hashlib
 import json
@@ -23,23 +23,28 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def replay(project, use_codex):
+def install(project):
     def run(*args, **kwargs):
         return subprocess.run(args, cwd=project, check=True, **kwargs)
 
-    for name in ("package.json", "package-lock.json", "shipping_bug.py", "shipping_fix.py", "shipping.contract.json"):
+    for name in ("package.json", "package-lock.json"):
         shutil.copyfile(HERE / name, project / name)
     run("npm", "ci", "--cache", str(project / "cache"), "--registry=https://registry.npmjs.org",
         "--ignore-scripts", "--no-audit", "--no-fund")
     cli = str(project / "node_modules/.bin/brooks-lint")
     require(run(cli, "--version", capture_output=True, text=True).stdout.strip() == "2.1.0", "Wrong CLI version")
     run(cli, "install", "codex", "--project")
+
+
+def replay_shipping(project, use_codex):
+    for name in ("shipping_bug.py", "shipping_fix.py", "shipping.contract.json"):
+        shutil.copyfile(HERE / name, project / name)
     checker = Path(".codex/skills/brooks-verify/scripts/lean_review.py")
     checker_digest = "fd9b7b62816a29d0bdcc3a42ea3693b5d08925225b1b0a0904c629d7e7243f76"
     require(hashlib.sha256((project / checker).read_bytes()).hexdigest() == checker_digest, "Installed checker differs")
     if use_codex:
-        run("git", "init", "-q")
-        run("codex", "exec", "--ephemeral", "--sandbox", "workspace-write", PROMPT)
+        subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+        subprocess.run(["codex", "exec", "--ephemeral", "--sandbox", "workspace-write", PROMPT], cwd=project, check=True)
 
     for case, exit_code in (("bug", 1), ("fix", 0)):
         source = f"shipping_{case}.py"
@@ -59,13 +64,25 @@ def replay(project, use_codex):
             require(actual == expected, f"{source}: Codex output differs from release record")
         certificate = HERE / f"{case}.lean"
         require(certificate.read_bytes() == expected["lean_certificate"].encode(), f"{case}: certificate differs")
-        run("lean", str(certificate))
+        subprocess.run(["lean", certificate], cwd=project, check=True)
         print(f"{source}: {expected['status']}, checker exit {exit_code}, Lean replay exit 0", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex", action="store_true", help="also run a signed-in Codex CLI on the installed skill")
+    parser.add_argument("--case", choices=("shipping", "001"), default="shipping")
     args = parser.parse_args()
+    if args.codex and args.case != "shipping":
+        parser.error("--codex is available for the shipping example")
     with tempfile.TemporaryDirectory(prefix="brooks-npm-acceptance-") as temp:
-        replay(Path(temp), args.codex)
+        project = Path(temp)
+        install(project)
+        if args.case == "001":
+            checker = project / ".codex/skills/brooks-verify/scripts/verify_batch.py"
+            subprocess.run([sys.executable, "-I", HERE.parent / "logic-lens-001/replay.py",
+                            "--installed-checker", checker,
+                            "1f42670f9aa7890d8794ca873f4d78299b622cb9ba740413399f6550cfa082f1"],
+                           cwd=project, check=True)
+        else:
+            replay_shipping(project, args.codex)
