@@ -1,5 +1,9 @@
 # Does path guidance help where the current audit missed?
 
+The [joint-outcome and post-failure study](../architecture-result-state/README.md)
+retests these cases with a new guide and scores two fresh projects
+separately. The revision improved detection on pflag only.
+
 **No improvement on either selected project.** All 18 formal
 submissions were valid. Every native suite passed with the planted
 fault, while every independent probe observed the designated error.
