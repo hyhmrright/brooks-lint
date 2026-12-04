@@ -1,0 +1,26 @@
+"""Count discarded positive reads at the exact mutation site in disposable copies."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+print("round,project,arm,discarded")
+for arm in sorted(Path(sys.argv[1]).glob("round*/*/*")):
+    receipt = json.loads((arm / "result.json").read_text())
+    if "mutant_suite" not in receipt:
+        continue
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp) / "tree"
+        shutil.copytree(arm / "planted/tree", tree)
+        anchor = "return 0,e}"
+        source, = [p for p in tree.glob("*.go") if "originalBoundary" in p.read_text()]
+        text = source.read_text()
+        assert text.count(anchor) == 1
+        source.write_text(text.replace(anchor, 'if n>0 {println("BOUNDARY_DISCARD")}; ' + anchor))
+        run = subprocess.run(["go", "test", "-count=1", "-v", "./..."], cwd=tree,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        assert run.returncode == receipt["mutant_suite"]
+        lines = run.stdout.splitlines()
+        print(*arm.parts[-3:], lines.count(b"BOUNDARY_DISCARD"), sep=",")
