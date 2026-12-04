@@ -41,3 +41,46 @@ and a detected mutation. The result
 lists changed files and any caller claims supplied by the archived arm. Assess
 whether those claims follow from source and whether the patch advances the
 requested dependency independently of the mechanical gate.
+
+## Cobra and Tapable replays
+
+`extension_replay.py` takes the archived case directory and an untouched
+patch. It recreates the pristine, upstream, planted control, candidate and
+planted candidate trees independently. It records native Go or Jest test
+IDs, raw project checks, probe results and the SHA-256 of the patch. It never
+includes the independent probe in the native test inventory. See the
+[case report](../../../docs/research/architecture-extension-boundaries/README.md)
+for the pinned tools and evidence bundle.
+
+Run only trusted patches in an isolated environment. With the case bundle
+extracted, select the pinned Go compiler and golangci-lint on PATH and
+populate the Go module cache from the archived `go.sum`. On macOS hosts
+that require an LC_UUID, use `CGO_ENABLED=1` and
+`GOFLAGS="-mod=readonly -ldflags=-linkmode=external"` for all Go checks.
+
+```sh
+python3 evals/research/architecture-replay/extension_replay.py cobra \
+  --fixture "$evidence/cobra-protocol" \
+  --patch "$evidence/cobra-protocol/reference.patch" \
+  --output "$new_output/cobra"
+
+python3 evals/research/architecture-replay/extension_replay.py tapable \
+  --fixture "$evidence/tapable-protocol" \
+  --patch "$evidence/tapable-protocol/reference.patch" \
+  --node-modules "$locked_tapable/node_modules" \
+  --output "$new_output/tapable"
+```
+
+Tapable uses the archived Yarn Classic lock. Only the package archive host
+was mirrored to npmjs for this run. Prepare the dependency directory from a
+copy of the base, and pass its `node_modules` to the replay. The replay adds
+it as a symlink. Use a fresh output path for each invocation.
+
+Exit 0 means the exact patch passed its native suite, project static checks,
+independent pristine probe, and inherited-test retention checks with a valid
+mutation control. `planted.failed_only_new_tests` is a lead for manual
+assessment. Check the assertion text against the cause. The runner records
+literal patch overlap separately and does not patch around it. Edited
+inherited tests and nested Go tests whose parent also fails need source
+review. Production progress and caller trace accuracy require inspection of
+the patch and source.
