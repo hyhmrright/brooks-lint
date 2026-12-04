@@ -165,10 +165,15 @@ proposes one. Apply it only to the boundary the step would move.
    that would mask their order. For reused state, exercise the affected path
    on the same instance immediately before and after the transition. Check
    that no intervening operation resets the state or selects a fresh path.
-   If the contract permits a meaningful result alongside an error, produce
-   both in one invocation and assert what reaches the caller for each.
-   Where completion matters, distinguish a complete result accompanied
-   by an error from an incomplete result with the same error.
+   Check the dependency contract even when the public API reports only
+   success or failure. If a dependency can return a result with an error,
+   inject a controllable implementation or scripted fake and drive the
+   public entry point. Record and verify that one dependency invocation
+   returned a complete result and an error together when permitted.
+   Verify the completion condition at that boundary and repeat with an
+   incomplete result and the same error. Trace both through each adapter.
+   Assert the exact result and error the caller should receive, including
+   any error transformation or suppression required by the contract.
    For stateful updates, make one update succeed, then attempt a distinct
    update that is rejected or fails on the same instance. After each call
    returns, read the state through the public API and assert which changes
