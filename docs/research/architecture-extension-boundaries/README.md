@@ -1,5 +1,9 @@
 # Cobra and Tapable extension boundaries
 
+The [pre-registered mux and logfmt follow-up](../architecture-extension-holdouts/README.md)
+found no cross-project advantage for the new audit. Its 18 sessions
+are scored separately from the panel below.
+
 ## Three blind rounds · 2026-12-04
 
 The new audit detected the planted fault in five of six sessions.
