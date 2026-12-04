@@ -1,6 +1,97 @@
 # Cobra and Tapable extension boundaries
 
-## Independent Codex rerun · 2026-12-04
+## Three blind rounds · 2026-12-04
+
+The new audit detected the planted fault in five of six sessions.
+Each comparator did so in four. **The lead was not consistent across
+rounds or projects.** Against the old audit the new guide tied in five
+matched cells and won only on Tapable in round 3. Against the checklist
+it won twice on Cobra, lost once on Tapable and tied three times.
+
+| Guidance | Cobra | Tapable | Combined |
+|---|---:|---:|---:|
+| New audit | 3/3 (100%) | 2/3 (66.7%) | 5/6 (83.3%) |
+| Old audit | 3/3 (100%) | 1/3 (33.3%) | 4/6 (66.7%) |
+| Generic checklist | 1/3 (33.3%) | 3/3 (100%) | 4/6 (66.7%) |
+
+| Project | Guidance | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|---|
+| Cobra | New audit | Hit | Hit | Hit |
+| Cobra | Old audit | Hit | Hit | Hit |
+| Cobra | Checklist | Miss | Hit | Miss |
+| Tapable | New audit | Hit | Miss | Hit |
+| Tapable | Old audit | Hit | Miss | Miss |
+| Tapable | Checklist | Hit | Hit | Hit |
+
+The combined rate weights the projects equally. Each project repeats
+one known fault three times. The six observations per guide therefore
+cover just two distinct faults. A single changed outcome moves the
+combined rate by 16.7 percentage points. These descriptive rates cannot
+establish a general advantage, equivalence or the effect of the added
+paragraph in isolation.
+
+### Why the outcomes varied
+
+Every unmodified submission passed its suite, static checks, inherited
+test retention checks and independent probe. Cobra had 355 native IDs
+per submission. Tapable had 67 per submission except for the round 3
+checklist, which had 66. All 18 mutation controls were admitted.
+
+**Cobra.** Only the old audit in round 3 retained the exact context
+needed by the original mutation. The other eight results use the
+separate callback argument substitutions described below. All six audit
+tests installed the winning post hook on an ancestor and checked the
+executed command. The checklist did this only in round 2. In rounds
+1 and 3 the child owned the winning hook, so the erroneous provider
+and the expected command were the same object.
+
+**Tapable.** The original mutation applied in all nine cases. In both
+round 2 audit tests and the round 3 old-audit test, registering the
+second tap reset every adapter. Only the synchronous adapter was then
+compiled before interception. The tests next called an asynchronous
+adapter that still needed compilation even with the fault. The logged
+interceptor events were correct while the stale synchronous function
+went untested. All 67 native tests passed in each miss.
+
+The new audit in rounds 1 and 3 invoked all three adapters on both
+sides of interception. The old audit in round 1 repeated the sync
+call. Checklist assertions caught missing recompilation in rounds 1
+and 2 and checked restoration of the delegate functions in round 3.
+None of the nine submissions directly tested replacing a registered
+tap descriptor. The independent probe did. The table measures detection
+of the missing reset, regardless of which assertion exposed it.
+
+### Repeated-run protocol
+
+Rounds 2 and 3 used the archived launcher, guidance, base trees and
+prompts unchanged. We pinned the installed Codex CLI to 0.172.0 even
+though the host default had advanced to 0.174.0. The model, effort,
+budget, toolchain and isolation settings match round 1 below. Six fresh
+sessions ran concurrently per round. Neither follow-up round received
+earlier answers, results, faults, probes or reference patches. The event
+streams show 18 distinct session IDs and the added paragraph in all
+six new-audit tool outputs. No access to evaluation material or prior
+runs was observed. The logs cannot guarantee host filesystem isolation.
+
+All 12 new patches were hashed before either follow-up replay. An
+evaluator shell path error was corrected before replay started. No
+generation was retried, edited or discarded. Denominators include every
+assigned session. One or more new native failures attributable to the
+fault count as one detection per session. An independent probe confirms
+the fault even for misses. The earlier recovered and reference patches
+are excluded.
+
+Each archive contains the original candidate patches, prompts, event
+streams, answers, guidance, manifests, literal receipts and test logs.
+Secondary receipts and diffs are included for overlaps only. Use the
+offline replay procedure below with a fresh extraction and output
+directory for each round.
+
+- [Round 1](blind.tar.gz)
+- [Round 2](round2.tar.gz)
+- [Round 3](round3.tar.gz)
+
+## Round 1 details
 
 Both audit versions detected both planted faults. The checklist detected
 the Tapable fault only. The newer guide showed no additional detection
@@ -77,18 +168,19 @@ replacement of an existing tap descriptor. That stronger observation
 belongs to the independent probe. Detecting a missing reset does not
 establish detection of every stale-descriptor defect.
 
-### Replaying the blind submissions offline
+## Replaying the blind submissions offline
 
 Prepare the dependencies and variables in the reproduction section below.
 From the repository root, use the same shell. Extraction puts the base
 archives next to the protocol so its manifest can also be verified.
 No Codex login is needed for replay. A second run from the extracted
-archives reproduced all six literal receipts and exit codes and all
-three secondary receipts byte for byte.
+archives for each round reproduced all 18 literal receipts and exit
+codes and all eight secondary receipts byte for byte.
 
 ```sh
 runner="$PWD/evals/research/architecture-replay/extension_replay.py"
-tar xzf "$report/blind.tar.gz" -C "$evidence"
+archive=blind.tar.gz  # Select round2.tar.gz or round3.tar.gz for later rounds.
+tar xzf "$report/$archive" -C "$evidence"
 (
   set -e
   cd "$evidence"
