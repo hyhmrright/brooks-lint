@@ -1,5 +1,10 @@
 # Can tests distinguish competing execution paths?
 
+The [screened follow-up](../architecture-screened-paths/README.md)
+used the same guides on two projects selected for current-audit
+pilot misses. All three conditions missed both faults in every
+formal round. The two panels are scored separately.
+
 **The revised and current audits tied in all six matched sessions.**
 Each detected both faults in all three rounds. Both beat the checklist
 on mapstructure only. The [pre-registered criterion](RULES.md) for
