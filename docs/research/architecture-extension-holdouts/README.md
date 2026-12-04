@@ -1,5 +1,9 @@
 # Extension holdouts on Gorilla mux and go-logfmt
 
+The [path-discrimination follow-up](../architecture-path-holdouts/README.md)
+compares a revision with this panel’s new audit on two fresh projects.
+Both guides detected all six planted cases there.
+
 **The new audit's earlier numerical lead did not replicate.** All three
 conditions detected discarded callback results on mux in every round.
 On logfmt the new audit detected the interface precedence change once.
