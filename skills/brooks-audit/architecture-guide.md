@@ -165,6 +165,14 @@ proposes one. Apply it only to the boundary the step would move.
    that would mask their order. For reused state, exercise the affected path
    on the same instance immediately before and after the transition. Check
    that no intervening operation resets the state or selects a fresh path.
+   If the contract permits a meaningful result alongside an error, produce
+   both in one invocation and assert what reaches the caller for each.
+   Where completion matters, distinguish a complete result accompanied
+   by an error from an incomplete result with the same error.
+   For stateful updates, make one update succeed, then attempt a distinct
+   update that is rejected or fails on the same instance. After each call
+   returns, read the state through the public API and assert which changes
+   persist under the contract. Do not infer rollback from the error.
    If the check would pass on either path, revise it or report the distinction
    as unverified.
    State the setup, command and observable result expected on the baseline and
