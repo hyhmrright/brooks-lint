@@ -1,5 +1,9 @@
 # Testing joint outcomes and state after failure
 
+The [controlled-dependency follow-up](../architecture-controlled-dependency/README.md)
+measured the UUID activation gap and tested another revision on these
+tuning cases and two screened projects. Its scores are separate.
+
 **The new guide improved detection on pflag only.** UUID remained
 undetected in every round. On the two fresh projects all three
 conditions detected every planted fault. Neither panel met its
