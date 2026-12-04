@@ -168,16 +168,22 @@ proposes one. Apply it only to the boundary the step would move.
    Check the dependency contract even when the public API reports only
    success or failure. If a dependency can return a result with an error,
    inject a controllable implementation or scripted fake and drive the
-   public entry point. Record and verify that one dependency invocation
-   returned a complete result and an error together when permitted.
-   Verify the completion condition at that boundary and repeat with an
-   incomplete result and the same error. Trace both through each adapter.
+   public entry point. List each error identity the contract treats
+   specially and choose a representative ordinary error. Exercise each
+   with complete and incomplete results wherever permitted, even if
+   completion masks differences between errors. For each case, record
+   and verify that one dependency invocation returned the intended
+   result and error together. Check the completion condition at that
+   boundary and trace both values through each adapter.
    Assert the exact result and error the caller should receive, including
    any error transformation or suppression required by the contract.
-   For stateful updates, make one update succeed, then attempt a distinct
-   update that is rejected or fails on the same instance. After each call
-   returns, read the state through the public API and assert which changes
-   persist under the contract. Do not infer rollback from the error.
+   For stateful updates, use a successful public call to establish
+   relevant nondefault state, including any discriminator that selects
+   the affected path. On that instance, use the same entry point and
+   input shape for a distinct update that is rejected or fails. After
+   each call returns, read the state through the public API and assert
+   which values and discriminators persist under the contract. Do not
+   infer rollback from the error.
    If the check would pass on either path, revise it or report the distinction
    as unverified.
    State the setup, command and observable result expected on the baseline and
