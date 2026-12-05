@@ -171,17 +171,22 @@ proposes one. Apply it only to the boundary the step would move.
    public entry point. List each error identity the contract treats
    specially and choose a representative ordinary error. Exercise each
    with complete and incomplete results wherever permitted, even if
-   completion masks differences between errors. For each case, record
-   and verify that one dependency invocation returned the intended
-   result and error together. Check the completion condition at that
-   boundary and trace both values through each adapter.
+   completion masks differences between errors. Make the test fail
+   unless the affected dependency call actually returned the intended
+   data and error together. Identify the call by its role or request,
+   including a nested follow-up read when that is where the decision
+   occurs. Assert the recorded data, completion condition and error
+   identity for that call, then trace both values through each adapter.
    Assert the exact result and error the caller should receive, including
    any error transformation or suppression required by the contract.
    For stateful updates, use a successful public call to establish
    relevant nondefault state, including any discriminator that selects
    the affected path. On that instance, use the same entry point and
-   input shape for a distinct update that is rejected or fails. After
-   each call returns, read the state through the public API and assert
+   input shape for a distinct update that is rejected or fails. Assert
+   the required state and any discriminator immediately before that
+   call. Assert a specific error or observable event that confirms the
+   call reached the intended failure.
+   After each call returns, read the state through the public API and assert
    which values and discriminators persist under the contract. Do not
    infer rollback from the error.
    If the check would pass on either path, revise it or report the distinction
