@@ -241,6 +241,13 @@ test('judge accepts substantively complete baseline prose without Brooks labels'
   assert.equal(payload.trace, undefined);
 });
 
+test('judge requests contiguous evidence for both fields and preserves Markdown', () => {
+  const instruction = judgePrompt(sampleCase, sampleAnswer).split('\n').find(line => line.startsWith('Evidence copying:'));
+  for (const rule of [/completion_evidence/, /quote/, /short/i, /contiguous/i, /verbatim/i, /preserve Markdown links/i, /never join fragments with ellipses/i]) {
+    assert.match(instruction, rule);
+  }
+});
+
 test('judge evidence and matched/missed IDs must be grounded and internally consistent', () => {
   for (const change of [
     j => { j.completion_evidence = 'invented completion'; },
@@ -622,7 +629,14 @@ test('three-run severity archive preserves fixed criteria, complete attempts, an
   assert.equal(archive.planned_pairs, frozenCases.length * 3);
   for (const [field, file] of [['runner_sha256', 'scripts/run-codex-evals.mjs'], ['evaluator_sha256', 'scripts/codex-eval.mjs']]) {
     assert.equal(archive[field], prior[field], 'Judging, metrics and runner isolation must remain fixed');
-    assert.equal(archive[field], digest(readFileSync(new URL(`../${file}`, import.meta.url))), 'Archive must identify the actual unchanged evaluator source');
+    let source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    if (field === 'evaluator_sha256') {
+      // Reconstruct the historical evaluator, permitting only the new evidence instruction.
+      const instruction = /^Evidence copying:.*\n/gm;
+      assert.equal(source.match(instruction)?.length, 1);
+      source = source.replace(instruction, '');
+    }
+    assert.equal(archive[field], digest(source), 'Archive must identify the original source byte for byte');
   }
   assert.equal(archive.cases_sha256, digest(JSON.stringify(originalPanel, null, 2) + '\n'));
   assert.equal(archive.judge_schema_sha256, digest(readFileSync(new URL('../evals/codex/judge-schema.json', import.meta.url))));
@@ -732,6 +746,16 @@ test('lifecycle pilot replays both rejected quotes and excludes their whole pair
         assert.equal(record.judgment, undefined);
         assert.throws(() => validateJudgment(record.rejected_judgment, scenario, record.answer),
           { message: record.error });
+        // Change only the invalid excerpt in a copy. Keep both failed arms excluded.
+        const exact = structuredClone(record.rejected_judgment);
+        if (scenario.id === 'audit-laps-reset') {
+          assert.match(exact.completion_evidence, / \.\.\. /);
+          exact.completion_evidence = 'each `Stopwatch` instance owns its count and current announcer.';
+        } else {
+          assert.match(exact.findings[0].quote, /^`nextHeat\(\)` resets both/);
+          exact.findings[0].quote = '[`nextHeat()`](src/stopwatch.mjs:13) resets both `#count` and `#announce`.';
+        }
+        assert.deepEqual(validateJudgment(exact, scenario, record.answer), exact);
       } else {
         assert.equal(record.status, 'ok');
         validateJudgment(record.judgment, scenario, record.answer);
@@ -745,4 +769,27 @@ test('lifecycle pilot replays both rejected quotes and excludes their whole pair
   assert.deepEqual(summarize(archive.records, cases), archive.summary);
   assert.equal(archive.summary.valid_pairs, 2);
   assert.equal(archive.summary.excluded_pairs, 2);
+});
+
+test('judge replay keeps all paired attempts bound to the same frozen answers', () => {
+  const source = readFileSync(new URL('../evals/codex/lifecycle-2026-12-12.json', import.meta.url), 'utf8');
+  const { records } = JSON.parse(source);
+  const replay = JSON.parse(readFileSync(new URL('../evals/codex/judge-replay-2026-12-12.json', import.meta.url), 'utf8'));
+  assert.equal(replay.source_sha256, digest(source));
+  assert.equal(replay.evaluator_sha256, digest(readFileSync(new URL('./codex-eval.mjs', import.meta.url))));
+  assert.equal(replay.results.length, 2 * records.length);
+  for (const [index, { case_id, answer }] of records.entries()) {
+    const scenario = corpus.cases.find(c => c.id === case_id);
+    const current = judgePrompt(scenario, answer);
+    const previous = current.replace(/^Evidence copying:.*\n/m, '');
+    const attempts = replay.results.slice(index * 2, index * 2 + 2);
+    assert.deepEqual(attempts.map(r => r.variant), index % 2 ? ['new', 'old'] : ['old', 'new']);
+    for (const attempt of attempts) {
+      assert.equal(attempt.index, index);
+      assert.equal(attempt.prompt_sha256, digest(attempt.variant === 'new' ? current : previous));
+      const check = () => validateJudgment(attempt.judgment, scenario, answer);
+      if (attempt.error) assert.throws(check, { message: attempt.error });
+      else check();
+    }
+  }
 });

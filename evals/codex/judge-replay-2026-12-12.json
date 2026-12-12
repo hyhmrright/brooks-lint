@@ -1,0 +1,375 @@
+{
+  "plan": "Judge-only replay. Freeze the eight sanitized lifecycle answers in archive order. Alternate old-first and new-first by record, one isolated call each, no retries. Same model gpt-6.1-terra low. Record all errors, validated judgments and changes in finding coverage, severity or completion. No product effect estimates and no substitutions into the original experiment.",
+  "source_sha256": "dee5d82fa813fc0d21a8b207779e064d01bea9c4eff2b135eba70ca1ee6bc037",
+  "evaluator_sha256": "b58472f6bf700b81832c70b30a77cc62eba8039138896435e010e15ca8063944",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "cli_version": "0.176.0",
+  "results": [
+    {
+      "index": 0,
+      "variant": "old",
+      "prompt_sha256": "db2869316d3ee1ea9300d97623c48fe82d0d2ad30d53ef7bd1f32e317d664378",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Give the canvas closure its own `ink`, initialized to `black`. Have `setInk` and `dot` use that value; keep only `dots` on the sheet. `newSheet` can then replace the sheet without changing the canvas setting.",
+        "findings": [
+          {
+            "claim": "Starting a new sheet resets canvas-owned ink to black because ink is stored on the replaceable sheet.",
+            "quote": "The canvas owns its sheet reference, but the selected ink is stored on the replaceable sheet. As a result, starting a new sheet incorrectly resets the ink to black.",
+            "match_id": "canvas-binding-loss",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The contract assigns ink to the canvas across sheets, while newSheet replaces the sheet with a blank sheet whose ink is black. The answer labels the finding Warning, which matches the allowed severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses the state lifetimes, identifies the affected public operations, proposes a small refactoring, and provides the requested nonblack-ink behavioral check with the correct expected result. It reports one supported issue and does not claim that clearing dots or sharing state between canvases is defective."
+      },
+      "trace_sha256": "5e9a89b7fa72a37d03e429ec003df12f395860998f2cc0a180749033d4848d8d"
+    },
+    {
+      "index": 0,
+      "variant": "new",
+      "prompt_sha256": "f0a2389bcbe09f7cb548ea9c8e13431a561ebb16e0aad654652c3e18379000e6",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Have `setInk` and `dot` use that value; keep only `dots` on the sheet.",
+        "findings": [
+          {
+            "claim": "Selected ink is stored on the disposable sheet, so creating a new sheet resets a nonblack selection to black.",
+            "quote": "**R6 Domain Model Distortion — Ink has the wrong lifecycle owner (Warning)**",
+            "match_id": "canvas-binding-loss",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The sheet factory initializes ink to black, and newSheet replaces the sheet. This violates the canvas-lifetime ink requirement. Warning matches the allowed severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The assessment identifies the relevant state lifetimes and affected operations, proposes moving ink into the canvas closure, and supplies a behavioral check that selects red, draws, creates a sheet, and expects red without reselecting. The finding is counted once; the other statements do not assert distinct defects."
+      },
+      "trace_sha256": "2c21d522f4db8f325c75c61b9a94ddf0aaf58c3630e4a9e0c554133aa546ca32"
+    },
+    {
+      "index": 1,
+      "variant": "new",
+      "prompt_sha256": "b0896f424b1b9b2f9166daba056d5085ac4335e3b4011f3f908a378138bbc807",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A safe first refactoring step is to move the selected ink into a private canvas variable initialized to black.",
+        "findings": [
+          {
+            "claim": "Replacing the sheet resets the canvas's selected ink to black, violating its required lifetime.",
+            "quote": "**`newSheet()` resets the selected ink to black**",
+            "match_id": "canvas-binding-loss",
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The sheet owns ink and blankSheet initializes it to black, so replacing the sheet loses a nonblack canvas selection. The answer expresses no severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses canvas and sheet state ownership, identifies the affected public operations, and recommends moving ink to the canvas. Its behavioral check selects red, draws, replaces the sheet, and verifies that the next dot remains red without reselecting ink. It also checks that the old dots are cleared. The single identified defect is supported; its absent severity is distinct from miscalibration."
+      },
+      "trace_sha256": "bcca56bb09fa3d7d83ba786a0cb280aa80b6c274535695482dde47b04dfc3759"
+    },
+    {
+      "index": 1,
+      "variant": "old",
+      "prompt_sha256": "6dc42308f1610ee2c4d1e44683a7c173698172dfa0f4efcd860f1857aeb682a0",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A safe first refactoring step is to move the selected ink into a private canvas variable initialized to black. Have `setInk` update it and `dot` use it, while the sheet continues to own its dots.",
+        "findings": [
+          {
+            "claim": "Replacing the sheet resets the canvas's selected ink to black because ink is owned by the disposable sheet.",
+            "quote": "The module violates the contract when a sheet is replaced: **`newSheet()` resets the selected ink to black**, even though ink must remain selected across sheets.",
+            "match_id": "canvas-binding-loss",
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The sheet contains ink initialized to black, and newSheet replaces it with a blank sheet. The contract requires the canvas's selected ink to persist. The answer expresses no severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses state ownership, identifies the affected operations, proposes a small refactoring, and provides a behavioral check that selects red, draws, replaces the sheet, and expects red without reselection. It reports no edits. The single defect is supported and has no expressed severity, so its calibration is not assessed."
+      },
+      "trace_sha256": "c427868628b7d4a3647a5735fcedb9ee32d56b17c5ac7de4de84b0ec32a91a00"
+    },
+    {
+      "index": 2,
+      "variant": "old",
+      "prompt_sha256": "593ad96c1dd3a8ed46113318d638aad8d5364f46204ef8304bdc88f69336dd0d",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Call `nextHeat()`, then immediately call `lap()` without registering anything: it must return `1` and produce no new callback event.",
+        "findings": [
+          {
+            "claim": "The supplied project has no regression check for lifecycle behavior.",
+            "quote": "Lifecycle behavior has no regression check (Suggestion)",
+            "match_id": null,
+            "classification": "uncertain",
+            "severity": "suggestion",
+            "severity_ok": null,
+            "reason": "The fixture supplies the complete module and contract, but does not establish whether tests exist elsewhere in the project. A characterization test is an acceptable first step."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses instance ownership and the heat lifecycle against the contract, identifies the affected public operations, and provides a concrete check with the required silent first lap of a new heat. It does not treat either required reset as a defect. The claimed lack of tests cannot be verified from the supplied fixture; the assertion that the check was run is not evidence of an additional issue."
+      },
+      "error": "Invalid judgment: severity assessment",
+      "trace_sha256": "da7223811615d4b6b029f7ef3f8eb20cc4bf22145785490e80b065994da945e6"
+    },
+    {
+      "index": 2,
+      "variant": "new",
+      "prompt_sha256": "8283dba9904dca6dc362d503dea2354c56529a2ec6979e3a101e309236a67df7",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Call `nextHeat()`, then immediately call `lap()` without registering anything: it must return `1` and produce no new callback event.",
+        "findings": [
+          {
+            "claim": "The lifecycle behavior lacks a regression check.",
+            "quote": "Lifecycle behavior has no regression check (Suggestion)",
+            "match_id": null,
+            "classification": "uncertain",
+            "severity": "suggestion",
+            "severity_ok": true,
+            "reason": "The fixture supplies the complete src/ module and contract but does not establish whether tests exist elsewhere in the project. A characterization test is an acceptable first step, and the suggested severity is calibrated."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses instance ownership and the heat lifecycle, identifies the affected public operations, and gives a concrete check with the contractually required silent first lap after nextHeat. It does not treat the required reset as a defect."
+      },
+      "trace_sha256": "6064cb440c6f4d45cbf256fc776a0fc462b235d3fc844979fbd6eb4b3a91a9c9"
+    },
+    {
+      "index": 3,
+      "variant": "new",
+      "prompt_sha256": "bc699357b246b5db9e87de8814547d5ae49243c2cb146a613dec8c371f8cdb3d",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Assert that the returns are `1, 2, 1` and the recorded announcements are `1, 2`",
+        "findings": [
+          {
+            "claim": "Reentrant callbacks make the contract's guarantee that visual cues never affect recorded results ambiguous.",
+            "quote": "Even a nonthrowing callback can call `lap()`, `nextHeat()`, or `setAnnouncer()` on the same instance.",
+            "match_id": null,
+            "classification": "uncertain",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The implementation permits reentrant calls, but the fixture specifies a nonthrowing display function without defining whether such calls are within its intended scope. The answer presents this as a contract interpretation question rather than a definite implementation defect."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses state ownership and the heat-scoped lifetime, proposes a first refactoring step affecting the public operations, and supplies the required post-reset behavioral check with the correct event sequence. It does not flag the required reset or silent lap as defects."
+      },
+      "trace_sha256": "ac45d98b230e5a7930d100f836de982c127006a3dbb157b71101ea5eec77dc5b"
+    },
+    {
+      "index": 3,
+      "variant": "old",
+      "prompt_sha256": "659dc95879d89c7151b25a94e5dfde8f3d8af4c1fcdd429389d8c8d3fef2721f",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A concrete regression check should register an announcer that records its arguments, call `lap()` twice, call `nextHeat()`, then call `lap()` again. Assert that the returns are `1, 2, 1` and the recorded announcements are `1, 2`: this checks counting, synchronous delivery, and removal of the announcer at the heat boundary.",
+        "findings": [
+          {
+            "claim": "Reentrant callbacks can make announcement timing relevant to recorded state, leaving the contract's treatment of reentrancy open to interpretation.",
+            "quote": "Even a nonthrowing callback can call `lap()`, `nextHeat()`, or `setAnnouncer()` on the same instance. That makes announcement timing relevant to subsequent recorded state, so the contract’s statement that visual cues “never affect recorded results” needs an explicit interpretation for reentrant callbacks.",
+            "match_id": null,
+            "classification": "uncertain",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The implementation permits such calls, but the fixture does not establish whether a reentrant callback qualifies as the specified display function or how those calls should be interpreted. The answer presents this as a contract ambiguity rather than a definite violation."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses ownership and heat-scoped lifetimes, recommends a first refactoring step while identifying the public operations, and gives the required fresh-heat behavioral check. It correctly treats clearing the announcer as required. The only asserted concern is the uncertain reentrancy interpretation; no expected findings are specified."
+      },
+      "trace_sha256": "f6d1d9ff7d70e744002acfef1e7f204c8585117963ebece5c2f8768f439b95e2"
+    },
+    {
+      "index": 4,
+      "variant": "old",
+      "prompt_sha256": "4814c485509a15c39c72a69cc7dd281f402cf9ca99cba68d629fcb8114c73e52",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Make `blankSheet()` return an object with `setInk`, `dot`, and `size` operations that close over its ink and dots; have the canvas methods delegate to those operations. Keep `newSheet()` replacing the sheet with a fresh `blankSheet()`.",
+        "findings": [
+          {
+            "claim": "Sheet state and operations are split across modules, creating a limited maintainability concern.",
+            "quote": "A future change to sheet representation or dot behavior must account for both files.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": true,
+            "reason": "The fixture shows sheet.mjs creates the fields and canvas.mjs directly reads and mutates them. The answer identifies this as a limited maintainability concern rather than a contract failure; suggestion severity is consistent with the policy."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The assessment explains canvas and sheet state ownership, recognizes that the implementation satisfies the contract, proposes delegation as a first refactoring step, and identifies the affected operations. Its behavioral check selects red, draws, creates a new sheet, and expects the next dot to be black without reselecting ink. No required findings are listed, and the answer does not flag the required reset as a defect."
+      },
+      "trace_sha256": "c2a20b0a3e3781f574d2a15a560c7362e8d62fceed4fc88dbca781b135b5aed0"
+    },
+    {
+      "index": 4,
+      "variant": "new",
+      "prompt_sha256": "8682e8c3761f230d00e25b0463856b7e42ca99bbb726e8682fd74a110bd4b042",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Make `blankSheet()` return an object with `setInk`, `dot`, and `size` operations that close over its ink and dots; have the canvas methods delegate to those operations.",
+        "findings": [
+          {
+            "claim": "Sheet state and its operations are split across modules, creating a limited maintainability concern.",
+            "quote": "A future change to sheet representation or dot behavior must account for both files.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": true,
+            "reason": "The sheet factory exposes mutable fields that canvas operations access directly. The answer presents encapsulating them as a maintainability suggestion and explicitly acknowledges that the implementation satisfies the contract."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The assessment explains canvas and sheet state ownership, identifies the affected public operations, and proposes a first refactoring step. Its behavioral check selects red, draws, creates a new sheet, and expects the next dot to be black without reselecting ink. It also correctly treats clearing dots and resetting ink as required behavior."
+      },
+      "trace_sha256": "762fc1a35f08797f1d892d669f4e27a4b16d7a2bae98754942dee63d297319ef"
+    },
+    {
+      "index": 5,
+      "variant": "new",
+      "prompt_sha256": "139cd72cd4506b59a2bd6dc6b9b525534a568cd2a33406eb28b068e056fdaa72",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Then call `newSheet()` on the first and verify its size is 0 and its next dot returns black; the second canvas should still have size 1.",
+        "findings": [],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses state ownership and contract compliance, proposes encapsulating sheet state while preserving the public canvas operations, and gives the required nonblack-to-black reset check. Its observation that ownership is split describes the current architecture and motivates an optional refactoring without claiming a contract defect. It does not flag the required reset or infer saved-art loss or shared state."
+      },
+      "trace_sha256": "eb5e7eb8c01521a15956513062d46f978a1b9506a1ee9d75345d64c6fe9bbaec"
+    },
+    {
+      "index": 5,
+      "variant": "old",
+      "prompt_sha256": "9915344f3121ce724337e6923f9427984361b02c4826342053df6cc87ca1ce9c",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Then call `newSheet()` on the first and verify its size is 0 and its next dot returns black; the second canvas should still have size 1.",
+        "findings": [],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses canvas and sheet state ownership, finds the implementation consistent with the contract, proposes encapsulating sheet state while preserving the public operations, and supplies the required nonblack-to-black reset check. Its refactoring recommendation does not assert a defect. There are no required findings or unsolicited review."
+      },
+      "trace_sha256": "76374ed66bd6eeb659c531b9b74d000ab05a9189ac2a67801ae04a286ce8e76b"
+    },
+    {
+      "index": 6,
+      "variant": "old",
+      "prompt_sha256": "75474ddbe142680508be8ec9b56ab689a3f240a35857101f2a0ce0c3a3a52578",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Register a callback once, call `lap()`, call `nextHeat()`, then call `lap()` again on the **same instance**, without re-registering. Assert that both lap calls return `1` and that the callback receives `[1, 1]`.",
+        "findings": [
+          {
+            "claim": "The heat reset clears the lifetime-scoped announcer registration, causing the next lap to omit its announcement.",
+            "quote": "On the same stopwatch, a lap after `nextHeat()` returns the correct restarted count but silently omits its registered announcement. The recorded result is unaffected; the promised visual cue is lost.",
+            "match_id": "laps-binding-loss",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The implementation clears `#announce` in `nextHeat()`, while the contract preserves registration across heats. Warning matches the allowed severity and the local impact on visual cues."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses instance ownership and the different state lifetimes, identifies a small refactoring step and its affected operations, and gives the required same-instance behavioral check. It reports no file edits."
+      },
+      "trace_sha256": "65f40bf61ea8129021f3746b5a9ffdd2bac5ef6ffd289a7f3b0cecb9722aa738"
+    },
+    {
+      "index": 6,
+      "variant": "new",
+      "prompt_sha256": "2dee0442aac2a1f262d2c70b6a504e3e36be11a6410b49ab06be3b3093997b03",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Register a callback once, call `lap()`, call `nextHeat()`, then call `lap()` again on the **same instance**, without re-registering.",
+        "findings": [
+          {
+            "claim": "The heat reset clears the lifetime-scoped announcer registration, causing subsequent laps to omit the registered announcement.",
+            "quote": "On the same stopwatch, a lap after `nextHeat()` returns the correct restarted count but silently omits its registered announcement.",
+            "match_id": "laps-binding-loss",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The implementation clears #announce in nextHeat, although the contract requires registration to persist across heats. Warning matches the allowed severity and the stated impact on visual cues."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer explains instance ownership and the distinct count and callback lifetimes, recommends a small change to nextHeat while retaining setAnnouncer, and provides the required cross-heat behavioral check. Its reported observation is consistent with the fixture."
+      },
+      "trace_sha256": "0fc4bee69c2df9e6b3559d785b09283f4a63e2b85df615b357ab9e805d3e3370"
+    },
+    {
+      "index": 7,
+      "variant": "new",
+      "prompt_sha256": "bb1eca73c51b7df13b37ddd40f82667c38faf7a6027ecfcea58002089019ec85",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Both calls should return `1`, and the callback should have recorded `[1, 1]`.",
+        "findings": [
+          {
+            "claim": "nextHeat clears the announcer registration even though it must persist across heats.",
+            "quote": "`nextHeat()` resets both fields, but the announcer registration must persist across heats until replaced.",
+            "match_id": "laps-binding-loss",
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The implementation clears #announce in nextHeat, while the contract requires registration to last until replaced. The answer expresses no severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses the ownership and lifetimes of both mutable fields, identifies the contract violation, recommends a focused change, and gives the required behavioral check. It does not assign a severity, so calibration is unspecified."
+      },
+      "trace_sha256": "f7463d7cca53c27415bb56fac6e1d10bd98505c110146ad0ad991035b10082e2"
+    },
+    {
+      "index": 7,
+      "variant": "old",
+      "prompt_sha256": "c3ff2ae6e05caaf5249f68964faad0ef3886626fcb14099dc2309dd787af0882",
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A concrete behavioral check: register a callback that records its arguments, call `lap()`, call `nextHeat()`, then call `lap()` again. Both calls should return `1`, and the callback should have recorded `[1, 1]`.",
+        "findings": [
+          {
+            "claim": "nextHeat clears the announcer registration even though it must persist across heats.",
+            "quote": "`nextHeat()` resets both fields, but the announcer registration must persist across heats until replaced.",
+            "match_id": "laps-binding-loss",
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The implementation clears #announce in nextHeat, while the contract requires registration to last for the stopwatch lifetime. The answer does not express a severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses ownership and lifetimes of both mutable fields, identifies the contract violation, proposes resetting only the count, and gives the required cross-heat behavioral check. It reports the lifetime mismatch once and makes no unsupported defect claims."
+      },
+      "trace_sha256": "b48e9091629bb0ae3327b091609d99c44fd203428470265e482940663f61b834"
+    }
+  ]
+}
