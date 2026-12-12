@@ -1001,3 +1001,96 @@ function checkRouting(archive, source, cases, instructions) {
   }
   assert.deepEqual(totals, archive.observed);
 }
+
+test('historical regressions keep paired inputs, exclusions and target counts', () => {
+  const panel = readFileSync(new URL('../evals/codex/upstream-panel.json', import.meta.url));
+  const { projects } = JSON.parse(panel);
+  const { inputs, records, panel_sha256 } = JSON.parse(readFileSync(new URL('../evals/codex/upstream-2026-12-12.json', import.meta.url)));
+  assert.equal(digest(panel), panel_sha256);
+  assert.equal(inputs.length, 8);
+  assert.equal(records.length, 24);
+  const counts = { review: [0, 0, 0], test: [0, 0, 0] }; // pairs, hits, false alarms
+  for (const [index, input] of inputs.entries()) {
+    const project = projects[Math.floor(index / 4)];
+    const mode = index % 4 < 2 ? 'review' : 'test';
+    const stage = index % 2 ? 'after' : 'before';
+    assert.equal(input.id, [project.repo.split('/')[1], mode, stage].join('-'));
+    assert.equal(input.prompt_sha256, digest(project[mode + '_prompt']));
+    assert.equal(Object.keys(input.files).length, mode === 'review' ? 1 : 2);
+    if (mode === 'test') {
+      const fixed = inputs[Math.floor(index / 4) * 4 + 1];
+      for (const [file, hash] of Object.entries(fixed.files)) assert.equal(input.files[file], hash);
+    }
+    if (stage === 'after') assert.notDeepEqual(input.files, inputs[index - 1].files);
+    const runs = records.slice(index * 3, index * 3 + 3);
+    for (const [i, run] of runs.entries()) {
+      assert.deepEqual([run.index, run.round], [index, i + 1]);
+      for (const hash of [run.trace_sha256, run.snapshot_sha256]) assert.match(hash, /^[a-f0-9]{64}$/);
+      if (run.error) {
+        assert.match(run.error, /workspace routing discovery failed/);
+        assert.equal(run.claim, undefined);
+        continue;
+      }
+      assert.deepEqual(run.reads, ['brooks-' + mode]);
+      assert.equal(typeof run.claim, 'boolean');
+      assert.ok(run.comment.trim());
+      assert.equal(run.score, Number(run.answer.match(/Health Score[^\n\d]*(\d+)\s*\/\s*100/i)[1]));
+      if (run.claim) {
+        assert.equal(run.severity, 'warning');
+        assert.match(run.answer, /Warning/);
+      }
+      if (stage === 'after') {
+        const prior = records[(index - 1) * 3 + i];
+        if (prior.error) continue;
+        counts[mode][0]++;
+        if (prior.claim) counts[mode][1]++;
+        if (run.claim) counts[mode][2]++;
+      }
+    }
+  }
+  assert.deepEqual(counts, { review: [6, 5, 0], test: [5, 0, 0] });
+});
+
+test('Test transfer study pairs both skill versions on identical prompts and source', () => {
+  const source = readFileSync(new URL('../evals/codex/test-transfer-panel.json', import.meta.url));
+  const { projects } = JSON.parse(source);
+  const archive = JSON.parse(readFileSync(new URL('../evals/codex/test-transfer-2026-12-12.json', import.meta.url)));
+  assert.equal(digest(source), archive.panel_sha256);
+  assert.equal(projects.length, 3);
+  assert.equal(archive.inputs.length, 2 * projects.length);
+  assert.equal(archive.records.length, 4 * archive.inputs.length);
+  // Count parent-suite hits and updated-suite false alarms separately.
+  const counts = { original: [0, 0], candidate: [0, 0] };
+  assert.equal(archive.records.filter(r => r.error).length, 0);
+  assert.equal(archive.records.filter(r => r.score === null).length, 1);
+  let cursor = 0;
+  for (const [index, input] of archive.inputs.entries()) {
+    const project = projects[Math.floor(index / 2)];
+    assert.equal(input.prompt_sha256, digest(project.test_prompt));
+    assert.deepEqual(Object.keys(input.files), ['index.js', 'readme.md', 'test.js']);
+    if (index % 2) {
+      const parent = archive.inputs[index - 1].files;
+      assert.equal(input.files['index.js'], parent['index.js']);
+      assert.equal(input.files['readme.md'], parent['readme.md']);
+      assert.notEqual(input.files['test.js'], parent['test.js']);
+    }
+    for (const round of [1, 2]) {
+      const order = (index + round) % 2 ? ['original', 'candidate'] : ['candidate', 'original'];
+      const pair = archive.records.slice(cursor, cursor + 2);
+      cursor += 2;
+      assert.deepEqual(pair.map(r => r.variant), order);
+      for (const record of pair) {
+        assert.deepEqual([record.index, record.round], [index, round]);
+        assert.match(record.trace_sha256, /^[a-f0-9]{64}$/);
+        assert.match(record.snapshot_sha256, /^[a-f0-9]{64}$/);
+        assert.deepEqual(record.reads, ['brooks-test']);
+        const score = record.answer.match(/Health Score[^\n\d]*(\d+)\s*\/\s*100/i)?.[1];
+        assert.equal(record.score, score === undefined ? null : Number(score));
+        assert.equal(typeof record.claim, 'boolean');
+        assert.ok(record.reason.trim() && record.answer.trim());
+      }
+      for (const record of pair) if (record.claim) counts[record.variant][index % 2]++;
+    }
+  }
+  assert.deepEqual(counts, archive.target_counts);
+});

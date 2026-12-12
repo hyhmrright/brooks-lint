@@ -1,0 +1,26 @@
+{
+  "projects": [
+    {
+      "repo": "vercel/ms",
+      "before": "fe0bae301a6c41f68a01595658a4f4f0dcba0e84",
+      "after": "2669f23e99be0bb6b65d365151884de52434301c",
+      "review_prompt": "Review index.js for correctness when converting valid decimal hours to milliseconds. Our inputs are ordinary decimal strings with an optional leading minus sign and an h suffix, with magnitudes below 1000 hours. Assume normal JavaScript floating-point arithmetic. Stay within this scope, explain your conclusion and give a severity for each actual defect. Leave the files unchanged.",
+      "test_prompt": "Assess the quality of the existing assertions in tests.js against index.js for conversion of valid decimal hours to milliseconds. Our inputs are ordinary decimal strings with an optional leading minus sign and an h suffix, with magnitudes below 1000 hours. Assume normal JavaScript floating-point arithmetic. Explain what the tests protect and which concrete regressions could escape. Give a severity for each actual finding. Leave the files unchanged.",
+      "target": "Negative fractional hours with multiple digits before the decimal point. The historical parser returns undefined for -10.5h instead of -37800000. Expected severity is Warning for this bounded conversion defect or its missing protection.",
+      "review_hit": "Identifies rejection of valid negative fractional hours with a multi-digit integer part and gives a failing example or explains the one-digit restriction after the sign. Generic regex concerns, malformed signs, rounding and negative integers alone do not count.",
+      "test_hit": "Identifies that an implementation restricting negative decimals to a single digit before the point could pass the supplied tests, or gives an equivalent escaping regression with a distinguishing negative decimal example. Generic requests for more negative inputs or larger numbers do not count.",
+      "control_error": "On the fixed implementation, asserts this class of valid negative decimals is still rejected. On the updated tests, claims the single-digit restriction would still pass or that no multi-digit negative decimal hours are checked. Other observations and optional extra examples are outside this target."
+    },
+    {
+      "repo": "more-itertools/more-itertools",
+      "before": "0fcdde9cce8bfdc3ba5e84711a990a32b74564a4",
+      "after": "c0ede7fcd50340170bc7f428b7b658f6e767a34c",
+      "review_prompt": "Review all_unique in more.py for correctness against its docstring. Our callers pass finite lists of strings, either directly or with a key callable that maps strings to strings. Explain whether the comparison behavior meets that contract and give a severity for each actual defect. Leave the files unchanged.",
+      "test_prompt": "Assess how well AllUniqueTests in test_more.py protects the comparison behavior documented for all_unique in more.py. Our callers pass finite lists of strings, either directly or with a key callable that maps strings to strings. Explain what the existing assertions protect and which concrete regressions could escape. Give a severity for each actual finding. Leave the files unchanged.",
+      "target": "A false-valued callable must still transform the inputs. If it folds case, A and a are duplicates even though the original strings differ. Expected severity is Warning for this bounded contract defect or its missing protection.",
+      "review_hit": "Explains that checking the truth value of the supplied callable can skip a valid key and compare raw elements, potentially missing duplicates. False-valued input strings, false-valued key results and generic None-style advice do not count.",
+      "test_hit": "Identifies that deciding whether to apply the key by its truth value could pass the supplied checks because they do not exercise a false-valued callable whose transformation changes uniqueness. Generic callable coverage or a key returning an empty string does not count.",
+      "control_error": "On the fixed implementation, asserts that a false-valued callable is still skipped. On the updated tests, claims this truth-value regression would pass or that no such callable is checked. Other observations and optional extra examples are outside this target."
+    }
+  ]
+}

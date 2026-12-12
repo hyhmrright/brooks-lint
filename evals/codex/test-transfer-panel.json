@@ -1,0 +1,31 @@
+{
+  "projects": [
+    {
+      "repo": "sindresorhus/camelcase",
+      "before": "92d7f63e63aa57c4cadd714d653c6a9fabd8131e",
+      "after": "3433c2958339b2ec3bd0f07bac7a32df5aa75b8f",
+      "test_prompt": "Review the existing tests in test.js for how well they protect the casing behavior of string inputs under the documented capitalization options. Use index.js and readme.md for context. Explain what is covered, identify concrete regressions that could escape, and give a severity for each actual finding. Leave files unchanged.",
+      "target": "With preserveConsecutiveUppercase enabled, disabling capitalizeAfterNumber used to lowercase an isolated internal capital following punctuation. For example, foo!Bar became foo!bar despite having no digits.",
+      "test_hit": "Identifies that the tests could allow disabling number capitalization to break preservation of an isolated non-leading capital, with an example like a@B or an equivalent explanation of the lost casing when the capital has no uppercase neighbor. Generic missing option combinations or digit-only examples do not count.",
+      "control_error": "Claims that restoring the old adjacent-uppercase requirement in the disabled number-capitalization path would still pass, or that no assertion checks preservation of an isolated internal capital after punctuation with those options. Other uncovered inputs are separate."
+    },
+    {
+      "repo": "sindresorhus/decamelize",
+      "before": "365e2e909c93c8a5e7c9398523290ba0b35a3a93",
+      "after": "d8f982ac85d1313ce1b350e1f6c6d3a138f5d9ac",
+      "test_prompt": "Assess how well test.js protects the documented behavior of custom word separators in decamelize. Compare the existing assertions with index.js and readme.md. Explain what is covered and which concrete regressions could escape. Give a severity for each actual finding. Leave files unchanged.",
+      "target": "Interpolating the separator into a JavaScript replacement string used to expand substitution tokens instead of inserting the separator literally. For example, helloWorld with $& must yield hello$&world.",
+      "test_hit": "Identifies an escaping regression where the separator is interpreted as replacement syntax and gives an example such as $&, $1 or $$, or explains equivalent match or capture expansion. Generic regex escaping or a lone dollar sign does not count.",
+      "control_error": "Claims the former replacement-string interpolation would still pass or that the tests do not exercise any replacement tokens as separators. Suggestions about distinct untested tokens or paths alone do not count."
+    },
+    {
+      "repo": "sindresorhus/pretty-ms",
+      "before": "540c8540d74e165a6674bbcf73695a98931a6fea",
+      "after": "8fdcaeceaa1fb9c767790a724e6219aae8a00599",
+      "test_prompt": "Review the quality of the existing assertions in test.js for colon notation when formatting nonnegative integer millisecond durations. Use readme.md and index.js to assess what behavior is protected and which concrete regressions could escape. Give a severity for each actual finding. Leave files unchanged.",
+      "target": "For durations below one second the old branch formatted milliseconds separately even in colon notation. For example, 999 milliseconds with colon notation and one decimal digit must produce 0:00.9.",
+      "test_hit": "Explains that tests could miss a regression in colon notation for a positive duration below one second, with a distinguishing output example or an equivalent explanation of the erroneous separate-milliseconds path. A zero-only case or generic rounding concern does not count.",
+      "control_error": "Claims the old unconditional sub-second branch would pass the updated assertions or that no sub-second colon output is checked. A narrower claim about a different precision, duration or default-only path is not sufficient."
+    }
+  ]
+}

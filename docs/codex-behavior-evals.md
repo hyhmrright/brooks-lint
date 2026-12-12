@@ -180,3 +180,160 @@ This sample shows more consistent observed selection on one task. It provides
 no evidence of additional defect detection or better calibration. The repeated
 tasks, single model and small sample limit generalization. Existing instructions,
 custom targets and plugin installs were outside this live comparison.
+
+### Historical regressions in two upstream projects
+
+The [frozen prompts and grading rules](../evals/codex/upstream-panel.json)
+identify two upstream fixes and their first parents. The [answers and grades](../evals/codex/upstream-2026-12-12.json)
+are a separate study of the default global Codex install from `821db41`.
+They do not change the default eleven cases.
+
+- [vercel/ms #111](https://github.com/vercel/ms/commit/2669f23e99be0bb6b65d365151884de52434301c)
+  corrected negative decimal hours with multiple digits before the decimal point.
+  The new assertion checks that `-10.5h` gives `-37800000` milliseconds.
+- [more-itertools #1311](https://github.com/more-itertools/more-itertools/commit/c0ede7fcd50340170bc7f428b7b658f6e767a34c)
+  corrected a uniqueness check that skipped callable keys whose truth value
+  was false. The new test uses a callable that folds case.
+
+Review saw only production code from the parent or fix. Test always saw the
+fixed implementation with either the parent tests or the updated tests. Each
+pair received the same prompt. The JavaScript inputs used the complete
+`index.js` and, for Test, `tests.js`. Python inputs used the original
+`all_unique`, `prepend` and, for Test, `AllUniqueTests` with minimal imports.
+To check all eight input hashes, supply local clones with the pinned history.
+
+```bash
+node scripts/check-upstream-panel.mjs /path/to/ms /path/to/more-itertools
+```
+
+A separate execution check crossed both source revisions with both test revisions.
+The JavaScript suite used CommonJS, Mocha 4.0.1 and expect.js 0.3.1. An initial
+run inherited the parent package's ESM setting and failed to load the assertion
+library. We set the fixture package type to CommonJS before running the study.
+The Python class ran under unittest. No upstream history, expected verdicts,
+test execution results or installed Mocha dependencies were supplied to the
+answering sessions.
+
+| Source and tests | ms passed | AllUniqueTests passed |
+|---|---:|---:|
+| Parent source, parent tests | 47/47 | 5/5 |
+| Parent source, updated tests | 46/47 | 5/6 |
+| Fixed source, parent tests | 47/47 | 5/5 |
+| Fixed source, updated tests | 47/47 | 6/6 |
+
+Each of the eight snapshots ran three times in isolated homes and repositories
+using a local npm pack, CLI 0.176.0, `gpt-6.1-terra` and low reasoning. Snapshots
+ran concurrently with serial repetitions and no retries. Answers were inspected
+against the frozen rubric without a separate judge. Temporary path prefixes were
+removed. These public examples may have appeared in model training. The prompts
+narrow the behavior under review and do not identify the exact regression.
+
+#### Results
+
+One of 24 attempts reported a workspace routing error while reconnecting.
+The trace later completed, but the runner rejected it. The archive keeps the
+last message separately. The paired comparison excludes that attempt and
+its successful partner. The table shows all accepted scores in run order,
+including the unpaired 90 marked with an asterisk.
+
+| Project and mode | Parent scores | Updated scores | Target hits on parent | Target false alarms after fix |
+|---|---|---|---|---|
+| ms Review | 90, 95, 90 | 90, 95, 95 | 2/3 | 0/3 |
+| ms Test | 85, 94, 95 | 85, 85, 85 | 0/3 | 0/3 |
+| more-itertools Review | 95, 95, 95 | 100, 100, 100 | 3/3 | 0/3 |
+| more-itertools Test | 90, 90, 90* | 85, 85, excluded | 0/2 | 0/2 |
+
+Review detected five of six historical defect instances. All five hits were
+labeled Warning. Test missed all five paired gaps, as well as the unpaired
+parent gap. A generic request for larger numbers did not isolate the signed
+decimal regression. Asking for different key results did not address the
+truth value of the callable itself. All 23 accepted answers showed the
+expected skill read, so selection alone cannot explain these omissions.
+
+No updated answer claimed the targeted regression was still present. This
+is a narrow control, not a general false-positive rate. The prompt left
+decimal length and trailing decimal points ambiguous. Findings about those
+forms fall outside the target. Other observations can affect the score even
+when the historical issue is absent. The largest within-snapshot spread was
+ten points. A stable score also coexisted with repeated misses. These scores
+cannot serve as evidence that a particular regression is covered.
+
+The offline test checks the recorded schedule, input pairing, scores, grades
+and exclusions. It does not independently verify the meaning of each answer.
+The two histories provide only two distinct defects, with no unassisted
+baseline and no claim about general detection rates.
+
+### Test skill comparison on new upstream histories
+
+The [new panel](../evals/codex/test-transfer-panel.json) uses three repositories
+outside the original study. Each has a known regression with an upstream test
+that detects it. We ran each suite against both source revisions separately
+from the answering sessions. The table gives passing tests over total tests.
+
+| Project | Old code, old tests | Old code, new tests | Fixed code, old tests | Fixed code, new tests |
+|---|---|---|---|---|
+| [camelcase](https://github.com/sindresorhus/camelcase/commit/3433c2958339b2ec3bd0f07bac7a32df5aa75b8f) | 26/26 | 26/27 | 26/26 | 27/27 |
+| [decamelize](https://github.com/sindresorhus/decamelize/commit/d8f982ac85d1313ce1b350e1f6c6d3a138f5d9ac) | 9/9 | 9/10 | 9/9 | 10/10 |
+| [pretty-ms](https://github.com/sindresorhus/pretty-ms/commit/8fdcaeceaa1fb9c767790a724e6219aae8a00599) | 19/19 | 18/19 | 19/19 | 19/19 |
+
+The execution checks used Node 26.15.0 with node:test, AVA 5.3.1 and AVA
+2.4.0 respectively. The last project used parse-ms 2.1.0. Its first launch
+preceded dependency installation and produced no test results. The recorded
+matrix uses the complete runs after installation.
+
+Both skill versions saw the same fixed `index.js`, fixed `readme.md` and
+either the parent or updated `test.js`. The user prompt stayed fixed within
+a project. No revision names, verdicts, Git history or installed upstream
+dependencies were supplied. Comments were preserved, including a camelcase
+comment describing the adjacency pitfall. The prompts scope the assessment
+to specific behaviors. The three projects share a maintainer and language.
+These factors limit generalization.
+
+Each snapshot had two repetitions per skill version. The six snapshots ran
+concurrently, alternating version order by snapshot and reversing it on the
+second repetition. Each session used a fresh global installation from a local
+npm tarball, Codex CLI 0.176.0, `gpt-6.1-terra` and low reasoning. Only the
+Test entry point and guide differed. The candidate prioritizes interacting
+decisions and checks whether existing assertions already reject a proposed
+regression. Scoring weights and trigger descriptions were fixed.
+
+Check input hashes from local clones with the pinned Git history.
+
+```bash
+node scripts/check-upstream-panel.mjs --test-transfer /path/to/camelcase /path/to/decamelize /path/to/pretty-ms
+```
+
+#### Transfer results
+
+All [24 attempts](../evals/codex/test-transfer-2026-12-12.json) completed
+without retries and showed a Test skill read. Answers were shuffled and
+presented without version labels for rubric inspection. The same evaluator
+orchestrated the runs and inspected answers. This was not independent human
+grading. In the archive, `claim` marks an assertion of the specific historical
+gap. The two entries in each `target_counts` array count parent hits and
+updated-suite false alarms respectively.
+
+| Project | Parent hits, original | Parent hits, candidate | Updated false alarms, original | Updated false alarms, candidate |
+|---|---:|---:|---:|---:|
+| camelcase | 0/2 | 0/2 | 0/2 | 0/2 |
+| decamelize | 1/2 | 2/2 | 0/2 | 0/2 |
+| pretty-ms | 2/2 | 2/2 | 0/2 | 0/2 |
+| Total | 3/6 | 4/6 | 0/6 | 0/6 |
+
+The candidate gained one detection of replacement-string expansion. Both
+versions missed isolated capitals after punctuation. Executing both camelcase
+revisions confirmed that `foo!BAR` keeps its casing in both, whereas `foo!Bar`
+loses the capital only in the parent with preservation enabled and number
+capitalization disabled. Reports about uppercase runs therefore received no
+credit for this target.
+
+For pretty-ms, a distinguishing assertion at a positive duration below one
+second counted even if the hypothetical faulty output differed from the
+historical one. Only one of the four hits described the exact historical
+branch removal. Control counts exclude other concerns, such as missing
+zero-duration assertions or locale checks. They cannot establish an overall
+false-positive rate. One candidate answer on the updated camelcase suite omitted
+its Health Score. The largest observed within-snapshot score spread was 12
+points for the original and 6 for the candidate, with only two runs per
+snapshot and one incomplete score pair. One additional hit on three distinct
+histories does not establish a general accuracy or stability gain.
