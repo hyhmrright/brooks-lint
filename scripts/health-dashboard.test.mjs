@@ -336,3 +336,20 @@ test('one causal owner is scored once; identity validation cannot replace semant
   duplicated.dimensions.architecture.findings[0].id = 'renamed-same-cause';
   assert.equal(calculateDashboard(duplicated).composite, 96);
 });
+
+test('standalone score emits one ready-to-copy line or fails without a score', () => {
+  for (const [args, expected] of [
+    [['balanced'], 100],
+    [['balanced', ...Array(4).fill('warning')], 80],
+    [['legacy-friendly', 'critical', 'warning', 'suggestion'], 88],
+    [['strict', ...Array(6).fill('critical')], 0],
+  ]) {
+    assert.equal(execFileSync(process.execPath, [helper, 'score', ...args], { encoding: 'utf8' }),
+      `**Health Score:** ${expected}/100\n`);
+  }
+  for (const args of [[], ['constructor'], ['strict', 'unknown'], ['balanced', 'warning', '']]) {
+    const result = spawnSync(process.execPath, [helper, 'score', ...args], { encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+  }
+});

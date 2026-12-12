@@ -182,6 +182,9 @@ test('scenario schema accepts review test risks and rejects conflicting or malfo
   const isolated = path.join(f.dir, 'schema');
   mkdirSync(path.join(isolated, 'evals'), { recursive: true });
   cpSync(path.join(root, 'scripts'), path.join(isolated, 'scripts'), { recursive: true });
+  const scorer = 'skills/brooks-health/scripts/score-dashboard.mjs';
+  mkdirSync(path.dirname(path.join(isolated, scorer)), { recursive: true });
+  cpSync(path.join(root, scorer), path.join(isolated, scorer));
   const original = JSON.parse(readFileSync(path.join(root, 'evals/evals.json'), 'utf8'));
   const check = (mutate = () => {}) => {
     const data = structuredClone(original);
@@ -189,8 +192,10 @@ test('scenario schema accepts review test risks and rejects conflicting or malfo
     writeFileSync(path.join(isolated, 'evals/evals.json'), JSON.stringify(data));
     return spawnSync(process.execPath, [path.join(isolated, 'scripts/run-evals.mjs')], { cwd: isolated, env: f.env, encoding: 'utf8' });
   };
-  assert.equal(check().status, 0);
+  const baseline = check();
+  assert.equal(baseline.status, 0, baseline.stderr);
   for (const mutate of [
+    cases => { cases[0].strictness = 'constructor'; },
     cases => { cases[0].no_risk_codes = true; cases[0].forbidden_risk_codes = ['R1']; },
     cases => { cases[0].forbidden_risk_codes = []; },
     cases => { cases[0].forbidden_risk_codes = ['R99']; },

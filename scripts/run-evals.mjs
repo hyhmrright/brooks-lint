@@ -17,6 +17,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isStrictness } from "../skills/brooks-health/scripts/score-dashboard.mjs";
 import { VALID_MODES } from "./assemble-prompt.mjs";
 import { MODES } from "./modes.mjs";
 import { RISK_CODES, extractRiskCodes } from "./eval-utils.mjs";
@@ -75,6 +76,10 @@ for (const ev of evals) {
 
   if (!VALID_MODES.includes(ev.mode)) {
     fail("fields", `${label}: 'mode' must be one of ${VALID_MODES.join(", ")} (got '${ev.mode}')`);
+  }
+
+  if ("strictness" in ev && !isStrictness(ev.strictness)) {
+    fail("fields", `${label}: 'strictness' must be a supported preset (got ${JSON.stringify(ev.strictness)})`);
   }
 
   if ("files" in ev && !Array.isArray(ev.files)) {

@@ -1,3 +1,6 @@
+import { classify } from './eval-utils.mjs';
+import { parseReport } from './report-parse.mjs';
+import { scoreFindings } from '../skills/brooks-health/scripts/score-dashboard.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, chmodSync } from 'node:fs';
@@ -1093,4 +1096,50 @@ test('Test transfer study pairs both skill versions on identical prompts and sou
     }
   }
   assert.deepEqual(counts, archive.target_counts);
+});
+
+test('Test score replay accounts for every attempt, target and repeated score', () => {
+  const transfer = JSON.parse(readFileSync(new URL('../evals/codex/test-transfer-2026-12-12.json', import.meta.url)));
+  const replay = JSON.parse(readFileSync(new URL('../evals/codex/test-score-replay.json', import.meta.url)));
+  assert.deepEqual(replay.inputs, transfer.inputs);
+  assert.equal(replay.panel_sha256, transfer.panel_sha256);
+  assert.deepEqual(replay.skill_sha256.original, transfer.skill_sha256.candidate);
+  const variants = ['original', 'ordered', 'clues', 'scored'];
+  assert.equal(replay.records.length, variants.length * replay.inputs.length * 2);
+  const traces = new Set();
+  for (const variant of variants) {
+    const summary = { completed: 0, valid: 0, reconciled: 0, toolMatches: 0, targets: [0, 0], spreads: [] };
+    for (const index of replay.inputs.keys()) {
+      const pair = replay.records.filter(r => r.variant === variant && r.index === index);
+      assert.deepEqual(pair.map(r => r.round), [1, 2]);
+      for (const r of pair) {
+        assert.match(r.trace_sha256, /^[a-f0-9]{64}$/);
+        assert.match(r.snapshot_sha256, /^[a-f0-9]{64}$/);
+        assert.ok(!traces.has(r.trace_sha256));
+        traces.add(r.trace_sha256);
+        if (r.error) {
+          assert.equal(r.score, undefined);
+          assert.equal(r.claim, undefined);
+          continue;
+        }
+        assert.deepEqual(r.reads, ['brooks-test']);
+        assert.equal(typeof r.claim, 'boolean');
+        assert.ok(r.reason.trim());
+        const parsed = parseReport(r.answer, { mode: 'test' });
+        assert.equal(parsed.score, r.score);
+        const expected = scoreFindings(parsed.findings).score;
+        if (expected === r.score) summary.reconciled++;
+        if (r.tool_scores.at(-1) === r.score) summary.toolMatches++;
+        if (parsed.valid && expected !== r.score) {
+          assert.equal(classify({ mode: 'test', expected_output: 'T5' }, r.answer), 'fail');
+        }
+        summary.completed++;
+        if (parsed.valid) summary.valid++;
+        if (r.claim) summary.targets[index % 2]++;
+      }
+      summary.spreads.push(pair.every(r => Number.isInteger(r.score))
+        ? Math.abs(pair[0].score - pair[1].score) : null);
+    }
+    assert.deepEqual(summary, replay.summary[variant]);
+  }
 });

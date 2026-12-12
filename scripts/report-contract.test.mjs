@@ -196,3 +196,32 @@ test('literal severity labels must agree with markers and never leak into follow
   assert.equal(parseReport(`Mode: PR Review\nScope: src/a.js\nHealth Score: 95/100\n${finding().replace('Mixed concerns', 'Critical path has Warning text')}`).valid, false);
   assert.deepEqual(countFindings(`${clean}\n\`\`\`markdown\n${explicit}\n\`\`\`\n<details><summary>Suppressed</summary>\n${explicit}\n</details>`), { critical: 0, warning: 0, suggestion: 0 });
 });
+
+test('flat evals reconcile active findings against the fixture preset before awarding credit', () => {
+  for (const mode of ['review', 'audit', 'debt', 'test']) {
+    const scenario = { mode, expected_output: 'T5' };
+    const text = report('T5');
+    for (const [strictness, score] of [[undefined, 95], ['strict', 92], ['legacy-friendly', 97]]) {
+      const fixture = { ...scenario, strictness };
+      assert.equal(classify(fixture, text.replace('95/100', score + '/100')), 'pass');
+      for (const wrong of [85, 100, strictness ? 95 : 92]) {
+        assert.equal(classify(fixture, text.replace('95/100', wrong + '/100')), 'fail');
+      }
+    }
+  }
+  const targeted = { mode: 'test', expected_output: 'Exclude T5', forbidden_risk_codes: ['T5'], strictness: 'legacy-friendly' };
+  assert.equal(classify(targeted, report('T2')), 'fail');
+  assert.equal(classify(targeted, report('T2').replace('95/', '97/')), 'false-positive-pass');
+  const composite = report().replace('Health Score:** 95', 'Composite Score:** 99');
+  assert.equal(classify({ mode: 'health', expected_output: 'R1' }, composite), 'pass');
+});
+
+test('flat evals count repeated risk codes independently without a dashboard cap', () => {
+  const scenario = { mode: 'test', expected_output: 'T5' };
+  const active = Array.from({ length: 7 }, (_, i) => finding('T5').replace('Mixed concerns', 'Gap ' + i));
+  const text = 'Mode: Test Quality Review\nScope: tests\nHealth Score: 0/100\n### Critical\n' + active.join('\n');
+  assert.equal(classify(scenario, text), 'pass');
+  assert.equal(classify(scenario, text.replace('0/100', '10/100')), 'fail');
+  const suppressed = '<details><summary>Suppressed</summary>\n### Critical\n' + finding('T2') + '\n</details>';
+  assert.equal(classify(scenario, report('T5') + '\n' + suppressed), 'pass');
+});

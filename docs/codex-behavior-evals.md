@@ -337,3 +337,44 @@ its Health Score. The largest observed within-snapshot score spread was 12
 points for the original and 6 for the candidate, with only two runs per
 snapshot and one incomplete score pair. One additional hit on three distinct
 histories does not establish a general accuracy or stability gain.
+
+### Repeating the Test study with score checks
+
+The [development replay](../evals/codex/test-score-replay.json) reuses the six
+Test transfer snapshots and their original target definitions. Each version
+gets two fresh sessions per snapshot. The baseline at `c343dd3` and the first
+revision (`ordered`) alternated order. Two subsequent revisions ran separately
+after inspecting earlier answers. `clues` prioritized regression warnings and
+API interpretation. `scored` added an explicit check for distinguishing inputs
+and a read-only scoring command. These are known development cases, with no
+independent holdout or separate judge. The coding agent assessed each
+answer against the frozen target and control criteria.
+
+The archive includes sanitized answers, input and trace hashes, and scores
+observed in successful scorer commands. A failed session contributes neither
+a hit nor a miss. A spread is the absolute score difference for the two runs
+of one snapshot, with `null` for missing pairs. In each `targets` array the
+first number counts parent hits and the second counts updated-suite false
+alarms. Arithmetic checks use the active findings parsed from the answer.
+Full report validity also requires the report header and finding fields.
+
+| Revision | Completed | Parsed valid | Correct arithmetic | Parent hits | Updated false alarms | Largest spread (complete pairs) |
+|---|---:|---:|---:|---:|---:|---:|
+| original | 10/12 | 8/10 | 10/10 | 4/5 | 0/5 | 6 (4) |
+| ordered | 11/12 | 10/11 | 11/11 | 2/5 | 0/6 | 5 (5) |
+| clues | 12/12 | 12/12 | 11/12 | 5/6 | 0/6 | 5 (6) |
+| scored | 12/12 | 12/12 | 12/12 | 5/6 | 0/6 | 5 (6) |
+
+Three traces with reconnect errors were excluded without retries. All 45
+accepted answers contained scores. The earlier missing score did not recur
+even in the baseline. One `clues` answer reported 85 for four warnings on
+updated pretty-ms. The evaluator now rejects that arithmetic error. Every
+`scored` answer matched both its final tool output and the deductions for its
+actual findings. One session recalculated from 85 to 80 before answering.
+
+The last two revisions each detected the isolated-capital regression once
+in two attempts and the other two regressions twice each. In the final
+revision, the missed case used an uppercase run and the hit used `a@B`.
+The two revisions had identical absolute spreads on all six snapshots.
+A deterministic calculation can reproduce a score given the same findings.
+It cannot ensure that separate assessments select or grade the same findings.
