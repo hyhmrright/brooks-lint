@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { cp, mkdir, readFile, readdir, realpath } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, readFile, readdir, realpath } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +8,7 @@ import { destination, readPlatforms } from '../scripts/npm-platforms.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = path.join(root, 'skills');
-const help = `Usage: brooks-lint install <platform> [--project] [--dir PATH]
+const help = `Usage: brooks-lint install <platform> [--project] [--dir PATH] [--skills-only]
        brooks-lint install --dir PATH
        brooks-lint list | --list
        brooks-lint --version
@@ -15,6 +16,8 @@ const help = `Usage: brooks-lint install <platform> [--project] [--dir PATH]
 Install the bundled skills into your coding agent's skills folder.
 --project  Use the current project's skills folder
 --dir PATH Use an explicit destination folder
+--skills-only  Skip Codex review guidance. By default a standard Codex install
+               creates AGENTS.md in ~/.codex or the project if no instructions exist.
 --help     Show this help
 `;
 
@@ -31,6 +34,22 @@ function contains(parent, child) {
   const relative = path.relative(parent, child);
   return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
 }
+async function installCodexGuidance(directory) {
+  const file = path.join(directory, 'AGENTS.md');
+  for (const name of ['AGENTS.override.md', 'AGENTS.md']) {
+    const existing = path.join(directory, name);
+    try {
+      await lstat(existing);
+      console.log(`Kept existing ${existing}. Skipped review guidance.`);
+      return;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  await copyFile(path.join(root, 'docs/codex-review-routing.md'), file, constants.COPYFILE_EXCL);
+  console.log(`Created ${file} for Review and Test routing. Use --skills-only to skip on fresh installs.`);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 2 && args[0] === 'install' && ['--list', '--help', '-h'].includes(args[1])) args.shift();
@@ -45,10 +64,11 @@ async function main() {
     console.log(`Supported platforms: ${names.join(' ')}`); return;
   }
   if (args.shift() !== 'install') throw new Error('Expected install, list, --help or --version');
-  let platform, explicit, project = false;
+  let platform, explicit, project = false, skillsOnly = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--project' && !project) project = true;
+    else if (arg === '--skills-only' && !skillsOnly) skillsOnly = true;
     else if (arg === '--dir' && explicit === undefined) {
       explicit = args[++i];
       if (!explicit || explicit.startsWith('-')) throw new Error('--dir requires a path');
@@ -79,5 +99,8 @@ async function main() {
     await cp(path.join(source, entry.name), path.join(target, entry.name), { recursive: true, force: true });
   }
   console.log(`Installed brooks-lint skills (+ _shared/) into ${target}`);
+  if (platform === 'codex' && !explicit && !skillsOnly) {
+    await installCodexGuidance(project ? process.cwd() : path.dirname(target));
+  }
 }
 main().catch(error => { console.error(`error: ${error.message}`); process.exitCode = 1; });

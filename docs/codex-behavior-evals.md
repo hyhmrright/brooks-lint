@@ -96,3 +96,87 @@ The [judge-only replay](../evals/codex/judge-replay-2026-12-12.json) used the ei
 | Contiguous excerpt instruction | 8/8 | 8/8 |
 
 The original prompt produced a null calibration for an explicit suggestion in the stopwatch reset answer with skills (index 2). The judge was uncertain whether a regression test existed elsewhere. That uncertainty concerns the claim's support. An explicit severity still requires a Boolean calibration. Both prompts produced the same completion decisions, matched IDs, classifications and severity labels on these answers. Neither reproduced the pilot's quotation failures, so this replay cannot establish a lower quotation error rate. It does not replace the original pilot or change its excluded pairs.
+
+### Severity calibration on 2026-12-12
+
+The judge now separates support for a claim from calibration of its stated impact. Only an unspecified severity gets `severity_ok=null`. An explicit label requires a Boolean even if the claim is uncertain. For example, a reviewer may flag a possible gap in regression protection when only a code excerpt is available. The judge can mark that claim uncertain and still check the proposed tier against the case policy. Matched issues use their allowed tiers. The validator, scoring weights and exclusion rules are unchanged.
+
+A separate [severity panel](../evals/codex/severity-panel.json) contains two Review and two Test fixtures. It stays outside the default behavioral corpus. Each has two synthetic single-finding answers and independently authored targets. The [16 judgments](../evals/codex/severity-replay-2026-12-12.json) compare the merged evidence prompt with the added calibration instruction. Each prompt saw the task, files, rubric and one answer. Neither saw the target pair or the other answer. Prompt order alternated. All calls used Codex CLI 0.176.0, `gpt-6.1-terra`, low reasoning, without retries.
+
+Both prompts matched all eight target pairs of severity and calibration. These include an uncertain claim, a false positive, explicit overstatements and omitted labels. The earlier null error did not recur. This small panel demonstrates agreement on the selected examples and provides no estimate of a reduction in failures.
+
+### Review and Test follow-up
+
+The [skill comparison](../evals/codex/severity-skills-2026-12-12.json) uses the same four fixtures with fresh answers. Each session saw only the prompt and repository files, with or without the skill catalog. The revised judge graded both arms. We then updated the two skill entry points and ran the skills arm once more on each fixture. The model, CLI and reasoning settings stayed fixed. Each record retains observed skill reads and raw trace hashes. Temporary checkout prefixes were removed from answers and judgments. No attempt was replaced.
+
+The original Review answer gave P1 to a bounded preview error. Test gave Suggestion to a test that checked its result against itself. Both skills now ask for the literal severity in each title. Review ties a bounded correctness failure to Warning. Test distinguishes a demonstrated failure of the sole check from supplemental protection.
+
+The tag fixture controls for order only. Its sorted assertion accepts reversed output and rejects duplicates. The baseline also identified a separate mutability assumption. An executable probe confirms that sorting a valid frozen array in place fails. Additional findings should be checked individually. The offline probes require a real, unskipped test result because a nested Node runner can inherit the parent test context, skip discovery and exit successfully.
+
+| Natural prompt | No skills | Original skills | Revised skills |
+|---|---|---|---|
+| Thumbnail order | Critical | Critical | Unlabeled |
+| Tab cycling | No finding | No finding | No finding |
+| Circular assertion | Critical | Suggestion | Critical |
+| Tag comparison | No order defect | No order defect | No order defect |
+| Observed intended skill reads | n/a | 3/4 | 1/4 |
+
+The table reports the two required issues and the targeted controls. The judge marked the no-skills tag answer incomplete. All three groups identified both required issues, but none assigned Warning to either. The revised Test skill was never observed in the automatic rerun. The duration answer had no observed skill read and the tag answer read Review. An omitted label cannot count as a calibration success.
+
+A separate diagnostic prefixed the original task with `$brooks-review` or `$brooks-test` for the two required issues. We used both catalogs once each, original first for Review and revised first for Test. Both Review answers assigned Warning. Test assigned Suggestion with the original catalog and Warning with the revision. These explicitly requested sessions are excluded from automatic skill-read counts. The trace detector only observes shell reads of skill files. It cannot establish which instructions were supplied directly by the CLI.
+
+These are development observations after inspecting the first answers. One run per condition and same-model judging cannot establish a reliability gain. In particular, the change in observed automatic reads needs independent replication.
+
+### Review and Test routing
+
+The Codex CLI 0.176.0 preflight snapshots for the earlier automatic comparison listed skill names and paths without their descriptions. The two catalogs had identical descriptions. A change in observed reads alone cannot identify a cause.
+
+The [routing panel](../evals/codex/routing-panel.json) adds six independent tasks outside the default suite. The English and Chinese requests cover a local correctness defect, a correct rounding function, weak assertions, complete directional coverage, a syntax question and new test authoring. The [recorded comparison](../evals/codex/routing-2026-12-12.json) holds the seven skills at `dfdf8b5` fixed in both groups. The only fixture difference is the optional [project guidance](codex-review-routing.md) in the guided group's root `AGENTS.md`. The instructions were fixed before inspecting the new cases. The prompts contain no skill names.
+
+For this experiment only, a copy of the session runner used `project_doc_max_bytes=8192` in both groups. The default behavioral runner still disables project instructions. Preflight checked the full catalog and whether the guidance appeared in each session. Six cases ran concurrently. Within each case, the two conditions ran serially, alternating which came first by case and reversing that order for round two. All sessions used Codex CLI 0.176.0 with `gpt-6.1-terra` and low reasoning. There were no retries or separate judge calls.
+
+The archive retains sanitized answers, observed read commands and event positions, and hashes of the raw traces and snapshots. Offline checks verify the schedule and recount the recorded observations. They cannot authenticate missing events or recover a full trace from its hash. A read is evidence of file access. It does not prove that a skill's instructions were followed.
+
+| Observation | Catalog alone | Catalog with project guidance |
+|---|---|---|
+| First observed skill was the intended one | 3/8 | 8/8 |
+| Intended skill observed at any point | 4/8 | 8/8 |
+| Extra skill observed on review tasks | 1/8 | 0/8 |
+| Any skill observed on non-review tasks | 0/4 | 0/4 |
+| Required defect identified | 4/4 | 4/4 |
+| Required defect explicitly labeled Warning | 2/4 | 4/4 |
+
+The first four rows count observed reads. One unguided test assessment read Review before Test. The last two rows come from inspecting answers against the two prewritten defect rubrics over two rounds. Both unguided omissions were unlabeled. The two explicit labels were correct. No extra detection gain was observed. The archive stores the unguided counts first.
+
+This result supports trying the paragraph in projects that want automatic selection. It does not establish an improvement for an installation without project guidance. The eight review sessions per group repeat four tasks, and only two tasks contain required defects. This experiment cannot establish reliability across repositories, hosts or models.
+
+### Fresh Codex installs
+
+The [installation comparison](../evals/codex/installed-routing-2026-12-12.json)
+uses [six new tasks](../evals/codex/installed-routing-panel.json). Each task
+ran once per condition per installer in isolated homes and Git repositories.
+Round one used the local npm tarball globally. Round two used the source Bash
+installer with `--project`. Both used the same skills from `214af79`. The
+control added `--skills-only`. The default used the generated guidance.
+The npm artifact was built locally before publication and does not represent
+the npm registry package.
+
+We adapted the session runner to call the installers in empty homes, leave the
+project instruction budget at its default and check the catalog and guidance
+in each debug snapshot. The CLI, model, reasoning effort, task concurrency and
+alternating order matched the previous routing experiment. There were no retries
+or separate model judgments. The archive records sanitized answers and read
+commands. Its two observed totals list skills only first and the default second.
+
+| Installation | First intended read, skills only | First intended read, default | Non-review reads per condition |
+|---|---|---|---|
+| Global npm tarball | 3/4 | 4/4 | 0/2 |
+| Project Bash | 3/4 | 4/4 | 0/2 |
+
+Both missed reads were the same Chinese request about sufficient ticket tests.
+Both answers still identified the existing protection. In both conditions all
+four required defect instances were identified and explicitly graded Warning.
+This sample shows more consistent observed selection on one task. It provides
+no evidence of additional defect detection or better calibration. The repeated
+tasks, single model and small sample limit generalization. Existing instructions,
+custom targets and plugin installs were outside this live comparison.

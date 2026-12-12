@@ -16,6 +16,8 @@ brooks-lint reúne Agent Skills, instrucciones compartidas y pequeñas herramien
 
 ## Empezar con Codex
 
+El instalador de Codex desde el código fuente crea `~/.codex/AGENTS.md` para orientar las revisiones si no hay instrucciones previas. Con `--project` comprueba el directorio actual. Usa `--skills-only` para omitir este paso.
+
 ```bash
 # Source checkout: Git + Bash
 git clone https://github.com/hyhmrright/brooks-lint.git

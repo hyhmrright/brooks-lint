@@ -16,6 +16,8 @@ brooks-lint는 Agent Skills, 공통 지침, 작은 결정적 보고 도구의 �
 
 ## Codex로 시작하기
 
+소스에서 Codex를 설치할 때 기존 지침이 없으면 리뷰용 `~/.codex/AGENTS.md`를 만듭니다. `--project`를 사용하면 현재 디렉터리를 확인합니다. 이 단계를 건너뛰려면 `--skills-only`를 사용하세요.
+
 ```bash
 # Source checkout: Git + Bash
 git clone https://github.com/hyhmrright/brooks-lint.git

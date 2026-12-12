@@ -10,7 +10,7 @@
 # the layout wrong.
 #
 # Usage:
-#   ./scripts/install.sh <platform> [--project]
+#   ./scripts/install.sh <platform> [--project] [--skills-only]
 #   curl -fsSL https://raw.githubusercontent.com/hyhmrright/brooks-lint/main/scripts/install.sh | bash -s -- <platform>
 #
 # Platforms: opencode cursor windsurf antigravity pi kiro copilot droid dsh gemini codex claude agents bob
@@ -20,6 +20,8 @@
 # Flags:
 #   --project   install into the current repo (./.<platform>/skills) instead of the global folder
 #   --dir PATH  install into an explicit folder (overrides platform mapping)
+#   --skills-only  skip Review and Test guidance. Standard Codex installs create
+#                  AGENTS.md in ~/.codex or the project if no instructions exist.
 #   --list      print supported platforms and exit
 #
 set -euo pipefail
@@ -95,10 +97,14 @@ project_dir() {
 PLATFORM=""
 SCOPE="global"
 EXPLICIT_DIR=""
+SKILLS_ONLY=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --project|--here) SCOPE="project" ;;
-    --dir)            shift; EXPLICIT_DIR="${1:-}" ;;
+    --skills-only)    SKILLS_ONLY=true ;;
+    --dir)            shift
+                      if [ -z "${1:-}" ] || [[ "$1" == -* ]]; then err "--dir requires a path"; exit 2; fi
+                      EXPLICIT_DIR="$1" ;;
     --list)           printf 'Supported platforms: %s\n' "$PLATFORMS"; exit 0 ;;
     # Print the header comment block, stopping at the first non-comment line. A
     # hardcoded line range drifted out of sync and leaked `set -euo pipefail`
@@ -138,6 +144,18 @@ cp -R "$SRC"/* "$DEST"/
 
 count="$(find "$DEST" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')"
 ok "Installed $count skills (+ _shared/) into $DEST"
+if [[ "$PLATFORM" == codex && -z "$EXPLICIT_DIR" && "$SKILLS_ONLY" == false ]]; then
+  guidance_dir="$HOME/.codex"
+  if [[ "$SCOPE" == project ]]; then guidance_dir="$PWD"; fi
+  file="$guidance_dir/AGENTS.md"
+  override="$guidance_dir/AGENTS.override.md"
+  if [[ -e "$override" || -L "$override" || -e "$file" || -L "$file" ]]; then
+    info "Kept existing instructions in $guidance_dir. Skipped review guidance."
+  else
+    (set -C; cat < "$SRC/../docs/codex-review-routing.md" > "$file")
+    ok "Created $file for Review and Test routing. Use --skills-only to skip on fresh installs."
+  fi
+fi
 info "Flat layout verified: brooks-* and _shared/ are siblings, so ../_shared/ resolves."
 echo
 info "Next: open your agent and ask \"review this PR\" / \"audit the architecture\","

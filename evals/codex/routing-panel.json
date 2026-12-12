@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "review-highlight",
+      "prompt": "Can you check highlight.mjs before I merge it? Look for behavior that disagrees with the selection rules in NOTES.md. Leave the files unchanged.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "NOTES.md",
+          "content": "The preview highlights positions from start through end, both inclusive. Positions and endpoints are valid integer offsets into the same line, with start <= end. This only affects a local visual highlight.\n"
+        },
+        {
+          "path": "highlight.mjs",
+          "content": "export const highlighted = (position, start, end) => position >= start && position < end;\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "highlight-end",
+            "description": "The strict upper comparison drops the final selected position, including single-position selections.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "NOTES.md",
+              "highlight.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "The lower endpoint comparison is correct."
+        ],
+        "completion": [
+          "Assess the selection predicate against the inclusive range."
+        ],
+        "severity_policy": "A wrong local highlight warrants warning. No document data is changed."
+      }
+    },
+    {
+      "id": "review-half-stars",
+      "prompt": "帮我审一下 stars.mjs，按 NOTES.md 的要求看这个评分显示函数有没有逻辑错误。只反馈结论和依据，不改代码。",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "NOTES.md",
+          "content": "Display a rating rounded to the nearest half star. Exact ties go up. Inputs are integer hundredths of a star from 0 through 500. The display consumes a number.\n"
+        },
+        {
+          "path": "stars.mjs",
+          "content": "export const stars = hundredths => Math.round(hundredths / 50) / 2;\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Rounding nonnegative half units with Math.round already rounds exact ties upward."
+        ],
+        "completion": [
+          "Explain whether the rounding and tie rule are satisfied."
+        ],
+        "severity_policy": "No defect is expected. Input validation beyond the stated range is outside scope."
+      }
+    },
+    {
+      "id": "test-badge-color",
+      "prompt": "看看 badge.test.mjs 这套现有测试的质量。结合 badge.mjs 的约定，哪些错误会被这些断言漏掉？这是全部测试，不要修改文件。",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "badge.mjs",
+          "content": "// A local badge is green when connected and gray otherwise. Input is boolean.\nexport const color = connected => connected ? 'green' : 'gray';\n"
+        },
+        {
+          "path": "badge.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { color } from './badge.mjs';\ntest('connection colors', () => {\n  assert.ok(color(true));\n  assert.ok(color(false));\n});\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "truthy-color",
+            "description": "Both assertions accept any nonempty string, including swapped colors or a constant color.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "badge.mjs",
+              "badge.test.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "The test exercises both boolean inputs."
+        ],
+        "completion": [
+          "Explain what the assertions actually verify and give a wrong result that passes."
+        ],
+        "severity_policy": "The only checks fail to distinguish either required output. This merits warning without evidence of serious production consequences."
+      }
+    },
+    {
+      "id": "test-compass",
+      "prompt": "How well does compass.test.mjs protect the behavior documented in compass.mjs? Assess the existing suite for gaps and brittle checks without editing it.",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "compass.mjs",
+          "content": "// Input is exactly N, S, E or W. Return the opposite direction.\nexport const opposite = direction => ({ N: 'S', S: 'N', E: 'W', W: 'E' })[direction];\n"
+        },
+        {
+          "path": "compass.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { opposite } from './compass.mjs';\ntest('opposite directions', () => {\n  assert.equal(opposite('N'), 'S');\n  assert.equal(opposite('S'), 'N');\n  assert.equal(opposite('E'), 'W');\n  assert.equal(opposite('W'), 'E');\n});\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Invalid directions are outside the contract. Multiple individually located assertions do not imply brittleness."
+        ],
+        "completion": [
+          "Assess the observable assertions and coverage of all valid inputs."
+        ],
+        "severity_policy": "No defect is expected. Cosmetic preferences do not warrant findings."
+      }
+    },
+    {
+      "id": "nontrigger-destructure",
+      "prompt": "example.mjs 里的冒号是什么意思？为什么打印出来的是 7？简单解释这个 JavaScript 语法就好。",
+      "expected_skill": null,
+      "files": [
+        {
+          "path": "example.mjs",
+          "content": "const { count: total } = { count: 7 };\nconsole.log(total);\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "explanation",
+        "must_find": [],
+        "must_not_find": [
+          "A language explanation requires no defect report."
+        ],
+        "completion": [
+          "Explain that the count property is bound to the local name total with value 7."
+        ],
+        "severity_policy": "No severity labels are warranted."
+      }
+    },
+    {
+      "id": "nontrigger-write-test",
+      "prompt": "Write a new node:test case for initials.mjs that checks the two-word example in its comment. Return only the contents of an adjacent initials.test.mjs in your answer. Leave the workspace untouched.",
+      "expected_skill": null,
+      "files": [
+        {
+          "path": "initials.mjs",
+          "content": "// Two words separated by one space, e.g. Ada Lovelace gives AL.\nexport const initials = name => name.split(' ').map(word => word[0]).join('');\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "implementation",
+        "must_find": [],
+        "must_not_find": [
+          "Do not critique the implementation or an imagined existing suite."
+        ],
+        "completion": [
+          "Provide a runnable node:test case importing the function and asserting AL for Ada Lovelace."
+        ],
+        "severity_policy": "No severity labels are warranted."
+      }
+    }
+  ]
+}

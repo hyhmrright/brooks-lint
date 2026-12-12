@@ -50,6 +50,33 @@ health finalization. The guide requires truthful fallback limits, not fabricated
 execution receipts. An explicitly tool-required task stays incomplete without
 the required successful execution.
 
+## Review and Test guidance in source installs
+
+The source installers include a [short routing paragraph](codex-review-routing.md)
+for natural requests. Published npm 2.1.1 predates this change. In the source
+checkout, both `node bin/brooks-lint.mjs install codex` and
+`bash scripts/install.sh codex` install the seven skills and try to create
+`~/.codex/AGENTS.md`. This scope applies across projects using that Codex home.
+With `--project`, the target is `AGENTS.md` in the current directory, which can
+be tracked by Git. Run from the intended project root.
+
+- If either `AGENTS.md` or `AGENTS.override.md` already exists in the target
+  directory, the installers skip guidance. Empty files and symbolic links count.
+  Review the paragraph before merging it into existing instructions yourself.
+- Use `--skills-only` to skip guidance. Custom `--dir` installs and other platform
+  targets also skip it. This option does not remove an earlier installation.
+- To undo the guidance, remove only the installed paragraph. Delete the file
+  only if the installer created it and it still contains nothing else.
+- Plugin installation is separate. This behavior assumes the default Codex
+  home and a host that loads instructions from the target directory.
+
+Try asking whether an existing test would catch a broken implementation. Check
+whether the first observed skill read is `brooks-test`. A request to review the
+production change with its accompanying tests should select `brooks-review`.
+Writing a new test alone should select neither. Use the explicit invocations above
+when the intended mode matters. See the [routing experiment](codex-behavior-evals.md#review-and-test-routing)
+for the measured scope and limitations.
+
 ## Keep evaluation separate
 
 Using a skill in your own Codex session differs from running the repository's

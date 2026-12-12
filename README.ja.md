@@ -16,6 +16,8 @@ brooks-lint は Agent Skills、共通ガイド、小さな決定的レポート�
 
 ## Codex で始める
 
+ソース版の Codex インストーラーは、既存の指示がない場合にレビュー用の `~/.codex/AGENTS.md` を作成します。`--project` では現在のディレクトリを確認します。`--skills-only` でこの手順を省略できます。
+
 ```bash
 # Source checkout: Git + Bash
 git clone https://github.com/hyhmrright/brooks-lint.git

@@ -19,6 +19,11 @@ npx brooks-lint@latest install codex --project
 npx brooks-lint@latest install --list
 ```
 
+The source Codex installers also create review guidance in `~/.codex/AGENTS.md`
+or the current project's `AGENTS.md` if that scope has no existing instructions.
+Pass `--skills-only` to skip this step. See [Codex setup](codex-setup.md) for
+scope and removal. Published npm 2.1.1 predates this behavior.
+
 To try the current source, including changes ahead of the published package, use Git and Bash:
 
 ```bash

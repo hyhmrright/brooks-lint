@@ -16,6 +16,8 @@ brooks-lint is a collection of Agent Skills, shared guidance and small determini
 
 ## Quick start: Codex
 
+The source Codex installer creates `~/.codex/AGENTS.md` for review guidance when no instructions exist there. With `--project`, it checks the current directory instead. Use `--skills-only` to skip this step.
+
 ```bash
 # Source checkout: Git + Bash
 git clone https://github.com/hyhmrright/brooks-lint.git
