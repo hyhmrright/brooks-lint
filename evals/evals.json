@@ -588,6 +588,33 @@
         }
       ],
       "no_risk_codes": true
+    },
+    {
+      "id": 67,
+      "name": "audit-reset-retains-observer",
+      "mode": "audit",
+      "prompt": "Audit the batch queue and propose a first refactoring step with a runnable regression. Manual reset and timeout must both report discarded jobs in insertion order after clearing the queue. The observer is registered for the lifetime of the queue. Our last change to notification order had to be applied twice.",
+      "expected_output": "Architecture Audit with a dependency graph and Health Score 95–99/100. Identify R3 Knowledge Duplication. Both reset and timeout encode the same clear-before-notify policy. Cite Hunt and Thomas on DRY, explain how the paths could drift, and route both through one implementation. Give a runnable public check that registers a recording observer once, adds A, resets, verifies the first event, then adds B on the same queue and resets again without rebinding. Require a fresh B event and an empty queue during each callback. Clearing the observer after the first reset must fail the check. Cover timeout with two queued jobs and assert insertion order. Distinguish predicted results from observed runs.",
+      "files": [
+        {
+          "path": "batch.py",
+          "content": "class Batch:\n    def __init__(self, observer):\n        self._observer = observer\n        self._jobs = []\n\n    def add(self, job):\n        self._jobs.append(job)\n\n    def __len__(self):\n        return len(self._jobs)\n\n    def reset(self):\n        discarded, self._jobs = self._jobs, []\n        for job in discarded:\n            self._observer(job)\n\n    def timeout(self):\n        discarded, self._jobs = self._jobs, []\n        for job in discarded:\n            self._observer(job)\n"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "audit-reset-consumes-one-shot-observer",
+      "mode": "audit",
+      "prompt": "Audit this batch queue. We plan to extract notification dispatch from reset. Show a minimal first step and a runnable regression. Each registration applies to the next reset only, including an empty reset. A new registration made inside a callback belongs to the following reset.",
+      "expected_output": "Architecture Audit with no findings and Health Score 100/100. Consuming this one-shot observer is intentional. Preserve detachment before dispatch when extracting the helper. Register once, add A and reset, then add B and reset on the same queue. Verify both returned batches and exactly one notification for A. Retaining the observer would incorrectly notify B. Also check that an empty reset consumes the registration and that a callback can register its successor for the next reset.",
+      "files": [
+        {
+          "path": "batch.py",
+          "content": "class Batch:\n    def __init__(self):\n        self._jobs = []\n        self._observer = None\n\n    def add(self, job):\n        self._jobs.append(job)\n\n    def on_next_reset(self, observer):\n        self._observer = observer\n\n    def reset(self):\n        discarded, self._jobs = tuple(self._jobs), []\n        observer, self._observer = self._observer, None\n        if observer is not None:\n            observer(discarded)\n        return discarded\n"
+        }
+      ],
+      "no_risk_codes": true
     }
   ]
 }

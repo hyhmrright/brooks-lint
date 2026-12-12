@@ -1,6 +1,6 @@
 # Real Codex behavioral evaluation
 
-`npm run evals:codex` compares the same natural task with and without the repository's bundled skills. It runs real, isolated Codex CLI sessions, then grades each final answer in a separate session that does not receive the experimental arm label or execution trace. This is distinct from the 66 structural scenarios, the frozen parser corpus, and the historical Anthropic API runner. It does not require an Anthropic key.
+`npm run evals:codex` compares the same natural task with and without the repository's bundled skills. It runs real, isolated Codex CLI sessions, then grades each final answer in a separate session that does not receive the experimental arm label or execution trace. This is distinct from the 68 structural scenarios, the frozen parser corpus, and the historical Anthropic API runner. It does not require an Anthropic key.
 
 ## Run
 
