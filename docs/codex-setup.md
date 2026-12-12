@@ -16,7 +16,7 @@ The shell installer maps global Codex installation to `~/.codex/skills`, and
 `--project` to `.codex/skills` beneath the current working directory. The portable
 npm installer supports the same target and custom `--dir` destinations. For the
 latest published package, use `npx brooks-lint@latest install codex` with Node.js 20+.
-Both npm 2.1.0 and the source installer include Verify as a seventh skill.
+Both npm 2.1.1 and the source installer include Verify as a seventh skill.
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for available versions.
 
 Keep `_shared` beside the `brooks-*` directories. Preserve health's

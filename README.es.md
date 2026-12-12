@@ -32,7 +32,7 @@ Esto instala el código actual en el directorio global de habilidades de Codex. 
 
 Instala la última versión publicada con Node.js 20+: `npx brooks-lint@latest install codex`. Consulta [primeros pasos](docs/getting-started.md) para otros destinos.
 
-Instala la versión 2.1.0 desde npm o usa `main` para obtener las siete habilidades, incluida `brooks-verify`. Verify requiere Python 3, un ejecutable de confianza de Lean 4 en PATH y un directorio temporal con permisos de escritura.
+Instala la versión 2.1.1 desde npm o usa `main` para obtener las siete habilidades, incluida `brooks-verify`. Verify requiere Python 3, un ejecutable de confianza de Lean 4 en PATH y un directorio temporal con permisos de escritura.
 
 ## Elegir el flujo más acotado para la tarea
 

@@ -9,7 +9,7 @@ retained, but layout tests are not an end-to-end host compatibility claim.
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
 
-Install from npm 2.1.0 or from source to get all seven skills, including Verify.
+Install from npm 2.1.1 or from source to get all seven skills, including Verify.
 
 For the published package, with Node.js 20+:
 
