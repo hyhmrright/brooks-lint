@@ -1,4 +1,5 @@
 /** Compare two independent checks of a fixed candidate list. No code execution. */
+import { scoreFindings } from '../skills/brooks-health/scripts/score-dashboard.mjs';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -25,7 +26,7 @@ function normalize(check, count) {
 
 // Observations are supplied by the caller. Never infer coverage from an exit
 // code alone or treat a surviving change as proof of contract or severity.
-function checkObservation(row, a, b) {
+function validateObservation(row) {
   const text = s => typeof s === 'string' && s.trim().length > 0;
   if (!row || !text(row.baseline) || !text(row.source)) throw new Error('Missing observation or source');
   if (row.outcome === 'current') {
@@ -35,6 +36,10 @@ function checkObservation(row, a, b) {
     || (row.outcome === 'covered' && !text(row.assertion))) {
     throw new Error('Incomplete change evidence');
   }
+}
+
+function checkObservation(row, a, b) {
+  validateObservation(row);
   return [a, b].some(status => disposition(status) !== row.outcome);
 }
 
@@ -64,4 +69,29 @@ export function reconcileProbes({ candidates, first, second, observations }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const pair = JSON.parse(readFileSync(process.argv[2], 'utf8'));
   console.log(JSON.stringify(reconcileProbes(pair), null, 2));
+}
+
+// Caller groups claims by obligation and supplies a reviewed grade for each
+// surviving group. Never infer severity from a mutation or a vote.
+export function scoreVerifiedGroups(groups, strictness = 'balanced') {
+  const seen = new Set();
+  const retained = [];
+  let scope;
+  for (const { claims, severity } of groups) {
+    if (!Array.isArray(claims) || !claims.length) throw new Error('Missing claims');
+    let survives = false;
+    for (const row of claims) {
+      validateObservation(row);
+      if (row.outcome === 'current' || (row.outcome === 'escape' && row.assertion != null)
+        || ![row.testHash, row.mutationHash].every(
+        h => typeof h === 'string' && /^[a-f0-9]{64}$/.test(h))) throw new Error('Expected scoped mutation evidence');
+      const key = JSON.stringify([row.source, row.testHash]);
+      scope ??= key;
+      if (key !== scope || seen.has(row.mutationHash)) throw new Error('Mixed scope or duplicate mutation');
+      seen.add(row.mutationHash);
+      survives ||= row.outcome === 'escape';
+    }
+    if (survives) retained.push({ severity });
+  }
+  return scoreFindings(retained, strictness);
 }

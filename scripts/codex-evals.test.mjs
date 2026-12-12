@@ -1,4 +1,5 @@
-import { reconcileProbes } from './reconcile-test-probes.mjs';
+import { classifySuite, mutate } from './run-test-mutations.mjs';
+import { reconcileProbes, scoreVerifiedGroups } from './reconcile-test-probes.mjs';
 import { compareDiagnoses } from './compare-test-diagnoses.mjs';
 import { classify } from './eval-utils.mjs';
 import { parseReport } from './report-parse.mjs';
@@ -1371,4 +1372,87 @@ test('Cross-project Test replay separates discovery from opposite-order verifica
     }
     assert.deepEqual([...targets, falseGlobal], expected);
   }
+});
+
+test('Mutation probes require exactly one literal change', () => {
+  assert.equal(mutate('a.b', ['.', '$&']), 'a$&b');
+  for (const patch of [['', 'x'], ['c', 'x'], ['a', 'x'], ['b', 'b']]) {
+    assert.throws(() => mutate('aba', patch));
+  }
+});
+
+test('Mutation probes require a complete scoped run or identified failed assertions', () => {
+  const ava = (status, stderr) => ({ status, stderr, stdout: '', signal: null });
+  const pytest = (status, stdout) => ({ status, stdout, stderr: '', signal: null });
+  const jsPass = ava(0, '  ✔ main\n  ✔ PCRE\n  ✔ Unicode\n  ─\n\n  3 tests passed\n');
+  const jsFail = ava(1, `  ✘ [fail]: main
+  ✔ PCRE
+  ✔ Unicode
+  ─
+
+  main
+
+  test.js:5
+
+   5:   t.is(
+
+  Difference (- actual, + expected):
+
+  - 'a'
+  + 'b'
+
+  › file://test.js:5:4
+
+  ─
+
+  1 test failed
+`);
+  const pyPass = pytest(0, '....   [100%]\n4 passed, 12 deselected in 0.02s\n');
+  const pyFail = pytest(1, `F...   [100%]
+================ FAILURES ================
+_____________ test_floor_basic ___________
+>       assert floor(247, OPTIONS) == 247
+E       assert 208 == 247
+
+tests/test_mathutils.py:58: AssertionError
+=========== short test summary info ===========
+FAILED tests/test_mathutils.py::test_floor_basic - assert 208 == 247
+1 failed, 3 passed, 12 deselected in 0.03s
+`);
+  assert.equal(classifySuite(jsPass, 'ava', 3), null);
+  assert.equal(classifySuite(jsFail, 'ava', 3), 'test.js:5');
+  const twoFailures = jsFail.stderr.replace('✔ Unicode', '✘ [fail]: Unicode')
+    .replace('1 test failed', 'Value must match expression:\n  › file://test.js:19:4\n  2 tests failed');
+  assert.equal(classifySuite(ava(1, twoFailures), 'ava', 3), 'test.js:5, test.js:19');
+  assert.throws(() => classifySuite(ava(1, twoFailures.replace('Value must match expression:', 'Error')), 'ava', 3));
+  assert.equal(classifySuite(pyPass, 'pytest', 4), null);
+  assert.equal(classifySuite(pyFail, 'pytest', 4), 'tests/test_mathutils.py:58');
+
+  for (const [kind, count, pass, fail] of [['ava', 3, jsPass, jsFail], ['pytest', 4, pyPass, pyFail]]) {
+    for (const run of [pass, fail]) {
+      assert.throws(() => classifySuite(run, kind, count + 1));
+      assert.throws(() => classifySuite({ ...run, error: new Error('ETIMEDOUT') }, kind, count));
+      assert.throws(() => classifySuite({ ...run, signal: 'SIGKILL', status: null }, kind, count));
+    }
+  }
+  assert.throws(() => classifySuite(ava(0, 'No tests found'), 'ava', 3));
+  assert.throws(() => classifySuite(pytest(5, 'no tests ran'), 'pytest', 4));
+  assert.throws(() => classifySuite(ava(1, jsFail.stderr.replace('Difference (- actual, + expected):', 'TypeError: boom')), 'ava', 3));
+  assert.throws(() => classifySuite(pytest(1, pyFail.stdout.replace('AssertionError', 'ValueError')), 'pytest', 4));
+});
+
+test('Measured claims prune false deductions without losing a shared warning', () => {
+  const gap = { source: 'commit', testHash: digest('tests'), mutationHash: digest('hyphen'),
+    baselinePassed: true, baseline: 'original', changed: 'changed', outcome: 'escape' };
+  const caught = { ...gap, mutationHash: digest('global'), outcome: 'covered', assertion: 'test.js:5' };
+  const warning = { claims: [caught, gap], severity: 'warning' };
+  assert.equal(scoreVerifiedGroups([warning]).score, 95);
+  assert.equal(scoreVerifiedGroups([warning], 'strict').score, 92);
+  assert.equal(scoreVerifiedGroups([{ claims: [caught] }, { claims: [gap], severity: 'suggestion' }]).score, 99);
+  assert.equal(scoreVerifiedGroups([{ claims: [caught] }]).score, 100);
+  for (const invalid of [gap, { ...caught, testHash: digest('other') }, { ...caught, assertion: '' },
+    { ...caught, outcome: 'escape' }, { ...caught, baselinePassed: false }, { ...caught, changed: gap.baseline }, { ...caught, outcome: 'unresolved' }]) {
+    assert.throws(() => scoreVerifiedGroups([{ claims: [gap, invalid], severity: 'warning' }]));
+  }
+  assert.throws(() => scoreVerifiedGroups([{ claims: [gap] }]));
 });

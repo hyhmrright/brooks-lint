@@ -584,3 +584,48 @@ The replay checks prompt hashes, paired labels and report arithmetic
 offline. The archive stores input hashes, local test additions, predictions,
 manually inspected failures and reports with temporary paths removed.
 Replaying the archive runs neither upstream code nor live sessions.
+
+### Reproduce the cross-project mutations locally
+
+Run this optional maintainer experiment only with trusted local dependencies
+and permission to execute the two upstream test suites. Temporary copies
+isolate edits but provide no security sandbox. Use the two checkouts pinned
+in [the replay](../evals/codex/test-cross-project.json), a local Node dependency
+directory containing AVA 5.3.1 and a Python interpreter with pytest 9.2.0.
+The runner requires no installation or network access and runs outside CI.
+
+```sh
+node scripts/run-test-mutations.mjs /path/to/escape-string-regexp /path/to/boltons \
+  /path/to/node_modules /path/to/venv/bin/python
+```
+
+The runner checks input hashes and uses fixed commands in fresh directories.
+It runs four passing baselines and 18 individual mutations across the original
+and strengthened suites. JSON output includes the literal edits, inputs, both
+outputs, test and mutation hashes, failed assertion locations and comparisons
+with the archived paired checks. A failed baseline, unchanged witness, timeout,
+incomplete test count or unrecognized failure stops the run without scores.
+The comparisons check dispositions only. They cannot verify the reviewers'
+explanations.
+
+We manually mapped the two initial reports with a false first-global prediction
+to their individual changes and reviewed the remaining grades against the
+documented contract. Both runs of the experiment produced identical JSON.
+
+| JavaScript report | Original | After verification | Remaining evidence |
+|---|---:|---:|---|
+| Original tests, round 2 | 95 | 95 | The grouped Warning still applies to repeated hyphens. |
+| Strengthened tests, round 1 | 94 | 99 | The main assertion catches the Warning. Escaping an ordinary slash survives, retaining the minimal-escaping Suggestion. |
+
+Reversing the replacements also fails the existing assertions at lines 12
+and 19. The added test fails at line 26. These targeted rechecks measure
+selected historical claims only. They do not estimate future discovery accuracy.
+
+For other trusted observations, `scoreVerifiedGroups(groups, strictness)` in
+[the reconciler](../scripts/reconcile-test-probes.mjs) accepts one group per
+reviewed obligation. Each group supplies `claims` in the runner's observation
+format and a reviewed `severity` if any claim escapes. Supply the complete
+inventory from one snapshot. The helper rejects mixed scopes, duplicate mutations
+and unresolved evidence, drops fully caught groups and counts each surviving
+group once. The caller owns claim mapping, evidence provenance, completeness
+and severity. Ordinary Test reviews never invoke this experiment automatically.

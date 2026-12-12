@@ -115,10 +115,20 @@ proven to escape. Grade proven gaps using Step 5. Distinguish loss of a required
 result or documented option meaning from limited characterization of an
 unspecified convention or presentation detail. For disputed severity, cite
 the governing contract and leave the grade unresolved and unscored if the
-evidence cannot settle it. At reconciliation, prefer
-separately recorded baseline and changed outputs and assertion evidence over
-predictions. Record disagreements and new leads separately. Count each supported
-gap once. Explain incomplete verification and omit the score in that case.
+evidence cannot settle it.
+
+When execution is requested and authorized, run trusted code only in fresh
+temporary copies. Test each change in a grouped claim separately against
+the same passing baseline. Record both outputs for one distinguishing input
+and rerun the same scoped tests. Cite the failed assertion for a caught
+change. A crash, timeout, missing test or indistinguishable output leaves
+the check unresolved.
+
+At reconciliation, prefer matching observations and scoped assertion evidence
+over even unanimous predictions. Discard caught claims and regrade surviving
+gaps against the contract. Record disagreements and new leads separately.
+Count each supported gap once. Explain unresolved checks and omit the score
+when verification is incomplete.
 This step grants no permission to delegate or run code.
 
 If only an excerpt is available, a proven local blind spot stays local; do not claim
