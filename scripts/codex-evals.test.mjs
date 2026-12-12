@@ -1050,3 +1050,47 @@ test('historical regressions keep paired inputs, exclusions and target counts', 
   }
   assert.deepEqual(counts, { review: [6, 5, 0], test: [5, 0, 0] });
 });
+
+test('Test transfer study pairs both skill versions on identical prompts and source', () => {
+  const source = readFileSync(new URL('../evals/codex/test-transfer-panel.json', import.meta.url));
+  const { projects } = JSON.parse(source);
+  const archive = JSON.parse(readFileSync(new URL('../evals/codex/test-transfer-2026-12-12.json', import.meta.url)));
+  assert.equal(digest(source), archive.panel_sha256);
+  assert.equal(projects.length, 3);
+  assert.equal(archive.inputs.length, 2 * projects.length);
+  assert.equal(archive.records.length, 4 * archive.inputs.length);
+  // Count parent-suite hits and updated-suite false alarms separately.
+  const counts = { original: [0, 0], candidate: [0, 0] };
+  assert.equal(archive.records.filter(r => r.error).length, 0);
+  assert.equal(archive.records.filter(r => r.score === null).length, 1);
+  let cursor = 0;
+  for (const [index, input] of archive.inputs.entries()) {
+    const project = projects[Math.floor(index / 2)];
+    assert.equal(input.prompt_sha256, digest(project.test_prompt));
+    assert.deepEqual(Object.keys(input.files), ['index.js', 'readme.md', 'test.js']);
+    if (index % 2) {
+      const parent = archive.inputs[index - 1].files;
+      assert.equal(input.files['index.js'], parent['index.js']);
+      assert.equal(input.files['readme.md'], parent['readme.md']);
+      assert.notEqual(input.files['test.js'], parent['test.js']);
+    }
+    for (const round of [1, 2]) {
+      const order = (index + round) % 2 ? ['original', 'candidate'] : ['candidate', 'original'];
+      const pair = archive.records.slice(cursor, cursor + 2);
+      cursor += 2;
+      assert.deepEqual(pair.map(r => r.variant), order);
+      for (const record of pair) {
+        assert.deepEqual([record.index, record.round], [index, round]);
+        assert.match(record.trace_sha256, /^[a-f0-9]{64}$/);
+        assert.match(record.snapshot_sha256, /^[a-f0-9]{64}$/);
+        assert.deepEqual(record.reads, ['brooks-test']);
+        const score = record.answer.match(/Health Score[^\n\d]*(\d+)\s*\/\s*100/i)?.[1];
+        assert.equal(record.score, score === undefined ? null : Number(score));
+        assert.equal(typeof record.claim, 'boolean');
+        assert.ok(record.reason.trim() && record.answer.trim());
+      }
+      for (const record of pair) if (record.claim) counts[record.variant][index % 2]++;
+    }
+  }
+  assert.deepEqual(counts, archive.target_counts);
+});

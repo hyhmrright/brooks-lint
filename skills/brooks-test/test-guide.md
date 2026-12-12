@@ -67,12 +67,22 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 ### Step 4: Scan for Coverage Illusion and Architecture Mismatch
 
-For **T5 Coverage Illusion**, connect a relevant mutation to an established
-obligation. First trace the original test; then show that a contract-breaking
-change passes it (or that assertion failure is swallowed). Give a proposed check
-that passes the original and rejects that mutation. Distinguish a production defect
-from missing protection against a future defect. Arbitrary hardcoding that fits
-finite examples alone does not establish an actionable gap.
+For **T5 Coverage Illusion**, start with the decisions that implement each
+reviewed obligation. Trace which inputs reach each branch and what the tests
+actually assert. Prioritize boundaries where a small change to a predicate,
+default or parsing rule would alter required behavior. Look for conditions
+exercised separately but never together. Hold one condition fixed while crossing
+another's boundary. Check where a simpler predicate would agree with every
+example but disagree on a valid input.
+
+For each candidate, state the smallest plausible change and an input that
+distinguishes it from the original. Trace both versions through all relevant
+tests in scope, including indirect checks. Discard the candidate if an existing
+test catches it. For a surviving regression, show the required and changed
+outcomes and the smallest assertion that passes the original and fails the
+changed version. A missing combination or arbitrary hardcoding to fit examples
+alone proves no gap. Distinguish a current production defect from missing
+protection against a future regression.
 
 If only an excerpt is available, a proven local blind spot stays local; do not claim
 whole-suite absence. Missing input/coverage obligations remain unresolved. An input

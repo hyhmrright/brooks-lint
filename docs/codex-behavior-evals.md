@@ -262,3 +262,78 @@ The offline test checks the recorded schedule, input pairing, scores, grades
 and exclusions. It does not independently verify the meaning of each answer.
 The two histories provide only two distinct defects, with no unassisted
 baseline and no claim about general detection rates.
+
+### Test skill comparison on new upstream histories
+
+The [new panel](../evals/codex/test-transfer-panel.json) uses three repositories
+outside the original study. Each has a known regression with an upstream test
+that detects it. We ran each suite against both source revisions separately
+from the answering sessions. The table gives passing tests over total tests.
+
+| Project | Old code, old tests | Old code, new tests | Fixed code, old tests | Fixed code, new tests |
+|---|---|---|---|---|
+| [camelcase](https://github.com/sindresorhus/camelcase/commit/3433c2958339b2ec3bd0f07bac7a32df5aa75b8f) | 26/26 | 26/27 | 26/26 | 27/27 |
+| [decamelize](https://github.com/sindresorhus/decamelize/commit/d8f982ac85d1313ce1b350e1f6c6d3a138f5d9ac) | 9/9 | 9/10 | 9/9 | 10/10 |
+| [pretty-ms](https://github.com/sindresorhus/pretty-ms/commit/8fdcaeceaa1fb9c767790a724e6219aae8a00599) | 19/19 | 18/19 | 19/19 | 19/19 |
+
+The execution checks used Node 26.15.0 with node:test, AVA 5.3.1 and AVA
+2.4.0 respectively. The last project used parse-ms 2.1.0. Its first launch
+preceded dependency installation and produced no test results. The recorded
+matrix uses the complete runs after installation.
+
+Both skill versions saw the same fixed `index.js`, fixed `readme.md` and
+either the parent or updated `test.js`. The user prompt stayed fixed within
+a project. No revision names, verdicts, Git history or installed upstream
+dependencies were supplied. Comments were preserved, including a camelcase
+comment describing the adjacency pitfall. The prompts scope the assessment
+to specific behaviors. The three projects share a maintainer and language.
+These factors limit generalization.
+
+Each snapshot had two repetitions per skill version. The six snapshots ran
+concurrently, alternating version order by snapshot and reversing it on the
+second repetition. Each session used a fresh global installation from a local
+npm tarball, Codex CLI 0.176.0, `gpt-6.1-terra` and low reasoning. Only the
+Test entry point and guide differed. The candidate prioritizes interacting
+decisions and checks whether existing assertions already reject a proposed
+regression. Scoring weights and trigger descriptions were fixed.
+
+Check input hashes from local clones with the pinned Git history.
+
+```bash
+node scripts/check-upstream-panel.mjs --test-transfer /path/to/camelcase /path/to/decamelize /path/to/pretty-ms
+```
+
+#### Transfer results
+
+All [24 attempts](../evals/codex/test-transfer-2026-12-12.json) completed
+without retries and showed a Test skill read. Answers were shuffled and
+presented without version labels for rubric inspection. The same evaluator
+orchestrated the runs and inspected answers. This was not independent human
+grading. In the archive, `claim` marks an assertion of the specific historical
+gap. The two entries in each `target_counts` array count parent hits and
+updated-suite false alarms respectively.
+
+| Project | Parent hits, original | Parent hits, candidate | Updated false alarms, original | Updated false alarms, candidate |
+|---|---:|---:|---:|---:|
+| camelcase | 0/2 | 0/2 | 0/2 | 0/2 |
+| decamelize | 1/2 | 2/2 | 0/2 | 0/2 |
+| pretty-ms | 2/2 | 2/2 | 0/2 | 0/2 |
+| Total | 3/6 | 4/6 | 0/6 | 0/6 |
+
+The candidate gained one detection of replacement-string expansion. Both
+versions missed isolated capitals after punctuation. Executing both camelcase
+revisions confirmed that `foo!BAR` keeps its casing in both, whereas `foo!Bar`
+loses the capital only in the parent with preservation enabled and number
+capitalization disabled. Reports about uppercase runs therefore received no
+credit for this target.
+
+For pretty-ms, a distinguishing assertion at a positive duration below one
+second counted even if the hypothetical faulty output differed from the
+historical one. Only one of the four hits described the exact historical
+branch removal. Control counts exclude other concerns, such as missing
+zero-duration assertions or locale checks. They cannot establish an overall
+false-positive rate. One candidate answer on the updated camelcase suite omitted
+its Health Score. The largest observed within-snapshot score spread was 12
+points for the original and 6 for the candidate, with only two runs per
+snapshot and one incomplete score pair. One additional hit on three distinct
+histories does not establish a general accuracy or stability gain.
