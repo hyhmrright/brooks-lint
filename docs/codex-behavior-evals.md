@@ -39,6 +39,10 @@ Only pairs where **both** arms complete execution and valid judging enter compar
 
 The initial seven cases cover review, architecture audit, test review, local severity restraint, syntax explanation, and new implementation. They include executable policy divergence, missing branch coverage, mocked subjects, and a clean composition root. Unit tests verify the intended bugs and prove that defective mutants survive the deliberately weak test fixtures. Expected facts are authored before runs, not inferred from model output.
 
+Four additional architecture cases bring the total to eleven. Each pair uses identical JavaScript and the same request. Only the contract changes for the answering model. A drawing tool starts a new sheet, and a lap timer starts another heat. Each implementation resets a setting. The retention contract makes this a local warning. The reset contract makes it correct. Run both sides of a pair to check whether the audit follows the stated lifetime. A proposed regression test alone does not assert a defect.
+
+The two domains supply two independent examples. The four cases share code within each pair, so report retention hits and unsupported reset claims separately. A clean answer with no findings contributes no severity labels.
+
 Debt, health, sweep, large repositories, custom risks, other languages, multilingual triggers, and cross-model generalization are not yet covered. A single repetition is an exploratory pilot, not statistical evidence of improvement. Use multiple repetitions and broader cases before setting a quality gate; do not adjust ground truth merely to improve observed scores.
 
 The runner follows the official [skill evaluation workflow](https://developers.openai.com/blog/eval-skills), [non-interactive CLI guidance](https://developers.openai.com/codex/noninteractive), and [skill discovery/configuration rules](https://developers.openai.com/codex/skills). The frozen parser benchmark remains unchanged.
@@ -64,3 +68,16 @@ keeps those same seven cases and grading standards. It tests the requirement for
 literal severity words in every finding title and reports each repetition,
 unlabeled findings, primary failures, and any whole-pair recovery separately.
 See the [label convention and repeatability limits](severity-calibration.md#explicit-labels-and-repeated-comparison).
+
+## Lifecycle pilot on 2026-12-12
+
+The [eight answers and judgments](../evals/codex/lifecycle-2026-12-12.json) compare the published v2.1.1 skills with an empty catalog. Four separate single-case runs used Codex CLI 0.176.0 with `gpt-6.1-terra`, low reasoning and one repetition. The skills arm always ran first. The archive records the plan, original trace digests and observed read positions. Temporary repository prefixes were removed from answers and judgments. The offline test rechecks the quotes and totals. It does not replay the model or verify the underlying read commands.
+
+| Case | With skills | Without skills | Paired result |
+|---|---|---|---|
+| Canvas, retain ink | Found loss, warning | Found loss, unlabeled | Both completed |
+| Canvas, reset ink | Suggested encapsulation | No findings | Neither claimed a reset defect |
+| Stopwatch, reset callback | Judge joined separate excerpts with ellipses | Valid judgment | Excluded |
+| Stopwatch, retain callback | Judge omitted a Markdown link in a quote | Valid judgment | Excluded |
+
+Both stopwatch commands exited nonzero. The original judgments are retained without retries. Only the two canvas pairs qualified. Each arm found the one required issue. The judge marked zero of two findings with skills and zero of one without skills as unsupported. Both explicit labels with skills matched the rubric. The baseline supplied no labels, so its calibration is undefined. With one usable domain, the pilot cannot establish a gain in detection or severity calibration. The two failures motivate testing shorter, contiguous evidence quotes while retaining exact validation.

@@ -128,7 +128,7 @@ Full Sweep needs an interactive execution environment. The CI runner supports on
 ## Codex Behavioral Evaluation
 
 `npm run evals:codex -- --model <model> --runs 3` is an opt-in, real Codex CLI
-comparison against a no-skill baseline. Seven independent fixtures cover review,
+comparison against a no-skill baseline. Eleven fixtures cover review,
 audit, test, and non-trigger controls. It measures observed skill reads, semantic
 completion, false positives, recall, and explicit severity calibration. Separate
 model judging is not human validation. `npm run evals:codex:validate` is offline;
