@@ -520,3 +520,67 @@ optional ordering for snapshot migration as a suggestion and a changed
 delimiter as caught. Running the three changes confirmed only the delimiter
 broke the suite. The fixture author supplied the expected grades. This single
 control is excluded from the table.
+
+### Cross-project discovery and calibration
+
+[The cross-project replay](../evals/codex/test-cross-project.json) records
+two projects outside the earlier development panels. We fixed the prompts,
+targets, patches, expected grades and added assertions before reading the
+answers. Each project has two snapshots. Odd indices append one local test
+to the preceding even index, keeping the implementation fixed. These are
+constructed controls, not upstream fixes.
+
+- In escape-string-regexp, dropping global replacement for hyphens leaves
+  the second hyphen in `a-b-c` unescaped.
+- In boltons, truncating instead of rounding down when options are omitted
+  changes `floor(-1.5)` from −2 to −1.
+
+We ran the scoped AVA 5.3.1 tests and pytest 9.2.0 with `-k test_floor`
+separately from the reviewers. Each baseline passed. Each target change
+survived the original tests and failed the added assertion. Each change to
+error wording survived both suites. Breaking single-hyphen escaping or
+excluding equal floor options failed an existing assertion in both suites.
+
+Two fresh Codex sessions per snapshot received only the files and a scoped
+Test request through the installed package. We manually counted a target
+when an active T5 finding included a distinguishing example or corrective
+assertion, including a request to check every hyphen in a repeated sequence.
+A finding can include a valid target and a separate false prediction.
+
+| Discovery instructions | Target found | Target repeated after fix | False prediction about first replacement |
+|---|---:|---:|---:|
+| Initial guide | 4/4 | 0/4 | 2/4 |
+| Challenge the strongest assertion first | 4/4 | 0/4 | 2/4 |
+| Also require a comparison in the map | 4/4 | 0/4 | 3/4 |
+
+The last column counts JavaScript reports claiming that removing the global
+flag from the **first** replacement would pass. The main assertion fails
+because different characters in one input match the same expression.
+Replacing each distinct character once is a different change. The last
+variant also incorrectly predicted that reversing the replacements would
+pass. The existing hyphen assertion catches the extra escaped backslash.
+We rejected both revisions. Only the initial discovery runs used unseen
+projects. The table measures selected claims, not total precision or recall.
+
+In separate verification sessions the initial guide received three exact
+changes and measured input/output pairs per snapshot in opposite orders,
+with suite outcomes withheld. All 24 judgments matched the preset labels
+(4 warnings, 8 suggestions and 12 caught changes). A suggestion here means
+optional characterization of unspecified wording. The fixture author chose
+the grades. Two projects and repeated judgments provide limited evidence
+about severity on other contracts.
+
+A follow-up replaced the known caught JavaScript change with the disputed
+first replacement. All four fresh checks identified the failing main
+assertion. One check nevertheless claimed the changed output was
+`a.b.c`. Applying the literal patch returned `a\.b.c`, with the first dot
+escaped. The status matched while the explanation conflicted with execution.
+This was a targeted retest after seeing the error. When a
+finding groups several changes, verify each change separately before
+using that finding to deduct points. A correct score calculation cannot
+validate its premises.
+
+The replay checks prompt hashes, paired labels and report arithmetic
+offline. The archive stores input hashes, local test additions, predictions,
+manually inspected failures and reports with temporary paths removed.
+Replaying the archive runs neither upstream code nor live sessions.

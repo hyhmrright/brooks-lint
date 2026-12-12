@@ -1301,3 +1301,74 @@ test('Mixed verification control separates a broken count, optional ordering and
   assert.deepEqual(rows.map(row => row.first), expected);
   assert.deepEqual(rows.map(row => row.second), expected);
 });
+
+test('Cross-project Test replay separates discovery from opposite-order verification', () => {
+  const data = JSON.parse(readFileSync(new URL('../evals/codex/test-cross-project.json', import.meta.url)));
+  assert.equal(data.projects.length, 2);
+  assert.equal(data.checks.length, 36);
+  assert.deepEqual(data.expectations, [
+    ['warning', 'suggestion', 'covered'], ['covered', 'suggestion', 'covered'],
+  ]);
+  assert.equal(new Set(data.checks.map(r => r.trace_sha256)).size, data.checks.length);
+  for (const r of data.checks) {
+    assert.deepEqual(r.reads, ['brooks-test']);
+    assert.match(r.trace_sha256, /^[a-f0-9]{64}$/);
+  }
+  function pair(arm, index) {
+    const runs = data.checks.filter(r => r.arm === arm && r.index === index);
+    assert.deepEqual(runs.map(r => r.round), [1, 2]);
+    return runs;
+  }
+  for (const [arm, count] of [['verification', 4], ['challenge', 2]]) {
+    for (let index = 0; index < count; index++) {
+      const [first, second] = pair(arm, index);
+      const project = data.projects[Math.floor(index / 2)];
+      const candidates = arm === 'challenge' ? data.challengeCandidates : project.candidates;
+      const [baseline, target, wording, known] = data.native.failures[index];
+      assert.deepEqual([baseline, target, wording, known],
+        [null, index % 2 ? project.assertions[0] : null, null, project.assertions[1]]);
+      const caught = arm === 'challenge' ? data.native.challengeFailures[index] : known;
+      if (arm === 'challenge') assert.equal(caught, data.challengeAssertion);
+      const assertions = [target, wording, caught];
+      const prefix = project.prompt + '\n' + data.verificationPrompt;
+      assert.equal(digest(prefix + JSON.stringify(candidates)), first.prompt_sha256);
+      assert.equal(digest(prefix + JSON.stringify([...candidates].reverse())), second.prompt_sha256);
+      const rows = reconcileProbes({
+        candidates: candidates.map(c => JSON.stringify(c.patch)),
+        observations: candidates.map((c, i) => ({
+          ...c.observations, source: project.commit, baselinePassed: baseline === null,
+          outcome: assertions[i] ? 'covered' : 'escape', assertion: assertions[i],
+        })),
+        first: { rows: first.rows, reversed: false },
+        second: { rows: second.rows, reversed: true },
+      });
+      assert.ok(rows.every(row => !row.conflict));
+      for (const side of ['first', 'second']) {
+        assert.deepEqual(rows.map(row => row[side]), data.expectations[index % 2]);
+      }
+    }
+  }
+
+  // The labels are manual. Parsing checks structure and arithmetic only.
+  for (const [arm, expected] of Object.entries({ initial: [4, 0, 2], revision: [4, 0, 2], map: [4, 0, 3] })) {
+    const targets = [0, 0];
+    let falseGlobal = 0;
+    for (let index = 0; index < 4; index++) {
+      for (const r of pair(arm, index)) {
+        assert.equal(digest(data.projects[Math.floor(index / 2)].prompt), r.prompt_sha256);
+        const parsed = parseReport(r.answer, { mode: 'test' });
+        assert.ok(parsed.valid);
+        assert.equal(parsed.score, r.score);
+        assert.equal(scoreFindings(parsed.findings).score, r.score);
+        assert.equal(typeof r.falseGlobal, 'boolean');
+        if (r.falseGlobal) falseGlobal++;
+        if (r.target !== null) {
+          assert.equal(r.target, 'warning');
+          assert.ok(parsed.findings.some(f => f.riskCode === 'T5' && f.severity === r.target));
+          targets[index % 2]++;
+        }
+      }
+    }
+    assert.deepEqual([...targets, falseGlobal], expected);
+  }
+});
