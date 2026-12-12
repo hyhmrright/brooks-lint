@@ -81,3 +81,18 @@ The [eight answers and judgments](../evals/codex/lifecycle-2026-12-12.json) comp
 | Stopwatch, retain callback | Judge omitted a Markdown link in a quote | Valid judgment | Excluded |
 
 Both stopwatch commands exited nonzero. The original judgments are retained without retries. Only the two canvas pairs qualified. Each arm found the one required issue. The judge marked zero of two findings with skills and zero of one without skills as unsupported. Both explicit labels with skills matched the rubric. The baseline supplied no labels, so its calibration is undefined. With one usable domain, the pilot cannot establish a gain in detection or severity calibration. The two failures motivate testing shorter, contiguous evidence quotes while retaining exact validation.
+
+### Evidence copying in judge prompts
+
+The judge now chooses one short, contiguous passage for each evidence field. For example, if the answer contains `[nextHeat()](src/stopwatch.mjs:13) resets the callback`, the judge can copy `resets the callback` when that supports its claim. Copying `nextHeat() resets the callback` would silently remove the link. The same rule applies to completion evidence. Explanations belong in the rationale or the finding's reason.
+
+Validation checks the decoded string against the original answer. It does not strip Markdown, normalize whitespace, join passages, or repair rejected output. A literal match establishes that the passage exists. Whether the passage supports the judgment still requires review.
+
+The [judge-only replay](../evals/codex/judge-replay-2026-12-12.json) used the eight sanitized answers above in archive order. Each received one isolated judgment per prompt, alternating which prompt went first, with the same CLI, model and reasoning effort as the pilot. No answers were regenerated and no judgments were retried. The zero-based index refers to the original archive's records.
+
+| Prompt | Literal evidence passed | Full validation passed |
+|---|---|---|
+| Original | 8/8 | 7/8 |
+| Contiguous excerpt instruction | 8/8 | 8/8 |
+
+The original prompt produced a null calibration for an explicit suggestion in the stopwatch reset answer with skills (index 2). The judge was uncertain whether a regression test existed elsewhere. That uncertainty concerns the claim's support. An explicit severity still requires a Boolean calibration. Both prompts produced the same completion decisions, matched IDs, classifications and severity labels on these answers. Neither reproduced the pilot's quotation failures, so this replay cannot establish a lower quotation error rate. It does not replace the original pilot or change its excluded pairs.
