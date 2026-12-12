@@ -378,3 +378,40 @@ revision, the missed case used an uppercase run and the hit used `a@B`.
 The two revisions had identical absolute spreads on all six snapshots.
 A deterministic calculation can reproduce a score given the same findings.
 It cannot ensure that separate assessments select or grade the same findings.
+
+### Do repeated Test reviews identify the same failures?
+
+The [diagnosis replay](../evals/codex/test-diagnosis-replay.json) compares
+the archived `scored` reports above with 12 later runs on the same six inputs.
+The experimental guide partitioned inputs by required outcome, separated
+independent regressions and graded gaps against the closest existing assertion.
+The archive includes the rejected patch against f6847ac in `candidate_patch`.
+
+| Revision | Shared behaviors / union | Regrouped / shared | Regraded / shared | Mean absolute score gap | Maximum gap |
+|---|---:|---:|---:|---:|---:|
+| scored | 8/25 | 2/8 | 0/8 | 3.17 | 5 |
+| partitions | 9/29 | 1/9 | 3/9 | 2.17 | 6 |
+
+Counts sum over six pairs. Both revisions had two pairs with equal scores
+and no shared behaviors. Both caught 5/6 historical targets with 0/6 targeted
+control errors. All 12 new reports parsed and matched the scoring tool.
+The smaller average gap came with lower pooled overlap and a larger worst
+gap, so the experimental wording was dropped. With two runs per input on
+known examples, these results cannot establish a general effect.
+
+To compare two completed Test reports for the same input, run
+`node scripts/compare-test-diagnoses.mjs pair.json`. Supply a JSON object
+with `first`, `second` and optional `preset` (default `balanced`). Each report
+object contains the full Markdown `answer` and a `labels` array in parsed
+finding order. For example, `[["separator-length", "replacement-expansion"], ["isolated-acronym"]]`
+describes two findings, the first covering two failures. Use an empty array
+for a clean report. Use each label once per report.
+
+Assign labels manually by the behavior that could break. Match equivalent
+failures across examples. Losing a separator and inserting the default
+separator are different outcomes even for the same input. The command lists
+one-sided labels and shared labels that changed group membership or severity.
+A shared label can change both. A zero union gives no evidence of agreement
+on positive findings. The command checks structure and arithmetic. The caller
+must verify comparable scope and review the labels. These annotations are
+development judgments with no independent human validation.

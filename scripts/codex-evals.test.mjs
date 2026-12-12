@@ -1,3 +1,4 @@
+import { compareDiagnoses } from './compare-test-diagnoses.mjs';
 import { classify } from './eval-utils.mjs';
 import { parseReport } from './report-parse.mjs';
 import { scoreFindings } from '../skills/brooks-health/scripts/score-dashboard.mjs';
@@ -1142,4 +1143,61 @@ test('Test score replay accounts for every attempt, target and repeated score', 
     }
     assert.deepEqual(summary, replay.summary[variant]);
   }
+});
+
+test('Test diagnosis replay compares behaviors even when scores tie', () => {
+  const baseline = JSON.parse(readFileSync(new URL('../evals/codex/test-score-replay.json', import.meta.url)));
+  const replay = JSON.parse(readFileSync(new URL('../evals/codex/test-diagnosis-replay.json', import.meta.url)));
+  for (const key of ['inputs', 'panel_sha256', 'scorer_sha256', 'model', 'reasoning', 'cli_version']) {
+    assert.deepEqual(replay[key], baseline[key]);
+  }
+  for (const variant of ['scored', 'partitions']) {
+    const records = variant === 'scored' ? baseline.records.filter(r => r.variant === variant) : replay.records;
+    const labels = replay.labels[variant];
+    assert.equal(records.length, replay.inputs.length * 2);
+    assert.equal(labels.length, records.length);
+    const results = [];
+    for (const index of replay.inputs.keys()) {
+      const pair = records.slice(index * 2, index * 2 + 2);
+      const reports = pair.map((r, i) => {
+        assert.deepEqual([r.variant, r.index, r.round], [variant, index, i + 1]);
+        assert.deepEqual(r.reads, ['brooks-test']);
+        assert.match(r.trace_sha256, /^[a-f0-9]{64}$/);
+        assert.match(r.snapshot_sha256, /^[a-f0-9]{64}$/);
+        assert.equal(typeof r.claim, 'boolean');
+        assert.ok(r.reason.trim());
+        const parsed = parseReport(r.answer, { mode: 'test' });
+        assert.ok(parsed.valid, parsed.errors.join('\n'));
+        assert.equal(parsed.score, r.score);
+        assert.equal(scoreFindings(parsed.findings).score, r.score);
+        assert.equal(r.tool_scores.at(-1), r.score);
+        return { answer: r.answer, labels: labels[index * 2 + i] };
+      });
+      const diff = compareDiagnoses(...reports);
+      results.push({
+        shared: diff.shared.length,
+        union: diff.union,
+        regrouped: diff.regrouped.length,
+        regraded: diff.regraded.length,
+        spread: diff.spread,
+        claims: pair.filter(r => r.claim).length,
+      });
+    }
+    assert.deepEqual(results, replay.summary[variant]);
+  }
+});
+
+test('Test comparison surfaces equal-score substitutions and rejects ambiguous labels', () => {
+  const { records, labels } = JSON.parse(readFileSync(new URL('../evals/codex/test-diagnosis-replay.json', import.meta.url)));
+  const [first, second] = records.slice(0, 2).map(({ answer }, i) => ({ answer, labels: labels.partitions[i] }));
+  const diff = compareDiagnoses(first, second);
+  assert.equal(diff.spread, 0);
+  assert.deepEqual(diff.shared, []);
+  assert.deepEqual(diff.onlyFirst, ['normalization-without-digit', 'isolated-capital']);
+  assert.deepEqual(diff.onlySecond, ['lowercase-after-digit', 'default-contextual-lowercase']);
+  for (const bad of [[], [[], ['b']], [['a'], ['a']], [[' '], ['b']]]) {
+    assert.throws(() => compareDiagnoses(first, { ...second, labels: bad }), /label|behavior/);
+  }
+  assert.throws(() => compareDiagnoses(first, second, 'strict'), /Score/);
+  assert.throws(() => compareDiagnoses(first, { ...second, answer: '' }));
 });
