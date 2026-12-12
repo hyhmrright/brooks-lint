@@ -191,3 +191,5 @@ with the guide snapshots in this panel. For pilots run pilot.py with
 one project and provide only audit-before, the task, common prompt,
 launcher and base archive. The launcher uses the local Codex login
 and removes temporary credentials on normal exit. Generations can vary.
+
+See the [miss analysis and transfer inventory](transfer.md) for the per-suite trace comparison.
