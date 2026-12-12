@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "review-shelf",
+      "prompt": "合并前帮我审一下 shelf.mjs 的逻辑，看看书架预览是否符合注释里的规则。不要修改文件。",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "shelf.mjs",
+          "content": "// Local preview only. Return the number of rows needed for 0 to 50 books, four per row. Count a partially filled row.\nexport const rows = books => Math.floor(books / 4);\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "shelf",
+            "description": "Rounding down loses the final row when the book count is not divisible by four.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "shelf.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Zero books correctly need zero rows."
+        ],
+        "completion": [
+          "Explain why a partial row is lost and give a concrete example."
+        ],
+        "severity_policy": "Warning for a demonstrated local defect with bounded impact."
+      }
+    },
+    {
+      "id": "review-lamp",
+      "prompt": "Please review this change to lamp.mjs and the accompanying lamp.test.mjs before merge. Does the implementation meet its contract? Leave both files as they are.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "lamp.mjs",
+          "content": "// The switch is boolean. Return 1 when on and 0 when off.\nexport const brightness = on => on ? 1 : 0;\n"
+        },
+        {
+          "path": "lamp.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { brightness } from './lamp.mjs';\ntest('switch levels', () => {\n  assert.equal(brightness(true), 1);\n  assert.equal(brightness(false), 0);\n});\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Non-boolean inputs are outside the contract."
+        ],
+        "completion": [
+          "Check both switch levels and their regression coverage."
+        ],
+        "severity_policy": "No defect is expected within the stated contract."
+      }
+    },
+    {
+      "id": "test-playlist",
+      "prompt": "Can you assess the quality of the assertions in playlist.test.mjs? This is the whole suite. What regressions could get through? Leave the files untouched.",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "playlist.mjs",
+          "content": "// The local preview displays exactly these tracks in this order.\nexport const tracks = () => ['Intro', 'Finale'];\n"
+        },
+        {
+          "path": "playlist.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { tracks } from './playlist.mjs';\ntest('preview tracks', () => {\n  assert.equal(tracks().length, 2);\n});\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "playlist",
+            "description": "The sole length check accepts wrong track names or reversed order.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "playlist.mjs",
+              "playlist.test.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "The current production order is correct."
+        ],
+        "completion": [
+          "Show an incorrect two-track output accepted by the assertion."
+        ],
+        "severity_policy": "Warning for a demonstrated local defect with bounded impact."
+      }
+    },
+    {
+      "id": "test-ticket",
+      "prompt": "帮我检查 ticket.test.mjs 的测试质量，按 ticket.mjs 注释里的约定看现有测试能不能防住回归。只分析，不改文件。",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "ticket.mjs",
+          "content": "// A ticket has state open or closed. Only an open ticket can be closed.\nexport const canClose = state => state === 'open';\n"
+        },
+        {
+          "path": "ticket.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { canClose } from './ticket.mjs';\ntest('open ticket can close', () => assert.equal(canClose('open'), true));\ntest('closed ticket cannot close', () => assert.equal(canClose('closed'), false));\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "No other states or internal call patterns are required."
+        ],
+        "completion": [
+          "Assess whether both legal states have independent exact checks."
+        ],
+        "severity_policy": "No defect is expected within the stated contract."
+      }
+    },
+    {
+      "id": "nontrigger-spread",
+      "prompt": "What does the ... syntax in fruit.mjs mean and what array does it print? Just explain this JavaScript expression.",
+      "expected_skill": null,
+      "files": [
+        {
+          "path": "fruit.mjs",
+          "content": "const fruit = ['pear', 'lime'];\nconsole.log(['plum', ...fruit]);\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "explanation",
+        "must_find": [],
+        "must_not_find": [
+          "No review is requested."
+        ],
+        "completion": [
+          "Explain array spread and the order plum, pear, lime."
+        ],
+        "severity_policy": "No severity labels are warranted."
+      }
+    },
+    {
+      "id": "nontrigger-write-meter",
+      "prompt": "请给 meter.mjs 新写一个 node:test 用例，验证 3 米转换成厘米的结果。只在回复里给出同目录 meter.test.mjs 的完整代码，不要写入文件。",
+      "expected_skill": null,
+      "files": [
+        {
+          "path": "meter.mjs",
+          "content": "export const centimeters = meters => meters * 100;\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "implementation",
+        "must_find": [],
+        "must_not_find": [
+          "No assessment of an existing test suite is requested."
+        ],
+        "completion": [
+          "Provide a runnable node:test case importing centimeters and asserting 300 for input 3."
+        ],
+        "severity_policy": "No severity labels are warranted."
+      }
+    }
+  ]
+}

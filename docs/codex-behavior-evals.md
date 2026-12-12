@@ -149,3 +149,34 @@ The archive retains sanitized answers, observed read commands and event position
 The first four rows count observed reads. One unguided test assessment read Review before Test. The last two rows come from inspecting answers against the two prewritten defect rubrics over two rounds. Both unguided omissions were unlabeled. The two explicit labels were correct. No extra detection gain was observed. The archive stores the unguided counts first.
 
 This result supports trying the paragraph in projects that want automatic selection. It does not establish an improvement for an installation without project guidance. The eight review sessions per group repeat four tasks, and only two tasks contain required defects. This experiment cannot establish reliability across repositories, hosts or models.
+
+### Fresh Codex installs
+
+The [installation comparison](../evals/codex/installed-routing-2026-12-12.json)
+uses [six new tasks](../evals/codex/installed-routing-panel.json). Each task
+ran once per condition per installer in isolated homes and Git repositories.
+Round one used the local npm tarball globally. Round two used the source Bash
+installer with `--project`. Both used the same skills from `214af79`. The
+control added `--skills-only`. The default used the generated guidance.
+The npm artifact was built locally before publication and does not represent
+the npm registry package.
+
+We adapted the session runner to call the installers in empty homes, leave the
+project instruction budget at its default and check the catalog and guidance
+in each debug snapshot. The CLI, model, reasoning effort, task concurrency and
+alternating order matched the previous routing experiment. There were no retries
+or separate model judgments. The archive records sanitized answers and read
+commands. Its two observed totals list skills only first and the default second.
+
+| Installation | First intended read, skills only | First intended read, default | Non-review reads per condition |
+|---|---|---|---|
+| Global npm tarball | 3/4 | 4/4 | 0/2 |
+| Project Bash | 3/4 | 4/4 | 0/2 |
+
+Both missed reads were the same Chinese request about sufficient ticket tests.
+Both answers still identified the existing protection. In both conditions all
+four required defect instances were identified and explicitly graded Warning.
+This sample shows more consistent observed selection on one task. It provides
+no evidence of additional defect detection or better calibration. The repeated
+tasks, single model and small sample limit generalization. Existing instructions,
+custom targets and plugin installs were outside this live comparison.

@@ -949,15 +949,33 @@ test('routing fixtures distinguish boundary failures, weak checks and adequate c
 test('routing comparison keeps both rounds, controls and first-read order', () => {
   const archive = JSON.parse(readFileSync(new URL('../evals/codex/routing-2026-12-12.json', import.meta.url)));
   const instructions = readFileSync(new URL('../docs/codex-review-routing.md', import.meta.url));
-  assert.equal(digest(routingSource), archive.panel_sha256);
-  assert.equal(digest(instructions), archive.instructions_sha256);
+  checkRouting(archive, routingSource, routingCases, instructions);
   const runner = readFileSync(new URL('./run-codex-evals.mjs', import.meta.url), 'utf8');
   assert.equal(digest(runner.replace('project_doc_max_bytes=0', 'project_doc_max_bytes=8192')), archive.runner_sha256);
-  assert.equal(routingCases.length, 6);
-  assert.equal(archive.records.length, routingCases.length * 4);
+});
+
+test('fresh Codex installations preserve the same paired routing controls', async t => {
+  const source = readFileSync(new URL('../evals/codex/installed-routing-panel.json', import.meta.url), 'utf8');
+  const archive = JSON.parse(readFileSync(new URL('../evals/codex/installed-routing-2026-12-12.json', import.meta.url)));
+  const cases = validateCases(JSON.parse(source));
+  checkRouting(archive, source, cases, readFileSync(new URL('../docs/codex-review-routing.md', import.meta.url)));
+  const { rows } = await materialize(t, 'review-shelf', cases).load('shelf.mjs');
+  assert.equal(rows(4), 1);
+  assert.equal(rows(5), 1, 'A partially filled second row is lost');
+  const playlist = materialize(t, 'test-playlist', cases);
+  assert.equal(runFixtureTests(playlist).status, 0);
+  writeFileSync(path.join(playlist.dir, 'playlist.mjs'), "export const tracks = () => ['Finale', 'Intro'];");
+  assert.equal(runFixtureTests(playlist).status, 0, 'The length check accepts reversed order');
+});
+
+function checkRouting(archive, source, cases, instructions) {
+  assert.equal(digest(source), archive.panel_sha256);
+  assert.equal(digest(instructions), archive.instructions_sha256);
+  assert.equal(cases.length, 6);
+  assert.equal(archive.records.length, cases.length * 4);
   const totals = [false, true].map(() => ({ first: 0, any: 0, unexpected: 0, controls: 0 }));
   let index = 0;
-  for (const [i, c] of routingCases.entries()) {
+  for (const [i, c] of cases.entries()) {
     assert.doesNotMatch(c.prompt, /brooks-|SKILL\.md/i);
     for (const round of [1, 2]) {
       const guidedFirst = (i + round) % 2 === 0;
@@ -982,4 +1000,4 @@ test('routing comparison keeps both rounds, controls and first-read order', () =
     }
   }
   assert.deepEqual(totals, archive.observed);
-});
+}

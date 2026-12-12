@@ -106,6 +106,10 @@ test('npm packed artifact can install without repository files or network', asyn
   execFileSync('tar', ['-xzf', path.join(f.dir, packed[0].filename), '-C', unpack]);
   const result = spawnSync(process.execPath, [path.join(unpack, 'package/bin/brooks-lint.mjs'), 'install', 'agents'], { cwd: f.cwd, env: f.env, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr); await verifySkills(path.join(f.home, '.agents/skills'));
+  const codex = spawnSync(process.execPath, [path.join(unpack, 'package/bin/brooks-lint.mjs'), 'install', 'codex'], { cwd: f.cwd, env: f.env, encoding: 'utf8' });
+  assert.equal(codex.status, 0, codex.stderr);
+  assert.equal(await readFile(path.join(f.home, '.codex/AGENTS.md'), 'utf8'),
+    await readFile(path.join(root, 'docs/codex-review-routing.md'), 'utf8'));
   await rm(unpack, { recursive: true, force: true });
   const installed = path.join(f.home, '.agents/skills');
   await verifyInstalledHealthHelper(installed, f);
@@ -146,3 +150,51 @@ test('shell-installed health helper works in a standalone skill directory', asyn
   assert.equal(result.status, 0, result.stderr);
   await verifyInstalledHealthHelper(destination, f);
 });
+
+for (const installer of ['npm', 'shell']) {
+  test(`${installer} installs Codex guidance once and respects existing instructions`, async t => {
+    const f = await fixture(t);
+    const guidance = await readFile(path.join(root, 'docs/codex-review-routing.md'), 'utf8');
+    function install(...args) {
+      const result = installer === 'npm' ? f.run('install', ...args)
+        : spawnSync('bash', [path.join(root, 'scripts/install.sh'), ...args], { cwd: f.cwd, env: f.env, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout;
+    }
+    const global = path.join(f.home, '.codex', 'AGENTS.md');
+    const project = path.join(f.cwd, 'AGENTS.md');
+    const missing = file => assert.rejects(readFile(file), { code: 'ENOENT' });
+    install('codex', '--skills-only');
+    await verifySkills(path.join(f.home, '.codex/skills'));
+    install('codex', '--project', '--skills-only');
+    install('codex', '--dir', path.join(f.dir, 'custom'));
+    install('agents', '--project');
+    await missing(global);
+    await missing(project);
+    await missing(path.join(f.dir, 'AGENTS.md'));
+
+    assert.match(install('codex'), /Created .*AGENTS\.md/);
+    assert.equal(await readFile(global, 'utf8'), guidance);
+    await missing(project);
+    await writeFile(global, 'my global instructions');
+    install('codex');
+    assert.equal(await readFile(global, 'utf8'), 'my global instructions');
+
+    const override = path.join(f.cwd, 'AGENTS.override.md');
+    await writeFile(override, 'override');
+    install('codex', '--project');
+    await missing(project);
+    assert.equal(await readFile(override, 'utf8'), 'override');
+    await rm(override);
+    const absent = path.join(f.dir, 'missing-target');
+    await symlink(absent, project);
+    install('codex', '--project');
+    await missing(absent);
+    await rm(project);
+    install('codex', '--project');
+    assert.equal(await readFile(project, 'utf8'), guidance);
+    await writeFile(project, '');
+    install('codex', '--project');
+    assert.equal(await readFile(project, 'utf8'), '');
+  });
+}

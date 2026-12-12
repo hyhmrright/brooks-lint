@@ -16,6 +16,8 @@ brooks-lint 由 Agent Skills、共享指导和小型确定性报告工具组成�
 
 ## 从 Codex 开始
 
+源码安装器默认在没有现有指令的 `~/.codex` 下创建 `AGENTS.md`，用于选择评审技能。使用 `--project` 时检查当前目录。加上 `--skills-only` 可跳过此步骤。
+
 ```bash
 # Source checkout: Git + Bash
 git clone https://github.com/hyhmrright/brooks-lint.git
