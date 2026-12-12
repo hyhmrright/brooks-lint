@@ -50,6 +50,21 @@ health finalization. The guide requires truthful fallback limits, not fabricated
 execution receipts. An explicitly tool-required task stays incomplete without
 the required successful execution.
 
+## Optional project guidance for Review and Test
+
+For a project that uses both skills, merge the [routing paragraph](codex-review-routing.md)
+into its existing root `AGENTS.md` if you want natural requests to distinguish
+production reviews from assessments of existing tests. Keep local instructions
+and review any conflicts. The installer leaves project instructions untouched.
+The paragraph assumes both skills are available and the host loads project instructions.
+
+Try asking whether an existing test would catch a broken implementation. Check
+whether the first observed skill read is `brooks-test`. A request to review the
+production change with its accompanying tests should select `brooks-review`.
+Writing a new test alone should select neither. Use the explicit invocations above
+when the intended mode matters. See the [routing experiment](codex-behavior-evals.md#review-and-test-routing)
+for the measured scope and limitations.
+
 ## Keep evaluation separate
 
 Using a skill in your own Codex session differs from running the repository's

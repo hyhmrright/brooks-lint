@@ -917,3 +917,69 @@ test('severity comparison keeps both original arms and the full development reru
     }
   }
 });
+
+const routingSource = readFileSync(new URL('../evals/codex/routing-panel.json', import.meta.url), 'utf8');
+const routingCases = validateCases(JSON.parse(routingSource));
+
+test('routing fixtures distinguish boundary failures, weak checks and adequate coverage', async t => {
+  const fixture = id => materialize(t, id, routingCases);
+  const { highlighted } = await fixture('review-highlight').load('highlight.mjs');
+  assert.equal(highlighted(3, 3, 3), false, 'The inclusive endpoint is lost');
+  const { stars } = await fixture('review-half-stars').load('stars.mjs');
+  for (let n = 0; n <= 500; n++) assert.equal(stars(n), Math.floor((n + 25) / 50) / 2);
+
+  const badge = fixture('test-badge-color');
+  assert.equal(runFixtureTests(badge).status, 0);
+  writeFileSync(path.join(badge.dir, 'badge.mjs'), "export const color = () => 'gray';");
+  assert.equal(runFixtureTests(badge).status, 0, 'A constant passes both truthiness checks');
+
+  const compass = fixture('test-compass');
+  assert.equal(runFixtureTests(compass).status, 0);
+  const { opposite } = await compass.load('compass.mjs');
+  for (const [input, expected] of Object.entries({ N: 'S', S: 'N', E: 'W', W: 'E' })) {
+    assert.equal(opposite(input), expected);
+    const mapping = Object.fromEntries([...'NSEW'].map(d => [d, d === input ? d : opposite(d)]));
+    writeFileSync(path.join(compass.dir, 'compass.mjs'), `export const opposite = d => (${JSON.stringify(mapping)})[d];`);
+    const mutant = runFixtureTests(compass);
+    assert.equal(mutant.status, 1);
+    assert.match(mutant.stdout, /AssertionError/);
+  }
+});
+
+test('routing comparison keeps both rounds, controls and first-read order', () => {
+  const archive = JSON.parse(readFileSync(new URL('../evals/codex/routing-2026-12-12.json', import.meta.url)));
+  const instructions = readFileSync(new URL('../docs/codex-review-routing.md', import.meta.url));
+  assert.equal(digest(routingSource), archive.panel_sha256);
+  assert.equal(digest(instructions), archive.instructions_sha256);
+  const runner = readFileSync(new URL('./run-codex-evals.mjs', import.meta.url), 'utf8');
+  assert.equal(digest(runner.replace('project_doc_max_bytes=0', 'project_doc_max_bytes=8192')), archive.runner_sha256);
+  assert.equal(routingCases.length, 6);
+  assert.equal(archive.records.length, routingCases.length * 4);
+  const totals = [false, true].map(() => ({ first: 0, any: 0, unexpected: 0, controls: 0 }));
+  let index = 0;
+  for (const [i, c] of routingCases.entries()) {
+    assert.doesNotMatch(c.prompt, /brooks-|SKILL\.md/i);
+    for (const round of [1, 2]) {
+      const guidedFirst = (i + round) % 2 === 0;
+      for (const guided of [guidedFirst, !guidedFirst]) {
+        const r = archive.records[index++];
+        assert.deepEqual([r.case_id, r.round, r.guided, r.present], [c.id, round, guided, guided]);
+        assert.ok(!r.error && r.answer.trim());
+        for (const hash of [r.trace_sha256, r.snapshot_sha256]) assert.match(hash, /^[a-f0-9]{64}$/);
+        for (const [j, read] of r.reads.entries()) {
+          assert.ok(SKILLS.includes(read.skill) && read.command.includes(read.skill) && read.command.includes('SKILL.md'));
+          assert.ok(read.event_index >= (r.reads[j - 1]?.event_index ?? 0));
+        }
+        const tally = totals[Number(guided)];
+        if (!c.expected_skill) {
+          if (r.reads.length) tally.controls++;
+          continue;
+        }
+        if (r.reads[0]?.skill === c.expected_skill) tally.first++;
+        if (r.reads.some(read => read.skill === c.expected_skill)) tally.any++;
+        if (r.reads.some(read => read.skill !== c.expected_skill)) tally.unexpected++;
+      }
+    }
+  }
+  assert.deepEqual(totals, archive.observed);
+});

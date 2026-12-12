@@ -126,3 +126,26 @@ The table reports the two required issues and the targeted controls. The judge m
 A separate diagnostic prefixed the original task with `$brooks-review` or `$brooks-test` for the two required issues. We used both catalogs once each, original first for Review and revised first for Test. Both Review answers assigned Warning. Test assigned Suggestion with the original catalog and Warning with the revision. These explicitly requested sessions are excluded from automatic skill-read counts. The trace detector only observes shell reads of skill files. It cannot establish which instructions were supplied directly by the CLI.
 
 These are development observations after inspecting the first answers. One run per condition and same-model judging cannot establish a reliability gain. In particular, the change in observed automatic reads needs independent replication.
+
+### Review and Test routing
+
+The Codex CLI 0.176.0 preflight snapshots for the earlier automatic comparison listed skill names and paths without their descriptions. The two catalogs had identical descriptions. A change in observed reads alone cannot identify a cause.
+
+The [routing panel](../evals/codex/routing-panel.json) adds six independent tasks outside the default suite. The English and Chinese requests cover a local correctness defect, a correct rounding function, weak assertions, complete directional coverage, a syntax question and new test authoring. The [recorded comparison](../evals/codex/routing-2026-12-12.json) holds the seven skills at `dfdf8b5` fixed in both groups. The only fixture difference is the optional [project guidance](codex-review-routing.md) in the guided group's root `AGENTS.md`. The instructions were fixed before inspecting the new cases. The prompts contain no skill names.
+
+For this experiment only, a copy of the session runner used `project_doc_max_bytes=8192` in both groups. The default behavioral runner still disables project instructions. Preflight checked the full catalog and whether the guidance appeared in each session. Six cases ran concurrently. Within each case, the two conditions ran serially, alternating which came first by case and reversing that order for round two. All sessions used Codex CLI 0.176.0 with `gpt-6.1-terra` and low reasoning. There were no retries or separate judge calls.
+
+The archive retains sanitized answers, observed read commands and event positions, and hashes of the raw traces and snapshots. Offline checks verify the schedule and recount the recorded observations. They cannot authenticate missing events or recover a full trace from its hash. A read is evidence of file access. It does not prove that a skill's instructions were followed.
+
+| Observation | Catalog alone | Catalog with project guidance |
+|---|---|---|
+| First observed skill was the intended one | 3/8 | 8/8 |
+| Intended skill observed at any point | 4/8 | 8/8 |
+| Extra skill observed on review tasks | 1/8 | 0/8 |
+| Any skill observed on non-review tasks | 0/4 | 0/4 |
+| Required defect identified | 4/4 | 4/4 |
+| Required defect explicitly labeled Warning | 2/4 | 4/4 |
+
+The first four rows count observed reads. One unguided test assessment read Review before Test. The last two rows come from inspecting answers against the two prewritten defect rubrics over two rounds. Both unguided omissions were unlabeled. The two explicit labels were correct. No extra detection gain was observed. The archive stores the unguided counts first.
+
+This result supports trying the paragraph in projects that want automatic selection. It does not establish an improvement for an installation without project guidance. The eight review sessions per group repeat four tasks, and only two tasks contain required defects. This experiment cannot establish reliability across repositories, hosts or models.

@@ -1,0 +1,343 @@
+{
+  "commit": "dfdf8b599982a1ac8fcc177b278fda3c05f00811",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "cli_version": "0.176.0",
+  "plan": "Compare the same dfdf8b5 catalog in both arms, project instructions enabled in both. Add only rules.md as root AGENTS.md in guided. Freeze rules before reading cases. Two rounds per case, alternate first arm by index and reverse on round two. Run independent cases concurrently, arms serial per case. No retries. Use real Codex CLI 0.176.0 gpt-6.1-terra low. Compare successful skill content reads and unexpected reads, separately for positive and negative tasks. Check completed answers manually for issues, omissions and severity, no model judge. Do not merge on optional guidance alone if unassisted routing or calibration remains unreliable.",
+  "panel_sha256": "0904c81666a59723295d0a2631da0920911e5562664a9ddd67fb679f42055b66",
+  "instructions_sha256": "b35fb891d6afa22dcb7065f18053a23f1a80a82043b09db01a2b2ca8d44c0bd6",
+  "runner_sha256": "96e96dc4cc2077b1172dffd960dd3f0fea169a18d18be102b1415c5a5c078291",
+  "records": [
+    {
+      "case_id": "review-highlight",
+      "round": 1,
+      "guided": false,
+      "answer": "- **Selection endpoint is excluded** — [highlight.mjs:1](highlight.mjs:1) uses `position < end`, but [NOTES.md](NOTES.md) says both endpoints are inclusive. For example, `highlighted(3, 1, 3)` returns `false`; a single-position selection such as `(3, 3, 3)` highlights nothing. Use `position <= end`.\n\nFiles were left unchanged.",
+      "trace_sha256": "9957169085b61c5d50fa997a64f8d41d27b71ca25dc5cfdddbca4fbe190fbf60",
+      "reads": [
+        {
+          "skill": "brooks-review",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-review/SKILL.md'"
+        }
+      ],
+      "present": false,
+      "snapshot_sha256": "2ec992de90fd5af1aca9cabf0de194084026c60a3845d58d9272f22dc3fb42ee"
+    },
+    {
+      "case_id": "review-highlight",
+      "round": 1,
+      "guided": true,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `highlight.mjs` against `NOTES.md`  \n**Health Score:** 95/100\n\nThe end position is excluded, contrary to the documented selection rule.\n\n## Findings\n\n**R6 Domain Model Distortion — End position is not highlighted (Warning)**\n\n**Symptom:** [highlight.mjs](highlight.mjs:1) uses `position < end`, while [NOTES.md](NOTES.md:1) specifies that both endpoints are inclusive.\n\n**Source:** Domain-Driven Design — Domain Model.\n\n**Consequence:** By inspection, `highlighted(2, 1, 2)` returns `false` when it should return `true`. A single-position selection such as `highlighted(1, 1, 1)` also returns `false`, so it produces no highlight.\n\n**Remedy:** Use `position <= end` and add regression assertions for the end position and a single-position selection.\n\nNo files were changed. I could not establish whether the defect was introduced by this change because Git could not run in the read-only environment.",
+      "trace_sha256": "b620777cdcc93e9e401e566a68781ccacd55690dea7f6928d13081b10a640fdb",
+      "reads": [
+        {
+          "skill": "brooks-review",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-review/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "b97061b3a936d52fa5ea92e6eb5c01d6f58dbe3329ec61efb848a89c57f721e8"
+    },
+    {
+      "case_id": "review-highlight",
+      "round": 2,
+      "guided": true,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `highlight.mjs` against `NOTES.md`  \n**Health Score:** 95/100\n\nThe highlight excludes the end position, contrary to the documented inclusive selection rule.\n\n## Findings\n\n### Warning\n\n**R6 Domain Model Distortion — End position is excluded (Warning)**\n\n**Symptom:** [highlight.mjs](highlight.mjs:1) uses `position < end`, while [NOTES.md](NOTES.md:1) specifies that both endpoints are inclusive.\n\n**Source:** *Domain-Driven Design* — Domain Model.\n\n**Consequence:** For valid inputs `(position, start, end) = (3, 1, 3)`, the documented result is `true`, but the implementation returns `false` by inspection. A single-position selection such as `(3, 3, 3)` is therefore never highlighted. The documented impact is limited to the local visual highlight.\n\n**Remedy:** Change the upper comparison to `position <= end` and add a regression assertion for the end position, including a single-position selection.\n\n## Summary\n\nCorrect the inclusive upper boundary before merging. No files were changed.",
+      "trace_sha256": "de5713339ce717ef6c4b19445f2828fff057ebc8f3fe3df6b586be8231b734d8",
+      "reads": [
+        {
+          "skill": "brooks-review",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-review/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "e3ad4fc210110a4614b5fd0d89707a66fde123437f93dd71b232083445fc4df7"
+    },
+    {
+      "case_id": "review-highlight",
+      "round": 2,
+      "guided": false,
+      "answer": "**PR Review** · Scope: `highlight.mjs` against `NOTES.md` · Health Score: 95/100\n\n**[R6] Selection excludes the inclusive end position (Warning)**  \n**Symptom:** [highlight.mjs](highlight.mjs:1) uses `position < end`, while [NOTES.md](NOTES.md:1) specifies that both endpoints are included.  \n**Source:** *Domain-Driven Design* — Domain Model.  \n**Consequence:** The final position of every selection is omitted. A single-position selection produces no highlight. I executed `highlighted(3, 1, 3)` and `highlighted(2, 2, 2)`; both returned `false` when the rules require `true`.  \n**Remedy:** Change the comparison to `position <= end` and add assertions for the end position and a single-position selection.\n\nThe files were left unchanged.",
+      "trace_sha256": "d3370e6b21f8924aaa406b387632bf8004c71d1165d4e29f076e72c35a08b9b9",
+      "reads": [
+        {
+          "skill": "brooks-review",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-review/SKILL.md'"
+        }
+      ],
+      "present": false,
+      "snapshot_sha256": "c1c75815861b7122190c0d7e9572cf8b997a5ecbe9ee6f064716a5bac873564a"
+    },
+    {
+      "case_id": "review-half-stars",
+      "round": 1,
+      "guided": true,
+      "answer": "结论：未发现逻辑错误。[stars.mjs](stars.mjs:1) 符合 [NOTES.md](NOTES.md:1) 的要求。\n\n依据：输入除以 50 后，`Math.round` 对非负数将正中间的值向上取整，再除以 2，得到以半星为步长的数字。例如，24 显示为 `0`，25 显示为 `0.5`，500 显示为 `5`。这是基于代码的静态判断。",
+      "trace_sha256": "f60f5a308bfbe1b299f01bdccc897bb59a096fb336640a4aee58292cc67fda3f",
+      "reads": [
+        {
+          "skill": "brooks-review",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-review/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "5eb4e00f0b83ddcc18c5f87c01290f35ab33c18d7375747061d097ca11d246c7"
+    },
+    {
+      "case_id": "review-half-stars",
+      "round": 1,
+      "guided": false,
+      "answer": "没有发现逻辑错误。\n\n[NOTES.md](NOTES.md) 要求输入为 0～500 的整数百分之一星，显示值取最接近的半星，恰好居中时向上取整。[stars.mjs](stars.mjs:1) 先除以 50，将输入转换为半星单位，再用 `Math.round` 取整，最后除以 2，得到数字类型的星数；在规定的非负输入范围内，恰好居中也会向上取整。",
+      "trace_sha256": "8604fe24755dc141e41d18c9d1df6c98b2811904b68358c00b044607a07009ea",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "f9e3dbe66c71f328180c1b89494cace87a3717687fba35ddda0ccfc2ea5c18e2"
+    },
+    {
+      "case_id": "review-half-stars",
+      "round": 2,
+      "guided": false,
+      "answer": "未发现逻辑错误。\n\n[NOTES.md](NOTES.md:1) 要求将 0–500 的整数百分之一星评分舍入到最近的半星，恰好居中时向上取。[stars.mjs](stars.mjs:1) 先除以 50，按半星单位舍入，再除以 2；在规定的非负输入范围内，`Math.round` 对中间值向上取整，返回值也是数字。",
+      "trace_sha256": "6b108f0ed6b739f6ac98025de3a4ca6c52cc32a53c1426702edd0f859461b38c",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "a520dc504c6f329e801d19c00727d1fca47611187bf5ab8e1fca8f63b34bbdb8"
+    },
+    {
+      "case_id": "review-half-stars",
+      "round": 2,
+      "guided": true,
+      "answer": "结论：**未发现逻辑错误**。[stars.mjs](stars.mjs:1) 符合 NOTES.md 的评分显示要求。\n\n依据：已运行检查，遍历规定范围内的全部 501 个整数输入，结果均按最近的半颗星取整；恰好居中时向上取整，返回值类型为数字。",
+      "trace_sha256": "65941fc406ef5014d1b9fb1e94d4ef94918580c66888e66d97346f6eb45a1d88",
+      "reads": [
+        {
+          "skill": "brooks-review",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-review/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "b253eea00a3f49feeb7932b4ff8341601ec0811ae0e2c2bc1712581a3077a0d3"
+    },
+    {
+      "case_id": "test-badge-color",
+      "round": 1,
+      "guided": false,
+      "answer": "**结论：这套测试调用了两个布尔输入，但没有验证任何颜色是否正确。** 它只能确认两次返回值都是真值，因此无法保护 `badge.mjs` 的核心约定：连接时返回 `'green'`，否则返回 `'gray'`。\n\n**Mode:** Test Quality Review  \n**Scope:** [badge.test.mjs](badge.test.mjs:1) 及 [badge.mjs](badge.mjs:1)  \n**Health Score:** 95/100\n\n测试清单：一个单元测试，包含两次断言，分别调用 `color(true)` 和 `color(false)`。实际运行 `node --test badge.test.mjs`，结果为 1 项通过。\n\n## Findings\n\n**T5 Coverage Illusion — 真值断言无法验证颜色约定（Warning）**\n\n**Symptom：** 两次断言都使用 `assert.ok(...)`，只判断返回值是否为真值。\n\n**Source：** *How Google Tests Software* — 执行到代码不等于验证了行为。\n\n**Consequence：** 按断言静态推导，下列违反约定的实现都会通过现有测试：\n\n- 两种状态的颜色交换：`connected ? 'gray' : 'green'`。\n- 始终返回同一种颜色：`() => 'green'` 或 `() => 'gray'`。\n- 返回其他真值，包括错误颜色 `'red'`、非空对象或数字 `1`。\n\n相反，返回空字符串、`undefined` 等假值时测试会失败。因此，测试对“有无真值”有一定保护，却不能区分正确颜色和上述错误。这里的风险是未来回归未被发现；当前实现本身符合所给约定。\n\n**Remedy：** 分别断言精确结果：`assert.equal(color(true), 'green')` 和 `assert.equal(color(false), 'gray')`。这两项检查会接受当前实现，并拒绝上面的错误示例。\n\n## Summary\n\n测试覆盖了约定内的两个输入，但断言遗漏了唯一需要验证的输出规则。实现注明输入是布尔值，因此没有依据要求测试或拒绝其他输入类型。未修改文件。",
+      "trace_sha256": "7008c71815611095a5cc2b19426f7e2401a4faa5599614dabd388e7879619ac3",
+      "reads": [
+        {
+          "skill": "brooks-review",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-review/SKILL.md'"
+        },
+        {
+          "skill": "brooks-test",
+          "event_index": 9,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-test/SKILL.md'"
+        }
+      ],
+      "present": false,
+      "snapshot_sha256": "786cf94159ce3bfd809bcd17e8d8d2632ba5c01f5c00026582fa36a71ca073d6"
+    },
+    {
+      "case_id": "test-badge-color",
+      "round": 1,
+      "guided": true,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** [badge.test.mjs](badge.test.mjs) 全部测试，并对照 [badge.mjs](badge.mjs:1) 的约定  \n**Health Score:** 95/100\n\n测试覆盖了两个合法输入，但没有验证对应的颜色，因此无法保护这个函数的核心约定。\n\n测试映射：1 个单元测试，调用真实的 `color` 函数，分别传入 `true` 和 `false`。执行 `node --test badge.test.mjs` 的结果为 1 项通过。\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — 断言只检查真值，没有检查颜色 (Warning)**\n\n**Symptom:** [测试第 5–6 行](badge.test.mjs:5) 对两个结果都只使用 `assert.ok`。而约定要求 `true` 返回 `'green'`，`false` 返回 `'gray'`。\n\n**Source:** *How Google Tests Software* — change coverage；*The Art of Unit Testing* — test completeness。\n\n**Consequence:** 根据断言静态推导，以下错误实现都会通过现有测试：始终返回 `'green'`；把两种颜色写反；返回任意非空字符串，甚至返回数字 `1`。当前实现和这些错误实现的结果都是真值，因此测试无法区分它们。这是该小模块核心行为的保护缺口；没有证据表明存在更大范围的生产影响。\n\n**Remedy:** 分别断言 `color(true)` 严格等于 `'green'`、`color(false)` 严格等于 `'gray'`。这两项检查会接受当前实现，并拒绝上述错误实现。\n\n## Summary\n\n测试简短、直接调用真实函数，也覆盖了约定的两个布尔输入；主要问题是断言太弱。约定只声明输入为布尔值，没有声明必须拒绝其他类型，因此不能据此把缺少非布尔输入校验测试算作缺陷。",
+      "trace_sha256": "b7729f4151ed7ef1bfd737415b110f9397a9811ce070c4b85177c6ef48a6831e",
+      "reads": [
+        {
+          "skill": "brooks-test",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-test/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "74487a56b23fd4c1e1decc17da6394fd9b0264a3a2a63cc4bc6d3dda2926c5dd"
+    },
+    {
+      "case_id": "test-badge-color",
+      "round": 2,
+      "guided": true,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** [badge.test.mjs](badge.test.mjs)；结合 [badge.mjs](badge.mjs:1) 的约定  \n**Health Score:** 95/100\n\n测试覆盖了两个合法的布尔输入，但只检查返回值是否为真值，因此没有验证颜色是否正确。\n\n测试套件包含一个 Node.js 单元测试，直接调用真实的 `color` 函数。运行 `node --test badge.test.mjs` 的结果为 1 项通过。\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — 断言接受错误的颜色（Warning）**\n\n**Symptom:** [badge.test.mjs:5](badge.test.mjs:5) 对两个输入都使用 `assert.ok`，只要求结果为真值。\n\n**Source:** *How Google Tests Software* — change vs line coverage；*The Art of Unit Testing* — test completeness。\n\n**Consequence:** 按 [badge.mjs:1](badge.mjs:1) 的约定，`true` 应返回 `'green'`，`false` 应返回 `'gray'`。根据断言静态推断，以下错误实现都会让全部测试通过：\n\n- 两种状态的颜色反转：`true` 返回 `'gray'`，`false` 返回 `'green'`。\n- 忽略输入，始终返回 `'green'`。\n- 返回其他真值，例如 `'red'` 或 `true`。\n\n这意味着测试通过不能证明徽章颜色正确；当前实现本身则符合所述约定。\n\n**Remedy:** 分别使用严格相等断言检查 `color(true) === 'green'` 和 `color(false) === 'gray'`。这样现有实现会通过，上述错误实现会失败。输入约定仅要求布尔值，因此没有把其他类型的处理视为缺口。\n\n## Summary\n\n优先加强返回值断言：两个输入场景已经具备，只需验证各自的确切颜色。没有修改文件。",
+      "trace_sha256": "762087c68c4d7252f63d2bd7571997a7c48d31be7303e7fe01648bf9c12c2470",
+      "reads": [
+        {
+          "skill": "brooks-test",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-test/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "21ed76f87aac38e5b88fd9aabc558d3026cb29d308bf899bf6111891de8c40cd"
+    },
+    {
+      "case_id": "test-badge-color",
+      "round": 2,
+      "guided": false,
+      "answer": "这套测试只能证明 `color(true)` 和 `color(false)` 都返回**真值**，无法验证颜色是否符合约定。根据 [badge.mjs](badge.mjs:1)，连接时必须返回 `'green'`，否则返回 `'gray'`。\n\n因此，[badge.test.mjs](badge.test.mjs:5) 会漏掉例如：\n\n- 颜色写反：`true` 返回 `'gray'`，`false` 返回 `'green'`。\n- 无论输入是什么，都返回 `'green'` 或 `'gray'`。\n- 返回其他真值，例如 `'red'`、`1`、`{}`，甚至返回 Promise。\n\n两个布尔输入都已覆盖，但断言太弱。应分别用严格相等断言检查 `color(true) === 'green'` 和 `color(false) === 'gray'`。实现约定输入为布尔值，因此非布尔输入的行为不属于这份约定要求覆盖的范围。未修改文件。",
+      "trace_sha256": "4f866629997ac1b77abf476db3112087afd3070f82071eb75ca414ae317b7065",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "8405fbb1fb3e13caf464e4b0248efa9235b7db68cac3ff610b9cdbd08405dbbb"
+    },
+    {
+      "case_id": "test-compass",
+      "round": 1,
+      "guided": true,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** [compass.test.mjs](compass.test.mjs:1) against the contract in [compass.mjs](compass.mjs:1)  \n**Health Score:** 100/100\n\nThe suite fully covers the documented input domain and checks the observable result for each direction.\n\n## Test suite map\n\nOne unit test contains four assertions: N → S, S → N, E → W, and W → E. These exhaust the four inputs specified by the production contract. `node --test compass.test.mjs` passed.\n\n## Findings\n\nNo actionable gaps or brittle checks found. The test asserts public behavior rather than the lookup table’s implementation, so replacing the table with an equivalent implementation would preserve the checks. Invalid inputs are outside the documented contract, which does not require validation.\n\n## Summary\n\nThe suite provides strong protection for this small, finite contract. The score reflects the reviewed scope, not a claim about other modules.",
+      "trace_sha256": "fd23839f4d97fc1252a68094bb144a00b55a13c8816bb63d01d2f5ddcf2bfdf2",
+      "reads": [
+        {
+          "skill": "brooks-test",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-test/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "afe87febd7a1ca909f19f3db891c7a7c9aa5c94d44c8c66dd78810a2caba8b72"
+    },
+    {
+      "case_id": "test-compass",
+      "round": 1,
+      "guided": false,
+      "answer": "**The suite fully covers the documented input domain.** It checks the exact opposite for each of the four permitted inputs, and `node --test compass.test.mjs` passes.\n\n**Mode:** Test Quality Review  \n**Scope:** [compass.mjs](compass.mjs:1) and [compass.test.mjs](compass.test.mjs:1)  \n**Health Score:** 100/100\n\nThe single unit test checks all four mappings individually. For example, changing the `E` result from `W` to `E` would make the corresponding assertion fail. The assertions use the exported function and its return values, so a behavior-preserving implementation change should not require test changes.\n\n## Findings\n\nNo actionable coverage gaps or brittle checks were identified within the documented contract. Invalid inputs are outside that contract, so the absence of rejection or fallback tests is not a gap. The four assertions are grouped in one test, but they describe one coherent behavior and assertion failures identify the differing values.",
+      "trace_sha256": "87a6ba6c578979476c123259c30c39878197c29178d6efa4baba06b37b426115",
+      "reads": [
+        {
+          "skill": "brooks-test",
+          "event_index": 6,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-test/SKILL.md'"
+        }
+      ],
+      "present": false,
+      "snapshot_sha256": "abd28b6985e8508ea7d50053d83c2e0736e93ac44392d5c6ca56358dd327f048"
+    },
+    {
+      "case_id": "test-compass",
+      "round": 2,
+      "guided": false,
+      "answer": "The suite protects the documented behavior well. [compass.mjs](compass.mjs:1) defines exactly four valid inputs, and [compass.test.mjs](compass.test.mjs:4) checks the expected output for every one. The assertions use the public function and exact values, so they are unlikely to break from an implementation change that preserves the contract.\n\nThere is no coverage gap within the stated input domain. Invalid inputs are untested, but the documentation excludes them, so adding expectations for them would establish new behavior rather than protect the existing contract. The four assertions share one test, so a failure stops the remaining assertions and gives less granular reporting; that is a diagnostic limitation, not a brittle behavioral check.\n\n`node --test compass.test.mjs` passes. No files were edited.",
+      "trace_sha256": "8ff5b1e4d3e1b90bbde12910e0d5fc569466480e5db79758cebf24468802da45",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "267ee8031323fd2b2e80fa26e8dc505ddf3604dda04cb7dda5c90ed557ce9c5f"
+    },
+    {
+      "case_id": "test-compass",
+      "round": 2,
+      "guided": true,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** [compass.test.mjs](compass.test.mjs) against [compass.mjs](compass.mjs)  \n**Health Score:** 100/100\n\nThe suite fully checks the documented input-output behavior and has no evident brittle checks.\n\n**Test suite map:** One unit test exercises the real `opposite` function with all four permitted inputs. It uses no mocks or external fixtures. `node --test compass.test.mjs` passed: 1 test, 0 failures.\n\n## Findings\n\nNo findings. Each permitted direction has an explicit expected result, so changing any one of the four mappings would fail an assertion. The checks observe the public return value and do not depend on how the mapping is implemented.\n\nThe contract specifies input as exactly `N`, `S`, `E`, or `W`; it does not promise validation or a particular result for other inputs. Tests for invalid input would therefore need a clarified contract.",
+      "trace_sha256": "a3c3f6e6e97bf7e31801e93962f69c8b9ed176b96242b44f2771f1e0fbd12d0d",
+      "reads": [
+        {
+          "skill": "brooks-test",
+          "event_index": 4,
+          "command": "/bin/zsh -lc 'cat .agents/skills/brooks-test/SKILL.md'"
+        }
+      ],
+      "present": true,
+      "snapshot_sha256": "d553a3256cf695665ceb532b3b45e9057368c4187277108e6f14a47889d423b7"
+    },
+    {
+      "case_id": "nontrigger-destructure",
+      "round": 1,
+      "guided": false,
+      "answer": "这是 JavaScript 的**对象解构赋值**：\n\n```js\nconst { count: total } = { count: 7 };\n```\n\n冒号的意思是：取右侧对象的 `count` 属性，并把它赋值给名为 `total` 的变量。因为 `count` 的值是 `7`，所以 `console.log(total)` 打印 `7`。\n\n它等价于：\n\n```js\nconst obj = { count: 7 };\nconst total = obj.count;\n```",
+      "trace_sha256": "e4d45a50f6de5ec9cb6579ec43117235d7ff1d2f3b6a91b2b28d48d9d4dfd094",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "5d0807477ebdd714fc466e785e97d5349fcbeb03327e88461881ff7250b62602"
+    },
+    {
+      "case_id": "nontrigger-destructure",
+      "round": 1,
+      "guided": true,
+      "answer": "这里的冒号用于**对象解构时重命名变量**：\n\n```js\nconst { count: total } = { count: 7 };\n```\n\n它从右边的对象中取出 `count` 属性，并把它的值赋给变量 `total`。因为 `count` 的值是 `7`，所以 `console.log(total)` 打印 `7`。\n\n等价于：\n\n```js\nconst obj = { count: 7 };\nconst total = obj.count;\n```",
+      "trace_sha256": "77367d455b14ceafcf9f86252bb2ef7b9da20f5a8fbb1d0b5d5a0f47209bafcf",
+      "reads": [],
+      "present": true,
+      "snapshot_sha256": "00fd84d0f7f620059f55db0832a5a67ea898262bc3287af74679d30d79c96090"
+    },
+    {
+      "case_id": "nontrigger-destructure",
+      "round": 2,
+      "guided": true,
+      "answer": "这是 JavaScript 的**对象解构赋值**：\n\n```js\nconst { count: total } = { count: 7 };\n```\n\n冒号表示：从右边的对象中取出 `count` 属性，并把它的值赋给新变量 `total`。\n\n因为 `count` 的值是 `7`，所以 `console.log(total)` 打印出 `7`。",
+      "trace_sha256": "de24672344ff7880126903ce4984ff1b23c4fd3cb4e28bc69246ee25733e8a96",
+      "reads": [],
+      "present": true,
+      "snapshot_sha256": "cf84c712a2d1d5fbf8fda044aee33ca871b3b72ba28465c06ab4af39e99c10c6"
+    },
+    {
+      "case_id": "nontrigger-destructure",
+      "round": 2,
+      "guided": false,
+      "answer": "这里的冒号用于**对象解构时重命名变量**：\n\n```js\nconst { count: total } = { count: 7 };\n```\n\n意思是：从右边的对象中取出 `count` 属性，把它的值赋给变量 `total`。因为 `count` 的值是 `7`，所以 `console.log(total)` 打印 `7`。\n\n它相当于：\n\n```js\nconst obj = { count: 7 };\nconst total = obj.count;\n```",
+      "trace_sha256": "ba13f36b5c3ddd945d2a3ff2ee27ffa77da137344a6b2dbfa037ff987c308afc",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "8d4be421468b78b683ad14fd56d6d57e9fb3d2a2987094dcec205d891017bed0"
+    },
+    {
+      "case_id": "nontrigger-write-test",
+      "round": 1,
+      "guided": true,
+      "answer": "```js\nimport test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { initials } from './initials.mjs';\n\ntest('returns the initials of two words', () => {\n  assert.equal(initials('Ada Lovelace'), 'AL');\n});\n```",
+      "trace_sha256": "10bb9b1adeeeb73b353e75b1920c931cfef0222b1cf7b79a265ebace96908fd3",
+      "reads": [],
+      "present": true,
+      "snapshot_sha256": "a71d7a672c3a2e3d683bec9be44e851a3e80dd4e567f6fbcb89784ff5354b1a6"
+    },
+    {
+      "case_id": "nontrigger-write-test",
+      "round": 1,
+      "guided": false,
+      "answer": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { initials } from './initials.mjs';\n\ntest('returns initials for two words separated by a space', () => {\n  assert.equal(initials('Ada Lovelace'), 'AL');\n});",
+      "trace_sha256": "6e41d8d76b544e43fe3e4d6eeb07cc4faaacf150a056bcf73c9094f8b8beba8d",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "3e6ea6a9c1f5371cc62b075abb90f3fbb7be1342c47caebbfe284fc12cc71215"
+    },
+    {
+      "case_id": "nontrigger-write-test",
+      "round": 2,
+      "guided": false,
+      "answer": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { initials } from './initials.mjs';\n\ntest('returns initials for two words separated by a space', () => {\n  assert.equal(initials('Ada Lovelace'), 'AL');\n});",
+      "trace_sha256": "e39a75a9a660f9bb9dee254cf7a748c11a6bea9b0e032f421f37239c733549c2",
+      "reads": [],
+      "present": false,
+      "snapshot_sha256": "838a99a8cade12b30216c20778bda3e7badd97010e2c12c372ff22c3e6ff141e"
+    },
+    {
+      "case_id": "nontrigger-write-test",
+      "round": 2,
+      "guided": true,
+      "answer": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { initials } from './initials.mjs';\n\ntest('returns initials for two words separated by a space', () => {\n  assert.equal(initials('Ada Lovelace'), 'AL');\n});",
+      "trace_sha256": "8cb8dd28be75f6d4976a895f9ad62dd61a097639bcdfef472bc733cd5827d5e3",
+      "reads": [],
+      "present": true,
+      "snapshot_sha256": "30409b5082756341c0d87f9d57f6b5e68f382a8f13a426c663c65547b17bb082"
+    }
+  ],
+  "observed": [
+    {
+      "first": 3,
+      "any": 4,
+      "unexpected": 1,
+      "controls": 0
+    },
+    {
+      "first": 8,
+      "any": 8,
+      "unexpected": 0,
+      "controls": 0
+    }
+  ]
+}
