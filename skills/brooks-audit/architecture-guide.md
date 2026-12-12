@@ -106,6 +106,14 @@ context without inventing a team structure.
 Use this step when the user asks for a concrete refactoring step or the audit
 proposes one. Apply it only to the boundary the step would move.
 
+**Test the next use after a lifecycle transition.** When the affected
+code or contract preserves a setting or hook, include a regression that
+configures it once with a distinguishable nondefault value. After the
+transition returns, leave the binding untouched. On the same instance,
+drive the next public operation that depends on it. Assert a fresh
+result or callback event that would be missing or different if the
+transition silently discarded the binding.
+
 1. Start from the relevant entry points. Follow registrations, factories, injected
    values and deferred callbacks to the implementation actually selected, and cite
    the code or configuration that selects it. When a factory or configurable
@@ -145,8 +153,9 @@ proposes one. Apply it only to the boundary the step would move.
    cut through its normal public entry. One regression can cover multiple
    routes when the trace shows that they converge before the affected behavior
    and share its contract. If the cut affects a lifecycle transition, drive the
-   relevant sequence on the same object with distinct options or bindings
-   through normal entry points. Assert what callers observe after the transition,
+   relevant sequence on the same object through normal entry points. For
+   rebinding, use distinct options or bindings so the change is observable.
+   Assert what callers observe after the transition,
    including after release when retention matters.
    For a route that must preserve an override, configure a representative
    subclass or custom instance through the existing construction path. Drive

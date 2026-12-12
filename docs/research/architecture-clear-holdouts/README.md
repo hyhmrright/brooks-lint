@@ -19,6 +19,10 @@ tests failed when the old length was restored. In candidate round 3
 the subtest named true also ran a second Clear with the opposite flag.
 See [native failures](replay.txt) and [state observations](trace.csv).
 
+The [follow-up on retained behavior](../architecture-retained-bindings/README.md)
+uses a revised Step 7 and two fresh projects. It reports the LRU
+development check separately.
+
 ## Test Quality Review
 
 **T5 · Coverage illusion in the six LRU submissions**
