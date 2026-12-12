@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 六個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板與限定範圍的修復，以十二本經典軟體工程書籍為基礎。 第七個技能使用 Lean 4 驗證明確寫出的程式碼契約。
@@ -174,7 +174,7 @@ sweep:
 現有 GitHub Action 使用 **Anthropic 相容 API**，不使用 Codex 登錄額度。它只審查收集的 diff，沒有互動式儲存庫工具或修復能力；該歷史提供者路徑不屬於目前維護者的即時驗證範圍。請在對應標籤發布後使用下方範例。
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.1
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

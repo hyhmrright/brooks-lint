@@ -3,7 +3,7 @@
 [IBM Bob](https://bob.ibm.com) (`bob`) is IBM's AI-powered developer agent — an "everything is a
 skill" architecture with a chat interface and IDE integrations. It natively loads
 [Agent Skills](https://agentskills.io) and reads `AGENTS.md`.
-The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
+The 2.1.1 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install
 
@@ -39,7 +39,7 @@ Just ask — Bob routes to a skill from its `description`:
 
 For explicit invocation, type `/` followed by the skill token in the chat prompt, or type it by
 hand: `/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`,
-`/brooks-sweep`, and (from the 2.1.0 source) `/brooks-verify`. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source →
+`/brooks-sweep`, and (from the 2.1.1 source) `/brooks-verify`. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source →
 Consequence → Remedy) and the Health Score rules; Bob also loads `~/.bob/AGENTS.md` plus every
 `AGENTS.md` from the project root down to your working directory.
 

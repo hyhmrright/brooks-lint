@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボード、範囲を限定した修正の六つのワークフロー。十二冊のソフトウェア工学の古典に基づきます。 7 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
@@ -174,7 +174,7 @@ sweep:
 GitHub Action は Codex ログインではなく **Anthropic 互換 API** を使います。収集した diff の review のみで、対話型のファイル操作や修正はありません。この過去の提供者経路は現在のライブ検証対象外です。対応するタグの公開後に以下の例を使用してください。
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.1
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

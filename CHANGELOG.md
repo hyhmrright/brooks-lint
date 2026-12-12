@@ -2,6 +2,18 @@
 
 All notable changes to brooks-lint are documented here.
 
+## [2.1.1] - 2026-12-12
+
+### Changed
+
+- Architecture audits now trace runtime callers and object lifetimes before recommending a first refactoring step. When a setting or callback must survive a lifecycle transition, the suggested regression checks the next public operation on the same instance. Two new evaluation scenarios distinguish persistent and one-shot observers (#53).
+- Update the DSH index, website and installation guides to reflect the verified npm 2.1.0 package and its seven skills.
+
+### Added
+
+- Archive the [npm 2.1.0 Codex acceptance run](docs/research/npm-2.1.0/), including the shipping-policy counterexample, corrected proof and replayable Lean certificates.
+- Run the shipping checks in Linux CI from a locked public npm installation with a fresh cache. CI also verifies both multi-file update certificates against the published checker and compares the results with 18 native filesystem runs.
+
 ## [2.1.0] - 2026-12-02
 
 ### Added

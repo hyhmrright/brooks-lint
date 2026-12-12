@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español**
 
-![Source version](https://img.shields.io/badge/version-2.1.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 Seis flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas, un panel de salud y reparaciones acotadas, basados en doce libros clásicos de ingeniería de software. La séptima habilidad verifica contratos explícitos de código con Lean 4.
@@ -174,7 +174,7 @@ Empieza con [`.brooks-lint.example.yaml`](.brooks-lint.example.yaml). El contrat
 La GitHub Action usa una **API compatible con Anthropic**, no el inicio de sesión de Codex. Solo revisa el diff recopilado, sin herramientas interactivas ni reparaciones. Esta vía histórica no forma parte de la verificación actual en vivo. Usa el ejemplo cuando se publique la etiqueta correspondiente.
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.1.1
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

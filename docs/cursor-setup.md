@@ -2,7 +2,7 @@
 
 [Cursor](https://cursor.com) added native [Agent Skills](https://agentskills.io) support in 2.4. It
 loads `SKILL.md` skills and reads `AGENTS.md`.
-The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
+The 2.1.1 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install
 

@@ -3,7 +3,7 @@
 GitHub Copilot has supported [Agent Skills](https://agentskills.io) since December 2025 (coding agent,
 Copilot CLI, and VS Code agent mode). It reads `AGENTS.md` and **auto-detects existing `.claude/skills`
 folders**.
-The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
+The 2.1.1 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install
 

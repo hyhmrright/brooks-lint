@@ -4,7 +4,7 @@
 open-source agent harness — an "everything is a plugin" architecture with a Web UI, started with
 `npx @deepseek-ai/dsh web`. It natively loads [Agent Skills](https://agentskills.io) and reads
 `AGENTS.md`.
-The 2.1.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
+The 2.1.1 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
 
 ## Install the npm plugin
 
