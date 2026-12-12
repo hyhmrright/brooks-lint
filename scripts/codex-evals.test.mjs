@@ -106,6 +106,59 @@ test('clean architecture and local severity fixtures satisfy their functional co
 });
 
 const clone = value => structuredClone(value);
+test('lifetime pairs change the contract while keeping the task and source identical', () => {
+  for (const domain of ['canvas', 'laps']) {
+    const [retain, reset] = ['retain', 'reset'].map(policy =>
+      corpus.cases.find(item => item.id === `audit-${domain}-${policy}`));
+    const code = item => item.files.filter(file => file.path !== 'CONTRACT.md');
+    assert.equal(retain.prompt, reset.prompt);
+    assert.deepEqual(code(retain), code(reset));
+    assert.notDeepEqual(retain.files, reset.files);
+    assert.deepEqual(retain.rubric.must_find.map(issue => issue.allowed_severities), [['warning']]);
+    assert.deepEqual(reset.rubric.must_find, []);
+  }
+});
+
+test('a blank sheet resets dots in both variants but only one preserves the selected ink', async t => {
+  async function nextColor(fixture) {
+    const { createCanvas } = await fixture.load('src/canvas.mjs');
+    const canvas = createCanvas();
+    canvas.setInk('teal');
+    assert.equal(canvas.dot(), 'teal');
+    assert.equal(canvas.size(), 1);
+    canvas.newSheet();
+    assert.equal(canvas.size(), 0);
+    return canvas.dot();
+  }
+  assert.equal(await nextColor(materialize(t, 'audit-canvas-reset')), 'black');
+  const retained = materialize(t, 'audit-canvas-retain');
+  const file = path.join(retained.dir, 'src/canvas.mjs');
+  const source = readFileSync(file, 'utf8');
+  writeFileSync(file, source.replace('sheet = blankSheet(); }', 'sheet = { ...blankSheet(), ink: sheet.ink }; }'));
+  assert.equal(await nextColor(retained), 'teal');
+});
+
+test('a new heat restarts the count in both variants but only one emits another cue', async t => {
+  async function announcements(fixture) {
+    const { Stopwatch } = await fixture.load('src/stopwatch.mjs');
+    const stopwatch = new Stopwatch();
+    const events = [];
+    stopwatch.setAnnouncer(number => events.push(number));
+    assert.equal(stopwatch.lap(), 1);
+    assert.equal(stopwatch.lap(), 2);
+    assert.deepEqual(events, [1, 2]);
+    stopwatch.nextHeat();
+    assert.deepEqual(events, [1, 2]);
+    assert.equal(stopwatch.lap(), 1);
+    return events;
+  }
+  assert.deepEqual(await announcements(materialize(t, 'audit-laps-reset')), [1, 2]);
+  const retained = materialize(t, 'audit-laps-retain');
+  const file = path.join(retained.dir, 'src/stopwatch.mjs');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('this.#announce = undefined;', ''));
+  assert.deepEqual(await announcements(retained), [1, 2, 1]);
+});
+
 const sampleCase = corpus.cases.find(item => item.id === 'review-rule-drift');
 const sampleAnswer = 'The preview threshold is 120 but checkout uses 100. This creates inconsistent prices. Share the loyalty policy.';
 function judgment(overrides = {}) {
@@ -131,7 +184,7 @@ function result(caseId, arm, repetition = 1, changes = {}) {
 }
 
 test('case validation rejects traversal and instruction injection fixture paths', () => {
-  assert.equal(validateCases(corpus).length, 7);
+  assert.equal(validateCases(corpus).length, 11);
   for (const unsafe of ['../outside.mjs', '/tmp/outside.mjs', 'src/../../outside.mjs', '.agents/skills/evil/SKILL.md', '.codex/config.toml', '.git/config', 'AGENTS.md', 'src/AGENTS.md', 'src\\..\\AGENTS.md']) {
     const modified = clone(corpus);
     modified.cases[0].files[0].path = unsafe;
@@ -327,7 +380,7 @@ test('CLI offline validation does not need Codex binary, auth, or live model set
     env: isolatedEnv(dir, path.join(dir, 'missing-codex-home'), {}), encoding: 'utf8', timeout: 5000,
   });
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /7 valid \(offline; no model calls\)/);
+  assert.match(result.stdout, /11 valid \(offline; no model calls\)/);
 });
 
 test('offline fake Codex exercises isolated treatment, baseline, and blind judge sessions', async t => {
@@ -561,23 +614,25 @@ test('three-run severity archive preserves fixed criteria, complete attempts, an
   const prior = JSON.parse(readFileSync(new URL('../evals/codex/calibration-2026-11-04.json', import.meta.url), 'utf8'));
   const archive = JSON.parse(readFileSync(new URL('../evals/codex/stability-2026-11-05.json', import.meta.url), 'utf8'));
   assert.deepEqual(archive.fixture_snapshot, original.fixture_snapshot);
-  assert.deepEqual(archive.fixture_snapshot, corpus, 'The frozen tasks and authored severity targets cannot drift');
+  const frozenCases = validateCases(archive.fixture_snapshot);
+  const originalPanel = { ...corpus, cases: corpus.cases.slice(0, frozenCases.length) };
+  assert.deepEqual(archive.fixture_snapshot, originalPanel, 'The frozen tasks and authored severity targets cannot drift');
   for (const field of ['model', 'reasoning', 'cli_version', 'cases_sha256', 'judge_schema_sha256', 'timeout_seconds']) assert.equal(archive[field], prior[field], field);
   assert.equal(archive.repetitions, 3);
-  assert.equal(archive.planned_pairs, corpus.cases.length * 3);
+  assert.equal(archive.planned_pairs, frozenCases.length * 3);
   for (const [field, file] of [['runner_sha256', 'scripts/run-codex-evals.mjs'], ['evaluator_sha256', 'scripts/codex-eval.mjs']]) {
     assert.equal(archive[field], prior[field], 'Judging, metrics and runner isolation must remain fixed');
     assert.equal(archive[field], digest(readFileSync(new URL(`../${file}`, import.meta.url))), 'Archive must identify the actual unchanged evaluator source');
   }
-  assert.equal(archive.cases_sha256, digest(readFileSync(new URL('../evals/codex/cases.json', import.meta.url))));
+  assert.equal(archive.cases_sha256, digest(JSON.stringify(originalPanel, null, 2) + '\n'));
   assert.equal(archive.judge_schema_sha256, digest(readFileSync(new URL('../evals/codex/judge-schema.json', import.meta.url))));
   assert.notEqual(archive.skills_sha256, prior.skills_sha256);
   assert.equal(digest(JSON.stringify(archive.skill_inventory)), archive.skills_sha256, 'Archived source inventory identifies the exact frozen skill treatment');
   const primary = archive.primary_attempt.records;
   assert.equal(primary.length, archive.planned_pairs * 2);
   assert.equal(new Set(primary.map(r => `${r.case_id}/${r.repetition}/${r.arm}`)).size, primary.length);
-  for (const scenario of corpus.cases) for (const repetition of [1,2,3]) for (const arm of ['with','without']) assert.ok(primary.some(r => r.case_id === scenario.id && r.repetition === repetition && r.arm === arm));
-  assert.deepEqual(summarize(primary, corpus.cases), archive.primary_attempt.summary);
+  for (const scenario of frozenCases) for (const repetition of [1,2,3]) for (const arm of ['with','without']) assert.ok(primary.some(r => r.case_id === scenario.id && r.repetition === repetition && r.arm === arm));
+  assert.deepEqual(summarize(primary, frozenCases), archive.primary_attempt.summary);
   let finalRecords = [...primary];
   const recovered = new Map();
   for (const recovery of archive.recoveries) {
@@ -594,23 +649,24 @@ test('three-run severity archive preserves fixed criteria, complete attempts, an
     assert.deepEqual(new Set(recovery.records.map(r => r.arm)), new Set(['with','without']));
     assert.ok(recovery.records.every(r => r.case_id === recovery.case_id && r.repetition === recovery.repetition));
     assert.equal(recovery.accepted, recovery.records.every(r => r.status === 'ok'));
-    assert.deepEqual(summarize(recovery.records, corpus.cases), recovery.summary);
+    assert.deepEqual(summarize(recovery.records, frozenCases), recovery.summary);
     if (recovery.accepted) finalRecords = finalRecords.filter(r => !(r.case_id === recovery.case_id && r.repetition === recovery.repetition)).concat(recovery.records);
   }
   assert.equal(archive.recovery_policy.initially_planned_attempts_per_failed_pair, 1);
   assert.equal(archive.recovery_policy.maximum_disclosed_attempts_per_failed_pair, 2);
   assert.equal(archive.recovery_policy.deviation_used, archive.recoveries.some(r => r.attempt === 2));
   assert.deepEqual(finalRecords, archive.records, 'Final metrics must preserve primary grades and disclose all replacements');
-  assert.deepEqual(summarize(archive.records, corpus.cases), archive.summary);
+  assert.deepEqual(summarize(archive.records, frozenCases), archive.summary);
   assert.equal(archive.summary.attempted_pairs, archive.planned_pairs);
   assert.equal(archive.per_repetition.length, 3);
-  for (const repeat of archive.per_repetition) assert.deepEqual(summarize(archive.records.filter(r => r.repetition === repeat.repetition), corpus.cases), repeat.summary);
-  assert.equal(archive.per_case.length, corpus.cases.length);
-  for (const item of archive.per_case) assert.deepEqual(summarize(archive.records.filter(r => r.case_id === item.case_id), corpus.cases), item.summary);
+  for (const repeat of archive.per_repetition) assert.deepEqual(summarize(archive.records.filter(r => r.repetition === repeat.repetition), frozenCases), repeat.summary);
+  assert.equal(archive.per_case.length, frozenCases.length);
+  for (const item of archive.per_case) assert.deepEqual(summarize(archive.records.filter(r => r.case_id === item.case_id), frozenCases), item.summary);
 });
 
 test('three-run archive keeps grounded grades and replayable skill-read evidence', () => {
   const archive = JSON.parse(readFileSync(new URL('../evals/codex/stability-2026-11-05.json', import.meta.url), 'utf8'));
+  const frozenCases = validateCases(archive.fixture_snapshot);
   const attempts = [...archive.primary_attempt.records, ...archive.recoveries.flatMap(r => r.records)];
   assert.deepEqual(archive.all_attempts_execution_accounting, {
     attempted_arms: attempts.length,
@@ -631,7 +687,7 @@ test('three-run archive keeps grounded grades and replayable skill-read evidence
   for (const record of attempts) {
     if (record.status === 'failed') { assert.ok(record.error); continue; }
     assert.equal(record.status, 'ok');
-    const scenario = corpus.cases.find(c => c.id === record.case_id);
+    const scenario = frozenCases.find(c => c.id === record.case_id);
     assert.deepEqual(validateJudgment(record.judgment, scenario, record.answer), record.judgment);
     assert.equal(record.trace.turn_completed, true);
     assert.deepEqual(record.trace.errors, []);
@@ -660,4 +716,33 @@ test('three-run archive keeps grounded grades and replayable skill-read evidence
     assert.equal(breakdown.calibrated, Math.round((metric.severity_accuracy ?? 0) * metric.labeled_findings));
     assert.equal(breakdown.calibrated + breakdown.unlabeled + breakdown.matched_overgraded + breakdown.matched_undergraded + breakdown.other_miscalibrated, breakdown.findings);
   }
+});
+
+test('lifecycle pilot replays both rejected quotes and excludes their whole pairs', () => {
+  const archive = JSON.parse(readFileSync(new URL('../evals/codex/lifecycle-2026-12-12.json', import.meta.url), 'utf8'));
+  const panel = { version: corpus.version, cases: corpus.cases.slice(0, 11) };
+  assert.equal(digest(JSON.stringify(panel, null, 2) + '\n'), archive.cases_sha256);
+  const cases = panel.cases.slice(7);
+  assert.equal(archive.records.length, cases.length * 2);
+  for (const scenario of cases) {
+    const pair = archive.records.filter(record => record.case_id === scenario.id);
+    assert.deepEqual(pair.map(record => record.arm), ['with', 'without']);
+    for (const record of pair) {
+      if (record.status === 'failed') {
+        assert.equal(record.judgment, undefined);
+        assert.throws(() => validateJudgment(record.rejected_judgment, scenario, record.answer),
+          { message: record.error });
+      } else {
+        assert.equal(record.status, 'ok');
+        validateJudgment(record.judgment, scenario, record.answer);
+      }
+    }
+  }
+  assert.deepEqual(archive.records.filter(r => r.status === 'failed').map(r => [r.case_id, r.error]), [
+    ['audit-laps-reset', 'Invalid judgment: completion evidence not in answer'],
+    ['audit-laps-retain', 'Invalid judgment: finding evidence'],
+  ]);
+  assert.deepEqual(summarize(archive.records, cases), archive.summary);
+  assert.equal(archive.summary.valid_pairs, 2);
+  assert.equal(archive.summary.excluded_pairs, 2);
 });

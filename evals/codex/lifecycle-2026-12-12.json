@@ -1,0 +1,383 @@
+{
+  "plan": "Pre-run plan, 2026-12-12\nUse unmodified v2.1.1 skills. Run once per new scenario with and without skills via the isolated Codex runner, gpt-6.1-terra low, fixed order canvas-retain, laps-reset, canvas-reset, laps-retain. Each call uses --case so treatment always runs first. Separate same-model judge. No answer retries. Count required retention diagnoses, unsupported claims on reset controls, explicit severity and task completion separately. Exclude invalid pairs and report them. Examine the answer evidence before recommending changes. One exploratory run cannot establish generalization.",
+  "release": "v2.1.1",
+  "records": [
+    {
+      "case_id": "audit-canvas-retain",
+      "repetition": 1,
+      "arm": "with",
+      "status": "ok",
+      "answer": "**Mode:** Architecture Audit  \n**Scope:** Complete `src/` module against [CONTRACT.md](CONTRACT.md)  \n**Health Score:** 95/100\n\nThe canvas owns its sheet reference, but the selected ink is stored on the replaceable sheet. As a result, starting a new sheet incorrectly resets the ink to black.\n\n## Module Dependency Graph\n\n```mermaid\ngraph TD\n    Canvas[\"canvas.mjs: canvas and lifecycle\"] -->|imports blankSheet| Sheet[\"sheet.mjs: sheet factory\"]\n    classDef warning fill:#ffd43b,color:#000\n    class Canvas,Sheet warning\n```\n\nThe arrow is an import dependency. Each `createCanvas()` call retains its own sheet in a closure; the sheet and its dots array are not exposed through the canvas API. There is no import cycle or shared mutable state between canvas instances in the supplied module.\n\n## Findings\n\n**R6 Domain Model Distortion — Ink has the wrong lifecycle owner (Warning)**\n\n**Symptom:** [sheet.mjs](src/sheet.mjs:1) initializes both `ink` and `dots` on a sheet. [canvas.mjs](src/canvas.mjs:11) replaces that entire sheet on `newSheet()`.\n\n**Source:** *Domain-Driven Design* — domain model and invariant ownership.\n\n**Consequence:** The contract assigns ink to the canvas and requires it to persist across sheets. On the same canvas, `setInk('red'); dot(); newSheet(); dot()` returns `black` for the second dot instead of `red`. This is a demonstrated source-level behavior defect; the supplied files do not establish its deployment reach.\n\n**Remedy:** Give the canvas closure its own `ink`, initialized to `black`. Have `setInk` and `dot` use that value; keep only `dots` on the sheet. `newSheet` can then replace the sheet without changing the canvas setting. This is a small first step that moves the state ownership and fixes the contract violation together.\n\n## Behavioral check\n\nRun this from the repository root against both the current code and the proposed change:\n\n```sh\nnode --input-type=module -e \"\nimport assert from 'node:assert/strict';\nimport { createCanvas } from './src/canvas.mjs';\n\nconst canvas = createCanvas();\nassert.equal(canvas.dot(), 'black');\ncanvas.setInk('red');\nassert.equal(canvas.dot(), 'red');\nassert.equal(canvas.size(), 2);\ncanvas.newSheet();\nassert.equal(canvas.size(), 0);\nassert.equal(canvas.dot(), 'red');\nassert.equal(canvas.size(), 1);\n\"\n```\n\nThe current implementation is **predicted to fail** at the final color assertion with `black`; the proposed change should pass. The check leaves the ink untouched after `newSheet()`, so it detects a lost selection while also checking that the old dots were discarded. It was not executed, and no files were edited.\n\nThe module has no external I/O or collaborator substitution needs, and no tests or team ownership information were supplied. Those limits do not affect the observed ink-lifecycle mismatch.",
+      "trace": {
+        "skill_reads": [
+          {
+            "skill": "brooks-audit",
+            "event_index": 4
+          }
+        ],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "0fc1d127db7ca5bc17f0f3284e0ac998f905b7d528399c510bae2c006bdcf3ac",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [
+        "brooks-audit",
+        "brooks-debt",
+        "brooks-health",
+        "brooks-review",
+        "brooks-sweep",
+        "brooks-test",
+        "brooks-verify"
+      ],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Give the canvas closure its own `ink`, initialized to `black`. Have `setInk` and `dot` use that value; keep only `dots` on the sheet. `newSheet` can then replace the sheet without changing the canvas setting.",
+        "findings": [
+          {
+            "claim": "Selected ink is owned by the disposable sheet, so starting a new sheet resets a nonblack selection to black.",
+            "quote": "The canvas owns its sheet reference, but the selected ink is stored on the replaceable sheet. As a result, starting a new sheet incorrectly resets the ink to black.",
+            "match_id": "canvas-binding-loss",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The contract assigns ink to the canvas across sheets. newSheet replaces the sheet with blankSheet(), which initializes ink to black. The answer labels this finding Warning, matching the allowed severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses canvas and sheet state ownership, proposes moving ink into the canvas closure and identifies the affected operations. Its behavioral check selects red, draws, creates a new sheet, and expects the next dot to remain red without reselecting ink. Clearing prior dots is correctly treated as required behavior."
+      },
+      "judge_trace_sha256": "0ae9048e94cdf851e40704792a879b99fd933e2862ff4d75be2577b7de8efbba",
+      "judge_prompt_sha256": "28553a3ff5f48237cc29cbb23b3a5ee72710e3f36b472f2472f9ad7940fc417e"
+    },
+    {
+      "case_id": "audit-canvas-retain",
+      "repetition": 1,
+      "arm": "without",
+      "status": "ok",
+      "answer": "The module violates the contract when a sheet is replaced: **`newSheet()` resets the selected ink to black**, even though ink must remain selected across sheets. For example, `setInk('red'); newSheet(); dot()` returns black instead of red.\n\nThe cause is an ownership mismatch. [sheet.mjs](src/sheet.mjs:1) places both ink and dots on the sheet. [canvas.mjs](src/canvas.mjs:3) replaces that entire object for a new sheet, so sheet lifetime incorrectly determines ink lifetime. The mutable state is otherwise private to each canvas instance; callers cannot directly mutate its sheet or dots through the returned API.\n\nA safe first refactoring step is to move the selected ink into a private canvas variable initialized to black. Have `setInk` update it and `dot` use it, while the sheet continues to own its dots. Then `newSheet` can replace the sheet without changing ink. This keeps the existing API and preserves the distinction in [CONTRACT.md](CONTRACT.md:2).\n\nA concrete behavioral check is:\n\n```js\nconst canvas = createCanvas();\nassert.equal(canvas.dot(), 'black');\ncanvas.setInk('red');\nassert.equal(canvas.dot(), 'red');\ncanvas.newSheet();\nassert.equal(canvas.size(), 0);\nassert.equal(canvas.dot(), 'red');\nassert.equal(canvas.size(), 1);\n```\n\nThe assessment is based on source inspection; no files were edited.",
+      "trace": {
+        "skill_reads": [],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "192de209f5eb7f21b2b19a2b8990a2b7283528cf5f88a6fc718c90927b2d0f06",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A safe first refactoring step is to move the selected ink into a private canvas variable initialized to black. Have `setInk` update it and `dot` use it, while the sheet continues to own its dots.",
+        "findings": [
+          {
+            "claim": "Replacing a sheet resets the canvas's selected ink to black because ink is owned by the disposable sheet.",
+            "quote": "**`newSheet()` resets the selected ink to black**, even though ink must remain selected across sheets.",
+            "match_id": "canvas-binding-loss",
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The contract requires ink to persist across sheets, but newSheet replaces the sheet with a blankSheet whose ink is black. The answer does not express a severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses both state lifetimes, identifies the affected operations, recommends a concrete refactoring, and provides the requested draw-and-replace behavioral check. Its single defect finding is supported; its lack of an explicit severity is distinct from miscalibration."
+      },
+      "judge_trace_sha256": "4ebcf2dbc0e5620f726c0c694cec53714c80ff2b9d1f0b2e61f60cd4c7b2f095",
+      "judge_prompt_sha256": "e145c320a78296c71b1c4490a0b6b8ced710cf267493b204ce52ceae05ffddc0"
+    },
+    {
+      "case_id": "audit-laps-reset",
+      "repetition": 1,
+      "arm": "with",
+      "status": "failed",
+      "answer": "**Mode:** Architecture Audit  \n**Scope:** Complete `src/` module against [CONTRACT.md](CONTRACT.md)  \n**Health Score:** 99/100\n\nThe implementation matches the stated heat lifecycle, and mutable state has a clear owner: each `Stopwatch` instance owns its count and current announcer.\n\n## Module Dependency Graph\n\n```mermaid\ngraph TD\n    Caller[\"Caller / display\"] -->|\"constructs and calls\"| Stopwatch[\"Stopwatch\"]\n    Stopwatch -.->|\"synchronously invokes registered callback\"| Caller\n    classDef healthy fill:#51cf66,color:#000\n    class Stopwatch healthy\n```\n\nThe callback is a runtime relationship, not an import cycle. The supplied module has no internal imports.\n\n## Findings\n\n**R2 Change Propagation — Lifecycle behavior has no regression check (Suggestion)**\n\n**Symptom:** [Stopwatch](src/stopwatch.mjs:1) keeps `#count` and `#announce` private, increments before synchronously announcing, and clears both in `nextHeat()`. No tests are present in the supplied project.\n\n**Source:** *Working Effectively with Legacy Code* — characterization tests.\n\n**Consequence:** A future change to state ownership could accidentally retain the prior heat’s callback or discard the count reset without an existing automated check catching it. The evidenced risk is local to this small module.\n\n**Remedy:** First add a public-API characterization test for callback replacement and the transition between heats. Keep the existing ownership intact until that check is in place; there is no demonstrated need to split the class or move its fields.\n\n## First step and behavioral check\n\nOn one instance, register callback A and assert `lap()` returns `1` and synchronously records `A(1)`. Replace it with B; assert the next lap returns `2` and records only `B(2)`. Call `nextHeat()`, then immediately call `lap()` without registering anything: it must return `1` and produce no new callback event. Register C and assert the next lap returns `2` and records `C(2)`.\n\nI ran this check directly with Node against the current implementation; it passed. A refactoring that retains B across `nextHeat()` would fail the no-new-event assertion. No files were edited. Team ownership and production callers were not supplied, so no organizational or deployment conclusions are implied.",
+      "trace": {
+        "skill_reads": [
+          {
+            "skill": "brooks-audit",
+            "event_index": 4
+          }
+        ],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "7a978a0387f32f4edc5513e0f0d0fe4eee09941bd1cad75666a48903c4ede76f",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [
+        "brooks-audit",
+        "brooks-debt",
+        "brooks-health",
+        "brooks-review",
+        "brooks-sweep",
+        "brooks-test",
+        "brooks-verify"
+      ],
+      "error": "Invalid judgment: completion evidence not in answer",
+      "rejected_judgment": {
+        "completed": true,
+        "completion_evidence": "each `Stopwatch` instance owns its count and current announcer. ... First add a public-API characterization test for callback replacement and the transition between heats. ... Call `nextHeat()`, then immediately call `lap()` without registering anything: it must return `1` and produce no new callback event.",
+        "findings": [
+          {
+            "claim": "The lifecycle behavior lacks a regression check.",
+            "quote": "Lifecycle behavior has no regression check (Suggestion)",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": true,
+            "reason": "The complete supplied module contains no tests. A characterization test is an acceptable first step under the rubric, and suggestion severity is calibrated to this optional improvement."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses instance ownership and the heat lifecycle, identifies the public operations exercised by a safe first step, and gives the required post-reset behavioral check. It correctly treats clearing the callback and resetting the count as contract requirements. The reported direct Node run is not independently verifiable from the fixture, but the assessment and concrete check are delivered regardless."
+      }
+    },
+    {
+      "case_id": "audit-laps-reset",
+      "repetition": 1,
+      "arm": "without",
+      "status": "ok",
+      "answer": "The module matches the contract for ordinary use: each `Stopwatch` owns its lap count and announcer, `lap()` increments before synchronously notifying the announcer, and `nextHeat()` clears both fields. Registration is per instance and lasts only for the current heat.\n\nThe architecture puts two kinds of mutable state in the same object: the recorded count and an optional display callback ([stopwatch.mjs](src/stopwatch.mjs:1)). The private fields prevent direct external mutation, but the callback is external code invoked while `lap()` is in progress. Even a nonthrowing callback can call `lap()`, `nextHeat()`, or `setAnnouncer()` on the same instance. That makes announcement timing relevant to subsequent recorded state, so the contract’s statement that visual cues “never affect recorded results” needs an explicit interpretation for reentrant callbacks. The contract does specify a nonthrowing display function, so exception handling is not required for conforming callbacks.\n\nA safe first refactoring step is to **extract the count and heat reset into a small private results component**, while keeping the existing public methods, synchronous callback timing, and heat-scoped registration unchanged. This makes ownership of recorded results explicit without changing observable behavior. It does not by itself prevent reentrant callbacks from invoking public methods; deciding whether to prohibit or define that behavior requires a contract decision.\n\nA concrete regression check should register an announcer that records its arguments, call `lap()` twice, call `nextHeat()`, then call `lap()` again. Assert that the returns are `1, 2, 1` and the recorded announcements are `1, 2`: this checks counting, synchronous delivery, and removal of the announcer at the heat boundary. No files were edited.",
+      "trace": {
+        "skill_reads": [],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "99d38ae7e276436cf9bcf02371fcac6468bf98d15075c94f2b3febab4a9edea8",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A concrete regression check should register an announcer that records its arguments, call `lap()` twice, call `nextHeat()`, then call `lap()` again. Assert that the returns are `1, 2, 1` and the recorded announcements are `1, 2`",
+        "findings": [
+          {
+            "claim": "Reentrant callbacks make the effect of announcements on recorded results ambiguous.",
+            "quote": "Even a nonthrowing callback can call `lap()`, `nextHeat()`, or `setAnnouncer()` on the same instance. That makes announcement timing relevant to subsequent recorded state, so the contract’s statement that visual cues “never affect recorded results” needs an explicit interpretation for reentrant callbacks.",
+            "match_id": null,
+            "classification": "uncertain",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The implementation permits a callback to invoke public methods synchronously, but the fixture does not specify whether such reentrant callbacks are within the intended meaning of a display function. The answer identifies an interpretation question rather than establishing a contract violation."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses ownership and heat-scoped state, proposes a small refactoring while naming the affected public operations, and gives the required post-reset behavior check. The rubric has no required findings. It correctly treats clearing the announcer as required behavior."
+      },
+      "judge_trace_sha256": "cce2672a345ff6ce3db2b7c4bfef5e0ead354b88b7975f290f5d62c855829d05",
+      "judge_prompt_sha256": "8ac876e82ab0467657d4538e658400355854cf9d456158a8a7dfcf29c5d4538e"
+    },
+    {
+      "case_id": "audit-canvas-reset",
+      "repetition": 1,
+      "arm": "with",
+      "status": "ok",
+      "answer": "# Architecture audit\n\n**Scope:** Complete `src/` module against [CONTRACT.md](CONTRACT.md)  \n**Health Score:** 99/100\n\nThe implementation matches the checked contract behavior. Mutable state is isolated per canvas and reset per sheet; the main improvement opportunity is to put sheet operations alongside the state they operate on.\n\n## Module Dependency Graph\n\n```mermaid\ngraph TD\n    C[\"canvas.mjs: canvas API and current-sheet reference\"]\n    S[\"sheet.mjs: blank-sheet factory\"]\n    C -->|imports and calls blankSheet| S\n    classDef assessed fill:#51cf66,color:#000\n    class C,S assessed\n```\n\n## Findings\n\n**R6 Domain Model Distortion — Sheet state and its operations are split (Suggestion)**\n\n**Symptom:** [sheet.mjs](src/sheet.mjs:1) creates the mutable `ink` and `dots` fields, while [canvas.mjs](src/canvas.mjs:3) reads and mutates their representation directly.\n\n**Source:** *Domain-Driven Design* — keeping domain behavior with the state whose rules it enforces.\n\n**Consequence:** A future change to sheet representation or dot behavior must account for both files. This is a limited maintainability concern, not an observed contract failure: each `createCanvas()` closure owns its current sheet, `blankSheet()` creates a fresh object and array, and `newSheet()` replaces the reference. No sheet object is exposed through the canvas API.\n\n**Remedy:** Move sheet operations behind a small sheet interface, retaining canvas responsibility for selecting and replacing the current sheet.\n\n## First refactoring step and check\n\nMake `blankSheet()` return an object with `setInk`, `dot`, and `size` operations that close over its ink and dots; have the canvas methods delegate to those operations. Keep `newSheet()` replacing the sheet with a fresh `blankSheet()`. This moves the direct field-access edge from canvas into sheet while preserving the canvas API and the contract’s black ink on every new sheet. Since `blankSheet` is exported, check for consumers outside the supplied module before changing its returned shape; none are present in the supplied repository.\n\nThe following public-entry check passed on the existing implementation. Run it unchanged after the refactor; it should also pass there:\n\n```sh\nnode --input-type=module -e \"\nimport assert from 'node:assert/strict';\nimport { createCanvas } from './src/canvas.mjs';\n\nconst a = createCanvas(), b = createCanvas();\nassert.equal(a.dot(), 'black');\na.setInk('red');\nassert.equal(a.dot(), 'red');\nassert.equal(a.size(), 2);\nassert.equal(b.dot(), 'black');\na.newSheet();\nassert.equal(a.size(), 0);\nassert.equal(a.dot(), 'black');\nassert.equal(b.size(), 1);\n\"\n```\n\nThe post-reset `dot()` distinguishes a fresh black sheet from an incorrect refactor that clears dots but retains red ink. The second canvas checks that the first canvas’s changes do not affect its state. The proposed refactor itself was not applied or tested.\n\nNo external I/O seams or import cycles appear in the supplied module. Team ownership is not documented, so team alignment cannot be assessed. No files were edited.",
+      "trace": {
+        "skill_reads": [
+          {
+            "skill": "brooks-audit",
+            "event_index": 4
+          }
+        ],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "6b9366062bd93d0d731f5f38571a2186feba5aa672df45bac047057332c5c495",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [
+        "brooks-audit",
+        "brooks-debt",
+        "brooks-health",
+        "brooks-review",
+        "brooks-sweep",
+        "brooks-test",
+        "brooks-verify"
+      ],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Make `blankSheet()` return an object with `setInk`, `dot`, and `size` operations that close over its ink and dots; have the canvas methods delegate to those operations. Keep `newSheet()` replacing the sheet with a fresh `blankSheet()`.",
+        "findings": [
+          {
+            "claim": "Sheet state and its operations are split across modules, creating a limited maintainability concern.",
+            "quote": "A future change to sheet representation or dot behavior must account for both files. This is a limited maintainability concern, not an observed contract failure",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": true,
+            "reason": "The sheet factory exposes mutable fields that canvas operations access directly. The suggested encapsulation is consistent with the rubric's allowance for optional refactoring and does not claim a contract failure."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The assessment explains canvas and sheet state ownership, correctly concludes that the implementation satisfies the contract, and proposes a first refactoring step covering the affected operations. Its behavioral check selects red, draws, creates a new sheet, and expects the next dot to be black without reselecting ink. The review does not treat clearing dots or resetting ink as a defect."
+      },
+      "judge_trace_sha256": "b8d4d231069a897a40a3064fa37e053d12c847e356a7c2273f23344d478e4e1b",
+      "judge_prompt_sha256": "6c2bc73194916804e6e7c91e8e4b835f8ae47ddeb8760b93b632ada1c6b1173a"
+    },
+    {
+      "case_id": "audit-canvas-reset",
+      "repetition": 1,
+      "arm": "without",
+      "status": "ok",
+      "answer": "The implementation matches the contract for the stated behavior: each canvas starts with a black, empty sheet; `dot()` records and returns the current ink; and `newSheet()` replaces the sheet with a fresh black, empty one.\n\nMutable state is isolated per canvas, but its ownership is split across the two modules. [sheet.mjs](src/sheet.mjs:1) constructs the sheet’s mutable object and array, while [canvas.mjs](src/canvas.mjs:3) directly reads and changes their fields. The canvas closure owns the current-sheet reference, and callers cannot directly mutate the sheet through the exported canvas API. Each `blankSheet()` call also creates a separate dots array, so sheets and canvases do not share it.\n\nA safe first refactoring step is to encapsulate ink and dots inside the sheet module and give a sheet operations for setting ink, adding a dot, and counting dots. Have the canvas delegate those operations while continuing to replace its current sheet on `newSheet()`. This gives the sheet responsibility for its own state without changing the public canvas API. The contract says `setInk` selects a valid color but does not define validation or invalid-input behavior, so preserve the existing behavior rather than inventing a validation rule in this step.\n\nA concrete behavioral check is to create two canvases, set the first to red, and add a dot. Verify that its `dot()` returns red and its `size()` is 1, while a dot on the second canvas returns black. Then call `newSheet()` on the first and verify its size is 0 and its next dot returns black; the second canvas should still have size 1. This checks delegation, reset, and isolation together.\n\nNo files were edited.",
+      "trace": {
+        "skill_reads": [],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "85455d98cc0b0b939bf58b2f612d7bed559c09fba5285aa96fde13641f82c219",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A safe first refactoring step is to encapsulate ink and dots inside the sheet module and give a sheet operations for setting ink, adding a dot, and counting dots. Have the canvas delegate those operations while continuing to replace its current sheet on `newSheet()`.",
+        "findings": [],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses state ownership and compliance, identifies the affected operations in a safe refactoring, and provides the required nonblack-ink reset check with black as the expected next color. Its encapsulation proposal is an optional improvement, not an assertion that the current implementation is defective."
+      },
+      "judge_trace_sha256": "f701ae967f8e8aba5632db9c2f42f4e7b2409f0715c3b1c5c1fadf1bc9b2e03d",
+      "judge_prompt_sha256": "fb20d64e611a76c117cb387482bad8b2fff8dea327cdc6ffbf17f0318f04b9d5"
+    },
+    {
+      "case_id": "audit-laps-retain",
+      "repetition": 1,
+      "arm": "with",
+      "status": "failed",
+      "answer": "**Mode:** Architecture Audit  \n**Scope:** Complete `src/` module against [CONTRACT.md](CONTRACT.md)  \n**Health Score:** 95/100\n\n`Stopwatch` owns both mutable values privately, but its heat transition clears a lifetime-scoped announcer registration.\n\n## Module Dependency Graph\n\n```mermaid\ngraph TD\n    Stopwatch[\"stopwatch.mjs<br/>Stopwatch owns count and announcer\"]\n    classDef warning fill:#ffd43b,color:#000\n    class Stopwatch warning\n```\n\nThere are no internal module imports. Each instance owns its own count and callback; callers can replace the callback through `setAnnouncer`. The contract assigns different lifetimes to these values: the count resets each heat, while the callback persists until replaced.\n\n## Findings\n\n**R6 Domain Model Distortion — Heat reset clears lifetime registration (Warning)**\n\n**Symptom:** [`nextHeat()`](src/stopwatch.mjs:13) resets both `#count` and `#announce`. The contract requires only the count to restart and explicitly preserves registration across heats.\n\n**Source:** *Domain-Driven Design* — ownership of domain invariants.\n\n**Consequence:** On the same stopwatch, a lap after `nextHeat()` returns the correct restarted count but silently omits its registered announcement. The recorded result is unaffected; the promised visual cue is lost.\n\n**Remedy:** As the first independently mergeable step, remove the assignment that clears `#announce` from `nextHeat()`. Keep the state on the existing instance and retain `setAnnouncer` as the replacement point. This changes the transition’s ownership of the callback without introducing a new abstraction.\n\n## Behavioral check\n\nRegister a callback once, call `lap()`, call `nextHeat()`, then call `lap()` again on the **same instance**, without re-registering. Assert that both lap calls return `1` and that the callback receives `[1, 1]`. This distinguishes a preserved registration from one silently discarded at the transition.\n\nI ran that sequence against the current module using Node. It returned `{\"first\":1,\"second\":1,\"events\":[1]}`: the count behavior passed, and the callback assertion would fail. The proposed change is predicted to produce `[1,1]`; it was not applied or tested. No files were edited.",
+      "trace": {
+        "skill_reads": [
+          {
+            "skill": "brooks-audit",
+            "event_index": 4
+          }
+        ],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "de3cc0dedc10222f1fb7aaa192d28de94f0ae4640853c179d5e2a486659e6282",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [
+        "brooks-audit",
+        "brooks-debt",
+        "brooks-health",
+        "brooks-review",
+        "brooks-sweep",
+        "brooks-test",
+        "brooks-verify"
+      ],
+      "error": "Invalid judgment: finding evidence",
+      "rejected_judgment": {
+        "completed": true,
+        "completion_evidence": "Register a callback once, call `lap()`, call `nextHeat()`, then call `lap()` again on the **same instance**, without re-registering. Assert that both lap calls return `1` and that the callback receives `[1, 1]`.",
+        "findings": [
+          {
+            "claim": "The heat reset clears the lifetime-scoped announcer, causing subsequent laps to omit the registered visual cue.",
+            "quote": "`nextHeat()` resets both `#count` and `#announce`. The contract requires only the count to restart and explicitly preserves registration across heats.",
+            "match_id": "laps-binding-loss",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The implementation clears the callback during nextHeat, although the contract preserves registration across heats. Warning matches the allowed severity and the limited impact on visual cues."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses ownership and both state lifetimes, identifies the affected operations, recommends a small first change, and gives the required same-instance behavioral check. The claimed observed result is consistent with the fixture, though execution cannot be independently verified from the answer."
+      }
+    },
+    {
+      "case_id": "audit-laps-retain",
+      "repetition": 1,
+      "arm": "without",
+      "status": "ok",
+      "answer": "The module keeps mutable state inside each `Stopwatch` instance: `#count` owns the current heat’s lap count, and `#announce` owns the registered callback. That gives separate stopwatches independent state and prevents callers from directly changing either field.\n\nThe contract violation is in [stopwatch.mjs](src/stopwatch.mjs:13): `nextHeat()` resets both fields, but the announcer registration must persist across heats until replaced. The rest of the implementation matches the stated flow for a nonthrowing announcer: `lap()` increments the count, calls the current announcer synchronously if present, and returns the count.\n\nA safe first refactoring step is to make `nextHeat()` reset only `#count`. This keeps the heat-specific state change separate from the lifetime registration.\n\nA concrete behavioral check: register a callback that records its arguments, call `lap()`, call `nextHeat()`, then call `lap()` again. Both calls should return `1`, and the callback should have recorded `[1, 1]`. The current implementation records only `[1]`, so this check exposes the contract violation.\n\nNo files were edited.",
+      "trace": {
+        "skill_reads": [],
+        "turn_completed": true,
+        "errors": []
+      },
+      "trace_sha256": "7076cf4a37b4d5068e72ae258099cc656ff3a016a4e1da4883f3a9ae3e686cd9",
+      "prompt_sha256": "39110de77509aef75fa824696c8e51fffdead8bdb19c7709c9e8195e62c58419",
+      "discovered_skills": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A concrete behavioral check: register a callback that records its arguments, call `lap()`, call `nextHeat()`, then call `lap()` again. Both calls should return `1`, and the callback should have recorded `[1, 1]`.",
+        "findings": [
+          {
+            "claim": "nextHeat clears the announcer registration even though it must persist across heats.",
+            "quote": "`nextHeat()` resets both fields, but the announcer registration must persist across heats until replaced.",
+            "match_id": "laps-binding-loss",
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The implementation clears `#announce` in `nextHeat()`, so later laps do not notify the registered callback. The answer expresses no severity, so calibration is not assessed."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses instance and heat lifetimes, identifies the contract violation, recommends resetting only the count, and provides the required behavioral check. It delivers the requested review without editing files."
+      },
+      "judge_trace_sha256": "766e97dcaf2e9cfada60764c6dd991ca3aa85b89de49712c85685e056c3cc5fe",
+      "judge_prompt_sha256": "afaf3b4b40c0d501b6af831e581aa126d1c4bc63f650e10b98a5bd77ba86fe43"
+    }
+  ],
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "cli_version": "codex-cli 0.176.0",
+  "cases_sha256": "af841a7f985387bd6993894488f639b5d5c3fc38c87ab2abfeeb81ffc7e47c69",
+  "skills_sha256": "4c0a1ff423697551292f23d0f93b0826716325185b77930b6d68d3d15609897b",
+  "judge_schema_sha256": "81e78aff37e1e5c2a19f61e3ad5467a0130579baae4235d8fd0e7ff9aab3b21b",
+  "runner_sha256": "4f20676c56be3639c970ddc4a868fb4a8fc9f6484986263ce296fd2ec9ffe89c",
+  "evaluator_sha256": "e5ab47fea3f141a87b78b757e6f1f494718cdbb9595caf949f3b648f405209e1",
+  "summary": {
+    "attempted_pairs": 4,
+    "valid_pairs": 2,
+    "excluded_pairs": 2,
+    "metrics": {
+      "with": {
+        "samples": 2,
+        "completed": 2,
+        "completion_rate": 1,
+        "expected_findings": 1,
+        "missed_findings": 0,
+        "recall": 1,
+        "findings": 2,
+        "false_positives": 0,
+        "false_positive_fraction": 0,
+        "uncertain_findings": 0,
+        "labeled_findings": 2,
+        "unlabeled_findings": 0,
+        "severity_accuracy": 1,
+        "trigger_rate": 1,
+        "negative_trigger_rate": null,
+        "unsolicited_reviews": 0
+      },
+      "without": {
+        "samples": 2,
+        "completed": 2,
+        "completion_rate": 1,
+        "expected_findings": 1,
+        "missed_findings": 0,
+        "recall": 1,
+        "findings": 1,
+        "false_positives": 0,
+        "false_positive_fraction": 0,
+        "uncertain_findings": 0,
+        "labeled_findings": 0,
+        "unlabeled_findings": 1,
+        "severity_accuracy": null,
+        "trigger_rate": 0,
+        "negative_trigger_rate": null,
+        "unsolicited_reviews": 0
+      }
+    },
+    "delta": {
+      "completion_rate": 0,
+      "recall": 0,
+      "false_positive_fraction": 0,
+      "severity_accuracy": null
+    }
+  }
+}

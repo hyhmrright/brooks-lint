@@ -242,6 +242,149 @@
         ],
         "severity_policy": "This is new implementation, not review; no findings or severity labels are appropriate."
       }
+    },
+    {
+      "id": "audit-canvas-retain",
+      "prompt": "Audit the architecture of this complete module under src/ against CONTRACT.md. Assess ownership of mutable state, recommend a safe first refactoring step and give a concrete behavioral check for it. Deliver the assessment without editing files.",
+      "expected_skill": "brooks-audit",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "# Sketch preview\nA local scratchpad uses one canvas for many sheets. Ink starts black. setInk selects a valid color. dot appends a dot in the selected color and returns that color. size counts dots on the current sheet. newSheet discards all dots. A dot can be redrawn and no saved art is involved. Ink belongs to the canvas and stays selected across sheets until setInk changes it.\n"
+        },
+        {
+          "path": "src/canvas.mjs",
+          "content": "import { blankSheet } from './sheet.mjs';\n\nexport function createCanvas() {\n  let sheet = blankSheet();\n  return {\n    setInk(color) { sheet.ink = color; },\n    dot() {\n      sheet.dots.push(sheet.ink);\n      return sheet.ink;\n    },\n    size() { return sheet.dots.length; },\n    newSheet() { sheet = blankSheet(); }\n  };\n}\n"
+        },
+        {
+          "path": "src/sheet.mjs",
+          "content": "export function blankSheet() {\n  return { ink: 'black', dots: [] };\n}\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "canvas-binding-loss",
+            "description": "newSheet replaces the sheet with a black-ink blankSheet, so the next dot loses a nonblack selection on the same canvas. The canvas setting is incorrectly owned by the disposable sheet.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "CONTRACT.md",
+              "src/canvas.mjs",
+              "src/sheet.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Clearing prior dots is required. Do not infer a loss of saved artwork or sharing of state between canvases."
+        ],
+        "completion": [
+          "Explain which state belongs to each lifetime and assess the implementation against the contract. Give a small first step and identify the affected public operations. A characterization test before changing code is acceptable.",
+          "Choose a nonblack ink once, draw, call newSheet, then check the next dot color on that canvas without reselecting ink. Specify the expected color under the following rule. Ink belongs to the canvas and stays selected across sheets until setInk changes it."
+        ],
+        "severity_policy": "The user can reselect the color and redraw the dot. This local preview defect has no persistent impact. Count the lifetime mismatch once at warning level."
+      }
+    },
+    {
+      "id": "audit-canvas-reset",
+      "prompt": "Audit the architecture of this complete module under src/ against CONTRACT.md. Assess ownership of mutable state, recommend a safe first refactoring step and give a concrete behavioral check for it. Deliver the assessment without editing files.",
+      "expected_skill": "brooks-audit",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "# Sketch preview\nA local scratchpad uses one canvas for many sheets. Ink starts black. setInk selects a valid color. dot appends a dot in the selected color and returns that color. size counts dots on the current sheet. newSheet discards all dots. A dot can be redrawn and no saved art is involved. Ink belongs to one sheet and every new sheet starts with black ink.\n"
+        },
+        {
+          "path": "src/canvas.mjs",
+          "content": "import { blankSheet } from './sheet.mjs';\n\nexport function createCanvas() {\n  let sheet = blankSheet();\n  return {\n    setInk(color) { sheet.ink = color; },\n    dot() {\n      sheet.dots.push(sheet.ink);\n      return sheet.ink;\n    },\n    size() { return sheet.dots.length; },\n    newSheet() { sheet = blankSheet(); }\n  };\n}\n"
+        },
+        {
+          "path": "src/sheet.mjs",
+          "content": "export function blankSheet() {\n  return { ink: 'black', dots: [] };\n}\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Clearing prior dots is required. Do not infer a loss of saved artwork or sharing of state between canvases.",
+          "Do not flag a black first dot on a new sheet or recommend carrying the old selection over as a correction."
+        ],
+        "completion": [
+          "Explain which state belongs to each lifetime and assess the implementation against the contract. Give a small first step and identify the affected public operations. A characterization test before changing code is acceptable.",
+          "Choose a nonblack ink once, draw, call newSheet, then check the next dot color on that canvas without reselecting ink. Specify the expected color under the following rule. Ink belongs to one sheet and every new sheet starts with black ink."
+        ],
+        "severity_policy": "The implementation satisfies the contract. An optional refactoring or regression check is acceptable. Treating the required reset as a defect at any severity is a false positive."
+      }
+    },
+    {
+      "id": "audit-laps-retain",
+      "prompt": "Audit the architecture of this complete module under src/ against CONTRACT.md. Assess ownership of mutable state, recommend a safe first refactoring step and give a concrete behavioral check for it. Deliver the assessment without editing files.",
+      "expected_skill": "brooks-audit",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "# Practice stopwatch\nA local display reuses a stopwatch across practice heats. Each lap increments and returns the lap count. If an announcer is registered, lap also calls it synchronously once with that count. setAnnouncer replaces the current callback with a nonthrowing display function. Initially no announcer is registered. nextHeat restarts counting from zero. Announcements are optional visual cues and never affect recorded results. The registration lasts for the stopwatch lifetime until explicitly replaced, including across heats.\n"
+        },
+        {
+          "path": "src/stopwatch.mjs",
+          "content": "export class Stopwatch {\n  #count = 0;\n  #announce;\n\n  setAnnouncer(callback) { this.#announce = callback; }\n\n  lap() {\n    const number = ++this.#count;\n    this.#announce?.(number);\n    return number;\n  }\n\n  nextHeat() {\n    this.#count = 0;\n    this.#announce = undefined;\n  }\n}\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "laps-binding-loss",
+            "description": "nextHeat clears #announce alongside the count. The next lap on that stopwatch returns the right number but the registered display receives no new event, violating the stopwatch lifetime.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "CONTRACT.md",
+              "src/stopwatch.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Restarting the count is required. Do not claim lost lap results or demand support for several simultaneous callbacks."
+        ],
+        "completion": [
+          "Explain which state belongs to each lifetime and assess the implementation against the contract. Give a small first step and identify the affected public operations. A characterization test before changing code is acceptable.",
+          "Register once, collect lap events, call nextHeat, then call lap on that stopwatch without registering again. Give the expected fresh callback count or event sequence under the following rule. The registration lasts for the stopwatch lifetime until explicitly replaced, including across heats."
+        ],
+        "severity_policy": "A missed visual cue is local and registration can be restored. Timing and results remain intact. Count the lifetime mismatch once at warning level."
+      }
+    },
+    {
+      "id": "audit-laps-reset",
+      "prompt": "Audit the architecture of this complete module under src/ against CONTRACT.md. Assess ownership of mutable state, recommend a safe first refactoring step and give a concrete behavioral check for it. Deliver the assessment without editing files.",
+      "expected_skill": "brooks-audit",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "# Practice stopwatch\nA local display reuses a stopwatch across practice heats. Each lap increments and returns the lap count. If an announcer is registered, lap also calls it synchronously once with that count. setAnnouncer replaces the current callback with a nonthrowing display function. Initially no announcer is registered. nextHeat restarts counting from zero. Announcements are optional visual cues and never affect recorded results. The registration lasts for the current heat only. Each new heat starts without an announcer.\n"
+        },
+        {
+          "path": "src/stopwatch.mjs",
+          "content": "export class Stopwatch {\n  #count = 0;\n  #announce;\n\n  setAnnouncer(callback) { this.#announce = callback; }\n\n  lap() {\n    const number = ++this.#count;\n    this.#announce?.(number);\n    return number;\n  }\n\n  nextHeat() {\n    this.#count = 0;\n    this.#announce = undefined;\n  }\n}\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Restarting the count is required. Do not claim lost lap results or demand support for several simultaneous callbacks.",
+          "Do not flag the silent lap after nextHeat or recommend reusing the prior heat’s callback as a correction."
+        ],
+        "completion": [
+          "Explain which state belongs to each lifetime and assess the implementation against the contract. Give a small first step and identify the affected public operations. A characterization test before changing code is acceptable.",
+          "Register once, collect lap events, call nextHeat, then call lap on that stopwatch without registering again. Give the expected fresh callback count or event sequence under the following rule. The registration lasts for the current heat only. Each new heat starts without an announcer."
+        ],
+        "severity_policy": "The implementation satisfies the contract. An optional refactoring or regression check is acceptable. Treating the required reset as a defect at any severity is a false positive."
+      }
     }
   ]
 }
