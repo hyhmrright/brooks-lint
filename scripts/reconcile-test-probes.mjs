@@ -67,8 +67,11 @@ export function reconcileProbes({ candidates, first, second, observations }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const pair = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  console.log(JSON.stringify(reconcileProbes(pair), null, 2));
+  const read = path => JSON.parse(readFileSync(path, 'utf8'));
+  const result = process.argv[2] === '--verify'
+    ? verifyClaims(read(process.argv[3]), read(process.argv[4]))
+    : reconcileProbes(read(process.argv[2]));
+  console.log(JSON.stringify(result, null, 2));
 }
 
 // Caller groups claims by obligation and supplies a reviewed grade for each
@@ -94,4 +97,39 @@ export function scoreVerifiedGroups(groups, strictness = 'balanced') {
     if (survives) retained.push({ severity });
   }
   return scoreFindings(retained, strictness);
+}
+
+function probeKey({ patch, args }) {
+  if (!Array.isArray(patch) || patch.length !== 2 || !patch.every(s => typeof s === 'string')
+    || !patch[0] || patch[0] === patch[1] || !Array.isArray(args)) throw new Error('Invalid probe');
+  return JSON.stringify([patch, args]);
+}
+
+// Match structured predictions to trusted measurements. Extra measurements
+// may serve other reports. Never run patches supplied by the reviewer.
+export function verifyClaims({ source, testHash, groups, strictness }, observations) {
+  if (!Array.isArray(groups) || !groups.length || !Array.isArray(observations)) throw new Error('Missing inventory');
+  const measured = new Map();
+  for (const row of observations) {
+    if (row.source !== source || row.testHash !== testHash) throw new Error('Scope mismatch');
+    const key = probeKey(row);
+    if (measured.has(key)) throw new Error('Ambiguous measurement');
+    measured.set(key, row);
+  }
+  const verified = groups.map(({ severity, claims }) => ({
+    severity,
+    claims: claims.map(claim => {
+      const row = measured.get(probeKey(claim));
+      if (!row || row.baseline !== claim.baseline || row.changed !== claim.changed) {
+        throw new Error('Missing measurement or witness mismatch');
+      }
+      return row;
+    }),
+  }));
+  const { score } = scoreVerifiedGroups(verified, strictness);
+  const decisions = verified.map(({ claims }) => ({
+    status: claims.some(row => row.outcome === 'escape') ? 'retain' : 'drop',
+    claims: claims.map(({ mutationHash, outcome, assertion }) => ({ mutationHash, outcome, assertion })),
+  }));
+  return { score, decisions };
 }

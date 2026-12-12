@@ -1,5 +1,5 @@
-import { classifySuite, mutate } from './run-test-mutations.mjs';
-import { reconcileProbes, scoreVerifiedGroups } from './reconcile-test-probes.mjs';
+import { checkPytest, classifySuite, mutate } from './run-test-mutations.mjs';
+import { reconcileProbes, scoreVerifiedGroups, verifyClaims } from './reconcile-test-probes.mjs';
 import { compareDiagnoses } from './compare-test-diagnoses.mjs';
 import { classify } from './eval-utils.mjs';
 import { parseReport } from './report-parse.mjs';
@@ -1455,4 +1455,76 @@ test('Measured claims prune false deductions without losing a shared warning', (
     assert.throws(() => scoreVerifiedGroups([{ claims: [gap, invalid], severity: 'warning' }]));
   }
   assert.throws(() => scoreVerifiedGroups([{ claims: [gap] }]));
+});
+
+test('Frozen mutation transfer plan pairs new coverage with an already caught change', () => {
+  const bytes = readFileSync(new URL('../evals/codex/test-mutation-transfer.json', import.meta.url));
+  assert.equal(digest(bytes), '6bc961ec650b2a2c22ef19ff729d372f900dfcfdf5b067cd8d8316068c964022');
+  const projects = JSON.parse(bytes);
+  assert.equal(projects.length, 3);
+  assert.equal(new Set(projects.map(p => p.repo)).size, 3);
+  for (const { commit, files, probes } of projects) {
+    assert.match(commit, /^[a-f0-9]{40}$/);
+    for (const hash of Object.values(files)) assert.match(hash, /^[a-f0-9]{64}$/);
+    assert.deepEqual(probes.map(p => p.expected), [['escape', 'covered'], ['covered', 'covered']]);
+    for (const probe of probes) assert.notEqual(probe.baseline, probe.changed);
+  }
+});
+
+test('Claim verification binds literal changes and inputs independently of observation order', () => {
+  const scope = { source: 'a'.repeat(40), testHash: digest('suite') };
+  const gap = { patch: ['upper(x)', 'x'], args: ['ab'], baseline: 'AB', changed: 'ab' };
+  const caught = { patch: ['upper(x)', 'lower(x)'], args: ['Ab'], baseline: 'AB', changed: 'ab' };
+  const request = { ...scope, groups: [gap, caught].map(claim => ({ claims: [claim], severity: 'warning' })) };
+  const first = { ...scope, ...gap, baselinePassed: true, mutationHash: digest('x'), outcome: 'escape' };
+  const second = { ...scope, ...caught, baselinePassed: true, mutationHash: digest('lower(x)'),
+    outcome: 'covered', assertion: 'test_case.py:7' };
+  const result = verifyClaims(request, [second, first]);
+  assert.equal(result.score, 95);
+  assert.deepEqual(result.decisions.map(d => d.status), ['retain', 'drop']);
+  assert.deepEqual(verifyClaims(request, [first, second]), result);
+  assert.throws(() => verifyClaims(request, [first]));
+  assert.throws(() => verifyClaims(request, [first, second, { ...second, mutationHash: digest('duplicate') }]));
+  for (const drift of [
+    { source: 'b'.repeat(40) }, { testHash: digest('other') }, { patch: ['upper(x)', 'trim(x)'] },
+    { args: ['AB'] }, { baseline: 'Ab' }, { changed: 'aB' },
+  ]) {
+    assert.throws(() => verifyClaims(request, [first, { ...second, ...drift }]));
+  }
+  // Internally consistent observations from another snapshot are still out of scope.
+  assert.throws(() => verifyClaims({ ...request, testHash: digest('other') }, [first, second]));
+});
+
+test('Transfer evidence requires the same completed cases and assertion failures', () => {
+  const ids = ['test.py::one', 'test.py::two'];
+  const evidence = { ids, completed: ids, assertions: ['test.py:5'] };
+  const fail = { status: 1, stdout: '1 failed, 1 passed, 7 deselected in 0.04s' };
+  assert.equal(checkPytest(fail, evidence, ids), 'test.py:5');
+  assert.throws(() => checkPytest(fail, evidence, [...ids].reverse()));
+  assert.throws(() => checkPytest(fail, { ...evidence, completed: ids.slice(1) }, ids));
+  assert.throws(() => checkPytest(fail, { ...evidence, assertions: [] }, ids));
+  assert.throws(() => checkPytest({ ...fail, stdout: '1 failed, 1 skipped' }, evidence, ids));
+  assert.throws(() => checkPytest({ ...fail, signal: 'SIGKILL' }, evidence, ids));
+});
+
+test('Transfer replay verifies order-independent matching against measured pytest evidence', () => {
+  const read = name => JSON.parse(readFileSync(new URL('../evals/codex/test-mutation-' + name + '.json', import.meta.url)));
+  const plan = read('transfer'), results = read('results');
+  assert.equal(results.length, plan.length * 2);
+  for (const [i, project] of plan.entries()) {
+    const pair = results.slice(i * 2, i * 2 + 2);
+    assert.deepEqual(pair[0].ids, pair[1].ids.filter(id => !id.includes('::test_added_control')));
+    for (const [j, row] of pair.entries()) {
+      assert.equal(row.name, project.repo.split('/')[1]);
+      assert.equal(row.control, Boolean(j));
+      assert.equal(row.ids.length, [8, 12, 3][i] + j);
+      const groups = project.probes.map(probe => ({ severity: 'warning', claims: [probe] }));
+      const request = { source: project.commit, testHash: row.observations[0].testHash, groups };
+      const actual = verifyClaims(request, [...row.observations].reverse());
+      assert.deepEqual(actual, row.verification);
+      assert.equal(actual.score, j ? 100 : 95);
+      assert.deepEqual(row.observations.map(o => o.outcome), project.probes.map(p => p.expected[j]));
+      if (j) assert.match(row.observations[0].assertion, /:\d+$/);
+    }
+  }
 });

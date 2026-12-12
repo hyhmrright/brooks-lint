@@ -629,3 +629,63 @@ inventory from one snapshot. The helper rejects mixed scopes, duplicate mutation
 and unresolved evidence, drops fully caught groups and counts each surviving
 group once. The caller owns claim mapping, evidence provenance, completeness
 and severity. Ordinary Test reviews never invoke this experiment automatically.
+
+### Verify structured claims against recorded executions
+
+Use `node scripts/reconcile-test-probes.mjs --verify claims.json observations.json`
+for an offline comparison. The command reads JSON only. It never executes
+the requested patches. Use trusted measurements from a separate authorized
+run. A hash identifies a snapshot but does not authenticate the producer.
+
+- The request contains `source` (commit), `testHash` (scope fingerprint),
+  optional `strictness` and a nonempty `groups` array. Each group has a
+  reviewed `severity` and one or more `claims`. Each claim predicts an
+  escape and specifies a literal `patch` pair, positional `args`, and
+  exact `baseline` and `changed` output strings.
+- The second file contains one snapshot's `observations` array as shown
+  in the [recorded runs](../evals/codex/test-mutation-results.json).
+  The verifier matches patches and arguments regardless of observation order.
+  Missing or ambiguous matches, incorrect witness outputs, mixed scopes
+  and incomplete matched evidence stop scoring.
+- The result lists decisions in request order, including the mutation hash
+  and failed assertions for each caught change. Only a group with at least
+  one verified escape retains its reviewed deduction. A score covers only
+  the submitted groups. The caller still identifies obligations, translates
+  prose into exact changes and reviews severity for the remaining claims.
+
+### Three-project transfer check
+
+The [plan](../evals/codex/test-mutation-transfer.json) fixes source hashes,
+test additions, witnesses and expected outcomes before execution. Each
+project has a deliberately unsupported claim alongside a real scoped gap.
+The control adds one assertion for that gap. All probes use a hypothetical
+Warning to exercise the arithmetic. No live model generated these predictions.
+
+| Project and scope | Change missed by original tests | Already caught change | Original / strengthened test counts |
+|---|---|---|---:|
+| inflection, camelize | Leave underscores in lower camel case | Keep the initial capital | 8 / 9 |
+| MarkupSafe, Python escape tests | Replace only the first ampersand | Omit greater-than escaping | 12 / 13 |
+| python-semver, selected minor bumps | Carry build metadata into the new version | Keep the old patch number | 3 / 4 |
+
+All six baselines passed. Of twelve scoped changes, nine failed assertions
+and three escaped. The six already caught claims were dropped, as were
+the three target claims after strengthening. The two-claim scores went
+from 95 to 100 in each pair. These results measure the verifier on constructed
+claims. They provide no estimate of discovery precision or whole-project health.
+
+To reproduce, put the pinned local checkouts in sibling directories named
+`inflection`, `markupsafe` and `python-semver` and use a trusted virtual
+environment with pytest 9.2.0 and its dependencies. The recorded runs used
+Python 3.15.3. The same execution permissions and isolation limits apply as above.
+
+```sh
+node scripts/run-test-mutations.mjs --transfer /path/to/checkouts /path/to/venv/bin/python
+```
+
+The runner verifies the collected and completed pytest IDs for every mutation,
+requires assertion failures in the scoped test file and compares the pair's
+test inventories. An early run selected an unavailable C extension for the
+added MarkupSafe test and stopped on a skipped case. Both snapshots now
+select only the Python implementation. The scope fingerprint includes the
+test contents, selector and ordered IDs. Two complete runs gave identical
+JSON. CI replays that JSON offline without executing these checkouts.

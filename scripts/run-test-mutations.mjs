@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseReport } from './report-parse.mjs';
-import { reconcileProbes, scoreVerifiedGroups } from './reconcile-test-probes.mjs';
+import { reconcileProbes, verifyClaims } from './reconcile-test-probes.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -81,16 +81,21 @@ except ValueError as e: print("ValueError:", e)`, input]);
   }
 }
 
-function snapshot(data, index, root, tools) {
-  const project = data.projects[Math.floor(index / 2)];
-  const control = index % 2;
-  const [source, test] = Object.keys(project.files);
+function pinnedFiles(project, root) {
   const files = {};
   for (const [file, digest] of Object.entries(project.files)) {
     const bytes = readFileSync(join(root, file));
     assert.equal(hash(bytes), digest, 'Unexpected snapshot file ' + file);
     files[file] = bytes.toString();
   }
+  return files;
+}
+
+function snapshot(data, index, root, tools) {
+  const project = data.projects[Math.floor(index / 2)];
+  const control = index % 2;
+  const [source, test] = Object.keys(project.files);
+  const files = pinnedFiles(project, root);
   const code = files[source], tests = files[test] + (control ? project.extra : '');
   const config = { source, test, tests, code, ...tools, count: (tools.modules ? 3 : 4) + control };
   const probes = [...project.candidates];
@@ -136,15 +141,108 @@ function rescore(data, { index, observations }) {
   const report = data.checks.find(r => r.arm === 'initial' && r.index === index && r.falseGlobal);
   const parsed = parseReport(report.answer, { mode: 'test' });
   assert.ok(parsed.valid);
-  const [hyphen, , , globalFlag, , slash] = observations;
-  assert.equal(globalFlag.outcome, 'covered');
-  const groups = index ? [[globalFlag], [slash]] : [[globalFlag, hyphen]];
+  const [hyphen, , globalFlag] = data.challengeCandidates.map(({ patch, args, observations }) =>
+    ({ patch, args, ...observations }));
+  const slash = { patch: [']/g,', '/]/g,'], args: ['a/b'], baseline: 'a/b', changed: 'a\\/b' };
+  const claims = index ? [[globalFlag], [slash]] : [[globalFlag, hyphen]];
   assert.deepEqual(parsed.findings.map(f => f.severity), index ? ['warning', 'suggestion'] : ['warning']);
-  const verified = groups.map((claims, i) => ({ claims, severity: parsed.findings[i].severity }));
-  return { index, round: report.round, before: parsed.score, after: scoreVerifiedGroups(verified).score };
+  const request = {
+    source: data.projects[0].commit,
+    testHash: index ? '9d430a41e6aa894bb524142a02cdfd439c2832b94d3bdb434e342130bf499d85'
+      : data.projects[0].files['test.js'],
+    groups: claims.map((group, i) => ({ claims: group, severity: parsed.findings[i].severity })),
+  };
+  const { score } = verifyClaims(request, observations);
+  return { index, round: report.round, before: parsed.score, after: score };
+}
+
+export function checkPytest(result, evidence, expectedIds) {
+  const { status, signal, error, stdout, stderr } = result;
+  const { ids, assertions, completed } = evidence;
+  if (error || signal || stderr || !ids.length || new Set(ids).size !== ids.length) {
+    throw error || new Error('Incomplete pytest run: ' + stderr);
+  }
+  assert.deepEqual(ids, completed);
+  if (expectedIds) assert.deepEqual(ids, expectedIds);
+  const failed = assertions.length;
+  const passed = ids.length - failed;
+  const totals = [failed && failed + ' failed', passed && passed + ' passed'].filter(Boolean).join(', ');
+  const summary = stdout.trim().split('\n').at(-1)
+    .replace(/, \d+ deselected/, '').replace(/, \d+ warnings?/, '').replace(/ in [\d.]+s$/, '');
+  assert.equal(summary, totals, 'Unexpected pytest summary: ' + stdout.slice(-500));
+  assert.equal(status, Number(failed > 0));
+  return [...new Set(assertions)].join(', ') || null;
+}
+
+function runTransferCopy({ files, name, test, selector, python }, probes, expectedIds) {
+  const cwd = mkdtempSync(join(tmpdir(), 'brooks-transfer-'));
+  const script = fileURLToPath(new URL('./pytest-mutation-probe.py', import.meta.url));
+  const run = (...args) => spawnSync(python, ['-I', '-B', script, ...args], {
+    cwd, encoding: 'utf8', timeout: 30000, killSignal: 'SIGKILL',
+    env: { PATH: process.env.PATH, HOME: cwd, PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1' },
+  });
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(cwd, path)), { recursive: true });
+      writeFileSync(join(cwd, path), text);
+    }
+    const outputs = probes.map(({ args }) => {
+      const r = run('witness', name, JSON.stringify(args));
+      if (r.error || r.status !== 0 || r.stderr) throw r.error || new Error(r.stderr);
+      return JSON.parse(r.stdout);
+    });
+    const result = run('suite', test, selector);
+    if (result.error || ![0, 1].includes(result.status)) throw result.error || new Error(result.stdout + result.stderr);
+    const evidence = JSON.parse(readFileSync(join(cwd, 'evidence.json')));
+    const assertion = checkPytest(result, evidence, expectedIds);
+    return { ids: evidence.ids, outputs, assertion };
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+function transferSnapshot(project, root, python, control) {
+  const name = project.repo.split('/')[1];
+  const [source, test] = Object.keys(project.files);
+  const files = pinnedFiles(project, join(root, name));
+  if (control) files[test] += project.extra;
+  const selector = name === 'markupsafe' ? project.selector : project.selector + ' or test_added_control';
+  const config = { files, name, test, selector, python };
+  const baseline = runTransferCopy(config, project.probes);
+  assert.equal(baseline.assertion, null, 'Failed baseline');
+  assert.equal(baseline.ids.some(id => id.includes('::test_added_control')), control);
+  const scope = { source: project.commit, testHash: hash(JSON.stringify([files[test], selector, baseline.ids])) };
+  const observations = project.probes.map(({ patch, args }, i) => {
+    const code = mutate(files[source], patch);
+    const { outputs: [changed], assertion } = runTransferCopy({
+      ...config, files: { ...files, [source]: code },
+    }, [{ args }], baseline.ids);
+    return { ...scope, baselinePassed: true, mutationHash: hash(code), patch, args,
+      baseline: baseline.outputs[i], changed, assertion, outcome: assertion ? 'covered' : 'escape' };
+  });
+  const groups = project.probes.map(probe => ({ severity: 'warning', claims: [probe] }));
+  const verification = verifyClaims({ ...scope, groups }, observations);
+  return { name, control, ids: baseline.ids, observations, verification };
+}
+
+function transfer(args) {
+  if (args.length !== 2) throw new Error('Expected checkout parent and pytest Python');
+  const [root, python] = args.map(p => resolve(p));
+  const bytes = readFileSync(new URL('../evals/codex/test-mutation-transfer.json', import.meta.url));
+  assert.equal(hash(bytes), '6bc961ec650b2a2c22ef19ff729d372f900dfcfdf5b067cd8d8316068c964022');
+  const snapshots = JSON.parse(bytes).flatMap(project => {
+    const pair = [false, true].map(control => transferSnapshot(project, root, python, control));
+    assert.deepEqual(pair[0].ids, pair[1].ids.filter(id => !id.includes('::test_added_control')));
+    for (const [i, probe] of project.probes.entries()) {
+      assert.deepEqual(pair.map(row => row.observations[i].outcome), probe.expected);
+    }
+    return pair;
+  });
+  console.log(JSON.stringify(snapshots, null, 2));
 }
 
 function main(args) {
+  if (args[0] === '--transfer') return transfer(args.slice(1));
   if (args.length !== 4) throw new Error('Expected escape repo, boltons repo, AVA node_modules and pytest Python');
   const [escape, boltons, modules, python] = args.map(p => resolve(p));
   const bytes = readFileSync(new URL('../evals/codex/test-cross-project.json', import.meta.url));
