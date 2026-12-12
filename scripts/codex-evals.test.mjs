@@ -1,3 +1,4 @@
+import { reconcileProbes } from './reconcile-test-probes.mjs';
 import { compareDiagnoses } from './compare-test-diagnoses.mjs';
 import { classify } from './eval-utils.mjs';
 import { parseReport } from './report-parse.mjs';
@@ -1200,4 +1201,103 @@ test('Test comparison surfaces equal-score substitutions and rejects ambiguous l
   }
   assert.throws(() => compareDiagnoses(first, second, 'strict'), /Score/);
   assert.throws(() => compareDiagnoses(first, { ...second, answer: '' }));
+});
+
+test('Independent verification keeps dissent, checks evidence and rejects incomplete inventories', () => {
+  const row = (id, status) => ({ id, status, evidence: 'See test.js:42' });
+  const first = { reversed: false, rows: [row(1, 'warning'), row(2, 'unresolved')] };
+  const second = { reversed: true, rows: [row(1, 'unresolved'), row(2, 'suggestion')] };
+  const pair = { candidates: ['drops field', 'loses case'], first, second };
+  assert.deepEqual(reconcileProbes(pair).map(x => x.reason), ['severity', 'unresolved']);
+  const observation = { source: 'run A', baseline: '1:00', changed: '1', baselinePassed: true,
+    outcome: 'covered', assertion: 'test.js:42' };
+  const observations = [observation, { source: 'run B', baseline: 'foo', outcome: 'current' }];
+  assert.ok(reconcileProbes({ ...pair, observations }).every(x => x.conflict));
+  for (const bad of [[], [observation], [{ ...observation, assertion: '' }, observations[1]],
+    [{ ...observation, baselinePassed: false }, observations[1]]]) {
+    assert.throws(() => reconcileProbes({ ...pair, observations: bad }));
+  }
+  for (const rows of [[], [row(1, 'covered'), row(1, 'current')], [row(1, 'unknown'), row(2, 'warning')],
+    [row(1, 'warning'), { id: 2, status: 'covered', evidence: '' }]]) {
+    assert.throws(() => reconcileProbes({ ...pair, first: { ...first, rows } }));
+  }
+});
+
+test('Independent Test checks replay all orders against recorded execution', () => {
+  const load = name => JSON.parse(readFileSync(new URL(`../evals/codex/${name}.json`, import.meta.url)));
+  const data = load('test-verification');
+  const panel = load('test-transfer-panel');
+  const baseline = load('test-score-replay');
+  assert.deepEqual(data.inputs, baseline.inputs);
+  assert.equal(data.panel_sha256, baseline.panel_sha256);
+  const traces = new Set();
+  const arms = ['pilot', 'facts', 'exact', 'measured', 'rubric'];
+  assert.equal(data.records.length, arms.length * data.inputs.length * 2);
+  for (const arm of arms) {
+    const stats = { literalPairs: 0, matches: 0, disposition: 0, severity: 0, unresolved: 0, targets: 0, controls: 0 };
+    for (const index of data.inputs.keys()) {
+      const project = Math.floor(index / 2);
+      const tests = index % 2 ? 'after' : 'before';
+      const probes = data.probes[project];
+      const candidates = (['pilot', 'facts'].includes(arm) ? data.bank : data.claims)[project];
+      const inventory = candidates.map((claim, i) => {
+        if (arm === 'pilot' || arm === 'facts') return claim;
+        const { args, change, baseline, changed } = probes[i];
+        const patch = change[0] === 'parent' ? data.parentPatches[project] : change;
+        const item = { claim, args, patch };
+        if (arm === 'measured' || arm === 'rubric') item.observations = { baseline, changed };
+        return item;
+      });
+      const pair = data.records.filter(r => r.arm === arm && r.index === index);
+      assert.deepEqual(pair.map(r => r.round), [1, 2]);
+      for (const r of pair) {
+        assert.equal(r.reversed, arm === 'facts' ? r.round === 1 : r.round === 2);
+        const question = 'Scope of original request: ' + panel.projects[project].test_prompt + '\n'
+          + data.prompts[arm] + JSON.stringify(r.reversed ? [...inventory].reverse() : inventory);
+        assert.equal(digest(question), r.prompt);
+        for (const row of r.rows) {
+          const probe = probes[r.reversed ? probes.length - row.id : row.id - 1];
+          if (row.evidence.includes(probe.baseline)
+            && (!probe.change.length || row.evidence.includes(probe.changed))) stats.literalPairs++;
+        }
+        assert.ok(r.ms > 0 && !traces.has(r.trace));
+        assert.match(r.trace, /^[a-f0-9]{64}$/);
+        traces.add(r.trace);
+      }
+      const observations = probes.map(p => {
+        if (!p.change.length) return { baseline: p.baseline, source: panel.projects[project].after, outcome: 'current' };
+        assert.match(p.sha256, /^[a-f0-9]{64}$/);
+        assert.match(p[tests], /^(pass|test\.js:\d+)$/);
+        return { source: p.sha256, baseline: p.baseline, changed: p.changed, baselinePassed: true,
+          outcome: p[tests] === 'pass' ? 'escape' : 'covered', assertion: p[tests] };
+      });
+      const results = reconcileProbes({ candidates, first: pair[0], second: pair[1], observations });
+      for (const [i, result] of results.entries()) {
+        if (result.reason) stats[result.reason]++;
+        let matches = 0;
+        for (const status of [result.first, result.second]) {
+          const outcome = ['warning', 'critical', 'suggestion'].includes(status) ? 'escape' : status;
+          if (outcome === observations[i].outcome) matches++;
+        }
+        assert.equal(result.conflict, matches !== 2);
+        stats.matches += matches;
+        if (probes[i].change[0] === 'parent') stats[index % 2 ? 'controls' : 'targets'] += matches;
+      }
+    }
+    assert.deepEqual(stats, data.summary[arm]);
+  }
+});
+
+test('Mixed verification control separates a broken count, optional ordering and a caught delimiter', () => {
+  const { control, prompts } = JSON.parse(readFileSync(new URL('../evals/codex/test-verification.json', import.meta.url)));
+  const { first, second, candidates, expected } = control;
+  assert.deepEqual(expected, ['warning', 'suggestion', 'covered']);
+  for (const review of [first, second]) {
+    const order = review.reversed ? [...candidates].reverse() : candidates;
+    assert.equal(digest('Scope of original request: ' + control.prompt + '\n' + prompts.rubric
+      + JSON.stringify(order)), review.prompt);
+  }
+  const rows = reconcileProbes({ candidates: candidates.map(c => c.claim), first, second });
+  assert.deepEqual(rows.map(row => row.first), expected);
+  assert.deepEqual(rows.map(row => row.second), expected);
 });

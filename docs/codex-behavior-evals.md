@@ -415,3 +415,108 @@ A shared label can change both. A zero union gives no evidence of agreement
 on positive findings. The command checks structure and arithmetic. The caller
 must verify comparable scope and review the labels. These annotations are
 development judgments with no independent human validation.
+
+### Independent verification of proposed regressions
+
+For a requested second pass, freeze the scope and write each candidate so
+it stands alone. Include the exact change and a witness input when possible.
+Keep the discovery verdicts, grades and suite outcomes hidden. Ask two fresh
+reviewers to check every candidate, reversing the list for one. Preserve new
+discoveries separately. Resolve differences against the contract and test
+evidence before scoring. Reviewers using the same model can share errors.
+
+Run `node scripts/reconcile-test-probes.mjs pair.json` on the resulting
+checks. The command only compares supplied records. For example, this input
+produces a severity disagreement even though both reviewers predict escape.
+
+```json
+{
+  "candidates": ["Drop zero minutes between hours and seconds at one hour"],
+  "first": {"reversed": false, "rows": [
+    {"id": 1, "status": "warning", "evidence": "The lost field changes the represented duration."}
+  ]},
+  "second": {"reversed": true, "rows": [
+    {"id": 1, "status": "suggestion", "evidence": "Other tests already check zero seconds."}
+  ]},
+  "observations": [
+    {"source": "local run A", "baselinePassed": true, "baseline": "1:00:00",
+     "changed": "1:00", "outcome": "escape"}
+  ]
+}
+```
+
+IDs start at one in each reviewer's presentation order. A row records
+`covered`, `current`, `unresolved`, or the severity of a surviving change.
+The optional observations follow original order. Record a passing baseline
+suite, both outputs as nonempty strings (serialize empty values), provenance
+and `escape` or `covered` for a change. A covered change also needs a failing
+`assertion` reference. For `current`, supply just the observed baseline,
+source and outcome. Inspect both `reason` and `conflict`. Two agreeing
+reviewers can contradict execution. The tool trusts supplied observations,
+does not run patches, and never turns agreement into an automatic score.
+
+#### Development experiment
+
+The [archive](../evals/codex/test-verification.json) uses 20 hypotheses
+adapted from prior reports across both test revisions of each project.
+They include three current behaviors, three historical changes and 14
+constructed changes. The same fixed implementation passed both suites in
+each project. Each change produced a distinct witness output. We ran both
+suites on each changed implementation and inspected all nine failing runs
+for assertion failures. The three historical implementations passed the old
+tests and failed the updated tests. Node 26.15.0 ran camelcase with
+`node --test test.js`, decamelize with AVA 5.3.1 and pretty-ms with AVA
+2.4.0 and parse-ms 2.1.0. The provenance command above also checks the
+changed source hashes without executing upstream code.
+
+Each variant used two isolated Codex sessions per input, opposite orders,
+the same model and effort as the score replay, and no prior verdicts.
+Elapsed times include isolated installation and prompt checks. Each variant
+has 80 candidate judgments in 40 pairs. Matching means the reviewer
+identified current behavior, a caught change or a surviving change.
+Unresolved answers count as misses. Literal presence checks whether the
+evidence contains each observed output as a substring. This weak check can
+match incidental text. Neither metric establishes correctness of the
+explanation, contract or grade.
+
+| Prompt | Execution matches | Literals present | Disposition disagreements | Grade disagreements | Mean seconds/session |
+|---|---:|---:|---:|---:|---:|
+| pilot | 60/80 | 44/80 | 6 | 2 | 35.0 |
+| facts | 70/80 | 60/80 | 5 | 4 | 37.8 |
+| exact | 80/80 | 74/80 | 0 | 2 | 39.1 |
+| measured | 80/80 | 80/80 | 0 | 4 | 39.1 |
+| rubric | 80/80 | 80/80 | 0 | 1 | 61.3 |
+
+The pilot omitted a current-behavior status. The first two prompts also
+had two context-dependent descriptions that broke in reverse order.
+Their natural-language hypotheses were less precise than the executable
+changes used to check them. From `exact` onward we made each description
+stand alone and supplied the literal change and arguments. In `measured`
+and `rubric` we also supplied observed outputs, so literal presence there
+measures copying. No suite verdicts were supplied. Reviewers could inspect
+files and perform their own checks. The last prompt required the reviewer
+to explain which contract requirement or characterization detail justified
+the grade. The guide summarizes the method and was edited after these runs.
+These sequential experiments changed several variables, including order,
+prompt and guide. Timing reflects individual sessions under concurrency.
+
+Of 40 pairs in the last variant, 25 involved a surviving change. Reviewers
+agreed on 24 of those grades. For `a@B` both found the escape but disagreed
+on whether the isolated capital was a required result. The README explicitly
+mentions consecutive capitals. Preserve the dispute until the intended
+contract is established. Almost all assigned grades were warnings, so high
+agreement alone gives little evidence of calibration.
+
+This is verification given candidate changes. The panel was used during
+development. The experiment cannot estimate discovery recall, establish
+that an arbitrary new mutation represents a real defect, or predict score
+stability on new repositories. Offline replay checks recorded observations
+and identities. It runs neither Codex nor the changed implementations.
+
+A separate synthetic control checked for uniform grading after we observed
+the concentration of warnings. Two fresh sessions reviewed a word-count
+formatter in opposite orders. Both classified lost repetitions as a warning,
+optional ordering for snapshot migration as a suggestion and a changed
+delimiter as caught. Running the three changes confirmed only the delimiter
+broke the suite. The fixture author supplied the expected grades. This single
+control is excluded from the table.

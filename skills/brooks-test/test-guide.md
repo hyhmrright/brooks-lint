@@ -105,6 +105,22 @@ changed version. A missing combination or arbitrary hardcoding to fit examples
 alone proves no gap. Distinguish a current production defect from missing
 protection against a future regression.
 
+**Independent verification (only when requested).** Freeze scope and discovery
+candidates. Make each independent failure understandable in any order with a
+concrete witness input and the exact change when available. Withhold prior
+judgments, grades and actual suite verdicts until reconciliation. Check the
+contract, current behavior and scoped assertions afresh. Record evidence for
+each candidate in the map and mark it already present, caught, unresolved or
+proven to escape. Grade proven gaps using Step 5. Distinguish loss of a required
+result or documented option meaning from limited characterization of an
+unspecified convention or presentation detail. For disputed severity, cite
+the governing contract and leave the grade unresolved and unscored if the
+evidence cannot settle it. At reconciliation, prefer
+separately recorded baseline and changed outputs and assertion evidence over
+predictions. Record disagreements and new leads separately. Count each supported
+gap once. Explain incomplete verification and omit the score in that case.
+This step grants no permission to delegate or run code.
+
 If only an excerpt is available, a proven local blind spot stays local; do not claim
 whole-suite absence. Missing input/coverage obligations remain unresolved. An input
 precondition is not a new validation duty. If failure propagation itself is under
