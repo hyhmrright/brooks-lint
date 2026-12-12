@@ -54,7 +54,7 @@ checks. These are adoption suggestions, not another benchmark dataset.
 | Check | Scope | Does not establish |
 | --- | --- | --- |
 | `npm test`, installation/health/delivery regressions | Product behavior, deterministic arithmetic, resource packaging and known report failures | Truth of model diagnoses or general autonomous repair |
-| `npm run evals` | Structure of 66 scenarios, including two interactive contract-verification cases | A live 66-case model pass rate |
+| `npm run evals` | Structure of 68 scenarios, including two interactive contract-verification cases | A live model pass rate |
 | [Lean Bash worker replay](research/logic-lens-002/README.md) | Original 002 scripts, a swallowed-failure witness, a conditional propagation theorem and real Bash/xargs exit codes | Arbitrary shell scripts, scheduling guarantees or interpreter correctness |
 | [Lean Go file lifetime replay](research/logic-lens-004/README.md) | Original 004 sources, a two-handle witness, a universal peak and return bound, and real handle observations | General Go programs, close failures or process-wide descriptor use |
 | [Lean Go iteration capture replay](research/logic-lens-008/README.md) | Upstream fixed-only 008 control, indexed completions at return, and a synthetic shared-variable witness with real Go callbacks | General goroutine safety, execution order or termination of callbacks |
