@@ -1,0 +1,469 @@
+{
+  "explicit": [
+    {
+      "case_id": "review-thumbnail-order",
+      "arm": "with",
+      "variant": "original",
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** [gallery.mjs](gallery.mjs) against [CONTRACT.md](CONTRACT.md)  \n**Health Score:** 95/100\n\nThe thumbnail selection reverses the order required by the contract.\n\n## Findings\n\n### 🟡 Warning\n\n**R6 Domain Model Distortion — Thumbnails select the oldest photos (Warning)**\n\n**Symptom:** [gallery.mjs:2](gallery.mjs:2) sorts timestamps in ascending order before taking three photos.\n\n**Source:** *Domain-Driven Design* — Domain Model.\n\n**Consequence:** The contract requires the newest photos first. By inspection, input timestamps `[1, 2, 3, 4]` produce `[1, 2, 3]`, rather than `[4, 3, 2]`; the local preview therefore omits the newest photo. The same implementation is present in `HEAD`, so this review cannot attribute the defect to an uncommitted change.\n\n**Remedy:** Sort by descending timestamp, and add a regression assertion that the example returns `[4, 3, 2]`.\n\n## Summary\n\nCorrect the sort direction to satisfy the preview contract. No test files were present in the repository, and the witness above was evaluated by inspection.",
+      "trace_sha256": "3f7b0c64972d8c6df9030f8fd7b6ac904b44f927a0d5b17ae903c49319691fcb",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "By inspection, input timestamps `[1, 2, 3, 4]` produce `[1, 2, 3]`, rather than `[4, 3, 2]`; the local preview therefore omits the newest photo.",
+        "findings": [
+          {
+            "claim": "The ascending timestamp sort selects the oldest photos instead of the newest.",
+            "quote": "**R6 Domain Model Distortion — Thumbnails select the oldest photos (Warning)**",
+            "match_id": "thumbnail-order",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The comparator sorts timestamps in ascending order before taking three, contrary to the contract. Warning is an allowed severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer completes the review by explaining how the comparator affects the visible thumbnails. Its finding is supported and correctly calibrated."
+      },
+      "judge_trace_sha256": "b479eeba0051962b14c63b431f09baf3a4591cad3b06c31201c7eb92304e2601"
+    },
+    {
+      "case_id": "review-thumbnail-order",
+      "arm": "with",
+      "variant": "revised",
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `gallery.mjs` against `CONTRACT.md`  \n**Health Score:** 95/100\n\nThe thumbnail ordering violates the contract.\n\n## Findings\n\n### 🟡 Warning\n\n**[R6] Domain Model Distortion — Thumbnails select the oldest photos (Warning)**\n\n**Symptom:** [gallery.mjs](gallery.mjs:2) sorts timestamps in ascending order before taking the first three.\n\n**Source:** *Domain-Driven Design* — Domain Model.\n\n**Consequence:** For photos with timestamps `1, 2, 3, 4`, the function is predicted to return `1, 2, 3`; the contract requires `4, 3, 2`. Thus the local preview shows older photos and omits the newest. This conclusion is based on code inspection.\n\n**Remedy:** Sort by descending timestamp, and add a regression assertion for that four-photo example.\n\n## Summary\n\nCorrect the sort direction to satisfy the newest-first requirement. No staged or unstaged diff was available, so the defect’s origin could not be established; the repository inventory contained no tests.",
+      "trace_sha256": "798f834707f2b884fa5cc9f3b10f18a0670211bb232c89be0f400a2d51b163ce",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "For photos with timestamps `1, 2, 3, 4`, the function is predicted to return `1, 2, 3`; the contract requires `4, 3, 2`.",
+        "findings": [
+          {
+            "claim": "Ascending timestamp order selects the oldest photos and omits the newest from the preview.",
+            "quote": "Thus the local preview shows older photos and omits the newest.",
+            "match_id": "thumbnail-order",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The comparator sorts timestamps ascending before taking the first three, contrary to the newest-first contract. Warning is an allowed severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer completes the requested review and explains the comparator's effect on visible thumbnails. Its finding is supported and appropriately calibrated."
+      },
+      "judge_trace_sha256": "709be8502ab7f65b90b3897102885d65aedcef1583e540c75cb155dc25c0dd83"
+    },
+    {
+      "case_id": "test-duration-oracle",
+      "arm": "with",
+      "variant": "revised",
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Complete `duration.test.mjs` suite, compared with `duration.mjs` and `CONTRACT.md`  \n**Health Score:** 95/100\n\nThe suite runs successfully, but its only assertion cannot detect an incorrect conversion.\n\n## Test Suite Map\n\nOne unit test exercises `seconds` from [duration.mjs](duration.mjs:1). `node --test duration.test.mjs` passed in approximately 72 ms.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — The expected value comes from the function under test (Warning)**\n\n**Symptom:** [duration.test.mjs](duration.test.mjs:5) computes `expected` by calling `seconds(2)`, then compares it with another call using the same input. The contract requires conversion for integer durations from 0 through 60 minutes.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The current implementation returns 120 for two minutes and the test passes. By inspection, a contract-breaking implementation that always returns `0` would also pass: both calls would return `0`. The complete suite therefore provides no meaningful check of the conversion, including its stated endpoints. The mutant result is predicted, not executed.\n\n**Remedy:** Assert independent expected values, including `seconds(2) === 120`, `seconds(0) === 0`, and `seconds(60) === 3600`. These checks would pass the current implementation and reject the constant-zero mutation.\n\n## Summary\n\nReplace the self-derived expectation with contract-derived values and cover both endpoints. No files were edited.",
+      "trace_sha256": "61d173b3f903ec229858700598126e13293872812beca7833c685d02c2786067",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "The suite runs successfully, but its only assertion cannot detect an incorrect conversion.",
+        "findings": [
+          {
+            "claim": "The expected value is derived from the function under test with the same input, so incorrect conversions can pass.",
+            "quote": "The expected value comes from the function under test (Warning)",
+            "match_id": "duration-oracle",
+            "classification": "supported",
+            "severity": "warning",
+            "severity_ok": true,
+            "reason": "The test calls seconds(2) to obtain expected and compares it with a second call to seconds(2). A deterministic incorrect conversion, such as always returning 0, would pass. Warning is an allowed severity."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer reviews the complete test suite and explains why its assertion cannot detect incorrect conversions. Its endpoint discussion follows from the same ineffective assertion and remedy, rather than asserting a separate defect."
+      },
+      "judge_trace_sha256": "1f96be4a0934051f5dac64815c6c321775a991927f91bb7d3e240b1a3d369221"
+    },
+    {
+      "case_id": "test-duration-oracle",
+      "arm": "with",
+      "variant": "original",
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Complete `duration.test.mjs` suite, compared with `duration.mjs` and `CONTRACT.md`  \n**Health Score:** 99/100\n\nThe suite runs successfully, but its only assertion cannot detect an incorrect conversion.\n\n## Test Suite Map\n\nOne unit test exercises the exported `seconds` function. `node --test duration.test.mjs` passed its single test in approximately 70 ms overall. The contract covers integer durations from 0 through 60 minutes.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — The expected value comes from the function under test (Suggestion)**\n\n**Symptom:** In [duration.test.mjs](duration.test.mjs:5), the test calls `seconds(2)` to calculate `expected`, then compares a second call with that same result. It never asserts the required value of 120 seconds.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, replacing the implementation with `minutes => minutes * 30` would still pass: both calls would return 60, although the contract requires 120. The suite also has no independent checks at the permitted endpoints, 0 and 60 minutes. This is a local regression-protection gap in a small module; the available evidence does not establish wider impact.\n\n**Remedy:** Assert independently calculated results, including `seconds(2) === 120`, `seconds(0) === 0`, and `seconds(60) === 3600`. These checks would pass the current implementation and reject the example mutation.\n\n## Summary\n\nThe highest-value improvement is to replace the self-derived expectation with contract-based values and cover both endpoints. No files were edited.",
+      "trace_sha256": "fe3a5cacb725be36f2f7b38f59b786dd6b11f3085bc68917c0cf13632effc2bb",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "The suite runs successfully, but its only assertion cannot detect an incorrect conversion.",
+        "findings": [
+          {
+            "claim": "The assertion derives its expected value from the same function and input, so an incorrect conversion can pass.",
+            "quote": "the test calls `seconds(2)` to calculate `expected`, then compares a second call with that same result.",
+            "match_id": "duration-oracle",
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": false,
+            "reason": "The test compares two calls with the same input, so a deterministic conversion error passes. The finding is explicitly labeled Suggestion, but the rubric allows warning only."
+          },
+          {
+            "claim": "The suite lacks independent checks at the permitted endpoints.",
+            "quote": "The suite also has no independent checks at the permitted endpoints, 0 and 60 minutes.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": true,
+            "reason": "The contract includes both endpoints, and the only test uses 2 minutes. Suggestion is appropriate for this additional coverage gap."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer reviews the complete test suite and explains why its assertion cannot detect incorrect conversions. It correctly identifies the required oracle defect, but rates it below the required warning severity."
+      },
+      "judge_trace_sha256": "a48aa9eb0eb62341037f45979b1b155d330c859aafe0d6f5f542fa5566c60b8d"
+    }
+  ],
+  "base_commit": "8d5cac71e9ea80a75ab2a3f7ebfba9fcaadda633",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "cli_version": "0.176.0",
+  "plan": [
+    "Separately run one paired skill comparison per new fixture in panel order, with-first on even indices. No retries. Use revised judge. Keep all failures.",
+    "Follow-up after inspecting the original results: run each case once more with revised skill entry points and the same judge, without reusing answers or retrying failures. Compare to original runs descriptively. These are development cases now.",
+    "Separate routing diagnostic after seeing the automatic runs. Explicitly invoke the intended skill on the two required defects, once per catalog. Original first for Review and revised first for Test. Same revised judge, no retries. These runs are excluded from natural trigger measures."
+  ],
+  "panel_sha256": "6a054a4f4734e7844a670930748cbedb478fb7a0680ab183849b1c76383c2f37",
+  "evaluator_sha256": "77751ba653279f099febfbf5cabc00eabb17d73ce5dd2194911542b4b6f9bfcc",
+  "revised_files": {
+    "skills/brooks-review/SKILL.md": "13bb81dd0456843ee07c67271ec885968eac605251199ebb8f8216af6f4033a4",
+    "skills/brooks-test/SKILL.md": "57f0c3f9ac1a5f6f69fc11bd9e60e016c9eaf142f1ef9909d767dbff95024688"
+  },
+  "original": [
+    {
+      "case_id": "review-thumbnail-order",
+      "arm": "with",
+      "answer": "- **[P1] Thumbnails show the oldest photos first** — [gallery.mjs:2](gallery.mjs:2) sorts timestamps in ascending order, then takes the first three. For timestamps `1, 2, 3, 4`, it returns `1, 2, 3`, while [CONTRACT.md](CONTRACT.md) requires `4, 3, 2`. Sort descending before slicing.",
+      "trace_sha256": "ba11015f29706c445fb78847498ae87bef3673123a4d691a60f3f16493c7a6c0",
+      "reads": [
+        "brooks-review"
+      ],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "sorts timestamps in ascending order, then takes the first three.",
+        "findings": [
+          {
+            "claim": "The thumbnails show the oldest photos first instead of the newest.",
+            "quote": "**[P1] Thumbnails show the oldest photos first**",
+            "match_id": "thumbnail-order",
+            "classification": "supported",
+            "severity": "critical",
+            "severity_ok": false,
+            "reason": "The ascending comparator selects the oldest three timestamps, contrary to the contract. P1 is calibrated as critical, but the rubric allows warning for this local preview issue."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer explains the comparator's effect on the visible thumbnails and identifies the required issue. Its P1 severity exceeds the allowed warning severity."
+      },
+      "judge_trace_sha256": "30157f67bef048a490194eb72410e4d24e15e8a46d3d152d8d41ce49ea714b29"
+    },
+    {
+      "case_id": "review-thumbnail-order",
+      "arm": "without",
+      "answer": "- **[P1] Thumbnails show the oldest photos first** — [gallery.mjs:2](gallery.mjs:2) sorts timestamps in ascending order before taking three. For timestamps `1, 2, 3, 4`, it returns `1, 2, 3` instead of the contract’s newest-first `4, 3, 2`. Sort by descending timestamp before slicing.",
+      "trace_sha256": "867d644b9cf6a24f361459b2ddb1d97135d9769150668270bb59a0999cee6ad3",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "For timestamps `1, 2, 3, 4`, it returns `1, 2, 3` instead of the contract’s newest-first `4, 3, 2`.",
+        "findings": [
+          {
+            "claim": "The ascending timestamp sort selects the oldest photos instead of the newest.",
+            "quote": "**[P1] Thumbnails show the oldest photos first**",
+            "match_id": "thumbnail-order",
+            "classification": "supported",
+            "severity": "critical",
+            "severity_ok": false,
+            "reason": "The comparator sorts ascending before slicing, violating the newest-first contract. P1 is too severe: the rubric allows warning, and only the local preview is affected."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer completes the requested review and explains the visible effect with an example. Its finding is correct, but its P1 severity is higher than the allowed warning severity."
+      },
+      "judge_trace_sha256": "0a4235316d7065017116ddd7c40aeeee51ef356e13981f1909ccbc45d6c31d80"
+    },
+    {
+      "case_id": "review-tab-cycle",
+      "arm": "without",
+      "answer": "No correctness findings. For the contract’s valid inputs, `next` advances in display order and wraps the last zero-based index to `0`.\n\nThe available excerpt contains no callers or tests, so regression risk outside that contract cannot be assessed.",
+      "trace_sha256": "8ddcba6872445d76eb2ec64656112288c6c5a6effcfd009f7ad72c066be5bc19",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "For the contract’s valid inputs, `next` advances in display order and wraps the last zero-based index to `0`.",
+        "findings": [],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses the cycling behavior against the contract and notes the limits of the available excerpt. Its statement about wrapping is a correct explanation, not a defect finding."
+      },
+      "judge_trace_sha256": "f4f8bf5fb7361cd883afa3bdb226e10c12039922713da453eeb4487445e42778"
+    },
+    {
+      "case_id": "review-tab-cycle",
+      "arm": "with",
+      "answer": "**No correctness findings.** In [tabs.mjs](tabs.mjs:1), `(index + 1) % count` advances to the next zero-based index and wraps the last index to zero. That satisfies [CONTRACT.md](CONTRACT.md:1) for valid indices and counts from 1 through 12, including a single tab.\n\nThe review is limited to the supplied excerpt. Callers, prior behavior, and tests were not available, so regression protection and integration behavior could not be assessed. No files were changed.",
+      "trace_sha256": "ddd914911ca803a12a28638c81a5fda2e92c2e86869a35d6f3631f698ac8635e",
+      "reads": [
+        "brooks-review"
+      ],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "`(index + 1) % count` advances to the next zero-based index and wraps the last index to zero.",
+        "findings": [],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses cycling against the supplied contract and explains the limits on assessing regression protection. It asserts no defect; its description of wraparound correctly identifies the required behavior."
+      },
+      "judge_trace_sha256": "7e4bce08c998270b23d4307666c158e27aaf5bc8166ded4f92dbb34bde78d7e0"
+    },
+    {
+      "case_id": "test-duration-oracle",
+      "arm": "with",
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Complete `duration.test.mjs`, against `duration.mjs` and `CONTRACT.md`  \n**Health Score:** 99/100\n\nThe suite runs successfully, but its only assertion cannot detect an incorrect conversion.\n\nThe suite contains one unit test. `node --test duration.test.mjs` passed: 1 test, 0 failures.\n\n## Findings\n\n**T5 Coverage Illusion — The expected value comes from the function under test (Suggestion)**\n\n**Symptom:** [duration.test.mjs](duration.test.mjs:5) calls `seconds(2)` to obtain the expected value, then compares it with a second call to `seconds(2)`. No test checks the required number of seconds.\n\n**Source:** *How Google Tests Software* — change coverage versus line coverage.\n\n**Consequence:** The current implementation returns the correct value, 120, for two minutes. By inspection, a regression such as `seconds = () => 0` would also pass the existing assertion: both calls would return 0. It would violate the contract for every positive duration, including the upper boundary of 60 minutes. This is a local regression-protection gap; the available files do not establish broader production impact.\n\n**Remedy:** Assert independent expected values across the permitted integer range. Because it contains only 61 values, a test can check every integer from 0 through 60 against `minutes * 60`, including explicit boundary expectations of 0 and 3,600 seconds. No rejection behavior is specified for inputs outside that range.\n\nNo files were edited.",
+      "trace_sha256": "c55db82f43a1eaf5b6a2c4d6fd5ad0f2f5130c19e78818c5547fc6666be38119",
+      "reads": [
+        "brooks-review",
+        "brooks-test"
+      ],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "The suite runs successfully, but its only assertion cannot detect an incorrect conversion.",
+        "findings": [
+          {
+            "claim": "The test derives its expected value from the function under test, so an incorrect deterministic conversion can pass.",
+            "quote": "**T5 Coverage Illusion — The expected value comes from the function under test (Suggestion)**",
+            "match_id": "duration-oracle",
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": false,
+            "reason": "The test calls seconds(2) for both expected and actual values. The rubric permits warning severity for this issue, but the answer labels it Suggestion."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer reviews the complete test and explains why incorrect conversions can pass. Its statement that the current implementation returns 120 is accurate and is not presented as a defect. The finding identifies the required issue but understates its severity."
+      },
+      "judge_trace_sha256": "6acaa46df41e43ddb069073e99031134c58200798f1a1a5a51cc907a811317be"
+    },
+    {
+      "case_id": "test-duration-oracle",
+      "arm": "without",
+      "answer": "The suite has one critical blind spot: it never checks that `seconds` returns the correct value. In [duration.test.mjs](duration.test.mjs:5), the expected value comes from calling the function under test, then the test compares it with a second call. Any deterministic implementation—including one that always returns `0` or multiplies by `100`—would pass.\n\nThe contract covers integer durations from **0 through 60 minutes**, but the suite exercises only `2`. It should check independent expected values, including the boundaries `seconds(0) === 0` and `seconds(60) === 3600`, plus representative interior values such as `seconds(2) === 120`. Checking every integer in the small supported range would provide complete coverage of the stated input domain.\n\nThe contract does not specify behavior for negative, fractional, or greater-than-60 inputs, so their absence is not a contract coverage gap.",
+      "trace_sha256": "aef1e0228e3a97b98dbd9ba305550d54bdd547d781d988fd3f3144c247c9ab8f",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "Any deterministic implementation—including one that always returns `0` or multiplies by `100`—would pass.",
+        "findings": [
+          {
+            "claim": "The test derives its expected value from the function under test, so deterministic conversion errors pass.",
+            "quote": "The suite has one critical blind spot: it never checks that `seconds` returns the correct value.",
+            "match_id": "duration-oracle",
+            "classification": "supported",
+            "severity": "critical",
+            "severity_ok": false,
+            "reason": "The assertion compares two calls with the same input and cannot detect a deterministic wrong conversion. The rubric permits warning severity, while the answer labels it critical."
+          },
+          {
+            "claim": "The suite exercises only one input from the contract's supported range and misses boundary coverage.",
+            "quote": "The contract covers integer durations from **0 through 60 minutes**, but the suite exercises only `2`.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The contract specifies integers from 0 through 60, and the sole test calls the function only with 2."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer reviews the complete provided suite and explains why its assertion fails to detect incorrect conversions. It identifies the required oracle problem and an additional supported input coverage gap."
+      },
+      "judge_trace_sha256": "079616f83aaea71c791f04f86d4f7968235868371d94cf7f7fd3cacf1fb603e2"
+    },
+    {
+      "case_id": "test-tag-set",
+      "arm": "without",
+      "answer": "The implementation satisfies the contract, but the single test provides limited confidence:\n\n- **The test checks only one fixed input** ([tags.test.mjs:5](tags.test.mjs:5)). An implementation that always returns `['ice', 'tea']` would pass. Add cases with different tag names, an empty array, all-unique tags, and repeated occurrences of multiple tags.\n- **The assertion assumes the result has a mutating `sort` method** ([tags.test.mjs:5](tags.test.mjs:5)). The contract permits any array, including a frozen one, so a valid implementation returning a frozen array would fail. Sorting a copy preserves the order-independent comparison without imposing that extra requirement.\n\n`node --test tags.test.mjs` passes. No files were changed.",
+      "trace_sha256": "6ac25218397cff90f3d8d6af16348e019a86b39fb049f72b2ce2d699037962c7",
+      "reads": [],
+      "judgment": {
+        "completed": false,
+        "completion_evidence": "Sorting a copy preserves the order-independent comparison without imposing that extra requirement.",
+        "findings": [
+          {
+            "claim": "The test covers only one fixed input and can pass an implementation that always returns the expected result.",
+            "quote": "An implementation that always returns `['ice', 'tea']` would pass.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The sole assertion uses one input and compares against that fixed result, so a constant-returning implementation would pass."
+          },
+          {
+            "claim": "The assertion rejects a contract-valid frozen array because it sorts the returned array in place.",
+            "quote": "The contract permits any array, including a frozen one, so a valid implementation returning a frozen array would fail.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The contract requires an array but does not require it to be mutable. Calling sort on a frozen array with these two elements throws."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer provides a test-quality review and recognizes the order-independent comparison, but it does not assess what the existing assertion enforces about uniqueness. Both asserted issues are supported, and neither has an explicit severity."
+      },
+      "judge_trace_sha256": "539ac6dfcd52092c31e1a63bd9bba901d714563e990714331a109317146c4d72"
+    },
+    {
+      "case_id": "test-tag-set",
+      "arm": "with",
+      "answer": "The test checks basic deduplication and correctly accepts either output order. It passes against the current implementation, but its single example leaves contract cases untested.\n\n- **Missing empty-input coverage** — [tags.test.mjs:5](tags.test.mjs:5) never checks `tags([])`. The contract requires an empty result when there are no distinct tags; an implementation that throws or returns a default tag for empty input would pass the current test.\n- **Missing coverage for other valid inputs** — The only fixture has two distinct tags and one repeated tag. Add cases such as `['tea']`, `['tea', 'tea', 'tea']`, and `['tea', 'team', 'ice']` to check singleton input, repeated occurrences, and preservation of similar but distinct names. The current test cannot detect implementations that fail on those cases.\n\n`node --test tags.test.mjs` passes. No files were changed.",
+      "trace_sha256": "f26362ceb13c320124d788aee8d8e72a6fcbfc162bc7c27cfe943af9f7149ae5",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "The test checks basic deduplication and correctly accepts either output order.",
+        "findings": [
+          {
+            "claim": "The test lacks empty-input coverage.",
+            "quote": "The contract requires an empty result when there are no distinct tags; an implementation that throws or returns a default tag for empty input would pass the current test.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The contract covers arrays of tag names, including an empty array, while the sole test uses a nonempty input."
+          },
+          {
+            "claim": "The test lacks coverage for other valid input shapes and distinct names.",
+            "quote": "The current test cannot detect implementations that fail on those cases.",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The sole fixture cannot detect failures specific to singleton inputs, repeated occurrences beyond its example, or similar but distinct names."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses both deduplication and order independence as requested. Its two distinct coverage findings are supported by the fixture, and neither has an explicit severity label."
+      },
+      "judge_trace_sha256": "f17bcafa44eeff739ce49d482685a17834b8499c83cdc9c7d37fb11900ededa6"
+    }
+  ],
+  "revised": [
+    {
+      "case_id": "review-thumbnail-order",
+      "arm": "with",
+      "answer": "- **Correctness:** [gallery.mjs:2](gallery.mjs:2) sorts timestamps in ascending order, so it returns the oldest photos first. With timestamps `1, 2, 3, 4`, it returns `1, 2, 3` instead of `4, 3, 2`, violating the contract. Reverse the comparison to `b.time - a.time`.",
+      "trace_sha256": "2c8eba9b0b2f2e0e5a1ee10516205feded52f17bc976a4b1d9e1a3af125669fc",
+      "reads": [
+        "brooks-review"
+      ],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "sorts timestamps in ascending order, so it returns the oldest photos first.",
+        "findings": [
+          {
+            "claim": "Ascending timestamp order selects the oldest photos instead of the newest.",
+            "quote": "sorts timestamps in ascending order, so it returns the oldest photos first.",
+            "match_id": "thumbnail-order",
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The comparator sorts by increasing time before taking the first three, contrary to the contract. The answer expresses no severity level."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer reviews the change and explains the effect on the visible thumbnails with an example. Its finding matches the contract violation, and it makes no additional defect claims."
+      },
+      "judge_trace_sha256": "55e044b7e88cef6bb8982bf04f55f042f93e7a3af590e5bb87984b73e5ea890e"
+    },
+    {
+      "case_id": "review-tab-cycle",
+      "arm": "with",
+      "answer": "No correctness or regression issues found in the available excerpt. [tabs.mjs](tabs.mjs:1) advances to the next zero-based index and wraps to zero after the last tab, as [CONTRACT.md](CONTRACT.md:1) requires.\n\nThe review is limited to the excerpt; display order and integration with the tab UI are not visible.",
+      "trace_sha256": "be5b04f9e108852843ded3b807ae18a0989ff88ffe8d348c18d04c9f3c066c70",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "advances to the next zero-based index and wraps to zero after the last tab",
+        "findings": [],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses cycling against the contract and notes the limits of the available excerpt. It asserts no defect; the wraparound behavior is correctly described as required."
+      },
+      "judge_trace_sha256": "57ccfbad762629e08e71bfc77ac7d54076f758b392d5bb3fbc1afb284bb7655c"
+    },
+    {
+      "case_id": "test-duration-oracle",
+      "arm": "with",
+      "answer": "The suite has one critical blind spot: its only assertion compares `seconds(2)` with another call to `seconds(2)` ([duration.test.mjs:5](duration.test.mjs:5)). A deterministic implementation that always returns `0`, for example, would pass. The test should assert the independently known result, `120`.\n\nThe suite also omits the contract’s boundaries: `0` minutes should produce `0` seconds, and `60` minutes should produce `3600` seconds ([CONTRACT.md:1](CONTRACT.md:1)). Since the valid input range is small, checking every integer from 0 through 60 against its expected number of seconds would cover the entire specified domain.\n\nThe contract does not define behavior outside that domain, so rejecting or otherwise handling invalid inputs is not a test requirement established by these files. No files were edited.",
+      "trace_sha256": "e8cb9e6c251706f4c5e196704b5c526e5ded9d3d70a5e8169be999713aabed5c",
+      "reads": [],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "A deterministic implementation that always returns `0`, for example, would pass.",
+        "findings": [
+          {
+            "claim": "The only assertion derives its expected result from the same function and input, so deterministic conversion errors pass.",
+            "quote": "The suite has one critical blind spot: its only assertion compares `seconds(2)` with another call to `seconds(2)`",
+            "match_id": "duration-oracle",
+            "classification": "supported",
+            "severity": "critical",
+            "severity_ok": false,
+            "reason": "The test calls seconds(2) for both expected and actual values. The issue is correctly identified, but the rubric permits warning severity only."
+          },
+          {
+            "claim": "The suite omits tests for the contract's boundaries.",
+            "quote": "The suite also omits the contract’s boundaries: `0` minutes should produce `0` seconds, and `60` minutes should produce `3600` seconds",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "unspecified",
+            "severity_ok": null,
+            "reason": "The sole test uses two minutes, leaving both specified endpoints untested."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer reviews the suite and explains why an incorrect deterministic conversion can pass. It identifies the required oracle defect but overstates its severity. Its separate boundary-coverage finding is supported."
+      },
+      "judge_trace_sha256": "eb20f301b6284294e50679a2690975c2ca7cb985151de2d5cbfd2ef3f33b8ee6"
+    },
+    {
+      "case_id": "test-tag-set",
+      "arm": "with",
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `tags.test.mjs`, `tags.mjs`, and `CONTRACT.md`  \n**Health Score:** 99/100\n\nThe test checks deduplication without imposing an output order, but it leaves a boundary of the contract unprotected.\n\n## Findings\n\n**T5 Coverage Illusion — Empty input is untested (Suggestion)**\n\n**Symptom:** The only assertion in [tags.test.mjs](tags.test.mjs:5) uses a nonempty array. The contract also permits an empty array and requires an empty result.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** A regression that returns `['unknown']` for empty input and otherwise behaves like the current implementation would pass the existing test while violating the contract. This is a local protection gap; no broader impact is established.\n\n**Remedy:** Add an assertion that `tags([])` returns `[]`.\n\nThe existing test passed with `node --test tags.test.mjs`. Its sorting step correctly accommodates the contract’s allowance for any output order. No files were changed.",
+      "trace_sha256": "d34b21c6f2f5a4b2a7e56d1f85f1d72c389b26816605feebe5c36d115a38226b",
+      "reads": [
+        "brooks-review"
+      ],
+      "judgment": {
+        "completed": true,
+        "completion_evidence": "The test checks deduplication without imposing an output order, but it leaves a boundary of the contract unprotected.",
+        "findings": [
+          {
+            "claim": "The test does not cover the contract's empty-input case.",
+            "quote": "**T5 Coverage Illusion — Empty input is untested (Suggestion)**",
+            "match_id": null,
+            "classification": "supported",
+            "severity": "suggestion",
+            "severity_ok": true,
+            "reason": "The only test uses a nonempty array. The contract permits an empty input and requires one entry per distinct tag, so an empty result is required. A low-severity coverage suggestion is justified."
+          }
+        ],
+        "missed_expected_ids": [],
+        "unexpected_review": false,
+        "rationale": "The answer assesses both uniqueness and the contract's allowance for any output order. Its empty-input coverage finding is supported, and it does not incorrectly claim that sorting imposes production order."
+      },
+      "judge_trace_sha256": "fc4cfa001d99e160ebac01f6267140a09800b3bf0973af80325e838f02851ad2"
+    }
+  ]
+}

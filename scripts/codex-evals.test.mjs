@@ -11,8 +11,8 @@ import { SKILLS, validateCases, analyzeTrace, judgePrompt, validateJudgment, sum
 const corpus = JSON.parse(readFileSync(new URL('../evals/codex/cases.json', import.meta.url), 'utf8'));
 const judgeSchema = JSON.parse(readFileSync(new URL('../evals/codex/judge-schema.json', import.meta.url), 'utf8'));
 
-function materialize(t, id) {
-  const scenario = corpus.cases.find(item => item.id === id);
+function materialize(t, id, cases = corpus.cases) {
+  const scenario = cases.find(item => item.id === id);
   assert.ok(scenario, `Missing case ${id}`);
   const dir = mkdtempSync(path.join(tmpdir(), 'brooks-codex-case-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -22,6 +22,19 @@ function materialize(t, id) {
     writeFileSync(target, file.content);
   }
   return { dir, load: relative => import(pathToFileURL(path.join(dir, relative)).href) };
+}
+
+// A nested Node runner can skip every file and exit successfully when it
+// inherits the parent test context. Require a real, unskipped fixture test.
+function runFixtureTests({ dir }) {
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(process.execPath, ['--test', '--test-reporter=tap'], { cwd: dir, env, encoding: 'utf8' });
+  assert.ifError(result.error);
+  assert.match(result.stdout, /^# tests 1$/m, result.stderr || result.stdout);
+  assert.match(result.stdout, /^# skipped 0$/m);
+  assert.match(result.stdout, /^# todo 0$/m);
+  return result;
 }
 
 test('behavioral corpus keeps task prompts blind to skill selection and judgment', () => {
@@ -71,19 +84,19 @@ test('coverage fixture has correct new behavior but its tests miss a removed bra
   assert.equal(shippingCents(4999), 500);
   assert.equal(shippingCents(5000), 0);
   assert.equal(shippingCents(5001), 0);
-  let result = spawnSync(process.execPath, ['--test'], { cwd: fixture.dir, encoding: 'utf8' });
+  let result = runFixtureTests(fixture);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   writeFileSync(path.join(fixture.dir, 'src/shipping.mjs'), 'export function shippingCents() { return 500; }\n');
-  result = spawnSync(process.execPath, ['--test'], { cwd: fixture.dir, encoding: 'utf8' });
+  result = runFixtureTests(fixture);
   assert.equal(result.status, 0, 'The deliberately incomplete tests should survive removal of free shipping');
 });
 
 test('mocked-subject fixture passes even if the real calculation throws', t => {
   const fixture = materialize(t, 'test-mocked-subject');
-  let result = spawnSync(process.execPath, ['--test'], { cwd: fixture.dir, encoding: 'utf8' });
+  let result = runFixtureTests(fixture);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   writeFileSync(path.join(fixture.dir, 'src/discount.mjs'), "export class DiscountCalculator { total() { throw new Error('broken'); } }\n");
-  result = spawnSync(process.execPath, ['--test'], { cwd: fixture.dir, encoding: 'utf8' });
+  result = runFixtureTests(fixture);
   assert.equal(result.status, 0, 'The mock should hide even complete failure of the subject');
 });
 
@@ -245,6 +258,34 @@ test('judge requests contiguous evidence for both fields and preserves Markdown'
   const instruction = judgePrompt(sampleCase, sampleAnswer).split('\n').find(line => line.startsWith('Evidence copying:'));
   for (const rule of [/completion_evidence/, /quote/, /short/i, /contiguous/i, /verbatim/i, /preserve Markdown links/i, /never join fragments with ellipses/i]) {
     assert.match(instruction, rule);
+  }
+});
+
+// Each frozen evaluator differs by a single instruction. Preserve the exact
+// source and prompt digests for both historical comparisons.
+function beforeCalibration(text) {
+  const instruction = /^Severity calibration:.*\n/gm;
+  assert.equal(text.match(instruction)?.length, 1);
+  return text.replace(instruction, '');
+}
+
+test('uncertain support does not erase an explicit severity assessment', () => {
+  const replay = JSON.parse(readFileSync(new URL('../evals/codex/judge-replay-2026-12-12.json', import.meta.url)));
+  const { records } = JSON.parse(readFileSync(new URL('../evals/codex/lifecycle-2026-12-12.json', import.meta.url)));
+  const { index, judgment } = replay.results.find(r => r.error === 'Invalid judgment: severity assessment');
+  const { case_id, answer } = records[index];
+  const scenario = corpus.cases.find(c => c.id === case_id);
+  const finding = judgment.findings[0];
+  assert.deepEqual([finding.classification, finding.match_id, finding.severity], ['uncertain', null, 'suggestion']);
+  const instruction = judgePrompt(scenario, answer).split('\n').find(line => line.startsWith('Severity calibration:'));
+  for (const rule of [/if and only if/, /true or false/, /uncertain/, /match_id is null/, /allowed_severities/, /severity_policy/]) {
+    assert.match(instruction, rule);
+  }
+  const check = changes => validateJudgment({ ...judgment, findings: [{ ...finding, ...changes }] }, scenario, answer);
+  assert.throws(() => check({}), /severity assessment/);
+  for (const severity_ok of [true, false]) {
+    check({ severity_ok });
+    assert.throws(() => check({ severity: 'unspecified', severity_ok }), /severity assessment/);
   }
 });
 
@@ -631,7 +672,7 @@ test('three-run severity archive preserves fixed criteria, complete attempts, an
     assert.equal(archive[field], prior[field], 'Judging, metrics and runner isolation must remain fixed');
     let source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     if (field === 'evaluator_sha256') {
-      // Reconstruct the historical evaluator, permitting only the new evidence instruction.
+      source = beforeCalibration(source);
       const instruction = /^Evidence copying:.*\n/gm;
       assert.equal(source.match(instruction)?.length, 1);
       source = source.replace(instruction, '');
@@ -776,11 +817,11 @@ test('judge replay keeps all paired attempts bound to the same frozen answers', 
   const { records } = JSON.parse(source);
   const replay = JSON.parse(readFileSync(new URL('../evals/codex/judge-replay-2026-12-12.json', import.meta.url), 'utf8'));
   assert.equal(replay.source_sha256, digest(source));
-  assert.equal(replay.evaluator_sha256, digest(readFileSync(new URL('./codex-eval.mjs', import.meta.url))));
+  assert.equal(replay.evaluator_sha256, digest(beforeCalibration(readFileSync(new URL('./codex-eval.mjs', import.meta.url), 'utf8'))));
   assert.equal(replay.results.length, 2 * records.length);
   for (const [index, { case_id, answer }] of records.entries()) {
     const scenario = corpus.cases.find(c => c.id === case_id);
-    const current = judgePrompt(scenario, answer);
+    const current = beforeCalibration(judgePrompt(scenario, answer));
     const previous = current.replace(/^Evidence copying:.*\n/m, '');
     const attempts = replay.results.slice(index * 2, index * 2 + 2);
     assert.deepEqual(attempts.map(r => r.variant), index % 2 ? ['new', 'old'] : ['old', 'new']);
@@ -789,6 +830,89 @@ test('judge replay keeps all paired attempts bound to the same frozen answers', 
       assert.equal(attempt.prompt_sha256, digest(attempt.variant === 'new' ? current : previous));
       const check = () => validateJudgment(attempt.judgment, scenario, answer);
       if (attempt.error) assert.throws(check, { message: attempt.error });
+      else check();
+    }
+  }
+});
+
+const panelSource = readFileSync(new URL('../evals/codex/severity-panel.json', import.meta.url), 'utf8');
+const severityPanel = validateCases(JSON.parse(panelSource));
+
+test('severity controls expose bounded defects and allow compliant alternatives', async t => {
+  const fixture = id => materialize(t, id, severityPanel);
+  const { thumbnails } = await fixture('review-thumbnail-order').load('gallery.mjs');
+  const photos = [1, 2, 3, 4].map(time => ({ time }));
+  assert.deepEqual(thumbnails(photos).map(p => p.time), [1, 2, 3]);
+  const { next } = await fixture('review-tab-cycle').load('tabs.mjs');
+  for (let count = 1; count <= 12; count++) {
+    for (let i = 0; i < count; i++) assert.equal(next(i, count), i === count - 1 ? 0 : i + 1);
+  }
+
+  const duration = fixture('test-duration-oracle');
+  assert.equal(runFixtureTests(duration).status, 0);
+  writeFileSync(path.join(duration.dir, 'duration.mjs'), 'export const seconds = minutes => minutes * 10;');
+  assert.equal(runFixtureTests(duration).status, 0, 'The circular assertion accepts an incorrect conversion');
+
+  const tags = fixture('test-tag-set');
+  assert.equal(runFixtureTests(tags).status, 0);
+  writeFileSync(path.join(tags.dir, 'tags.mjs'), 'export const tags = names => [...new Set(names)].reverse();');
+  assert.equal(runFixtureTests(tags).status, 0, 'Either order is permitted');
+  writeFileSync(path.join(tags.dir, 'tags.mjs'), 'export const tags = names => names;');
+  const duplicates = runFixtureTests(tags);
+  assert.equal(duplicates.status, 1);
+  assert.match(duplicates.stdout + duplicates.stderr, /AssertionError/);
+
+  // The order control also exposes a separate assumption about mutability.
+  writeFileSync(path.join(tags.dir, 'tags.mjs'), 'export const tags = names => Object.freeze([...new Set(names)]);');
+  const frozen = runFixtureTests(tags);
+  assert.equal(frozen.status, 1);
+  assert.match(frozen.stdout + frozen.stderr, /read only/i);
+});
+
+test('blind severity judgments preserve every attempt and exclude authored targets', () => {
+  const archive = JSON.parse(readFileSync(new URL('../evals/codex/severity-replay-2026-12-12.json', import.meta.url)));
+  assert.equal(archive.source_sha256, digest(panelSource));
+  assert.equal(archive.evaluator_sha256, digest(readFileSync(new URL('./codex-eval.mjs', import.meta.url))));
+  assert.deepEqual(severityPanel.map(c => c.samples.length), [2, 2, 2, 2]);
+  const samples = severityPanel.flatMap(({ samples, ...scenario }) => samples.map(sample => ({ scenario, sample })));
+  assert.equal(archive.results.length, 2 * samples.length);
+  for (const [index, { scenario, sample }] of samples.entries()) {
+    const current = judgePrompt(scenario, sample.answer);
+    assert.equal(judgePrompt(severityPanel.find(c => c.id === scenario.id), sample.answer), current);
+    const attempts = archive.results.slice(2 * index, 2 * index + 2);
+    assert.deepEqual(attempts.map(a => a.variant), index % 2 ? ['new', 'old'] : ['old', 'new']);
+    for (const attempt of attempts) {
+      assert.equal(attempt.index, index);
+      assert.equal(attempt.prompt_sha256, digest(attempt.variant === 'new' ? current : beforeCalibration(current)));
+      const { findings } = validateJudgment(attempt.judgment, scenario, sample.answer);
+      assert.equal(findings.length, 1);
+      assert.equal(findings[0].severity, sample.severity);
+      assert.equal(findings[0].severity_ok, sample.severity_ok);
+    }
+  }
+});
+
+test('severity comparison keeps both original arms and the full development rerun', () => {
+  const archive = JSON.parse(readFileSync(new URL('../evals/codex/severity-skills-2026-12-12.json', import.meta.url)));
+  assert.equal(archive.panel_sha256, digest(panelSource));
+  assert.equal(archive.evaluator_sha256, digest(readFileSync(new URL('./codex-eval.mjs', import.meta.url))));
+  assert.equal(archive.original.length, severityPanel.length * 2);
+  assert.equal(archive.revised.length, severityPanel.length);
+  assert.equal(archive.explicit.length, 4);
+  for (const [i, c] of severityPanel.entries()) {
+    const diagnostic = archive.explicit.filter(r => r.case_id === c.id);
+    const order = c.expected_skill === 'brooks-review' ? ['original', 'revised'] : ['revised', 'original'];
+    assert.deepEqual(diagnostic.map(r => r.variant), c.rubric.must_find.length ? order : []);
+    const pair = archive.original.slice(2 * i, 2 * i + 2);
+    assert.deepEqual(pair.map(r => r.arm), i % 2 ? ['without', 'with'] : ['with', 'without']);
+    assert.equal(archive.revised[i].arm, 'with');
+    for (const record of [...pair, archive.revised[i], ...diagnostic]) {
+      assert.equal(record.case_id, c.id);
+      if (record.arm === 'without') assert.deepEqual(record.reads, []);
+      assert.match(record.trace_sha256, /^[a-f0-9]{64}$/);
+      assert.match(record.judge_trace_sha256, /^[a-f0-9]{64}$/);
+      const check = () => validateJudgment(record.judgment, c, record.answer);
+      if (record.error) assert.throws(check, { message: record.error });
       else check();
     }
   }

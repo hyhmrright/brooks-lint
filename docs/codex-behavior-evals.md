@@ -96,3 +96,33 @@ The [judge-only replay](../evals/codex/judge-replay-2026-12-12.json) used the ei
 | Contiguous excerpt instruction | 8/8 | 8/8 |
 
 The original prompt produced a null calibration for an explicit suggestion in the stopwatch reset answer with skills (index 2). The judge was uncertain whether a regression test existed elsewhere. That uncertainty concerns the claim's support. An explicit severity still requires a Boolean calibration. Both prompts produced the same completion decisions, matched IDs, classifications and severity labels on these answers. Neither reproduced the pilot's quotation failures, so this replay cannot establish a lower quotation error rate. It does not replace the original pilot or change its excluded pairs.
+
+### Severity calibration on 2026-12-12
+
+The judge now separates support for a claim from calibration of its stated impact. Only an unspecified severity gets `severity_ok=null`. An explicit label requires a Boolean even if the claim is uncertain. For example, a reviewer may flag a possible gap in regression protection when only a code excerpt is available. The judge can mark that claim uncertain and still check the proposed tier against the case policy. Matched issues use their allowed tiers. The validator, scoring weights and exclusion rules are unchanged.
+
+A separate [severity panel](../evals/codex/severity-panel.json) contains two Review and two Test fixtures. It stays outside the default behavioral corpus. Each has two synthetic single-finding answers and independently authored targets. The [16 judgments](../evals/codex/severity-replay-2026-12-12.json) compare the merged evidence prompt with the added calibration instruction. Each prompt saw the task, files, rubric and one answer. Neither saw the target pair or the other answer. Prompt order alternated. All calls used Codex CLI 0.176.0, `gpt-6.1-terra`, low reasoning, without retries.
+
+Both prompts matched all eight target pairs of severity and calibration. These include an uncertain claim, a false positive, explicit overstatements and omitted labels. The earlier null error did not recur. This small panel demonstrates agreement on the selected examples and provides no estimate of a reduction in failures.
+
+### Review and Test follow-up
+
+The [skill comparison](../evals/codex/severity-skills-2026-12-12.json) uses the same four fixtures with fresh answers. Each session saw only the prompt and repository files, with or without the skill catalog. The revised judge graded both arms. We then updated the two skill entry points and ran the skills arm once more on each fixture. The model, CLI and reasoning settings stayed fixed. Each record retains observed skill reads and raw trace hashes. Temporary checkout prefixes were removed from answers and judgments. No attempt was replaced.
+
+The original Review answer gave P1 to a bounded preview error. Test gave Suggestion to a test that checked its result against itself. Both skills now ask for the literal severity in each title. Review ties a bounded correctness failure to Warning. Test distinguishes a demonstrated failure of the sole check from supplemental protection.
+
+The tag fixture controls for order only. Its sorted assertion accepts reversed output and rejects duplicates. The baseline also identified a separate mutability assumption. An executable probe confirms that sorting a valid frozen array in place fails. Additional findings should be checked individually. The offline probes require a real, unskipped test result because a nested Node runner can inherit the parent test context, skip discovery and exit successfully.
+
+| Natural prompt | No skills | Original skills | Revised skills |
+|---|---|---|---|
+| Thumbnail order | Critical | Critical | Unlabeled |
+| Tab cycling | No finding | No finding | No finding |
+| Circular assertion | Critical | Suggestion | Critical |
+| Tag comparison | No order defect | No order defect | No order defect |
+| Observed intended skill reads | n/a | 3/4 | 1/4 |
+
+The table reports the two required issues and the targeted controls. The judge marked the no-skills tag answer incomplete. All three groups identified both required issues, but none assigned Warning to either. The revised Test skill was never observed in the automatic rerun. The duration answer had no observed skill read and the tag answer read Review. An omitted label cannot count as a calibration success.
+
+A separate diagnostic prefixed the original task with `$brooks-review` or `$brooks-test` for the two required issues. We used both catalogs once each, original first for Review and revised first for Test. Both Review answers assigned Warning. Test assigned Suggestion with the original catalog and Warning with the revision. These explicitly requested sessions are excluded from automatic skill-read counts. The trace detector only observes shell reads of skill files. It cannot establish which instructions were supplied directly by the CLI.
+
+These are development observations after inspecting the first answers. One run per condition and same-model judging cannot establish a reliability gain. In particular, the change in observed automatic reads needs independent replication.

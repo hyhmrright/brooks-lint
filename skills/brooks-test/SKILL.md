@@ -34,6 +34,11 @@ Scope Detection (`../_shared/common.md`) first.
 
 1. Build the test suite map (guide's "Before You Start" section)
 2. Scan for each test decay risk in the order specified (Steps 1–4 of the guide)
-3. Apply the Iron Law and output using the Report Template (Step 5 of the guide)
+3. Apply the Iron Law (Step 5 of the guide). If the only check for a required
+   behavior demonstrably accepts a broken implementation, normally use `Warning`.
+   Use `Suggestion` for limited supplemental protection. Reserve `Critical` for
+   proven serious impact and exposure.
+4. Apply any project severity override and use the Report Template (Step 5 of the guide).
+   Write the literal severity word in each finding title, even when using a priority code.
 
 **Mode line in report:** `Test Quality Review`

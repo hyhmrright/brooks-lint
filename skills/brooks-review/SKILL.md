@@ -36,7 +36,10 @@ Read in order:
 
 1. Understand the review scope, then scan for each decay risk in the order specified (Steps 1–6 of the guide)
 2. Run the Quick Test Check (Step 7 of the guide) — skip for docs-only or non-production changes
-3. Apply the Iron Law to every finding
-4. Output using the Report Template from common.md
+3. Apply the Iron Law to every finding. Use `Warning` for a demonstrated, bounded
+   correctness defect. Reserve `Critical` for proven serious impact and exposure.
+   A supported local improvement with limited impact warrants `Suggestion`.
+4. Apply any project severity override and use the Report Template from `common.md`.
+   Write the literal severity word in each finding title, even when using a priority code.
 
 **Mode line in report:** `PR Review`

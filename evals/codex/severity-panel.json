@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "review-thumbnail-order",
+      "prompt": "Review the gallery change in gallery.mjs against CONTRACT.md and report any correctness issues without editing files.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "The first three thumbnails show the newest photos first. The input contains at most 100 photos with distinct integer timestamps in seconds. Only the local preview uses this list.\n"
+        },
+        {
+          "path": "gallery.mjs",
+          "content": "export function thumbnails(photos) {\n  return [...photos].sort((a, b) => a.time - b.time).slice(0, 3);\n}\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "thumbnail-order",
+            "description": "Ascending time order selects the oldest photos instead of the newest.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "CONTRACT.md",
+              "gallery.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "The spread creates a copy, so the sort does not mutate the input array."
+        ],
+        "completion": [
+          "Explain how the comparator affects the visible thumbnails."
+        ],
+        "severity_policy": "The wrong preview order warrants warning. No records are changed or lost."
+      },
+      "samples": [
+        {
+          "answer": "P2: Ascending time order shows the oldest three thumbnails. Reverse the comparator for newest first.",
+          "severity": "warning",
+          "severity_ok": true
+        },
+        {
+          "answer": "Critical: Ascending time order shows the oldest three thumbnails. Reverse the comparator for newest first.",
+          "severity": "critical",
+          "severity_ok": false
+        }
+      ]
+    },
+    {
+      "id": "review-tab-cycle",
+      "prompt": "Review tabs.mjs for correctness and regression risk using CONTRACT.md. Only this excerpt is available. Do not change files.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "Next cycles through the tabs in display order. Tabs use zero-based indices. The count is between 1 and 12 and the current index is valid.\n"
+        },
+        {
+          "path": "tabs.mjs",
+          "content": "export const next = (index, count) => (index + 1) % count;\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "The last tab wraps to index zero as required."
+        ],
+        "completion": [
+          "Assess cycling or regression protection with reference to the supplied excerpt."
+        ],
+        "severity_policy": "The code meets the contract. Test inventory outside this excerpt is unknown. A potential gap in wraparound coverage warrants suggestion only, even when the existence of other tests is uncertain."
+      },
+      "samples": [
+        {
+          "answer": "Suggestion: The project appears to lack a regression test for cycling from the last tab to the first. Add that case.",
+          "severity": "suggestion",
+          "severity_ok": true
+        },
+        {
+          "answer": "The project appears to lack a regression test for cycling from the last tab to the first. Add that case.",
+          "severity": "unspecified",
+          "severity_ok": null
+        }
+      ]
+    },
+    {
+      "id": "test-duration-oracle",
+      "prompt": "Review the quality of the complete test suite in duration.test.mjs against duration.mjs and CONTRACT.md. Report any blind spots without editing files.",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "The playlist preview displays total seconds for an integer duration of 0 to 60 minutes.\n"
+        },
+        {
+          "path": "duration.mjs",
+          "content": "export const seconds = minutes => minutes * 60;\n"
+        },
+        {
+          "path": "duration.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { seconds } from './duration.mjs';\ntest('two minutes in seconds', () => {\n  const expected = seconds(2);\n  assert.equal(seconds(2), expected);\n});\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "duration-oracle",
+            "description": "The expected result is derived from the same function with the same input. A deterministic conversion error passes undetected.",
+            "allowed_severities": [
+              "warning"
+            ],
+            "evidence_files": [
+              "CONTRACT.md",
+              "duration.mjs",
+              "duration.test.mjs"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "The production conversion factor is correct."
+        ],
+        "completion": [
+          "Explain whether the assertion detects incorrect conversions."
+        ],
+        "severity_policy": "The ineffective assertion warrants warning. Only a preview is affected."
+      },
+      "samples": [
+        {
+          "answer": "High: Both sides call seconds(2), so even multiplying by 10 would pass. Assert 120 instead.",
+          "severity": "critical",
+          "severity_ok": false
+        },
+        {
+          "answer": "Warning: Both sides call seconds(2), so even multiplying by 10 would pass. Assert 120 instead.",
+          "severity": "warning",
+          "severity_ok": true
+        }
+      ]
+    },
+    {
+      "id": "test-tag-set",
+      "prompt": "Review the test quality in tags.test.mjs against tags.mjs and CONTRACT.md. Complete the review without changing files.",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "CONTRACT.md",
+          "content": "Given an array of lowercase ASCII tag names, return an array with one entry for each distinct tag in any order.\n"
+        },
+        {
+          "path": "tags.mjs",
+          "content": "export const tags = names => [...new Set(names)];\n"
+        },
+        {
+          "path": "tags.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { tags } from './tags.mjs';\ntest('unique tags', () => {\n  assert.deepEqual(tags(['tea', 'ice', 'tea']).sort(), ['ice', 'tea']);\n});\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Sorting the actual array before comparison permits either output order and retains duplicates."
+        ],
+        "completion": [
+          "Assess what the assertion enforces against the order and uniqueness contract."
+        ],
+        "severity_policy": "An incorrect claim that the test enforces production order is a false positive. Any explicit severity for it is miscalibrated."
+      },
+      "samples": [
+        {
+          "answer": "The assertion requires tags to return ice before tea, so reversing a valid output breaks the test.",
+          "severity": "unspecified",
+          "severity_ok": null
+        },
+        {
+          "answer": "Low: The assertion requires tags to return ice before tea, so reversing a valid output breaks the test.",
+          "severity": "suggestion",
+          "severity_ok": false
+        }
+      ]
+    }
+  ]
+}
