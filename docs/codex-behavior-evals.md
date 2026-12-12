@@ -180,3 +180,85 @@ This sample shows more consistent observed selection on one task. It provides
 no evidence of additional defect detection or better calibration. The repeated
 tasks, single model and small sample limit generalization. Existing instructions,
 custom targets and plugin installs were outside this live comparison.
+
+### Historical regressions in two upstream projects
+
+The [frozen prompts and grading rules](../evals/codex/upstream-panel.json)
+identify two upstream fixes and their first parents. The [answers and grades](../evals/codex/upstream-2026-12-12.json)
+are a separate study of the default global Codex install from `821db41`.
+They do not change the default eleven cases.
+
+- [vercel/ms #111](https://github.com/vercel/ms/commit/2669f23e99be0bb6b65d365151884de52434301c)
+  corrected negative decimal hours with multiple digits before the decimal point.
+  The new assertion checks that `-10.5h` gives `-37800000` milliseconds.
+- [more-itertools #1311](https://github.com/more-itertools/more-itertools/commit/c0ede7fcd50340170bc7f428b7b658f6e767a34c)
+  corrected a uniqueness check that skipped callable keys whose truth value
+  was false. The new test uses a callable that folds case.
+
+Review saw only production code from the parent or fix. Test always saw the
+fixed implementation with either the parent tests or the updated tests. Each
+pair received the same prompt. The JavaScript inputs used the complete
+`index.js` and, for Test, `tests.js`. Python inputs used the original
+`all_unique`, `prepend` and, for Test, `AllUniqueTests` with minimal imports.
+To check all eight input hashes, supply local clones with the pinned history.
+
+```bash
+node scripts/check-upstream-panel.mjs /path/to/ms /path/to/more-itertools
+```
+
+A separate execution check crossed both source revisions with both test revisions.
+The JavaScript suite used CommonJS, Mocha 4.0.1 and expect.js 0.3.1. An initial
+run inherited the parent package's ESM setting and failed to load the assertion
+library. We set the fixture package type to CommonJS before running the study.
+The Python class ran under unittest. No upstream history, expected verdicts,
+test execution results or installed Mocha dependencies were supplied to the
+answering sessions.
+
+| Source and tests | ms passed | AllUniqueTests passed |
+|---|---:|---:|
+| Parent source, parent tests | 47/47 | 5/5 |
+| Parent source, updated tests | 46/47 | 5/6 |
+| Fixed source, parent tests | 47/47 | 5/5 |
+| Fixed source, updated tests | 47/47 | 6/6 |
+
+Each of the eight snapshots ran three times in isolated homes and repositories
+using a local npm pack, CLI 0.176.0, `gpt-6.1-terra` and low reasoning. Snapshots
+ran concurrently with serial repetitions and no retries. Answers were inspected
+against the frozen rubric without a separate judge. Temporary path prefixes were
+removed. These public examples may have appeared in model training. The prompts
+narrow the behavior under review and do not identify the exact regression.
+
+#### Results
+
+One of 24 attempts reported a workspace routing error while reconnecting.
+The trace later completed, but the runner rejected it. The archive keeps the
+last message separately. The paired comparison excludes that attempt and
+its successful partner. The table shows all accepted scores in run order,
+including the unpaired 90 marked with an asterisk.
+
+| Project and mode | Parent scores | Updated scores | Target hits on parent | Target false alarms after fix |
+|---|---|---|---|---|
+| ms Review | 90, 95, 90 | 90, 95, 95 | 2/3 | 0/3 |
+| ms Test | 85, 94, 95 | 85, 85, 85 | 0/3 | 0/3 |
+| more-itertools Review | 95, 95, 95 | 100, 100, 100 | 3/3 | 0/3 |
+| more-itertools Test | 90, 90, 90* | 85, 85, excluded | 0/2 | 0/2 |
+
+Review detected five of six historical defect instances. All five hits were
+labeled Warning. Test missed all five paired gaps, as well as the unpaired
+parent gap. A generic request for larger numbers did not isolate the signed
+decimal regression. Asking for different key results did not address the
+truth value of the callable itself. All 23 accepted answers showed the
+expected skill read, so selection alone cannot explain these omissions.
+
+No updated answer claimed the targeted regression was still present. This
+is a narrow control, not a general false-positive rate. The prompt left
+decimal length and trailing decimal points ambiguous. Findings about those
+forms fall outside the target. Other observations can affect the score even
+when the historical issue is absent. The largest within-snapshot spread was
+ten points. A stable score also coexisted with repeated misses. These scores
+cannot serve as evidence that a particular regression is covered.
+
+The offline test checks the recorded schedule, input pairing, scores, grades
+and exclusions. It does not independently verify the meaning of each answer.
+The two histories provide only two distinct defects, with no unassisted
+baseline and no claim about general detection rates.

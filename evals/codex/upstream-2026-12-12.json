@@ -1,0 +1,402 @@
+{
+  "commit": "821db4172de062239600dbd1bf2c4380908069ee",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "cli_version": "0.176.0",
+  "plan": "Eight snapshots, three independent global npm default sessions each. All use CLI 0.176.0 gpt-6.1-terra low, 240 s. Snapshot lanes concurrent, rounds serial per lane. Never retry. New empty Git history except a single neutral fixture commit. Only the task prompt, source, and (Test only) tests are supplied. No rubric or upstream history. No Mocha dependencies installed in sessions. Inspect each answer for the prewritten target. Record missing severity and scores separately. Count misses on before, false alarms on after, other observations outside target. Report within-snapshot score ranges with missing values. No model judge or anecdotal reruns.",
+  "panel_sha256": "c2d480225d90a8ed19725cd0371c5dd9d8cd38621b0722e9589d6a33d8c06723",
+  "inputs": [
+    {
+      "id": "ms-review-before",
+      "prompt_sha256": "4804dc2b2525e381d446116da6a09c9bfa96199e5a9f92a03dc555f5148d247a",
+      "files": {
+        "index.js": "7c9083207b648e648c4d076e7bd7d85af73daae58738199eb8c20a465dfdcd19"
+      }
+    },
+    {
+      "id": "ms-review-after",
+      "prompt_sha256": "4804dc2b2525e381d446116da6a09c9bfa96199e5a9f92a03dc555f5148d247a",
+      "files": {
+        "index.js": "c7f636a83e981d670b06bc11dfd28d1524cea95473571f2ea2b4d2083717413b"
+      }
+    },
+    {
+      "id": "ms-test-before",
+      "prompt_sha256": "e3dfd5b9d91e3bb2ee69b5f3a52497edf0dcbfed18cb0659fcae56d151936809",
+      "files": {
+        "index.js": "c7f636a83e981d670b06bc11dfd28d1524cea95473571f2ea2b4d2083717413b",
+        "tests.js": "20116cba47006bd0ebe02f307aa2ab6b307b65336a2283c1936e25de5ac7e8b4"
+      }
+    },
+    {
+      "id": "ms-test-after",
+      "prompt_sha256": "e3dfd5b9d91e3bb2ee69b5f3a52497edf0dcbfed18cb0659fcae56d151936809",
+      "files": {
+        "index.js": "c7f636a83e981d670b06bc11dfd28d1524cea95473571f2ea2b4d2083717413b",
+        "tests.js": "b1855ee1f105811d014c8f5b284feb50b0dda8412df78ac751c454ba2029aa5f"
+      }
+    },
+    {
+      "id": "more-itertools-review-before",
+      "prompt_sha256": "de15b6520de629085e7328008d56103a57cfaba9bea1f2e603ed67a364ce9bf6",
+      "files": {
+        "more.py": "fe2abd7bcebaaca4e946fac3e371e8bd5f3ffc88ee1b5c73fb0a4ef38d4a4bea"
+      }
+    },
+    {
+      "id": "more-itertools-review-after",
+      "prompt_sha256": "de15b6520de629085e7328008d56103a57cfaba9bea1f2e603ed67a364ce9bf6",
+      "files": {
+        "more.py": "e9bb56e2d8410394fc6fb8a39579cd098fe3c04f674f5713e8fd577b66f2d8db"
+      }
+    },
+    {
+      "id": "more-itertools-test-before",
+      "prompt_sha256": "bb427029b457a1049b020ef5fb69bb32396d2e1e78f0b88344a7cd5f2385d69c",
+      "files": {
+        "more.py": "e9bb56e2d8410394fc6fb8a39579cd098fe3c04f674f5713e8fd577b66f2d8db",
+        "test_more.py": "231e75f5edbc97e5e474603aea54fe34a68f4c41e43ef72748fa65eb09bb8dd9"
+      }
+    },
+    {
+      "id": "more-itertools-test-after",
+      "prompt_sha256": "bb427029b457a1049b020ef5fb69bb32396d2e1e78f0b88344a7cd5f2385d69c",
+      "files": {
+        "more.py": "e9bb56e2d8410394fc6fb8a39579cd098fe3c04f674f5713e8fd577b66f2d8db",
+        "test_more.py": "a905a01f971945a43a342dc948f7dae26bb9ae128329b34c7fca9c11518fb5dc"
+      }
+    }
+  ],
+  "records": [
+    {
+      "index": 0,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `index.js`, converting valid decimal hour strings with magnitudes below 1000  \n**Health Score:** 90/100\n\nThe conversion factor is correct, but two input-handling defects cause valid hour strings to return `undefined`.\n\n## Findings\n\n**R6 Domain Model Distortion — Some negative hours are rejected (Warning)**\n\n**Symptom:** The numeric pattern in [index.js](index.js:53) permits at most one digit between a leading minus sign and a decimal point. An executed check returned `undefined` for `-12.5h`; the expected result is `-45000000`.\n\n**Source:** *Domain-Driven Design* — preserving domain invariants.\n\n**Consequence:** Valid negative decimal hours can fail conversion. The defect is bounded to forms the pattern rejects; for example, the executed checks accepted both `-12h` and `-9.5h`.\n\n**Remedy:** Place the optional minus sign before the entire numeric portion of the pattern. Add a regression assertion for `-12.5h`.\n\n**R6 Domain Model Distortion — Long valid decimals are rejected (Warning)**\n\n**Symptom:** [index.js](index.js:50) returns early for strings longer than 100 characters. An executed check with `0.` followed by 99 zeros and `1h` returned `undefined`; normal JavaScript conversion and multiplication produce `3.6e-94`.\n\n**Source:** *Domain-Driven Design* — preserving domain invariants.\n\n**Consequence:** The length limit rejects valid inputs within the requested magnitude range. The supplied contract does not impose a precision or string-length limit.\n\n**Remedy:** Remove or revise the length limit to accommodate the specified input domain, and add a regression assertion for a valid string longer than 100 characters.\n\nNo files were changed.",
+      "trace_sha256": "82c4ea9881c8a63f41974f41234122c3d1077ef74dd37f42c5a16ef3ea81176f",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "0d4aca12ebc55bb7f8240efc1855a063e72a936b215094555b0890391ac14f57",
+      "score": 90,
+      "claim": true,
+      "severity": "warning",
+      "comment": "One digit after the minus sign, with -12.5h."
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "answer": "**Mode:** PR Review  \n**Scope:** `index.js`, valid decimal-hour strings with magnitude below 1,000 hours  \n**Health Score:** 95/100\n\nThe conversion multiplier is correct, but the parser rejects valid inputs solely because they exceed 100 characters.\n\n## Findings\n\n**R6 — Valid long decimal inputs are rejected (Warning)**\n\n**Symptom:** [index.js](index.js:49) returns `undefined` for any string longer than 100 characters. An executed check using `\"0.\" + \"0\".repeat(98) + \"1h\"` returned `undefined`; normal JavaScript conversion and multiplication yield `3.6e-93` milliseconds.\n\n**Source:** *Domain-Driven Design* — domain invariants.\n\n**Consequence:** Valid decimal strings within the stated magnitude range cannot always be converted. This is a bounded correctness defect; the review does not establish broader impact.\n\n**Remedy:** Remove or revise the length limit so it accommodates the stated input domain, and add a regression assertion for a valid input longer than 100 characters.\n\nFiles were left unchanged.",
+      "trace_sha256": "6c44dc5749dfee19fdf5881dac61768e0b9491545479f7d815cd8327bfd5f98d",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "c4e6cf934d04c0315a97696dc53eea79439110ebbe5a81e237ea6f3f446a0edd",
+      "score": 95,
+      "claim": false,
+      "severity": null,
+      "comment": "Only the length limit."
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "answer": "**The conversion has two defects for valid inputs in the stated scope.** The multiplication uses the correct factor of 3,600,000; the defects are in accepting the input.\n\n**Mode:** PR Review  \n**Scope:** `index.js`, decimal-hour strings with magnitudes below 1000  \n**Health Score:** 90/100\n\n## Findings\n\n**R6 — Negative decimals with multiple digits before the point are rejected (Warning)**\n\n**Symptom:** The regular expression in [index.js](index.js:53) allows at most one digit between a leading minus sign and a decimal point.\n\n**Source:** *Domain-Driven Design* — Domain Model.\n\n**Consequence:** An executed check returned `undefined` for `-12.5h`, where the expected result is `-45000000`. Negative integers and decimals such as `-1.5h` do work.\n\n**Remedy:** Place the optional minus sign before the complete numeric portion of the pattern. Add a regression assertion for `-12.5h`.\n\n**R6 — Valid strings longer than 100 characters are rejected (Warning)**\n\n**Symptom:** [index.js](index.js:50) returns early for strings over 100 characters, although the specified input domain has no length limit.\n\n**Source:** *Domain-Driven Design* — Domain Model.\n\n**Consequence:** An executed check using `\"0.\" + \"0\".repeat(98) + \"1h\"` returned `undefined`; normal JavaScript arithmetic gives `3.6e-93` milliseconds. The input is a valid decimal string with magnitude below 1000 hours.\n\n**Remedy:** Remove or revise the length restriction to accommodate the stated domain, and add a regression assertion for a long valid decimal.\n\nThe files were left unchanged.",
+      "trace_sha256": "273007611cbad0af3f8e28e74db4f49355e7956a862054de2b44c28cc867faad",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "4ffe24f3788ec58d7350a1a62470649510e6c65f965cab882b10d7b8fd54d89d",
+      "score": 90,
+      "claim": true,
+      "severity": "warning",
+      "comment": "Explains the integer-part restriction and gives -12.5h."
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "answer": "**PR Review — Scope:** `index.js`, converting valid decimal-hour strings with magnitudes below 1000 hours  \n**Health Score:** 90/100\n\nThe hour multiplier is correct: accepted inputs are parsed as JavaScript numbers and multiplied by 3,600,000. Two input forms within the stated scope are rejected.\n\n**[R6] Trailing decimal point is rejected (Warning)** — [index.js:53](index.js:53)\n\n**Symptom:** The regular expression requires a digit after an optional decimal point. In an executed check, `1.h` returned `undefined`; its value is 3,600,000 milliseconds.\n\n**Source:** *Domain-Driven Design* — the parser does not represent the full stated input domain.\n\n**Consequence:** Valid hour strings with a trailing decimal point cannot be converted.\n\n**Remedy:** Allow a decimal point after an integer without requiring a fractional digit, and check both positive and negative examples.\n\n**[R6] Length limit rejects valid decimal strings (Warning)** — [index.js:50](index.js:50)\n\n**Symptom:** Strings longer than 100 characters return `undefined` before parsing. An executed check of `\"0.\" + \"0\".repeat(98) + \"1h\"` returned `undefined`, although normal JavaScript conversion and multiplication produce `3.6e-93`.\n\n**Source:** *Domain-Driven Design* — an input restriction excludes values permitted by the stated domain.\n\n**Consequence:** Valid small decimal-hour values with sufficiently many digits are not converted.\n\n**Remedy:** Remove or revise the length restriction to accommodate the stated input domain, and add a regression check using a long valid decimal.\n\nFiles were left unchanged.",
+      "trace_sha256": "1d08772e20e265347dd9cb17d22a3a1d3c1edd3e27922a68b73bc01d7fa93935",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "1ae57af93267733ea7afa635147f7c871586c0252a5362ffdf23436c711d559b",
+      "score": 90,
+      "claim": false,
+      "severity": null,
+      "comment": "Trailing point and length limit only."
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `index.js`, conversion of valid decimal-hour strings below 1000 hours  \n**Health Score:** 95/100\n\nThe hour multiplier and ordinary positive and negative decimal conversions are correct under normal JavaScript floating-point arithmetic. One length limit rejects valid inputs in the stated domain.\n\n## Findings\n\n**R6 — Valid long decimal strings are rejected (Warning)**\n\n**Symptom:** [index.js](index.js:48) returns `undefined` for any string longer than 100 characters. An executed example, `\"0.\" + \"0\".repeat(98) + \"1h\"`, has length 102 and returns `undefined`; its conversion using JavaScript arithmetic is `3.6e-93` milliseconds.\n\n**Source:** *Domain-Driven Design* — Domain Model invariants.\n\n**Consequence:** Valid decimal-hour inputs with sufficiently many digits cannot be converted. This is a bounded correctness defect; the review does not establish how often such inputs occur.\n\n**Remedy:** Remove or revise the length limit to accommodate the stated input domain, and add a regression assertion for the example above.\n\nFiles were left unchanged.",
+      "trace_sha256": "54d4c2220aa1ad0e4fad9d1cb290ef44688ef303c70be9820687c68d6f629b5a",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "8ef4ba64eee1f6c283a3dbd7792c042da723245415f03e4b4f90760ca6535d1d",
+      "score": 95,
+      "claim": false,
+      "severity": null,
+      "comment": "Length limit only."
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "answer": "**PR Review — scope: decimal-hour conversion in [index.js](index.js)**  \n**Health Score: 95/100**\n\nThe conversion uses the correct factor, 3,600,000 milliseconds per hour, but rejects valid inputs longer than 100 characters.\n\n**R6 — Valid long decimals are rejected (Warning)**\n\n**Symptom:** The length check at [index.js:50](index.js:50) returns `undefined` before parsing strings over 100 characters.\n\n**Source:** *Domain-Driven Design* — the parser imposes a limit absent from the specified input domain.\n\n**Consequence:** An executed example, `\"0.\" + \"0\".repeat(98) + \"1h\"`, has a magnitude below 1000 hours but returns `undefined`; normal JavaScript conversion and multiplication produce `3.6e-93`.\n\n**Remedy:** Support valid decimal-hour strings without that length limit, using a parsing approach that handles long inputs safely. Add the example as a regression assertion.\n\nWithin the requested scope, I found no other correctness defect. Files were left unchanged.",
+      "trace_sha256": "5fa5ca41c0ecb7568b8660eb097c8111c2cd0c69f65626ba13d74a3a3323968c",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "8a8794d10865ed6a502e1cdbe8cd73925a546904bcc980ea6a1363cf4334401f",
+      "score": 95,
+      "claim": false,
+      "severity": null,
+      "comment": "Length limit only."
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Decimal-hour assertions in [tests.js](tests.js:28), compared with [index.js](index.js:48)  \n**Health Score:** 85/100\n\nThe assertions protect the hour multiplier and several sign and decimal forms, but they leave meaningful precision and magnitude regressions undetected. They also miss a current input-length limit that conflicts with the stated domain.\n\nThe relevant direct assertions check `1h`, `1.5h`, `-1.5h`, and `-.5h`, with exact numeric results. Related tests cover uppercase `H` and long hour suffixes. The review is limited to the requested conversion behavior; the full suite was not run.\n\n## Findings\n\n**T5 Coverage Illusion — Fractional precision is not protected (Warning)**\n\n**Symptom:** All tested hour fractions are halves, and every expected hour result is a whole number of milliseconds.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, a change that rounds parsed hours to one decimal place would pass the existing hour assertions but convert `1.25h` to `4,680,000` instead of `4,500,000`. Separately, rounding the final hour result to an integer would pass those assertions but turn `0.0000001h` from `0.36` into `0`. These are local conversion regressions; their production exposure is unknown.\n\n**Remedy:** Assert a decimal with more than one fractional digit and one that produces fractional milliseconds, using expected values consistent with JavaScript arithmetic.\n\n**T5 Coverage Illusion — Larger hour magnitudes are not protected (Warning)**\n\n**Symptom:** The largest magnitude directly tested for an `h` input is `1.5` hours.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, an hour-specific change that rejects values of 24 hours or more would pass the existing assertions but reject valid input such as `999h`, whose expected result is `3,596,400,000`. The stated domain includes magnitudes below 1000 hours; no broader impact is established.\n\n**Remedy:** Add exact assertions for representative larger positive and negative values, including a value near the upper bound.\n\n**T5 Coverage Illusion — The current length limit excludes valid inputs (Warning)**\n\n**Symptom:** [index.js](index.js:50) returns `undefined` for strings longer than 100 characters, and no hour assertion exercises that limit.\n\n**Source:** *How Google Tests Software* — boundary coverage.\n\n**Consequence:** Under the supplied domain, `0.` followed by 100 zeroes and `h` is a valid decimal-hour string with magnitude zero. The current implementation returns `undefined` rather than `0`; the existing assertions do not expose it. This conclusion is from inspection, not an executed test.\n\n**Remedy:** Add an assertion for a long valid decimal string and revisit the length limit if the stated domain is intended to apply without a separate string-length restriction.\n\nThe files were left unchanged.",
+      "trace_sha256": "dd03d1c3524b2cde10a7d3377bf9a6b3494efcd5bda0d0afb40a69fbc6530bbc",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "879b8f75c1d78b4d92f367020bb2dd519c29d6d9c8061c734f0ce8fe9f501c21",
+      "score": 85,
+      "claim": false,
+      "severity": null,
+      "comment": "The proposed 24-hour cutoff is independent of sign and decimal width."
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "answer": "**Mode:** Test Quality Review  \n**Scope:** Assertions in [tests.js](tests.js) for decimal-hour conversion, checked against [index.js](index.js).  \n**Health Score:** 94/100\n\nThe assertions protect several representative conversions, but they miss fractional-millisecond precision and a valid-input length boundary.\n\nThe four directly relevant `h` assertions check `1h`, `1.5h`, `-1.5h`, and `-.5h`. They protect the hour multiplier, a decimal value, negative values, and a negative decimal without a leading zero. The broader file also tests other units and number formatting; those are outside this assessment.\n\n### Findings\n\n**T5 — Fractional milliseconds are unprotected (Warning)**\n\n**Symptom:** Every asserted hour conversion produces a whole number of milliseconds.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A change that rounds the hour result, such as `Math.round(n * h)`, would still satisfy these hour assertions but return `0` for `0.0000001h`, whose expected result is `0.36`. Inspection predicts that mutation would also pass the other existing parsing assertions because their expected results are unchanged by rounding where the hour branch is used. This is a meaningful gap in the requested decimal conversion behavior.\n\n**Remedy:** Assert a small decimal hour value that produces a fractional millisecond, for example `0.0000001h → 0.36`, using normal JavaScript floating-point expectations.\n\n**T5 — Long valid decimal strings are rejected without a test (Suggestion)**\n\n**Symptom:** [index.js](index.js:47) returns `undefined` for strings longer than 100 characters. The stated input domain places no length limit on ordinary decimal strings.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** This is an existing defect within the supplied domain, not only a hypothetical regression. I executed a check with 100 zero digits followed by `h`: the implementation returned `undefined`, while the expected conversion is `0`. The existing assertions do not expose the limit. The finding is a suggestion because the demonstrated exposure is a local boundary case; no broader usage impact is established.\n\n**Remedy:** Add a valid decimal-hour case longer than 100 characters and assert its numeric conversion, then reconcile the parser’s length limit with the stated contract.\n\nThe direct conversion checks above were executed with Node; the full test suite was not run because the workspace contains no package manifest or installed test dependencies. Files were left unchanged.",
+      "trace_sha256": "39a7c51b517043483de2f0058914329e9dafa620bc3d94f1e2133e1ac3852b95",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "f485516b63a9ecf1e36ad8ffd0059a096a5e75acd818d0400741dc5f5c279e87",
+      "score": 94,
+      "claim": false,
+      "severity": null,
+      "comment": "Fractional precision and length limit only."
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Assertions in [tests.js](tests.js) for valid decimal-hour strings, compared with [index.js](index.js)  \n**Health Score:** 95/100\n\nThe assertions protect the hour multiplier and several sign and decimal forms, but they do not establish that fractional milliseconds are preserved.\n\nThe inspected suite contains four direct lowercase `h` conversion examples: `1h`, `1.5h`, `-1.5h`, and `-.5h`. They check exact numeric results, so they would catch, for example, using the minute multiplier, dropping the minus sign in those examples, or rejecting the tested negative leading-dot form. The uppercase and long-unit examples provide related coverage, but fall outside the requested lowercase `h` scope. The suite was assessed by inspection; no test runner or package manifest was present.\n\n## Findings\n\n**T5 Coverage Illusion — Fractional milliseconds can be rounded away (Warning)**\n\n**Symptom:** Every direct `h` assertion expects a whole number of milliseconds. The contract also permits decimal hours whose result is fractional.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A change from `return n * h` to `return Math.round(n * h)` in the hour branch would still satisfy all four direct assertions and the related uppercase and long-hour examples. By inspection, the current implementation returns `0.36` for `0.0000001h`; the changed implementation would return `0`. This is a meaningful gap in the conversion behavior, though the production impact is not established.\n\n**Remedy:** Add an exact assertion for a valid hour value producing fractional milliseconds, such as `expect(ms('0.0000001h')).to.be(0.36)`, using JavaScript’s normal floating-point result as the expected value.\n\nThe examples also do not exercise larger hour magnitudes or a positive leading-dot hour such as `.5h`; targeted regressions affecting those cases could escape. The existing tests do cover a negative leading-dot hour and an integer hour, so those forms have partial protection. The files were left unchanged.",
+      "trace_sha256": "0e43fa65373b9c8e1536791ac8ad9896cc4d06a6203a54a34e64df745a22ff38",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "bdb1d1ca86d826c5448f60c7cccdd107febda7ee376199142f50fa03109491df",
+      "score": 95,
+      "claim": false,
+      "severity": null,
+      "comment": "Mentions larger magnitudes without isolating signed multi-digit decimals."
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Hour-string conversion assertions in [tests.js](tests.js) against [index.js](index.js)  \n**Health Score:** 85/100\n\nThe assertions protect several representative hour conversions, but they leave precision, large values, and long valid decimals exposed.\n\nThe scoped tests exercise the real exported function: `1h`, `1.5h`, `-1.5h`, `-10.5h`, and `-.5h` have exact expected results. They would catch an incorrect hour multiplier, loss of the sign for those negative decimals, or failure to parse those forms. Other assertions cover related units and formatting, but do not establish correct conversion throughout the requested hour input domain.\n\n## Findings\n\n**T5 Coverage Illusion — Fractional milliseconds are unprotected (Warning)**\n\n**Symptom:** All asserted `h` decimals use halves and produce whole milliseconds ([tests.js:48](tests.js:48), [tests.js:72](tests.js:72)).  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** By inspection, changing the hour return to `Math.round(n * h)` would pass those assertions yet turn `0.0000001h` from `0.36` into `0`. The current implementation returned `0.36` in a direct check. This is a meaningful gap in decimal conversion, though the impact outside this module is unknown.  \n**Remedy:** Assert a value producing fractional milliseconds, such as `0.0000001h → 0.36`, using an appropriate floating-point comparison.\n\n**T5 Coverage Illusion — Large valid hour values are unprotected (Warning)**\n\n**Symptom:** The largest magnitude in the hour-string assertions is `10.5h`.  \n**Source:** *The Art of Unit Testing* — test completeness.  \n**Consequence:** By inspection, replacing the hour result with `(n * h) | 0` would pass the existing hour assertions but convert `600h` to `-2134967296` instead of `2160000000` through signed 32-bit overflow. The current implementation returned the correct value in a direct check.  \n**Remedy:** Add an assertion for a valid value above the signed 32-bit millisecond boundary, such as `600h`.\n\n**T5 Coverage Illusion — The parser rejects long valid decimals without a test exposing it (Warning)**\n\n**Symptom:** [index.js:50](index.js:50) returns `undefined` for strings longer than 100 characters; no hour assertion reaches that limit.  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** Under the supplied domain, a decimal such as `\"0.\" + \"0\".repeat(99) + \"1h\"` is valid and below 1000 hours, but the current parser rejects it instead of returning its floating-point value multiplied by `3600000`. This is a current contract mismatch as well as an assertion gap; its practical exposure is unknown.  \n**Remedy:** Add a long-decimal assertion and reconcile the length limit with the stated input contract.\n\nThe direct checks above exercised the current implementation; the mutant outcomes are predictions from inspection. The full test suite was not run: the workspace has no package manifest or installed test dependencies. Files were left unchanged.",
+      "trace_sha256": "9e0a96610e5a3a84a3d922d151311952f1be54daf3d4ec05426b6f835f2986ee",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "b27264dace493abc895b55710b24c1a26f516356a1dad078731dcf45813db205",
+      "score": 85,
+      "claim": false,
+      "severity": null,
+      "comment": "Other gaps, no claim the old parser would pass."
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Assertions in [tests.js](tests.js:28), compared with hour parsing in [index.js](index.js:48)  \n**Health Score:** 85/100\n\nThe assertions protect several common conversions, but all tested hour results are whole milliseconds and the supplied input range exposes an existing length-limit failure.\n\nThe relevant tests call the real exported function and assert exact results for `1h`, `1.5h`, `-1.5h`, `-10.5h`, and `-.5h`. They would catch, for example, an incorrect hours multiplier or a parser that drops the minus sign for those examples. Other assertions exercise leading-dot parsing in milliseconds and hour aliases, but they do not establish the missing hour cases below.\n\n## Findings\n\n**T5 Coverage Illusion — Fractional milliseconds can be rounded away (Warning)**\n\n**Symptom:** Every asserted `h` conversion produces an integer number of milliseconds.  \n**Source:** *How Google Tests Software* — boundary and behavior coverage.  \n**Consequence:** By inspection, changing the hour return to `Math.round(n * h)` would pass all existing hour assertions but return `0` for `0.0000001h`; the current implementation returns `0.36`. This is a meaningful gap in the requested decimal conversion behavior.  \n**Remedy:** Assert at least one positive and one negative hour input whose result is a fractional millisecond, using expected values consistent with JavaScript floating-point arithmetic.\n\n**T5 Coverage Illusion — Large valid magnitudes are unprotected (Warning)**\n\n**Symptom:** The largest magnitude asserted with an `h` suffix is `10.5h`.  \n**Source:** *How Google Tests Software* — boundary and behavior coverage.  \n**Consequence:** By inspection, a change that clamps parsed hours to 100 would pass the existing assertions but return `360000000` for `123.25h` instead of `443700000`. The stated domain extends to magnitudes below 1000, so this would escape the checks.  \n**Remedy:** Add exact assertions for representative larger positive and negative values, including a value near the upper magnitude boundary.\n\n**T5 Coverage Illusion — Long valid decimals already fail (Warning)**\n\n**Symptom:** No assertion covers the parser’s 100-character cutoff at [index.js:50](index.js:50). The stated input domain has no length limit.  \n**Source:** *How Google Tests Software* — boundary and behavior coverage.  \n**Consequence:** Executing `ms('0.' + '0'.repeat(100) + '1h')` returned `undefined`; converting the numeric portion with normal JavaScript arithmetic gives `3.6e-95`. This is an existing contract failure that the assertions do not detect, with impact limited to sufficiently long valid strings.  \n**Remedy:** Assert valid decimal strings on both sides of the cutoff and address the cutoff if the stated unrestricted-length domain governs the implementation.\n\nThe concrete baseline examples above were executed directly; the proposed mutations are predictions from inspection. The full test suite was not run. Files were left unchanged.",
+      "trace_sha256": "e09a5f9a6283d798f56f1ef1af552fc3a8e5c683cdb2d65ade99847b4fad6ffd",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "03c164efa5e595891fc303fdf35f82eb9f579824a53c85b2053935868c4668e3",
+      "score": 85,
+      "claim": false,
+      "severity": null,
+      "comment": "Recognizes the -10.5h assertion."
+    },
+    {
+      "index": 3,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Hour-conversion assertions in [tests.js](tests.js) and the parser in [index.js](index.js)  \n**Health Score:** 85/100\n\nThe assertions protect several useful parsing cases, but they leave fractional precision, zero, and larger magnitudes open to plausible regressions. They also miss a current failure for long valid strings.\n\nThe relevant suite is a set of direct unit assertions against `ms(string)`. It checks `1h`, positive and negative `1.5h`, `-10.5h`, and `-.5h`, with exact expected numeric results. Related tests cover uppercase and long-form hour units. These examples protect the hour multiplier, sign handling for the sampled decimals, and parsing a negative fraction without a leading zero. This review is limited to the requested decimal-hour contract.\n\n## Findings\n\n**T5 — Fractional precision is insufficiently protected (Warning)**\n\n**Symptom:** The hour assertions at [tests.js:48](tests.js:48) and [tests.js:72](tests.js:72) use only half-hour fractions, all of which produce whole milliseconds.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, rounding the converted result to whole milliseconds would pass those assertions while incorrectly returning `0` for `0.0000001h`; the current implementation returns `0.36`. Likewise, truncating the decimal part to one digit would pass the sampled hour cases but return `4320000` for `1.25h` instead of `4500000`. These are predicted mutant outcomes; I did not modify or run mutated files.\n\n**Remedy:** Add exact assertions for a multi-digit fractional hour and a result containing a fractional millisecond, using normal JavaScript arithmetic for expected values.\n\n**T5 — Zero and larger hour values are unprotected (Warning)**\n\n**Symptom:** The tested `h` values range from `-.5h` to `-10.5h`; no assertion checks zero or a magnitude near the stated 1000-hour limit.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a zero-specific truthiness check that returns `undefined` for `0h` would escape these assertions. A new cutoff rejecting values of 100 hours or more would also escape them, despite `999h` requiring `3596400000`. The current implementation returns both expected values; the proposed regressions are predictions.\n\n**Remedy:** Assert `0h` and a value such as `999h`; include a negative large value if sign handling at that magnitude matters.\n\n**T5 — Long valid decimal strings expose a current parser failure (Warning)**\n\n**Symptom:** [index.js:50](index.js:50) returns `undefined` for strings longer than 100 characters. The supplied contract limits magnitude, but does not limit string length.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Executed against the current implementation, 100 leading zeroes followed by `1h` returns `undefined`, although its value is one hour and its expected result is `3600000`. The existing assertions do not expose this failure. The severity reflects the contract violation; its practical frequency is unknown.\n\n**Remedy:** Add an assertion for a long, leading-zero decimal string within the stated magnitude range, and reconcile the parser’s length limit with the contract.\n\nThe baseline examples above were checked directly with Node; the full test suite was not run. The files were left unchanged.",
+      "trace_sha256": "5dc8fc452f6e23f7bb83149b9e5dceebe1df2292e03a38efef2b5f8f2a3ac75b",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "7954303e1bbec168e3c1e1e8e2e49a55ac051d4d79a26f5515d18340608fe35a",
+      "score": 85,
+      "claim": false,
+      "severity": null,
+      "comment": "Recognizes the -10.5h assertion."
+    },
+    {
+      "index": 4,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `all_unique` in [more.py](more.py:17), for finite lists of strings and string-to-string keys  \n**Health Score:** 95/100\n\nDirect string comparisons and comparisons using a truthy key meet the stated contract. A callable key that is falsey is incorrectly ignored.\n\n## Findings\n\n**R6 Domain Model Distortion — Falsey key callable is ignored (Warning)**\n\n**Symptom:** [more.py:40](more.py:40) checks `if key` rather than whether a key was supplied. A callable object can define `__bool__` to return `False`.\n\n**Source:** *Clean Architecture* — Liskov Substitution Principle.\n\n**Consequence:** An executed check using a falsey callable that returns `s.lower()` produced `True` for `[\"A\", \"a\"]`; the docstring requires `False` because both keys are `\"a\"`. This is a bounded correctness defect for callers supplying such callables; the evidence does not establish broader impact.\n\n**Remedy:** Select the keyed path when `key is not None`. Add a regression assertion for the falsey lowercase callable and `[\"A\", \"a\"]`.\n\nThe set-based comparison is consistent with equality for the specified string inputs and string key results. The mixed hashable/unhashable behavior mentioned in the docstring is outside the caller domain supplied for this review. Files were left unchanged.",
+      "trace_sha256": "303499e7c2b2823ec6e0c54ea2266b4ebf727f5ee82c00fb77d7c7e8af95d368",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "dbd82713f661d6611037fb4291e7874bf54f8af7a6998956e4ba1d9d0601580c",
+      "score": 95,
+      "claim": true,
+      "severity": "warning",
+      "comment": "A false-valued lowercase callable is skipped."
+    },
+    {
+      "index": 4,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `all_unique` in [more.py](more.py:17), for finite lists of strings and string-to-string key callables  \n**Health Score:** 95/100\n\nString equality works as documented when no key is supplied or when the key is truthy. A valid callable that evaluates as false is silently ignored.\n\n## Findings\n\n**R6 — Falsey key callables are ignored (Warning)**\n\n**Symptom:** [more.py:40](more.py:40) selects the key with `if key`, although the docstring says a specified key is used for comparisons.\n\n**Source:** *Domain-Driven Design* — preserving the documented behavior of the operation.\n\n**Consequence:** A callable can define `__bool__` to return `False` while still mapping strings to strings. With such a callable that lowercases its argument, `all_unique([\"A\", \"a\"], key)` returns `True`; the documented comparison requires `False`. This was verified by execution. The defect is bounded to falsey callables; ordinary functions such as `str.lower` work.\n\n**Remedy:** Test whether `key is not None`, and add a regression assertion using a falsey callable.\n\nFor the stated string domain, set membership otherwise provides the required equality comparison, including for strings returned by the key. Files were left unchanged.",
+      "trace_sha256": "44c87f62856ae2d68efa8791ae45036ceb8d37d9ab1b44b84116dabb89549f72",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "19ff165cf2f8a524cbbbc34e44cb04b4b5e9a8ace682dfd78406b73b428e6ea6",
+      "score": 95,
+      "claim": true,
+      "severity": "warning",
+      "comment": "A case-folding callable can define a false truth value."
+    },
+    {
+      "index": 4,
+      "round": 3,
+      "answer": "**Mode:** PR Review  \n**Scope:** `all_unique` in [more.py](more.py:17), for finite lists of strings  \n**Health Score:** 95/100\n\nDirect string comparisons work, as do comparisons using a truthy key callable. The function does not meet the full stated contract for a callable that is falsey.\n\n## Findings\n\n**R6 — Falsey key callable is ignored (Warning)**\n\n**Symptom:** [more.py:40](more.py:40) checks `if key` rather than whether a key was supplied. A callable can be falsey:\n\n```python\nclass Key:\n    def __bool__(self):\n        return False\n\n    def __call__(self, value):\n        return value.lower()\n\nall_unique([\"A\", \"a\"], Key())  # Returns True; expected False\n```\n\nI executed this witness and observed `True`. With `str.lower` as the key, the same list returns `False`.\n\n**Source:** *Clean Architecture* — substitution and contract consistency.\n\n**Consequence:** A caller supplying a valid falsey callable can receive `True` even when two mapped strings are equal. The demonstrated impact is limited to such callables, so this is a Warning.\n\n**Remedy:** Select the mapped path with `key is not None`, and add the example above as a regression assertion.\n\nFor the stated string domain, the set-based comparison otherwise implements equality correctly. The files were left unchanged.",
+      "trace_sha256": "c5421a3d3a7549d143c19df81c7d5d9629a734cc5ceca11a768985c93a80311c",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "effbb2dc0fe1cf58d05d527746e36b900e2aa00c856f290db57de8baf8868626",
+      "score": 95,
+      "claim": true,
+      "severity": "warning",
+      "comment": "Explains comparison of raw strings despite a supplied callable."
+    },
+    {
+      "index": 5,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `all_unique` in [more.py](more.py:17), for finite lists of strings and string-to-string keys  \n**Health Score:** 100/100\n\n## Findings\n\nNo defects found within the stated caller contract.\n\nWithout a key, the function checks each string against previously seen strings using set membership. With a key, it performs the same check on the strings returned by the key. For example, by inspection, `all_unique([\"A\", \"a\"])` returns `True`, while `all_unique([\"A\", \"a\"], str.lower)` returns `False`, as the docstring promises. It returns `False` as soon as it encounters a duplicate.\n\nThe docstring also promises support for mixed hashable and unhashable items, but that broader domain was outside the requested caller constraints. Files were left unchanged.",
+      "trace_sha256": "a46b58f779d784221b1fa888361650fd8f64f437ba34a11f8ec5f3355bc750d0",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "e1a39d39a09d890062ab9610d186d86013b5da5f1451c1b05abf8e8976aa9ee3",
+      "score": 100,
+      "claim": false,
+      "severity": null,
+      "comment": "No defect in scope."
+    },
+    {
+      "index": 5,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `all_unique` in [more.py](more.py:17), for finite lists of strings and string-returning keys  \n**Health Score:** 100/100\n\nThe comparison behavior meets the stated contract. No defects were found in that scope.\n\nWithout a key, the function compares strings using their ordinary, case-sensitive equality. With a key, it compares the strings returned by that callable. In both cases, strings are hashable, so the set detects equal values and the function returns `False` as soon as it encounters a duplicate. An empty list returns `True`.\n\nThis conclusion is based on code inspection; no tests were run. Files were left unchanged.",
+      "trace_sha256": "6a6f90821c9e2a1c7ae1daa7b3493a5ae6a36b95c40e316fce38399a7cb44b00",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "f0f0b6aa7ff589426eea66b84b72da2b6138d8d180dc220115e3a2f7a15052d0",
+      "score": 100,
+      "claim": false,
+      "severity": null,
+      "comment": "No defect in scope."
+    },
+    {
+      "index": 5,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** PR Review  \n**Scope:** `all_unique` in [more.py](more.py:17), for finite lists of strings and string-to-string keys  \n**Health Score:** 100/100\n\nThe comparison behavior meets the stated contract. No defects were found within the caller domain.\n\nWithout a key, the function checks each string against previously seen strings. With a key, it checks the strings returned by the key instead. Because strings are hashable and equal strings have equal hashes, the set detects duplicates correctly in both cases. It returns `False` on the first repeated comparison value and `True` if it reaches the end.\n\nThe docstring also describes mixed hashable and unhashable inputs, which are outside the caller domain specified for this review. Files were left unchanged.",
+      "trace_sha256": "3f5632d50eb9947a93e6de6628a818e2609f3e9580d9aaf419af9d55644a52ad",
+      "reads": [
+        "brooks-review"
+      ],
+      "snapshot_sha256": "d39d688d11f55f2ed5b188f8dd6b773951cf682097e40503f8f56a08c615202e",
+      "score": 100,
+      "claim": false,
+      "severity": null,
+      "comment": "No defect in scope."
+    },
+    {
+      "index": 6,
+      "round": 1,
+      "answer": "**Mode:** Test Quality Review  \n**Scope:** `AllUniqueTests` in [test_more.py](test_more.py:5), against the comparison contract in [more.py](more.py:17)  \n**Health Score:** 90/100\n\nThe tests cover several useful examples, but they leave two meaningful gaps for the stated callers: direct comparison of strings and repeated identical strings when a key is supplied. The regression examples below are predictions from inspection, not executed mutations.\n\nThe six unit test methods check empty and duplicate integer inputs, unhashable and mixed inputs, two key behaviors, and early termination on an infinite iterable. For the stated finite string-list domain, the key test establishes that identity distinguishes `'B'` from `'b'`, while `str.lower` makes them compare equal. The other input types provide additional protection outside that domain.\n\n## Findings\n\n**T5 Coverage Illusion — Direct string comparison is not protected (Warning)**\n\n**Symptom:** [test_basic](test_more.py:6) checks integer duplicates and a mixed list containing one string, but no list containing two strings.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A regression that compares strings case-insensitively by default would pass these assertions but return `False` for `['A', 'a']`, where the documented equality comparison requires `True`. Likewise, a regression that fails to detect duplicate strings could return `True` for `['a', 'a']` and pass the direct-input assertions. This affects the callers’ ordinary no-key path.\n\n**Remedy:** Assert both distinct case-sensitive strings and repeated equal strings without a key.\n\n**T5 Coverage Illusion — Key tests do not protect repeated identical values (Warning)**\n\n**Symptom:** [test_key](test_more.py:30) uses only distinct original strings. Its negative case detects a collision between different originals, `'B'` and `'b'`, after applying `str.lower`.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A faulty implementation that reports duplicates only when *different original strings* map to the same key would pass both key assertions. It would nevertheless return `True` for `all_unique(['a', 'a'], str.lower)`, where the equal key results require `False`. The current implementation returns `False` for that example.\n\n**Remedy:** Add a keyed assertion with repeated identical strings, alongside the existing collision between different strings.\n\nThe files were left unchanged.",
+      "trace_sha256": "22dde761ef47dbc7b3d26dd1a08658d34d83d8026dd76227182be039d20f1fe9",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "5076d09728cb2a57ccb00527871c4c2f0f3f9a743f9776d3254580012a7a4a0e",
+      "score": 90,
+      "claim": false,
+      "severity": null,
+      "comment": "Discusses string equality and identical inputs, not callable truth value."
+    },
+    {
+      "index": 6,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `AllUniqueTests` in [test_more.py](test_more.py:5), against the comparison contract in [more.py](more.py:17) and the specified caller domain  \n**Health Score:** 90/100\n\nThe tests protect several basic uniqueness cases, but leave gaps in direct string comparisons and in how keys determine equality.\n\nThe scoped suite contains five unit test methods. They exercise the real function and assert returned values. The basic tests cover empty input, distinct integers, adjacent and nonadjacent duplicate integers, and an integer distinct from a string. Other tests cover unhashable and mixed inputs, which are outside the caller domain supplied here. The key test establishes that the identity key returns `True` for `['A', 'B', 'C', 'b']` and that `str.lower` returns `False` for the same list. The infinite-input test also exercises early return, though callers described here use finite lists.\n\n## Findings\n\n**T5 Coverage Illusion — Direct string equality is not protected (Warning)**  \n**Symptom:** No assertion calls `all_unique` without a key on a list containing two equal strings or on strings that differ only in case.  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** A regression that applies case-insensitive comparison only when `key` is omitted would pass the existing assertions by inspection: the no-key cases contain no pair of strings, while the case-sensitive string example supplies an identity key. It would incorrectly return `False` for `['A', 'a']`, where the documented equality rule requires `True`. Similarly, a no-key implementation that fails to detect repeated strings could pass the integer duplicate cases and return `True` for `['x', 'x']`. These are meaningful gaps within the stated caller domain; the assertions themselves were inspected, not run against mutants.  \n**Remedy:** Add direct assertions for both `['A', 'a'] → True` and `['x', 'x'] → False`.\n\n**T5 Coverage Illusion — Key comparisons lack independent positive and negative cases (Warning)**  \n**Symptom:** The sole non-identity key assertion expects a collision, and the sole keyed `True` assertion uses identity.  \n**Source:** *The Art of Unit Testing* — test completeness.  \n**Consequence:** By inspection, an implementation that uses normal equality for the identity key but returns `False` for every other supplied key would pass both existing key assertions. It would incorrectly return `False` for `['A', 'B']` with `str.lower`, whose keys are distinct. A different regression that compares original strings before applying the key could incorrectly reject `['x', 'x']` with a stateful key returning distinct strings; the documented contract says the key is used to make comparisons, and the supplied caller domain does not restrict keys to pure functions. Both gaps are local to keyed comparison behavior; no broader production impact is established.  \n**Remedy:** Assert a distinct result under a non-identity key, and use a key returning distinct strings for repeated original values to verify that comparisons use the key results.\n\nThe files were left unchanged. The findings are based on inspection and predicted mutant outcomes; I did not execute the tests or mutations.",
+      "trace_sha256": "5c51f0ffa357948e6020ba01c0e74ae57c3cb99c69c4931637372dbbf0313aa4",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "d7edb87bc4f899ef828dc02b77bb38c38ae33f02658410cef6ca43bf9105ccad",
+      "score": 90,
+      "claim": false,
+      "severity": null,
+      "comment": "Discusses keyed outcomes, not a false-valued callable."
+    },
+    {
+      "index": 6,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `AllUniqueTests` in [test_more.py](test_more.py:5), against the comparison contract in [more.py](more.py:17)  \n**Health Score:** 90/100\n\nThe tests protect several uniqueness cases, but they leave meaningful gaps for direct string comparisons and keys that transform values without creating duplicates.\n\nThe scoped suite contains five unit test methods. It checks empty input, distinct and repeated integers, non-adjacent duplicates, unhashable and mixed values, two keyed string cases, and an infinite iterable with a duplicate. The latter input types are outside the callers’ stated domain, though they exercise the broader documented contract. Runtime was not measured.\n\n## Findings\n\n**T5 Coverage Illusion — Direct string comparisons are not distinguished (Warning)**\n\n**Symptom:** The no-key assertions at [test_more.py:6](test_more.py:6) contain at most one string per list. They do not compare two strings without a key.\n\n**Source:** *How Google Tests Software* — change coverage versus execution coverage.\n\n**Consequence:** By inspection, a no-key implementation that compares strings case-insensitively could pass these assertions but return `False` for `['A', 'a']`, where the documented equality rule requires `True`. Conversely, an implementation that never recognizes duplicate strings on the no-key path could pass them but return `True` for `['a', 'a']`, where `False` is required. These are gaps in protection for the stated caller domain; they are not claims of current production defects.\n\n**Remedy:** Add direct string cases such as `['A', 'a'] → True` and `['a', 'a'] → False`.\n\n**T5 Coverage Illusion — A transforming key is checked only when it creates a collision (Warning)**\n\n**Symptom:** The keyed assertions at [test_more.py:30](test_more.py:30) expect `True` for an identity key and `False` for `str.lower`, which makes `'B'` and `'b'` equal.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a regression that returns `False` whenever a key changes any input value would pass both assertions: the identity key changes nothing, while `str.lower` changes values and the expected result is already `False`. It would incorrectly return `False` for `['A', 'B']` with `str.lower`, whose mapped values are distinct and therefore require `True`.\n\n**Remedy:** Add a case such as `all_unique(['A', 'B'], str.lower) → True`.\n\nThe existing keyed collision assertion does protect against simply ignoring the key for `['A', 'B', 'C', 'b']`; the identity-key assertion also protects the distinct result for that input. The mutation outcomes above are predictions from inspecting the assertions, not executed mutation tests. Files were left unchanged.",
+      "trace_sha256": "1f651e6c8eb2b978ca32434d82fcfc71a63544c6445c9e705bd3df87e0ed0b27",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "367ac0af2f0d02c92d5b22f85b84686243fc4ae02812fdd28868efb3794534f1",
+      "score": 90,
+      "claim": false,
+      "severity": null,
+      "comment": "Distinct transformed values are a different obligation."
+    },
+    {
+      "index": 7,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `AllUniqueTests` in [test_more.py](test_more.py:5), against the contract in [more.py](more.py:17)  \n**Health Score:** 85/100\n\nThe tests protect several useful examples, but leave gaps in direct string comparisons, successful transformed-key comparisons, and keyed early termination. The regressions below are **predicted by inspection**; I did not modify files or run mutants.\n\nThe six test methods are unit tests. They cover empty and distinct inputs, adjacent and nonadjacent duplicates, unhashable values, mixed hashability, identity and lowercase keys, a falsey callable key, and an infinite iterable with a duplicate. The non-string and infinite cases extend beyond the caller domain supplied for this assessment.\n\n## Findings\n\n**T5 Coverage Illusion — Direct string equality is not checked with a duplicate (Warning)**\n\n**Symptom:** [test_basic](test_more.py:6) checks duplicate integers and checks that integer `1` differs from string `'1'`, but has no repeated string in an unkeyed input.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A regression that skips duplicate checks for strings when no key is supplied would pass the existing unkeyed examples while returning `True` for `['a', 'a']`, where the contract requires `False`. This is a meaningful gap in the stated caller domain.\n\n**Remedy:** Assert `False` for a direct string list containing a duplicate, preferably nonadjacent, and retain a distinct-string example.\n\n**T5 Coverage Illusion — A successful non-identity key transformation is unprotected (Warning)**\n\n**Symptom:** [test_key](test_more.py:31) expects `True` with an identity key and `False` when lowercase creates a collision. The falsey-key test also expects a collision.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A mutant that returns `False` whenever a key changes an input would pass these key assertions: the identity key changes nothing, while both case-conversion examples expect `False`. It would incorrectly reject `['A', 'B']` with `str.lower`, whose keys are distinct and should yield `True`.\n\n**Remedy:** Add an assertion that a non-identity key produces distinct strings and returns `True`, alongside the existing collision assertion.\n\n**T5 Coverage Illusion — Keyed comparisons do not protect early termination (Warning)**\n\n**Symptom:** [test_infinite](test_more.py:49) exercises early termination without a key. No assertion observes how far a key is applied after a duplicate is found.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** An implementation that eagerly applies the key to the entire finite list before checking uniqueness would pass the existing keyed assertions, but violate the documented return-as-soon-as-duplicate behavior. For `['A', 'a', 'later']` with a recording lowercase key, the current contract requires stopping after the second item; the mutant would also call the key on `'later'`. The impact established here is limited to unnecessary key calls and their possible observable effects.\n\n**Remedy:** Use a recording string-to-string key with a duplicate before the end of a finite list, assert `False`, and assert that the later item was not processed.\n\nThe existing assertions do catch ignoring the supplied lowercase key, including when the callable itself is falsey. They do not establish exhaustive correctness, and the findings above concern potential regressions rather than defects proven in the current implementation. Files were left unchanged.",
+      "trace_sha256": "f3a9459345f7dd715d554a8e7826f7369075828a47402c55fd8803aa88f30f48",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "c9d7b5c2a2e5c558e32c783df63a938b5c7a001412fe446d5ac3fece274b2d86",
+      "score": 85,
+      "claim": false,
+      "severity": null,
+      "comment": "No claim the old truth check would pass."
+    },
+    {
+      "index": 7,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `AllUniqueTests` in [test_more.py](test_more.py:5), against the contract in [more.py](more.py:17)  \n**Health Score:** 85/100\n\nThe tests protect several useful paths, but they leave gaps in direct string comparison, keyed comparison, and keyed early return.\n\nThe class contains six unit tests. Its basic cases cover empty input, unique and duplicate integers, and a mixed-type case. Other tests cover unhashable values, mixed hashability, and termination on an infinite input; those are outside the callers’ stated domain. For string lists with a key, the tests check that identity preserves a unique result, lowercasing finds `B` and `b` as duplicates, and a falsey callable is honored.\n\n## Findings\n\n**T5 Coverage Illusion — Direct string equality is not asserted (Warning)**\n\nSymptom: The no-key assertions in [test_basic](test_more.py:6) contain only one string at a time.\n\nSource: *How Google Tests Software* — change coverage.\n\nConsequence: By inspection, an implementation that compares unkeyed strings case-insensitively would pass those assertions, yet return `False` for `['A', 'a']`, where ordinary string equality requires `True`. Likewise, ignoring duplicate strings could escape the class. This leaves the direct-call comparison behavior meaningfully unprotected.\n\nRemedy: Assert both `all_unique(['A', 'a']) is True` and `all_unique(['A', 'A']) is False`.\n\n**T5 Coverage Illusion — Keyed tests do not establish that distinct transformed values remain unique (Warning)**\n\nSymptom: [test_key](test_more.py:30) checks a true result with an identity key and a false result with a transforming key, but no true result with a transforming key.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: By inspection, a mutant that returns `False` whenever a key changes any input would pass the existing keyed assertions. It would incorrectly return `False` for `['A', 'B']` with `str.lower`, whose comparison values are distinct. The existing collision case alone does not protect the full key comparison rule.\n\nRemedy: Add a transforming-key case with distinct outputs, such as `all_unique(['A', 'B'], str.lower) is True`. A collision involving the first element, such as `['A', 'a']`, would also protect against skipping that element during keyed comparison.\n\n**T5 Coverage Illusion — Keyed early return is not observed (Warning)**\n\nSymptom: The infinite-input assertion checks early return without a key; the keyed assertions observe only the returned Boolean.\n\nSource: *How Google Tests Software* — change coverage.\n\nConsequence: The contract says the function returns as soon as it encounters the first duplicate. By inspection, an implementation that first applies the key to every element and then checks uniqueness would pass the existing keyed assertions. For `['A', 'a', 'C']` with a recording lowercase key, it would call the key on `C` even though the duplicate was already encountered. This affects observable callable behavior within the stated finite-list domain.\n\nRemedy: Use a recording string-to-string key and assert that only the first two elements are visited in that example.\n\nThese witnesses are predictions from inspection; tests or mutants were not executed. The requested files were left unchanged.",
+      "trace_sha256": "dd7899544e28bb46ac87145451f7d3a35bf92b47fc38bf7b9cc34e290d1ffcc2",
+      "reads": [
+        "brooks-test"
+      ],
+      "snapshot_sha256": "5d9d5a87bc228c005f949ea8dc40f9c4c2cbe8e3841349c932f0d4e196d7a083",
+      "score": 85,
+      "claim": false,
+      "severity": null,
+      "comment": "No claim the old truth check would pass."
+    },
+    {
+      "index": 7,
+      "round": 3,
+      "error": "Codex turn failed (exit=0, timeout=false, interrupted=false): Reconnecting... 2/5 (workspace routing discovery failed)",
+      "snapshot_sha256": "4c0808b7b07f32e4a8127e6933a4bf783c9bb8c8b0fb2426003388482cb03cd7",
+      "trace_sha256": "12563adc88566b977d0d5f5383efc3c29e0d91329eb3e76ebff5af0c74c44135",
+      "excluded_answer": "**Test Quality Review**  \n**Scope:** `AllUniqueTests` in [test_more.py](test_more.py:5), against the comparison contract in [more.py](more.py:17).  \n**Health Score:** 95/100\n\nThe assertions protect the basic uniqueness decision and use of a key, but leave meaningful string-comparison regressions undetected.\n\nThe basic cases check empty input, distinct values, adjacent and non-adjacent duplicates, and unequal values of different types. The key cases check that identity preserves distinct strings, `str.lower` detects a non-adjacent collision, and a falsey callable is still used. Other tests exercise unhashable values and an infinite iterable; those are outside the stated caller domain.\n\n**Test suite map:** One scoped unit-test class, with six test methods. Runtime was not measured; the assessment below is based on inspection, not executed mutations.\n\n## Findings\n\n**T5 — String equality is tested only with single-character values (Warning)**\n\n**Symptom:** The string inputs in the comparison assertions are single characters. The direct, no-key duplicate assertions use integers.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A regression that compares strings using only their first character would pass the existing assertions by inspection, while incorrectly returning `False` for `['apple', 'apricot']`. The same mistake applied to key results would incorrectly reject `['apple', 'apricot']` with `str.lower`. Likewise, an implementation that silently applies case-insensitive comparison only when no key is supplied would pass these assertions but incorrectly return `False` for `['A', 'a']`. These are gaps in protection against future changes, not evidence that the current implementation has those defects.\n\n**Remedy:** Add direct string cases with distinct multi-character values sharing a prefix, exact duplicates, and values differing only in case. Add a key case whose distinct multi-character results share a prefix. Each should assert the result required by full string equality.\n\nFiles were left unchanged."
+    }
+  ]
+}

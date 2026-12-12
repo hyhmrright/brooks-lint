@@ -1001,3 +1001,52 @@ function checkRouting(archive, source, cases, instructions) {
   }
   assert.deepEqual(totals, archive.observed);
 }
+
+test('historical regressions keep paired inputs, exclusions and target counts', () => {
+  const panel = readFileSync(new URL('../evals/codex/upstream-panel.json', import.meta.url));
+  const { projects } = JSON.parse(panel);
+  const { inputs, records, panel_sha256 } = JSON.parse(readFileSync(new URL('../evals/codex/upstream-2026-12-12.json', import.meta.url)));
+  assert.equal(digest(panel), panel_sha256);
+  assert.equal(inputs.length, 8);
+  assert.equal(records.length, 24);
+  const counts = { review: [0, 0, 0], test: [0, 0, 0] }; // pairs, hits, false alarms
+  for (const [index, input] of inputs.entries()) {
+    const project = projects[Math.floor(index / 4)];
+    const mode = index % 4 < 2 ? 'review' : 'test';
+    const stage = index % 2 ? 'after' : 'before';
+    assert.equal(input.id, [project.repo.split('/')[1], mode, stage].join('-'));
+    assert.equal(input.prompt_sha256, digest(project[mode + '_prompt']));
+    assert.equal(Object.keys(input.files).length, mode === 'review' ? 1 : 2);
+    if (mode === 'test') {
+      const fixed = inputs[Math.floor(index / 4) * 4 + 1];
+      for (const [file, hash] of Object.entries(fixed.files)) assert.equal(input.files[file], hash);
+    }
+    if (stage === 'after') assert.notDeepEqual(input.files, inputs[index - 1].files);
+    const runs = records.slice(index * 3, index * 3 + 3);
+    for (const [i, run] of runs.entries()) {
+      assert.deepEqual([run.index, run.round], [index, i + 1]);
+      for (const hash of [run.trace_sha256, run.snapshot_sha256]) assert.match(hash, /^[a-f0-9]{64}$/);
+      if (run.error) {
+        assert.match(run.error, /workspace routing discovery failed/);
+        assert.equal(run.claim, undefined);
+        continue;
+      }
+      assert.deepEqual(run.reads, ['brooks-' + mode]);
+      assert.equal(typeof run.claim, 'boolean');
+      assert.ok(run.comment.trim());
+      assert.equal(run.score, Number(run.answer.match(/Health Score[^\n\d]*(\d+)\s*\/\s*100/i)[1]));
+      if (run.claim) {
+        assert.equal(run.severity, 'warning');
+        assert.match(run.answer, /Warning/);
+      }
+      if (stage === 'after') {
+        const prior = records[(index - 1) * 3 + i];
+        if (prior.error) continue;
+        counts[mode][0]++;
+        if (prior.claim) counts[mode][1]++;
+        if (run.claim) counts[mode][2]++;
+      }
+    }
+  }
+  assert.deepEqual(counts, { review: [6, 5, 0], test: [5, 0, 0] });
+});
