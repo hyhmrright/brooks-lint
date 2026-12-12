@@ -7,6 +7,9 @@ further tuning in this study. The previous comparator already contained
 Step 7, so this experiment cannot estimate the effect of adding that step
 to v2.1.0.
 
+The [direct comparison with v2.1.0](../architecture-clear-holdouts/README.md)
+uses two new projects and reports the outcome separately.
+
 ## Test Quality Review
 
 ### Test suite map
