@@ -96,7 +96,7 @@ export async function collect(parent, model, guided, panel = projects, openPromp
 }
 
 // Remove the ephemeral checkout prefix from citations, preserving relative paths.
-export const sanitize = text => text.replace(/\/(?:private\/)?var\/folders\/[^\s)]+?\/brooks-codex-eval-\w+\/repo\//g, '');
+export const sanitize = text => text.replace(/\/(?:private\/)?var\/folders\/[^\s)]+?\/brooks-codex-(?:eval-)?\w+\/repo\//g, '');
 
 function pinned(name, hash) {
   const data = readFileSync(join(root, 'cross-' + name + '.json'));

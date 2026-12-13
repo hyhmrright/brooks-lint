@@ -131,3 +131,6 @@ reshuffling. The experiment distinguishes these controlled levels and
 exposes single-slot targeting. Both seeds use the same candidate pools.
 Public pools can be memorized, and these results do not establish general
 resistance to gaming, precision or performance on other business domains.
+
+The [obligation panel](obligation-panel.md) replays the two high-spread
+arms and checks score stability on new sessions and unrelated domains.

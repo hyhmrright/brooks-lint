@@ -437,3 +437,14 @@ Use `pairedProtection` only for the same policies and assertions across
 both variant sets. Keep experimental protection separate from Health Score.
 A partial report cannot establish convergence. See the repository's
 `docs/replay-panel.md` for the pinned maintenance experiment.
+
+## Comparing scores after executable grouping
+
+For repeated reports on one pinned revision, use the repository's
+obligation panel described in `docs/obligation-panel.md` to compare original
+deductions with proposed groups. The optional helper in
+`scripts/obligation-evidence.mjs` supports the reviewed adapters only.
+Keep original references, outputs and all unmatched findings. Confirm
+that the decision and corrective assertion really coincide before
+accepting a group. Never substitute a sensitivity estimate for the
+reported score. Check the recall of each round alongside the score range.
