@@ -16,8 +16,8 @@ const root = fileURLToPath(new URL('../evals/codex/', import.meta.url));
 const read = name => JSON.parse(readFileSync(join(root, name + '.json'), 'utf8'));
 const projects = read('transfer-projects');
 
-function history(arms, index) {
-  const [source, tests] = Object.values(projects[index].files);
+export function history(arms, index, panel = projects) {
+  const [source, tests] = Object.values(panel[index].files);
   const scope = { source, tests, preset: 'balanced' };
   const rounds = arms.flatMap(a => a.runs.filter(r => r.index === index)).map(run => {
     const report = parseReport(run.answer, { mode: 'test' });
@@ -29,15 +29,15 @@ function history(arms, index) {
   return { scope, rounds };
 }
 
-async function partition(arms, model, challenge = false) {
+export async function partition(arms, model, challenge = false, panel = projects) {
   assert.ok(model && !model.startsWith('-'));
   const options = { codex: 'codex', model, reasoning: 'low', timeout: 300000,
     auth: join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'auth.json'),
     judgeSchema: join(root, 'partition-schema.json') };
   const out = join(root, 'runs', 'partitions-' + Date.now());
   console.error(out);
-  const runs = await Promise.all(projects.map(async (_, index) => {
-    const input = history(arms, index);
+  const runs = await Promise.all(panel.map(async (_, index) => {
+    const input = history(arms, index, panel);
     const results = [];
     for (const round of challenge ? [4] : [1, 2, 3]) {
       const destination = join(out, index + '-' + round);
@@ -114,25 +114,26 @@ export function pooledOverlap(labels) {
 }
 
 const arms = () => ['base', 'new'].map(name => read('transfer-' + name));
-export function replay(reports, votes, challenge, reference, dirs) {
+export function replay(reports, votes, challenge, reference, dirs, experiment) {
+  const panel = experiment?.projects ?? projects;
   assert.equal(reports.length, 2);
   const traces = new Set();
   for (const [arm, data] of [...reports, votes, challenge].entries()) {
     assert.equal(data.model, reports[0].model);
-    assert.deepEqual(data.runs.map(r => [r.index, r.round]), projects.flatMap((_, i) => (arm === 3 ? [4] : [1, 2, 3]).map(j => [i, j])));
+    assert.deepEqual(data.runs.map(r => [r.index, r.round]), panel.flatMap((_, i) => (arm === 3 ? [4] : [1, 2, 3]).map(j => [i, j])));
     for (const r of data.runs) {
       assert.ok(!traces.has(r.trace_sha256), 'Repeated trace');
       traces.add(r.trace_sha256);
       if (arm < 2) {
-        assert.equal(r.commit, projects[r.index].commit);
+        assert.equal(r.commit, panel[r.index].commit);
         assert.ok(r.reads.includes('brooks-test'));
-        assert.equal(r.prompt_sha256, digest(prompt(projects[r.index])));
+        assert.equal(r.prompt_sha256, digest(arm === 1 && experiment ? experiment.prompt(r.index) : prompt(panel[r.index])));
       } else assert.deepEqual(r.reads, []);
-      if (dirs) verifyTrace(r, dirs[arm], true, arm === 1);
+      if (dirs) verifyTrace(r, dirs[arm], true, !experiment && arm === 1);
     }
   }
-  return projects.map(({ repo }, index) => {
-    const input = history(reports, index);
+  return panel.map(({ repo }, index) => {
+    const input = history(reports, index, panel);
     const first = votes.runs.filter(r => r.index === index);
     const grouped = consensus(input, first);
     const all = [...first, ...challenge.runs.filter(r => r.index === index)];
