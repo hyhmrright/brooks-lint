@@ -32,11 +32,14 @@ Read in order:
 **Scope:** if the user did not share test files or point to a test directory, apply Auto
 Scope Detection (`../_shared/common.md`) first.
 
-1. Build the test suite map (guide's "Before You Start" section)
+1. Build the test suite map (guide's "Before You Start" section). Within
+   the allowed scope, inspect the supplied implementation and contract before
+   declaring either missing.
 2. Scan for each test decay risk in order (Steps 1–4 of the guide). For T5,
    first turn regression warnings in comments, unusual guards and changes
    in how APIs interpret data into concrete counterexamples. Probe interacting
-   conditions. Check each against the contract, implementation and all tests
+   conditions, repeated occurrences of the same kind and required state
+   changes or preservation. Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input
    and the assertion that catches it or the gap that survives.
 3. Apply the Iron Law (Step 5 of the guide). If the only check for a required

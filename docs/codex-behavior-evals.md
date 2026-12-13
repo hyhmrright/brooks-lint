@@ -736,3 +736,76 @@ To re-execute the pinned probes with the trusted local setup above, run
 `node scripts/run-test-mutations.mjs --discovery /path/to/checkouts /path/to/venv/bin/python`.
 This includes the original transfer panel and checks the additional evidence
 against the archive. It makes no model calls.
+
+### Repeated matches and state changes
+
+[Two development retests](../evals/codex/test-occurrences.json) reuse the explicit
+prompts, six snapshots, model, reasoning effort and packaged installation from
+the blind study. Both revisions inspect repeated matches and compare nondefault
+fields on the returned and original objects. In the first revision one report
+counted only separators, overlooking an initial regex match. The second
+revision calls for tracing anchored matches and checking the contract before
+grading subtype preservation. We manually counted a target when the finding
+or remedy distinguished the original mutation, including a request to repeat
+all five special characters. Each gap is the absolute difference in scores
+between two runs on identical files.
+
+| Guide | Original targets | Repeated after strengthening | Mean gap | Maximum gap |
+|---|---:|---:|---:|---:|
+| Prior explicit-path runs | 4/6 | 0/6 | 2.00 | 8 |
+| First revision | 6/6 | 0/6 | 2.50 | 5 |
+| Refined revision | 6/6 | 0/6 | 1.83 | 5 |
+
+Both refined MarkupSafe reviews identified repeated ampersands on the original
+suite. Both original minor-bump reviews scored 89 and graded missing metadata
+reset and unchanged input as warnings and subtype preservation as a suggestion.
+The two inflection snapshots still varied by five points each. These are
+development results on reused examples. Equal scores can conceal different
+findings, and the table does not measure all false positives.
+
+### Map a scored Test report to measured changes
+
+The [mapping verifier](../scripts/verify-mapped-report.mjs) handles completed
+Test Quality Review reports containing only T5 findings. Prepare a trusted plan
+with `source`, `testHash`, optional `strictness` and a `catalog` array. Each
+candidate has a unique `id`, literal `patch`, `args`, `baseline` and `changed`.
+Keep assertion locations and suite outcomes in a separate observations array.
+Use the exact report bytes, including any trailing newline. No command here
+executes a candidate patch.
+
+```sh
+node scripts/verify-mapped-report.mjs --prepare report.md plan.json
+node scripts/verify-mapped-report.mjs report.md checked-plan.json observations.json
+```
+
+The first command prints two prompts with opposite candidate orders.
+The second replays the two recorded mappings offline. See the
+[archived examples](../evals/codex/test-mappings.json) for the `checks`
+format. The input and prompt hashes detect accidental drift. They cannot
+authenticate a model response or prove independence.
+
+For an explicitly authorized, two-call comparison, the following command sends
+the report and catalogue to Codex. Check the material for sensitive content
+first. It requires file-backed login and writes raw traces and a checked
+`plan.json` to the ignored `evals/codex/runs/` directory.
+
+```sh
+node scripts/verify-mapped-report.mjs --live report.md plan.json observations.json MODEL
+```
+
+Each mapper assigns the changes predicted to escape to every finding without
+seeing suite results. Incomplete links, disagreement, inconsistent evidence or
+reuse of one mutation across deductions prevent a score. Multiple inputs for
+one mutation within a single obligation count once. The provisional result
+uses the original grades. Review surviving obligations and severity before
+issuing a final report.
+
+We tried six selected historical reports in twelve separate mapping sessions.
+Both JavaScript reports reproduced the manually reviewed scores of 95 and 99.
+Three Python reports retained their scores. The two interpretations of
+`Device_type` produced different links, so verification withheld that score.
+These initial sessions used the packaged skill environment. A separate run of
+the isolated live command reproduced 94 to 99 without installed skills.
+The catalogue still requires trusted changes and witnesses, and two mappers
+can agree on an incorrect link. These selected examples cannot establish
+general accuracy.
