@@ -354,3 +354,34 @@ SHA-256 of UTF-8 JSON.stringify of the bundle. An obligation requires both
 changes to be caught. Withhold the rate for unresolved changes, no caught
 pair or no new hidden input signature. Keep the ordinary score separate.
 Rotate disclosed challenges before reuse.
+
+### Rotating Python variants and comparing full diagnoses
+
+For a separate three-variant experiment append `--rotate` to the Python
+planner invocation above. Inspect the additional changes and decision spans.
+A direct surrogate escape encode followed by a matching decode shares a
+candidate path. Confirm the receiver and codec contract. Preserve the inner
+operations as separate evidence. Review each change before execution.
+
+From this skill directory generate a fresh seed with
+`node scripts/rotate-outcomes.mjs --seed`. Hold it privately and record its
+digest before selection. Freeze the test assertions, input domain and oracle.
+Use the three-family bundle format in the maintenance checkout's
+`scripts/rotation-panel.mjs` export `samples()`. Pass the seed on stdin to
+`node scripts/rotate-outcomes.mjs BUNDLE.json PIN` with the independent bundle
+fingerprint. Keep the result private until all folds are complete. This runs a
+simulation with a separate public-only selector per fold. The selected prefix
+of the case list represents existing exact assertions. An unresolved variant
+or missing positive control withholds protection and returns exit 1.
+New seeds reshuffle known variants. Replace disclosed variants and check
+fresh signatures separately before claiming resistance to memorization.
+
+For independent reports on the same frozen inventory, add a mechanism after
+the primary ID, for example `[O1] {boundary}`. Use omit, boundary, policy,
+interaction, type or other inside braces. Pass the parsed reports with
+recomputed scores and the number of candidates to `fullDrift` in
+`scripts/diagnosis-drift.mjs`. References are one-based round and finding
+numbers. Inspect new and absent obligations, changed multiplicity on shared
+rows, repeated code spans and pending references. A shared tag can describe
+different changes. A changed tag can describe the same witness. Keep all
+claims for verification, including ties with different remedies.

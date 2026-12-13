@@ -20,8 +20,8 @@ def check(data, pin):
     return data
 
 
-def load(name, pin):
-    return json.loads(check((ROOT / f"evals/codex/outcome-{name}.json").read_bytes(), pin))
+def load(name, pin, prefix="outcome"):
+    return json.loads(check((ROOT / f"evals/codex/{prefix}-{name}.json").read_bytes(), pin))
 
 
 def observe(data, entry, cases):
@@ -59,12 +59,15 @@ def observe(data, entry, cases):
     return values
 
 
-def run(parent, project, domain):
+def run(parent, project, domain, rotate=False):
     repo = parent / Path(project["repo"]).name
     entry = project["entry"]
     source, _ = [check(subprocess.check_output(["git", "show", project["commit"] + ":" + path],
                                                cwd=repo), pin) for path, pin in project["files"].items()]
-    plan = json.loads(subprocess.check_output([sys.executable, "-I", PLANNER, entry], input=source))
+    args = [sys.executable, "-I", PLANNER, entry]
+    if rotate:
+        args.append("--rotate")
+    plan = json.loads(subprocess.check_output(args, input=source))
     if plan["rows"] != project["rows"]:
         raise ValueError("Planner drift")
     cases = domain["cases"]
@@ -83,6 +86,11 @@ def run(parent, project, domain):
 if __name__ == "__main__":
     if os.name != "posix" or sys.getfilesystemencoding() != "utf-8":
         raise RuntimeError("Requires POSIX and UTF-8")
-    projects = load("projects", "c856bbbbdf11c6f1338d8b0813ed241a4653606874cfc37b8f9fe315b2ad7910")
-    domains = load("domains", "c40d4439565d22db2cb523b0c5dc5b96ef2d62fd23d7d1874b1512b579bb9bc1")
-    print(json.dumps([run(Path(sys.argv[1]), p, d) for p, d in zip(projects, domains, strict=True)], indent=2))
+    rotate = sys.argv[2:] == ["--rotate"]
+    if rotate:
+        projects = load("plans", "ef686706a16841637eb4112fa485140eed72ddd667bb0134b69cdfdedd1a9ea7", "rotation")
+        domains = load("domains", "a15842ab12a09c428802956e7fc8220d9fb1904e69730aac0f221f3276b8b470", "rotation")
+    else:
+        projects = load("projects", "c856bbbbdf11c6f1338d8b0813ed241a4653606874cfc37b8f9fe315b2ad7910")
+        domains = load("domains", "c40d4439565d22db2cb523b0c5dc5b96ef2d62fd23d7d1874b1512b579bb9bc1")
+    print(json.dumps([run(Path(sys.argv[1]), p, d, rotate) for p, d in zip(projects, domains, strict=True)], indent=2))
