@@ -55,6 +55,15 @@ def witness(project, value, mode="default"):
     if project == "python-dotenv":
         from dotenv.variables import parse_variables
         return [repr(atom) for atom in parse_variables(value)]
+    if project == "python-stringcase":
+        from stringcase import capitalcase
+        return capitalcase(value)
+    if project == "humps":
+        from humps import camelize
+        return camelize(value)
+    if project == "python-slugify":
+        from slugify import smart_truncate
+        return smart_truncate(value) if mode == "default" else smart_truncate(value, mode)
     raise ValueError(project)
 
 
@@ -74,7 +83,8 @@ class Evidence:
         if call.excinfo is None:
             return
         frame = call.excinfo.traceback[-1]
-        if call.excinfo.type is AssertionError and self.test == "tests/test_keys.py":
+        if call.excinfo.type is AssertionError and self.test in (
+                "tests/test_keys.py", "stringcase_test.py", "tests/test_legacy.py"):
             # unittest assertions raise inside the standard library.
             frame = next((f for f in reversed(call.excinfo.traceback)
                           if Path(f.path).resolve() == root / self.test), frame)

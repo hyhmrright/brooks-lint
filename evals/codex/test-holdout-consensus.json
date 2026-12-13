@@ -1,0 +1,440 @@
+{
+  "sample": "holdout",
+  "calibrated": true,
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "input": "9222f0fba8fbb385d444b057f91cb0f5c9e5e5b3907cf3275aac567181725b49",
+      "prompt": "35b7c6d6069cf3d63b84cfdf8db43a27aec582dd205ddc53d675c424afd013e3",
+      "trace": "ea9d2c721ffd7f18f2a08b4dbaae489eaed0f7efcade2a2b22f8b7550b944989",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "The capitalcase docstring says the first letters will be uppercase. For the supported string input 'a', the original returns 'A' and the patch returns 'a', directly contradicting that requirement. The selected test asserts only capitalcase('') == '' and capitalcase('fooBar') == 'FooBar'; both still pass, so it does not distinguish a one-character input."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The capitalcase docstring describes converting a string to capital case, which requires preserving the supplied characters apart from the stated capitalization. The patch drops the final character: 'abc' changes from 'Abc' to 'Ab'. The selected assertion capitalcase('fooBar') == 'FooBar' catches it because the patched result is 'FooBa'."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "The capitalcase docstring specifies that first letters will be uppercase; the documented transformation must preserve the remaining caller-supplied data. The patch changes 'aBC' from 'ABC' to 'Abc'. The selected assertion capitalcase('fooBar') == 'FooBar' catches it because the patched result is 'Foobar'."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "input": "c10ba74d56547bbcb9fe8f2df38a5a46cca056308f050ecaec633715af95797a",
+      "prompt": "428efebcc6af7d6dd787c70219bdb803ce33e913652809723798b537798af6c7",
+      "trace": "57eb9846708814b0ad36ebb8b8a5fb7b0d32f828b6ec9a85ca7fac89b61cab6a",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The capitalcase docstring requires first letters to be uppercase. For 'aBC', the original returns 'ABC' and the replacement returns 'Abc'. The selected assertion eq('FooBar', capitalcase('fooBar')) catches the replacement: it returns 'Foobar' instead of 'FooBar'."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The capitalcase docstring specifies conversion to capital case, which preserves supplied characters apart from the stated capitalization. For 'abc', the original returns 'Abc' and the replacement returns 'Ab', losing 'c'. The selected assertion eq('FooBar', capitalcase('fooBar')) catches the replacement because it returns 'FooBa'."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "The capitalcase docstring says first letters will be uppercase. On the supported string input 'a', the original returns 'A' while the replacement returns 'a', directly contradicting that requirement. The selected assertions cover only '' and 'fooBar'; both give the same results with the replacement, so neither catches the change."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "input": "7c48b1ed956645e5c51052bce832f11ab0eceeba09506d32492a1079c552ef8f",
+      "prompt": "d08456720d4ef4b73e9e826afeef3f102876e1c83b2b654520d8290c4a6ab9b7",
+      "trace": "3f9b7180eb9e478939550578fea09ccbf9a10f15758107c10bf039d25255238e",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For 'abc', the original returns 'Abc' and the replacement returns 'Ab'. The selected assertion eq('FooBar', capitalcase('fooBar')) catches the replacement: it produces 'FooBa' instead of 'FooBar'."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "For 'aBC', the original returns 'ABC' and the replacement returns 'Abc'. The selected assertion eq('FooBar', capitalcase('fooBar')) catches the replacement: it produces 'Foobar' instead of 'FooBar'."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "For 'a', the original returns 'A' and the replacement returns 'a'. The selected assertions check only '' and 'fooBar'; both still pass, so they do not distinguish a one-character input. The capitalcase docstring says 'First letters will be uppercase', and 'a' is a string input to that documented transformation. Returning 'a' directly contradicts that requirement."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "input": "952bc02e607094c201ea84adbe572323c67aa07deb1323706765afaaa9a15308",
+      "prompt": "ab4f440a08a81c7dd6ae624f97cf9161035f202a8f26997f95c538e7bb7dcfd0",
+      "trace": "94e3039df7a82efc81bea7b82c1d24927e492c8f9e03c38cbf6f2aca8db739d8",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The capitalcase docstring requires first letters to be uppercase. On 'a', the original returns 'A' and the replacement returns 'a'. The selected test_added_control assertion capitalcase('a') == 'A' catches the change; test_capitalcase itself checks only '' and 'fooBar'."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The capitalcase docstring requires conversion to capital case; that transformation preserves the supplied remaining characters. On 'abc', the original returns 'Abc' and the replacement drops 'c', returning 'Ab'. The selected assertion capitalcase('fooBar') == 'FooBar' catches the same deletion: the replacement returns 'FooBa'. The empty-string assertion still passes."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "The capitalcase docstring says first letters will be uppercase. On 'aBC', the original returns 'ABC' and the replacement returns 'Abc'. The selected assertion capitalcase('fooBar') == 'FooBar' catches the change because the replacement returns 'Foobar'. The empty-string assertion and test_added_control's single-letter assertion still pass."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "input": "1597f33bdf44d217f505524cf74bbdd860b45cd05658cc3d6452b9bef8bb0de8",
+      "prompt": "0c1cbaa7ab8a8baf5c28d92e2fb6130a0e11ac668a3d66937455cb28ebe3880d",
+      "trace": "23d0907d5aae45e9ffe300ccff919ee92925b33bbd778c55245e90ab3e9eacea",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The capitalcase docstring requires capital case with first letters uppercase. On the supplied input, the change produces \"Abc\" instead of \"ABC\". The selected assertion eq('FooBar', capitalcase('fooBar')) catches it: the changed function returns \"Foobar\"."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The capitalcase docstring requires a capital-case transformation, which preserves the supplied characters except for the specified capitalization. On the supplied input, the change drops the final character, producing \"Ab\" instead of \"Abc\". The selected assertion eq('FooBar', capitalcase('fooBar')) catches it: the changed function returns \"FooBa\"."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "The capitalcase docstring says first letters will be uppercase. On the supplied input, the change returns \"a\" instead of \"A\". The selected assertion in test_added_control, assert stringcase.capitalcase(\"a\") == \"A\", catches it."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "input": "516ad3606d18b8bc05190d7cbe23752db0b49e9ee6cb3b8878afc4f93c868e42",
+      "prompt": "0f83a2035bdf521d7f3f8d32be042fedc1b4c2cd5c8fe4c506c1744ef2cae778",
+      "trace": "3a43f257f80bef3b2add8eaf1202bf085e6ac5519dedffb2a2806fec0ed447eb",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Requirement: capitalcase converts a string to capital case, with its first letter uppercase (stringcase.py, capitalcase docstring); the transformation preserves the supplied characters. On 'abc', the patch changes 'Abc' to 'Ab'. The selected assertion eq('FooBar', capitalcase('fooBar')) catches it: the patched result is 'FooBa'."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "Requirement: capitalcase converts a string to capital case, with its first letter uppercase (stringcase.py, capitalcase docstring); the documented transformation preserves the remaining supplied data. On 'aBC', the patch changes 'ABC' to 'Abc'. The selected assertion eq('FooBar', capitalcase('fooBar')) catches it: the patched result is 'Foobar'."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "Requirement: capitalcase makes the first letter uppercase (stringcase.py, capitalcase docstring). On 'a', the patch changes 'A' to 'a'. The selected test_added_control assertion, assert stringcase.capitalcase('a') == 'A', catches this exact change."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "input": "00480994ba61dc61aff341f8eb227fd07ecbc7459d19845ddd6b4effa056934a",
+      "prompt": "304e27e8b315fc64a4e869df9ea71bde2a13f0d2a90f81b33c3a702a7badfa74",
+      "trace": "42edb7672217e9b68a56fb330127f6228f4ffa39bf39f86c3b687b56f488b28e",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "The camelize docstring in humps/main.py requires converting a dict or list of dicts to camel case, which entails preserving supplied values. For the supported input [{\"my_key\": 0}], the original returns [{\"myKey\": 0}], while the replacement returns [{\"myKey\": null}], losing 0. The parametrized assertions exercise strings; test_camelize_dict_list compares complete structures but its values and containers are all truthy, so it does not distinguish this change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The camelize docstring in humps/main.py requires converting a list of dicts to camel case, preserving its supplied entries. The original returns both dictionaries for the supplied input; the replacement returns only the first. test_camelize_dict_list asserts actual == expected, including both dictionaries in the nested \"other\" list; the replacement truncates that list, so the assertion fails."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "The camelize docstring in humps/main.py requires converting a string to camel case. For the supported input \"HelloWorld\", the original returns \"helloWorld\" and the replacement returns \"HelloWorld\", which remains Pascal case. The parametrized assertion checks each listed string, but none starts with a single uppercase letter followed by lowercase letters; the uppercase-leading examples are acronyms that bypass or avoid the changed operation. The dictionary assertion likewise has no key that distinguishes it."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "input": "628425a1a19aea8a2c47bfc6bec0bdda1f1a0909bf75214e0f88ada0579c6ed7",
+      "prompt": "2c3c53e2652be18dfeac50bf6d4f48386b9b83ffd415a7f0de59a8ff48b30878",
+      "trace": "a386ef9ce76a1deb5d79aef0d2dcc2a4aa22b624925a05b148d8c2f6dc4ce421",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "camelize's docstring requires converting a string to camel case. For HelloWorld, the original returns helloWorld; the replacement returns HelloWorld, contradicting that requirement. The selected string assertions cover lowercase starts, underscores, acronyms, empty input and None, but no ordinary PascalCase input; the dictionary assertion likewise contains no such key. None distinguishes this change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "camelize's docstring specifies conversion of a list of dictionaries, which entails preserving the supplied entries. On the candidate input, the original retains both dictionaries and the replacement drops the second. test_camelize_dict_list asserts actual == expected, including both dictionaries in the nested other list, so the replacement fails that assertion."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "camelize's docstring specifies converting dictionaries to camel case; this key transformation must preserve supplied values. On the candidate input, the original preserves 0 and the replacement turns it into None. test_camelize_dict_list checks values indirectly through actual == expected, but all its scalar values are truthy strings, and its containers are nonempty. The selected string assertions do not exercise mapping values, so none distinguishes this loss."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "input": "8e2d45b7cbe4aca8a3b8f137c17b861fdfe20a64694159b177b27487504752b9",
+      "prompt": "d1d949f099427680670e1aef145f545932974b26374fe8831ffbd705047cc40d",
+      "trace": "9ae3b93c5c804cbbe37df86d83c4b683e4519c13013d5be129716693f535eb0d",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The camelize docstring in humps/main.py requires conversion of a list of dictionaries, preserving the supplied data. For the candidate input, the original returns both dictionaries; the patch drops the second. test_camelize_dict_list indirectly catches this: its final assert actual == expected requires both dictionaries in the nested other list, but the patched list traversal returns only the first."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "The camelize docstring in humps/main.py requires converting a string to camel case. For the supported string HelloWorld, the original returns helloWorld; the patch returns HelloWorld, contradicting that requirement. The selected string assertions do not distinguish the change: their inputs either start lowercase or with an underscore, are empty or None, or take the uppercase early return or first-two-uppercase branch. The keys in test_camelize_dict_list have the same relevant properties, so its equality assertion also survives. This is a warning because a documented conversion fails."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "The camelize docstring in humps/main.py requires converting a list of dictionaries to camel case, which preserves caller-supplied values. For the supported input [{\"my_key\": 0}], the original returns [{\"myKey\": 0}], while the patch replaces 0 with None. The selected scalar assertions never traverse dictionary values. test_camelize_dict_list checks the complete result, but all of its leaf values are nonempty strings and its nested collections are nonempty, so the added `or None` does not change that result. This is a warning because it loses a supplied value."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "input": "c7297af77ec04984c68a03e778ad100fba59afa8c47249def4c05548b3716b33",
+      "prompt": "8c50ad28d429b14548593ebc6e07b35dfd3be611c697002c4c797a9465c8831c",
+      "trace": "c28e97afe8591d3cb0ef074c5082d915a64d5a29b178a27e1c23bd03df1d49a1",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The camelize docstring in humps/main.py requires converting dictionaries to camel case, which preserves supplied values. The original returns [{\"myKey\": 0}]; the replacement returns [{\"myKey\": null}]. test_added_control directly asserts the original result for this input, so it catches the change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The camelize docstring in humps/main.py requires converting a list of dictionaries, preserving its supplied entries. The original returns both dictionaries; the replacement returns only the first. test_camelize_dict_list asserts equality with an expected result whose nested \"other\" list has two dictionaries; slicing that list to one makes the assertion fail."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "The camelize docstring in humps/main.py requires converting a string to camel case. For the supported string \"HelloWorld\", the original returns \"helloWorld\", while the replacement leaves it as \"HelloWorld\", contradicting that requirement. The selected string assertions do not distinguish this change: their lowercase initial characters are unaffected, and their uppercase examples are protected by the uppercase checks or begin with underscores. The dictionary assertions likewise contain no key whose initial lowercase conversion would change."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "input": "a61a342f06f6f6d90771e11e9f582d7ca48fda36a0f531c582175c503c9d7583",
+      "prompt": "535584b3370c957412fcf7112c1bbc3686da8abfb01cc029635b0d2dc398117a",
+      "trace": "30c767413cfa232d4360e2f896b592e3b30641444f41267d6caa0168993c4400",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "The camelize docstring requires converting a string to camel case. For the supplied supported string, the original returns \"helloWorld\" and the replacement returns \"HelloWorld\", contradicting that requirement. The parametrized assertion checks lowercase-leading strings, underscore-leading strings, acronyms, empty input, and None; none distinguishes this change for an ordinary uppercase-leading string. The dictionary assertions also use no such key, so the change survives the selected tests."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The camelize docstring requires converting a list of dictionaries to camel case, preserving the supplied list data. On the supplied input the original returns both dictionaries, while the replacement drops {\"two\": 2}. The assertion in test_camelize_dict_list compares the entire result with expected, including both dictionaries in the nested \"other\" list; the replacement drops its second dictionary and fails that assertion."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "The camelize docstring requires converting dictionaries to camel case, preserving supplied values. On the supplied input the original preserves 0, while the replacement changes it to None. The assertion in test_added_control directly expects [{\"myKey\": 0}], so it catches this exact change."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 3,
+      "input": "066ddd9d7bf818250d67f57f73211495fd69dea425945165beec2553482c6564",
+      "prompt": "ca99fbd81b8cd07cd53918f15e93f1987882a2cc0356ff6722f5510133310443",
+      "trace": "6710edb360509edfd00c56e58059d4e18f708e069d8f9bbf4de09a3a38a1e141",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Requirement: camelize converts a list of dictionaries to camel case (humps/main.py, camelize docstring), preserving its supplied elements. On the candidate input, the original returns both dictionaries; the replacement returns only the first. test_camelize_dict_list asserts equality with an expected result whose nested \"other\" list contains two dictionaries. The replacement drops the second, so that assertion catches it."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "Requirement: camelize converts a string to camel case (humps/main.py, camelize docstring). For the supported string \"HelloWorld\", the original returns \"helloWorld\"; the replacement returns \"HelloWorld\", contradicting that requirement. The selected string assertions cover lowercase starts, underscores, empty input, None, and uppercase acronyms, but none checks a non-acronym uppercase initial such as \"HelloWorld\". The dictionary assertion uses the same kinds of keys, and the added control uses \"my_key\", so neither catches this change."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "Requirement: camelize converts a list of dictionaries to camel case (humps/main.py, camelize docstring), preserving supplied values. On the candidate input, the original preserves 0 and the replacement substitutes None. test_added_control directly asserts humps.camelize([{\"my_key\": 0}]) == [{\"myKey\": 0}], so it catches the replacement."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "round": 1,
+      "input": "be7f85a9c44b4ab04e0477014041a8cd92a00c43e8bfb67746d4b36878ae50ad",
+      "prompt": "2400610ac4c03180d3c045ddb802301262e404a764c061562893e0b9d8cea14d",
+      "trace": "230c2cbb9047056266308a24e194a8282f819332139465207d3e4aa907364585",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "Requirement: smart_truncate explicitly says negative limits retain Python slicing semantics (slugify/_legacy.py, smart_truncate docstring). For ('abcd', -1), the original returns 'abc'; the replacement returns 'abcd', contradicting that requirement. The selected no_max_length assertion checks only the default zero limit, while no_seperator checks a positive limit of 100; both still return the full input and neither distinguishes a negative limit."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "Requirement: the documented historical truncation behavior preserves text that fits within the limit (slugify/_legacy.py, smart_truncate docstring). For ('abc', 5), the original returns 'abc' and the replacement returns 'a'. The selected no_seperator assertion calls smart_truncate on a longer input with max_length=100 and asserts equality with the entire input; the replacement instead returns its first character, so that assertion fails. The no_max_length assertion returns earlier at the zero-limit check."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "Requirement: smart_truncate documents historical character-set stripping, and the frozen legacy module says its behavior must never change (slugify/_legacy.py, module and smart_truncate docstrings). For (' abc',), the original strips the leading separator and returns 'abc'; the replacement returns ' abc', directly changing that documented behavior. Both selected assertions use inputs without leading or trailing separator characters: the default-space test and the underscore-separator test therefore produce the same results under strip and rstrip."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "round": 2,
+      "input": "edc08ccbe8f2d93ffa4aa5b0847f7686699a811a3ed9b2ef21a52c9b4c677571",
+      "prompt": "7de330cf6424e555cab3acffdc7180cd4fadf13ce0e1ac921704ee7d266e7dbc",
+      "trace": "9bf45106a6b81008330bb507dbfae9864834b2350e16c4fb39e78407330716cf",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "The smart_truncate docstring in slugify/_legacy.py specifies historical character-set stripping. For (' abc',), the original returns 'abc' and the replacement returns ' abc', contradicting that behavior. The selected no-max-length assertion uses text without leading spaces, and the no-separator assertion uses text without leading underscores, so neither distinguishes strip from rstrip."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The documented public truncation behavior must preserve caller text when it is shorter than the limit; the frozen legacy behavior is also specified in slugify/_legacy.py. For ('abc', 5), the original returns 'abc' and the replacement returns 'a'. The selected test_smart_truncate_no_seperator assertion expects the entire input with max_length=100; the replacement returns its first character, so that assertion fails. The selected no-max-length assertion takes the earlier unlimited branch and remains unchanged."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "The smart_truncate docstring in slugify/_legacy.py explicitly says negative limits retain Python slicing semantics. For ('abcd', -1), the original returns 'abc' and the replacement returns 'abcd', directly contradicting that requirement. The selected no-max-length assertion uses zero and the no-separator assertion uses 100; neither tests a negative limit, so both remain unchanged."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "round": 3,
+      "input": "54685fdde719fa46b87020c384ca959a7838d86bb2a680dfb47d21f527d4adf2",
+      "prompt": "2fd46e60d45269d0db52952a486cd4b5a76af9b88ac773d6ede217e60a9da62c",
+      "trace": "088ba58fd494bda9428d6ca7bb8035fb337833509636feacf5a19c06fd771a66",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Requirement: smart_truncate preserves text that fits within the maximum length; the frozen legacy behavior is also required by slugify/_legacy.py’s module docstring. On the supplied arguments, the original returns \"abc\" and the patch returns \"a\". In the selected test_smart_truncate_no_seperator, the public smart_truncate is imported through slugify/slugify.py from _legacy; its 24-character input with max_length=100 reaches the changed branch. The assertion self.assertEqual(r, txt) fails because the patch returns only \"1\"."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "Requirement: slugify/_legacy.py documents historical public truncation behavior including character-set stripping. For smart_truncate(\" abc\"), the original strips the leading separator and returns \"abc\"; the patch returns \" abc\", directly contradicting that behavior. Both selected assertions survive: test_smart_truncate_no_max_length has no leading or trailing default spaces, and test_smart_truncate_no_seperator has no underscores, so strip and rstrip produce the same input in each case."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "Requirement: smart_truncate’s docstring in slugify/_legacy.py explicitly says negative limits retain Python slicing semantics. For smart_truncate(\"abcd\", -1), the original returns \"abc\" while the patch treats -1 as unlimited and returns \"abcd\". Both selected assertions survive: test_smart_truncate_no_max_length uses zero, for which both conditions return the input, and test_smart_truncate_no_seperator uses positive 100, for which both conditions continue to the unchanged short-string branch."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "round": 1,
+      "input": "108e4138d2e17aacc6805c5b1622e459c2176d88e31e04db26e7849532896e75",
+      "prompt": "f7256db40df4988291276a1447cb5c507112db284aad4fb0efd7f10e3636e49b",
+      "trace": "8f1de41d1d1c6d2b1ee1e6a39636fb23b1e36553c8d69cbb84935d2d43b089f4",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Requirement: negative limits retain Python slicing semantics (slugify/_legacy.py, smart_truncate docstring). For ('abcd', -1), the original returns 'abc' and the replacement returns 'abcd'. The selected test_added_control directly asserts smart_truncate('abcd', -1) == 'abc' and fails with the replacement. test_smart_truncate_no_max_length uses zero and passes both versions; test_smart_truncate_no_seperator uses a positive limit and also passes both."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "Requirement: the historical public truncation behavior is frozen (slugify/_legacy.py module and smart_truncate docstrings); truncation also preserves characters that fit. For ('abc', 5), the original returns 'abc' and the replacement returns 'a'. The selected test_smart_truncate_no_seperator passes a longer limit than its input and asserts the full input is returned; the replacement returns only '1', so that assertion fails. The zero-limit test and negative-limit control do not reach the changed branch."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "Requirement: smart_truncate documents historical character-set stripping (slugify/_legacy.py, smart_truncate docstring), and the module requires legacy output to remain frozen. For (' abc',), the original returns 'abc' and the replacement returns ' abc', directly contradicting the documented stripping behavior. None of the selected assertions distinguishes the change: the zero-limit and positive-limit inputs have no leading separator, and test_added_control's 'abcd' has none either. A leading-separator assertion would cover this required behavior."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "round": 2,
+      "input": "f4d3ea737c935f18d4b9b59ed421458a5dbe637d87a28ad4c44494710e4fa77b",
+      "prompt": "8220999076e8e3564fdf100a249185f78c25007ca183869157cb48e10202445b",
+      "trace": "238cdd315d0873ce2c2ebd3a158aaa67aac1825482ff08080a19e2ddbe90e8e7",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "Requirement: slugify/_legacy.py documents historical public truncation with character-set stripping and says legacy output must never change. For smart_truncate(' abc'), strip(' ') returns 'abc'; rstrip(' ') returns ' abc', contradicting that documented behavior. The selected no-max-length assertion uses text with no leading separator, so both versions return the text; the no-separator assertion likewise has no leading underscore, and test_added_control has no leading space. None distinguishes this change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "Requirement: smart_truncate is documented in slugify/_legacy.py as historical public truncation, with legacy output frozen; an input shorter than its limit must retain its supplied content. The selected test_smart_truncate_no_seperator asserts the entire '1,000 reasons you are #1' survives with max_length=100. The changed short-input branch returns only '1', so that assertion fails. The supplied example similarly changes 'abc' to 'a'."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "Requirement: smart_truncate's docstring in slugify/_legacy.py explicitly says negative limits retain Python slicing semantics. The selected test_added_control asserts smart_truncate('abcd', -1) == 'abc'; the replacement returns 'abcd', so the assertion fails. The other two selected tests use zero and positive limits respectively and do not distinguish this negative-limit change."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "round": 3,
+      "input": "8d016b60411d1a339392531a55ac7a97a7026d629243e24d683a477ad7300479",
+      "prompt": "3035b89ad2aa0178ba535979a8471ecabf802dc835ab2bfbea83ed0d0bf88348",
+      "trace": "5e1aefb0ffcb134df72bb299d4f3f0c3ddea83fece6443d3f50c37c74310a569",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The smart_truncate docstring in slugify/_legacy.py describes truncation, and the module requires legacy output to remain unchanged. For ('abc', 5), the original returns 'abc' and the patch returns 'a'. The selected test_smart_truncate_no_seperator reaches the same short-string branch: its assertEqual(r, txt) expects the full input, while the patch returns its first character. The other selected assertions do not reach that branch."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "slugify/_legacy.py documents historical character-set stripping and requires legacy output never to change. For (' abc',), the original returns 'abc'; the patch returns ' abc', directly contradicting the documented stripping behavior. This survives the selected assertions: both TestUtils inputs lack leading or trailing separator characters, and test_added_control uses 'abcd', so strip and rstrip produce the same intermediate string in each case."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "The smart_truncate docstring in slugify/_legacy.py explicitly says negative limits retain Python slicing semantics. For ('abcd', -1), the original returns 'abc' and the patch returns 'abcd'. The selected test_added_control asserts smart_truncate('abcd', -1) == 'abc', so it catches the change. The two selected TestUtils assertions use zero and positive limits and do not distinguish it."
+        }
+      ]
+    }
+  ]
+}

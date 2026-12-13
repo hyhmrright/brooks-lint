@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { generateInputs } from './generate-test-inputs.mjs';
-import { checklist, consensus } from './test-consensus.mjs';
+import { digest } from './codex-eval.mjs';
+import { checklist, consensus, verifyTraces } from './test-consensus.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../evals/codex/' + name, import.meta.url)));
 const archive = read('test-consensus.json');
@@ -30,15 +33,20 @@ test('Generated inputs include distinguishing boundaries for every measured chan
   assert.throws(() => generateInputs('typedkey', [{ rule: 'collapse-falsy' }]));
 });
 
-test('Checklists rotate the same candidates without disclosing suite outcomes', () => {
-  for (const [index, { plan, ids }] of snapshots.entries()) {
+function checkBlindRotation(panel, calibrated, sample) {
+  for (const [index, { plan, ids }] of panel.entries()) {
     const items = plan.catalog.map(({ args, patch, baseline, changed }) => ({ args, patch, baseline, changed }));
     const rotated = items.length > 2 ? [...items.slice(1), items[0]] : items;
     for (const [i, candidates] of [items, [...items].reverse(), rotated].entries()) {
-      const data = JSON.parse(checklist(index, i + 1).split('\n').at(-1));
+      const data = JSON.parse(checklist(index, i + 1, calibrated, sample).split('\n').at(-1));
       assert.deepEqual(data, { source: plan.source, testHash: plan.testHash, ids, candidates });
     }
   }
+}
+
+test('Checklists rotate the same candidates without disclosing suite outcomes', () => {
+  checkBlindRotation(snapshots, false);
+  checkBlindRotation(read('test-holdout-measurements.json'), true, 'holdout');
 });
 
 test('Reviews agree with all measured dispositions but three grade disputes hold two scores', () => {
@@ -101,4 +109,48 @@ test('Contract evidence stabilizes all six fixed snapshots in the second sample'
   assert.deepEqual(consensus(calibrated).map(r => r.provisional), [99, 100, 95, 100, 98, 99]);
   calibrated.runs[13].prompt = '0'.repeat(64);
   assert.throws(() => consensus(calibrated), /Prompt drift/);
+});
+
+test('Holdout archives require the frozen calibrated prompt and matching panel', () => {
+  const holdout = read('test-holdout-consensus.json');
+  assert.throws(() => consensus({ ...holdout, calibrated: false }));
+  assert.throws(() => consensus({ ...holdout, sample: undefined }), /Prompt drift/);
+  assert.throws(() => consensus({ ...read('test-consensus-calibrated.json'), sample: 'holdout' }), /Prompt drift/);
+});
+
+test('All 54 holdout judgments match execution and each control closes exactly one warning', () => {
+  const results = consensus(read('test-holdout-consensus.json'));
+  assert.deepEqual(results.map(r => r.provisional), [95, 100, 90, 95, 90, 95]);
+  for (const [index, { control, decisions, scores, provisional }] of results.entries()) {
+    assert.deepEqual(scores, Array(3).fill(provisional));
+    assert.equal(decisions.length, 3);
+    for (const { statuses, outcome } of decisions) {
+      assert.deepEqual(statuses, Array(3).fill(outcome === 'escape' ? 'warning' : 'covered'));
+    }
+    assert.equal(control, index % 2 === 1);
+    if (!control) continue;
+    const before = results[index - 1].decisions;
+    assert.deepEqual(decisions.map(d => d.id), before.map(d => d.id));
+    const changes = decisions.flatMap(({ outcome }, i) =>
+      outcome === before[i].outcome ? [] : [[before[i].outcome, outcome]]);
+    assert.deepEqual(changes, [['escape', 'covered']]);
+  }
+});
+
+test('Local trace verification rejects substituted rows and stale answers', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'brooks-consensus-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, '0-1');
+  mkdirSync(path);
+  const rows = [{ id: 1, status: 'covered', evidence: 'Exact assertion' }];
+  const text = JSON.stringify({ rows });
+  const raw = JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text } })
+    + '\n{"type":"turn.completed"}\n';
+  writeFileSync(join(path, 'events.jsonl'), raw);
+  writeFileSync(join(path, 'answer.txt'), text);
+  const run = { index: 0, round: 1, trace: digest(raw), rows };
+  verifyTraces({ runs: [run] }, dir);
+  assert.throws(() => verifyTraces({ runs: [{ ...run, rows: [] }] }, dir), /Archived rows differ/);
+  writeFileSync(join(path, 'answer.txt'), '{"rows":[]}');
+  assert.throws(() => verifyTraces({ runs: [run] }, dir), /Answer drift/);
 });

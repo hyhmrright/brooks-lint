@@ -952,3 +952,46 @@ or necessary data loss on supported inputs before assigning Warning. All
 six snapshots then had unanimous grades. This exploratory change followed
 inspection of the first sample. It needs independent replication before
 generalizing to new projects, unconstrained reviews or other models.
+
+### Independent replication with the same calibrated prompt
+
+The [holdout panel](../evals/codex/test-holdout-panel.json) freezes three new
+Python projects, three hand-selected changes per function and one extra
+assertion per project. Each change exercises a separate obligation. The
+[measurements](../evals/codex/test-holdout-measurements.json) cover only the
+selected pytest IDs. The harness exposes humps.camelize directly from main
+to avoid importing distribution metadata. The other projects use the pinned
+files as supplied. Run only after reviewing those files and changes in an
+isolated environment. The measurement command executes upstream code.
+
+| Function | Selected tests before → after | Extra assertion | Balanced scores before → after |
+| --- | ---: | --- | ---: |
+| python-stringcase capitalcase | 1 → 2 | Capitalize a single letter | 95 → 100 |
+| humps camelize | 19 → 20 | Preserve a zero value in a list of dictionaries | 90 → 95 |
+| python-slugify smart_truncate | 2 → 3 | Preserve negative slicing | 90 → 95 |
+
+All three orders produced the scores shown. Pytest caught 11 of 18 changes
+across the paired snapshots. Each extra assertion caught exactly its target.
+The [18 isolated reviews](../evals/codex/test-holdout-consensus.json) used
+the same model, reasoning setting, CLI and calibrated instructions as above.
+All 54 coverage predictions matched execution. All seven surviving changes
+received Warning in every order. That agreement leaves the boundary between
+Warning and Suggestion untested here. Execution establishes coverage only.
+These reviews were given the changes and outputs, so they cannot establish
+unaided discovery, overall project quality or the effect of calibration alone.
+
+Use checkout directories named after each repository under the same parent.
+Use pytest 9.2.0 (measured with Python 3.15.3). The first command works offline
+without upstream checkouts. The last command sends the pinned files to Codex.
+
+```sh
+node scripts/test-consensus.mjs evals/codex/test-holdout-consensus.json
+node scripts/run-test-mutations.mjs --holdout <parent> <python> > measured.json
+cmp measured.json evals/codex/test-holdout-measurements.json
+node scripts/test-consensus.mjs --live <parent> gpt-6.1-terra --holdout
+```
+
+Live collection now compares each archived response with the completed
+event stream and answer file. To repeat this check locally, append
+`--traces <run-directory>` to the offline replay command. Keep the raw files
+private. Matching records establish internal consistency only.

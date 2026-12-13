@@ -203,10 +203,11 @@ function runTransferCopy({ files, name, test, selector, python }, probes, expect
   }
 }
 
-function transferSnapshot(project, root, python, control, additional) {
+function transferSnapshot(project, root, python, control, additional, holdout) {
   const name = project.repo.split('/')[1];
   const [source, test] = Object.keys(project.files);
   const files = pinnedFiles(project, join(root, name));
+  if (holdout && project.init) files[join(dirname(source), '__init__.py')] = project.init;
   if (control) files[test] += project.extra;
   const selector = name === 'markupsafe' ? project.selector : project.selector + ' or test_added_control';
   const config = { files, name, test, selector, python };
@@ -214,7 +215,9 @@ function transferSnapshot(project, root, python, control, additional) {
   const baseline = runTransferCopy(config, probes);
   assert.equal(baseline.assertion, null, 'Failed baseline');
   assert.equal(baseline.ids.some(id => id.includes('::test_added_control')), control);
-  const scope = { source: project.commit, testHash: hash(JSON.stringify([files[test], selector, baseline.ids])) };
+  const identity = [files[test], selector, baseline.ids];
+  if (holdout) identity.push(project.init);
+  const scope = { source: project.commit, testHash: hash(JSON.stringify(identity)) };
   const observations = probes.map(({ patch, args, file = source }, i) => {
     const code = mutate(files[file], patch);
     const { outputs: [changed], assertion } = runTransferCopy({
@@ -223,6 +226,14 @@ function transferSnapshot(project, root, python, control, additional) {
     return { ...scope, baselinePassed: true, mutationHash: hash(code), patch, args,
       baseline: baseline.outputs[i], changed, assertion, outcome: assertion ? 'covered' : 'escape' };
   });
+  if (holdout) {
+    for (const row of observations) {
+      assert.notDeepEqual(row.baseline, row.changed, 'Indistinguishable witness');
+      row.baseline = JSON.stringify(row.baseline);
+      row.changed = JSON.stringify(row.changed);
+    }
+    return { name, control, ids: baseline.ids, observations, plan: buildCatalog(observations) };
+  }
   const replay = observations.splice(project.probes.length);
   additional.forEach(({ id, index, file, ...expected }, i) => {
     assert.deepEqual(replay[i], expected, 'Discovery evidence changed for ' + index + '/' + id);
@@ -234,11 +245,14 @@ function transferSnapshot(project, root, python, control, additional) {
   return result;
 }
 
-function transfer(args, discovery) {
+function transfer(args, discovery, holdout) {
   if (args.length !== 2) throw new Error('Expected checkout parent and pytest Python');
   const [root, python] = args.map(p => resolve(p));
-  const bytes = readFileSync(new URL('../evals/codex/test-mutation-transfer.json', import.meta.url));
-  assert.equal(hash(bytes), '6bc961ec650b2a2c22ef19ff729d372f900dfcfdf5b067cd8d8316068c964022');
+  const file = holdout ? 'test-holdout-panel.json' : 'test-mutation-transfer.json';
+  const bytes = readFileSync(new URL('../evals/codex/' + file, import.meta.url));
+  assert.equal(hash(bytes), holdout
+    ? 'dc18954794509f8ca14917be7547831ea7dd950382e01a2d9b6ea31707e40518'
+    : '6bc961ec650b2a2c22ef19ff729d372f900dfcfdf5b067cd8d8316068c964022');
   let additional = [];
   if (discovery) {
     const archive = readFileSync(new URL('../evals/codex/test-blind-discovery.json', import.meta.url));
@@ -247,8 +261,12 @@ function transfer(args, discovery) {
   }
   const snapshots = JSON.parse(bytes).flatMap((project, i) => {
     const pair = [false, true].map(control => transferSnapshot(project, root, python, control,
-      additional.filter(row => row.index === i * 2 + Number(control))));
+      additional.filter(row => row.index === i * 2 + Number(control)), holdout));
     assert.deepEqual(pair[0].ids, pair[1].ids.filter(id => !id.includes('::test_added_control')));
+    if (holdout) {
+      assert.deepEqual(pair[0].plan.catalog, pair[1].plan.catalog);
+      return pair;
+    }
     for (const [i, probe] of project.probes.entries()) {
       assert.deepEqual(pair.map(row => row.observations[i].outcome), probe.expected);
     }
@@ -314,7 +332,7 @@ function unseen(args, automated) {
 
 function main(args) {
   if (['--unseen', '--generated'].includes(args[0])) return unseen(args.slice(1), args[0] === '--generated');
-  if (['--transfer', '--discovery'].includes(args[0])) return transfer(args.slice(1), args[0] === '--discovery');
+  if (['--transfer', '--discovery', '--holdout'].includes(args[0])) return transfer(args.slice(1), args[0] === '--discovery', args[0] === '--holdout');
   if (args.length !== 4) throw new Error('Expected escape repo, boltons repo, AVA node_modules and pytest Python');
   const [escape, boltons, modules, python] = args.map(p => resolve(p));
   const bytes = readFileSync(new URL('../evals/codex/test-cross-project.json', import.meta.url));
