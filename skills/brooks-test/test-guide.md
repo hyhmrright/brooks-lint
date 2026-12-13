@@ -117,6 +117,14 @@ Then probe predicates, defaults and parsing rules. Hold one condition fixed
 while crossing another's boundary, including conditions exercised separately
 but never together.
 
+Build the first pass directly from the source. Enumerate accepted alternatives
+one at a time, then try bypassing each rejection guard with an input that
+passes every later check. Trace exactly which portion reaches each helper
+before predicting an exception. For a numeric transformation that separates
+magnitude from sign, pair positive and negative inputs at the same magnitude.
+Cross each supported sign with each independent non-default option, keeping
+the option visible in the result. Check exact thresholds separately.
+
 When an option selects a different implementation, compare both paths on an
 input where the option's own trigger is absent. Which other behavior must stay
 the same? Keep that behavior active and remove neighboring conditions that
@@ -157,6 +165,12 @@ the same passing baseline. Record both outputs for one distinguishing input
 and rerun the same scoped tests. Cite the failed assertion for a caught
 change. A crash, timeout, missing test or indistinguishable output leaves
 the check unresolved.
+
+For requested repeated reviews, collect each discovery pass independently.
+Keep a union of the proposed changes, including those found only once.
+Cross-check that same list in different orders without exposing vote counts.
+Report open discovery and prompted verification separately. An agreement
+about a supplied list cannot establish that the list is complete.
 
 At reconciliation, prefer matching observations and scoped assertion evidence
 over even unanimous predictions. Compare both outputs exactly for each
