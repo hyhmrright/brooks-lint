@@ -81,3 +81,5 @@ For opt-in execution in a disposable environment with trusted tools use
 `python3 -I scripts/run-outcomes.py PARENT`. PARENT contains packaging,
 click and django repositories with the pinned commits available to git show.
 Compare stdout with evals/codex/outcome-evidence.json.
+
+See [Rotating outcomes and repeated open diagnoses](rotation-panel.md) for the next controlled comparison.
