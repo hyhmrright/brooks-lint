@@ -1109,3 +1109,69 @@ the final component of each manifest entry. The runner reads pinned Git objects
 and verifies each file hash. Assign a stable behavior label group per parsed
 finding in each run's `labels`, then replay with
 `--archive <labeled-file> --traces <run-directory>`. Keep raw runs private.
+
+### Crossing options on the same two projects
+
+The follow-up uses the same pinned files and model (`gpt-6.1-terra`, low).
+The extra prompt asks for registered test enumeration, crossing each switch
+with independent non-default options and tracing a branch-local fallback
+against all assertions. This is a retest on known projects. It cannot
+separate the effects of the individual instructions or establish transfer.
+
+| Project | Target detections | Scores | Covered control alarms |
+| --- | --- | --- | --- |
+| strip-final-newline | 3/3 Warning | 90, 90, 90 | 0/3 |
+| indent-string | 3/3 Warning | 90, 80, 80 | 0/3 |
+
+All three indentation reports counted 15 tests. Across the six pairs the
+mean absolute gap stayed at 3.33 points. The maximum gap grew from 5 to 10.
+Three of four ties hid changes in behavior. Only one pair matched on behavior
+labels, grouping and severity (`sameDiagnoses`). Labels are assigned by hand
+to scored findings. Agreement does not measure factual accuracy.
+
+Replay with `node scripts/test-upstream-blind.mjs --archive evals/codex/test-upstream-interactions.json`.
+Append `--interactions` to the live collection command to repeat this arm.
+The shipped prompt and scoring rules are unchanged.
+
+### Static checks against contract, implementation and tests
+
+Two isolated sessions per project review the symptoms and consequences in
+opposite order. They receive the pinned files and one intentionally false
+claim among the findings. They receive no labels, grades or control keys.
+When a claim refers to a table, the extractor includes the first arrow cell
+from each matching Markdown row. This handles the observed witness layout.
+Other table formats or ambiguous references need manual inspection.
+
+Each verdict needs a reason and matching excerpts from the public contract,
+implementation and runtime tests. A missing excerpt, uncertain verdict or
+disagreement leaves a claim unresolved. `survives` predicts that a regression
+escapes all scoped tests. `caught` predicts a failing assertion. Inspect the
+control separately before interpreting either result. Matching text checks
+provenance only. The two sessions share a model and can share errors.
+No upstream code runs and no finding is removed or rescored automatically.
+
+With pinned Git checkouts under `$parent`, replay the two archives offline.
+
+```sh
+node scripts/verify-upstream.mjs --replay "$parent" evals/codex/test-upstream-blind-reports.json evals/codex/upstream-original-verdicts.json
+node scripts/verify-upstream.mjs --replay "$parent" evals/codex/test-upstream-interactions.json evals/codex/upstream-interaction-verdicts.json
+```
+
+For opt-in collection use `--live <checkout-parent> <reports> <model>`.
+Use `--archive <checkout-parent> <reports> <raw-verdicts>` to print a portable
+copy with source offsets and hashes in place of quotations. Review reasons
+for sensitive data before sharing. Keep raw runs private.
+
+| Panel | Predicted escapes | Unresolved | Injected controls caught |
+| --- | --- | --- | --- |
+| Original | 8/12 | 4/12 | 2/2 |
+| Interactions | 12/16 | 4/16 | 2/2 |
+
+These counts include repeated claims. The same two control changes were
+reused. The original plain-text trim claim split the judges between caught
+and unresolved because a literal one-byte trim breaks CRLF. In a preliminary
+interaction pass without referenced table inputs, two additional claims
+were unresolved. Both received support on rerun with the inputs included.
+Sampling also changed, so the difference cannot be attributed solely to
+the extractor. The four remaining unresolved claims concern whitespace
+or replacement semantics. None of these rates estimates overall precision.

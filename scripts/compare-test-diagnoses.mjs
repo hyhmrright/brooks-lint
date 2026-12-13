@@ -58,7 +58,7 @@ export function summarizeStability({ rounds, runs, preset = 'balanced' }) {
     snapshots.get(run.index).push(run);
   }
   const results = [];
-  let pairs = 0, totalGap = 0, ties = 0, differentTies = 0, sameBehaviors = 0;
+  let pairs = 0, totalGap = 0, ties = 0, differentTies = 0, sameBehaviors = 0, sameDiagnoses = 0;
   for (const [index, group] of snapshots) {
     group.sort((a, b) => a.round - b.round);
     if (group.length !== rounds || group.some((r, i) => r.round !== i + 1 || r.prompt_sha256 !== group[0].prompt_sha256)) {
@@ -68,9 +68,10 @@ export function summarizeStability({ rounds, runs, preset = 'balanced' }) {
     let range = 0;
     for (let i = 0; i < rounds; i++) {
       for (let j = i + 1; j < rounds; j++) {
-        const { spread, onlyFirst, onlySecond } = compareDiagnoses(group[i], group[j], preset);
+        const { spread, onlyFirst, onlySecond, regrouped, regraded } = compareDiagnoses(group[i], group[j], preset);
         const identical = !onlyFirst.length && !onlySecond.length;
         if (identical) sameBehaviors++;
+        if (identical && !regrouped.length && !regraded.length) sameDiagnoses++;
         if (!spread) {
           ties++;
           if (!identical) differentTies++;
@@ -83,7 +84,7 @@ export function summarizeStability({ rounds, runs, preset = 'balanced' }) {
     results.push({ index, scores, range });
   }
   return { snapshots: results.sort((a, b) => a.index - b.index), pairs,
-    meanGap: totalGap / pairs, ties, differentTies, sameBehaviors };
+    meanGap: totalGap / pairs, ties, differentTies, sameBehaviors, sameDiagnoses };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
