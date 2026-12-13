@@ -103,3 +103,5 @@ python3 -I scripts/replay-strcase.py PARENT/strcase | cmp - evals/codex/rotation
 The Python adapter also requires the Django snapshot from the paired
 experiment. The Go adapter runs only the pinned files and fixed probe in
 a temporary directory. Neither adapter executes report text.
+
+See [Source alternatives and verified behavior comparisons](grid-panel.md) for the Go follow-up and independent transfer projects.

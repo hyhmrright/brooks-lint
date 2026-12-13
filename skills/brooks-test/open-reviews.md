@@ -385,3 +385,39 @@ numbers. Inspect new and absent obligations, changed multiplicity on shared
 rows, repeated code spans and pending references. A shared tag can describe
 different changes. A changed tag can describe the same witness. Keep all
 claims for verification, including ties with different remedies.
+
+### Go compound conditions and observed outputs
+
+From a trusted directory use a local Go toolchain to read one implementation
+file as data. The parser below accepts a named top-level function.
+
+```sh
+GOWORK=off GOENV=off GOPROXY=off GOTOOLCHAIN=local go run "$TEST_SKILL/scripts/go-conditions.go" FUNCTION < source.go
+```
+
+For each `if`, inspect each alternative of a disjunction and each combination
+within a conjunction. The output also lists inclusive endpoints and explicit
+Boolean parameters. Check reachability, short-circuit order, wrapper inputs
+and mode interactions before drawing a conclusion. Nested functions are
+excluded. Negations and calls remain opaque. The parser stops above 64
+alternatives per condition. Use direct inspection for unsupported cases.
+
+For string transformations, compare an interior transition with one at the
+end. Repeat it after a first match. Verify uppercase and lowercase endpoints
+at each relevant position. Check surrounding versus internal whitespace.
+Seek an existing assertion that would reject each proposed change. Combine
+examples only when the public guarantee, faulty operation and repair agree.
+If the review is incomplete, state the remaining work and withhold its score.
+
+For an optional comparison against a frozen execution matrix, import
+`assessMatrix` from `scripts/behavior-grid.mjs`. Supply a trusted matrix,
+its independently held SHA-256 of UTF-8 JSON.stringify and lists of
+zero-based assertion indices. Each row records a reviewed source line,
+original expression, test failures, prediction agreement and sparse changed
+outputs relative to the same baseline. Compare one function and revision at
+a time. Require a successful baseline and identical tests across variants.
+An assertion may detect several changes. Inspect the unique distinguishing
+inputs before attributing a cause. No unique input means the current domain
+cannot isolate it with one assertion. Never infer a contractual defect from
+output differences alone. Keep observed detection separate from the Health
+Score. See the maintenance checkout's `docs/grid-panel.md` for the format.
