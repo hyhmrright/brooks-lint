@@ -25,6 +25,19 @@ decision, alternative, return, update and error path to the assertions that
 distinguish it. Check interactions, dynamic behavior and all six test risks
 directly. Never deduct points for a syntax site.
 
+For repeated reviews explicitly limited to a named function, freeze its
+source revision and list its decisions and calls in source order before
+the first round. The optional command
+`node scripts/portable-probes.mjs --inventory FILE ENTRY` emits review
+instructions with line numbers only. Use the parser requirements below.
+Check for unmapped sites directly. Record each public outcome, including
+forwarded arguments, with its distinguishing assertion or surviving change.
+Keep helper-only changes outside a named-function boundary as separate
+context. If the requested scope includes those helpers, include
+their decisions in every round. Retain independent failures on the same line.
+Merge witnesses only after checking that the guarantee, faulty decision and
+corrective assertion agree.
+
 ## Build a shared history
 
 Run at least three independent discovery passes without sharing reports.
@@ -250,3 +263,26 @@ with the simulated public-only assertions. Check the novel signatures and
 their escaping examples. Missing controls, rejected or unresolved changes
 and a lack of novel signatures prevent a clean run. A perfect arm still
 needs independent review of behaviors the generator cannot express.
+
+### Additional effects and rotating challenges
+
+Use `node scripts/portable-probes.mjs --effects FILE ENTRY` with the same
+compiler requirements. The current rules repeat a Go call argument, omit a
+Python keyword, or remove a TypeScript join delimiter or assignment. Check
+that each proposed change is legal and relevant. Review side effects before
+running any code. Retain invalid changes as rejected evidence.
+
+For a frozen run with at least three observed signatures, pipe a fresh
+independently held 64-character lowercase hex seed into
+`node scripts/rotate-obligations.mjs RUN.json PIN`. Commit to the seed before
+selection and keep it private until the suite and probes are fixed. Each
+signature is withheld once across three folds. The fitted control simulates
+exact assertions selected solely from the other folds. Compare it with the
+original suite. Keep the seed for replay. Rejected changes, unresolved cases
+and a missing positive control cause exit 1 with the available evidence.
+
+A shared distinguishing input set binds changes to one fold. Review the
+separate source lines and output vectors in `evidence` before deciding whether
+findings have the same cause. Neither matching outputs nor an identical
+source location establishes that by itself. Keep these measurements separate
+from report deductions.

@@ -25,6 +25,19 @@ function typescript(source, entry, compiler, semantic) {
       const offset = pos => Buffer.byteLength(source.slice(0, pos));
       const span = n => [offset(n.getStart(file)), offset(n.end)];
       const add = (kind, n, parts = []) => sites.push({ kind, span: span(n), parts: parts.map(span) });
+      if (semantic === 'effects') {
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === 'join' && node.arguments.length === 1 &&
+          ts.isStringLiteral(node.arguments[0]) && node.arguments[0].text) {
+          add('delimiter', node.arguments[0]);
+        }
+        if (ts.isExpressionStatement(node) && ts.isBlock(node.parent) &&
+          ts.isBinaryExpression(node.expression) && node.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+          add('skip', node);
+        }
+        ts.forEachChild(node, visit);
+        return;
+      }
       if (ts.isIfStatement(node)) add('branch', node.expression);
       if (ts.isConditionalExpression(node)) add('branch', node.condition);
       if (ts.isBinaryExpression(node) && ['&&', '||'].includes(node.operatorToken.getText(file))) {
@@ -45,7 +58,8 @@ function typescript(source, entry, compiler, semantic) {
 }
 
 export function generate(path, source, entry, compiler, semantic = false) {
-  const args = semantic ? [entry, 'semantic'] : [entry];
+  assert.ok(typeof semantic === 'boolean' || semantic === 'effects');
+  const args = semantic ? [entry, semantic === 'effects' ? 'effects' : 'semantic'] : [entry];
   assert.match(entry, /^[A-Za-z_][A-Za-z_0-9]*$/);
   const opts = { input: source, encoding: 'utf8', timeout: 60000, stdio: 'pipe' };
   const language = extname(path);
@@ -73,6 +87,18 @@ export function generate(path, source, entry, compiler, semantic = false) {
   return { source: hash(bytes), language, entry, edits };
 }
 
+// Include locations only. Keep replacements and test outcomes out of discovery.
+export function entryInstructions(plan) {
+  const lines = [...new Set(plan.edits.map(e => e.line))];
+  assert.ok(lines.length, 'No mapped sites. Review the source directly.');
+  return 'For this named-entry review, use the following source line inventory of decisions and calls: ' +
+    lines.join(', ') + '. For each line name the public outcome and the distinguishing assertion or surviving change. ' +
+    'Also check missing sites. Score changes in the named function, including arguments it forwards. ' +
+    'Report changes confined to helpers outside that function separately as unscored context after the summary. ' +
+    'Before scoring, group witnesses only when the same violated guarantee, defective decision and corrective assertion ' +
+    'are shared. Keep independent failures separate even on the same line. Review all six risks.';
+}
+
 export function inputs(domain) {
   const axes = { integer: design.axis, real: design.axis.flatMap(n => [n, ...design.fractions.map(f => n + f)]),
     unit: [0, ...design.fractions, 1], optionalInteger: [undefined, ...design.axis] };
@@ -85,9 +111,11 @@ export function inputs(domain) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const semantic = args[0] === '--semantic';
+  const inventory = args[0] === '--inventory';
+  const semantic = args[0] === '--effects' ? 'effects' : inventory || args[0] === '--semantic';
   const [path, entry, compiler] = semantic ? args.slice(1) : args;
-  console.log(JSON.stringify(generate(path, readFileSync(path, 'utf8'), entry, compiler, semantic), null, 2));
+  const plan = generate(path, readFileSync(path, 'utf8'), entry, compiler, semantic);
+  console.log(inventory ? entryInstructions(plan) : JSON.stringify(plan, null, 2));
 }
 
 // Keep each edit independent. Replacing a Go guard must still use its bindings.
@@ -101,7 +129,14 @@ function semanticEdits(bytes, language, sites) {
       const mutation = hash(Buffer.concat([bytes.subarray(0, start), Buffer.from(replacement), bytes.subarray(end)]));
       edits.set(mutation, { kind, start, op, replacement, line: read([0, start]).split('\n').length, mutation });
     }
-    if (kind === 'branch') {
+    if (kind === 'repeat') {
+      const [a, b] = parts;
+      emit(a, read(b));
+      emit(b, read(a));
+    } else if (kind === 'delimiter') emit(span, '""');
+    else if (kind === 'skip') emit(span, ';');
+    else if (kind === 'drop') emit(span, '');
+    else if (kind === 'branch') {
       for (const value of [false, true]) {
         if (language === '.go') emit(span, '(' + read(span) + ')' + (value ? ' || true' : ' && false'));
         else emit(span, language === '.py' ? (value ? 'True' : 'False') : String(value));

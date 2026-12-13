@@ -59,7 +59,7 @@ export function blind(dir) {
   return analyzeBlind(projects, data, dir);
 }
 
-export function analyzeBlind(projects, data, dir) {
+export function analyzeBlind(projects, data, dir, request = prompt) {
   assert.equal(data.guided, false);
   assert.equal(data.rounds, design.replicates);
   const traces = new Set();
@@ -67,7 +67,7 @@ export function analyzeBlind(projects, data, dir) {
   return projects.map((p, i) => {
     const scores = data.runs.filter(r => r.index === i).map(r => {
       assert.equal(p.commit, r.commit);
-      assert.equal(hash(prompt(p)), r.prompt_sha256);
+      assert.equal(hash(request(p)), r.prompt_sha256);
       assert.ok(r.reads.includes('brooks-test') && !traces.has(r.trace_sha256));
       traces.add(r.trace_sha256);
       if (dir) verifyTrace(r, dir, true, false);

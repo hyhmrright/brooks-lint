@@ -21,6 +21,7 @@ func main() {
 		panic(err)
 	}
 	sites := []any{}
+	effects := len(os.Args) == 3 && os.Args[2] == "effects"
 	semantic := len(os.Args) == 3 && os.Args[2] == "semantic"
 	span := func(n ast.Node) []int {
 		return []int{files.PositionFor(n.Pos(), false).Offset, files.PositionFor(n.End(), false).Offset}
@@ -40,6 +41,17 @@ func main() {
 		}
 		count++
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			if effects {
+				switch x := n.(type) {
+				case *ast.FuncLit:
+					return false
+				case *ast.CallExpr:
+					if len(x.Args) == 2 && !x.Ellipsis.IsValid() {
+						add("repeat", x, x.Args...)
+					}
+				}
+				return true
+			}
 			if semantic {
 				switch x := n.(type) {
 				case *ast.FuncLit:
