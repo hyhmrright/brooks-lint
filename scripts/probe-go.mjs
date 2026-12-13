@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { digest } from './codex-eval.mjs';
 import { guardedProjects, transfer } from './go-transfer.mjs';
 import { witnesses } from './go-witnesses.mjs';
+import { followup, independent } from './go-independent.mjs';
 import { fidelity } from './go-fidelity.mjs';
 import { panel, snapshot } from './test-upstream-blind.mjs';
 
@@ -155,7 +156,7 @@ func TestWitness(t *testing.T) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const modes = new Map([
     ['--execute', panel(true).projects], ['--transfer', transfer], ['--guarded', guardedProjects()],
-    ['--fidelity', fidelity], ['--witnesses', witnesses],
+    ['--independent', [independent]], ['--followup', followup(fidelity)], ['--fidelity', fidelity], ['--witnesses', witnesses],
   ]);
   const projects = modes.get(process.argv[2]);
   assert.ok(process.argv.length === 4 && projects, 'Expected a probe mode and checkout parent');

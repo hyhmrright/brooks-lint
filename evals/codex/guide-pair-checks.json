@@ -1,0 +1,312 @@
+{
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "input": "578e121fbb706b28cc077d779c858622bb3631a4eae72be4cd0f21b7468a79b7",
+      "prompt": "dda50b1d86c9301f3a84af3ce58e3764bd830a6f9dabb80ddf568623e76a3d94",
+      "trace": "7ef23f68998306540bb62ba6079a77647edd43e3ab64544969313aaa6374ec91",
+      "rows": [
+        {
+          "id": 1,
+          "before": "ab\nx   !",
+          "after": "ab\nx !",
+          "status": "warning",
+          "evidence": "Statically predicted: the original resets column 2 at the newline; the change skips the reset before the first tab. The supplied newline-before-first-tab tests have column 0 at the newline, while the nonzero-column newline tests have already allocated output. A regression can therefore cross the documented newline-reset boundary undetected. Add an assertion that this call returns \"ab\\nx   !\"."
+        },
+        {
+          "id": 2,
+          "before": "a   b\nx   !",
+          "after": "a   b\nx   !",
+          "status": "current",
+          "evidence": "Statically predicted: the first tab allocates output, so the changed reset still runs at the newline. Both implementations return the same string on this call."
+        },
+        {
+          "id": 3,
+          "before": "ab😀aba",
+          "after": "ab😀ab",
+          "status": "warning",
+          "evidence": "Statically predicted: Len counts 😀 as one rune, leaving five padding runes; the change counts it as two, leaving four. The supplied Center assertions cover BMP Chinese characters but no supplementary-plane input, so this mutation survives them. It can violate the documented rune-length contract. Add an assertion that Center(\"😀\", 6, \"ab\") returns \"ab😀aba\"."
+        },
+        {
+          "id": 4,
+          "before": "😀",
+          "after": "😀",
+          "status": "current",
+          "evidence": "Statically predicted: both the original length of one and the changed length of two meet the length-one boundary, so both return the input unchanged."
+        },
+        {
+          "id": 5,
+          "before": "a   😀b ",
+          "after": "a   😀b  ",
+          "status": "warning",
+          "evidence": "Statically predicted: after the first tab, RuneWidth gives 😀 width two; the change gives it width one, increasing the final expansion from one space to two. Supplied wide-rune assertions use BMP characters, and none exercises this supplementary-plane change. The mutation survives those assertions and can violate the documented use of RuneWidth. Add an assertion that this call returns \"a   😀b \"."
+        },
+        {
+          "id": 6,
+          "before": "a\rb  c",
+          "after": "a\rb   c",
+          "status": "covered",
+          "evidence": "Statically predicted: carriage return has RuneWidth zero originally; the change resets the column at it. The supplied TestExpandTabs assertion for this exact call expects \"a\\rb  c\" and fails for the changed output."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "input": "578e121fbb706b28cc077d779c858622bb3631a4eae72be4cd0f21b7468a79b7",
+      "prompt": "f8abbc01e9254314b5ba9e8a01c602ab8559a246330cc51514b972f346d71f87",
+      "trace": "1bacd3749a469a68d4c4a0f3a3aa8eeb0a8957cc36605f572067c1ece5a28e24",
+      "rows": [
+        {
+          "id": 1,
+          "before": "ab\nx   !",
+          "after": "ab\nx !",
+          "status": "warning",
+          "evidence": "Statically predicted: before the first tab, the changed newline branch leaves column at 2; x advances it to 3. The documented newline reset requires three spaces after x. Supplied newline-before-first-tab tests have no preceding nonzero-width text, so they do not distinguish this change. Add an assertion for this call."
+        },
+        {
+          "id": 2,
+          "before": "a   b\nx   !",
+          "after": "a   b\nx   !",
+          "status": "current",
+          "evidence": "Statically predicted: the first tab allocates output before the newline, so both versions reset column and emit three spaces after x."
+        },
+        {
+          "id": 3,
+          "before": "ab😀aba",
+          "after": "ab😀ab",
+          "status": "warning",
+          "evidence": "Statically predicted: Len counts 😀 as one rune; the mutation counts it as two, reducing padding from five runes to four. Center promises rune-length padding. Supplied Center assertions use BMP characters but no supplementary rune, so they do not catch this change. Assert Center(\"😀\", 6, \"ab\") == \"ab😀aba\"."
+        },
+        {
+          "id": 4,
+          "before": "😀",
+          "after": "😀",
+          "status": "current",
+          "evidence": "Statically predicted: the original length is 1 and the changed length is 2; both satisfy l >= 1 and return the input unchanged."
+        },
+        {
+          "id": 5,
+          "before": "a   😀b ",
+          "after": "a   😀b  ",
+          "status": "warning",
+          "evidence": "Statically predicted: after the first tab, RuneWidth(😀) is 2, but the mutation adds 1; the final tab consequently emits two spaces instead of one. ExpandTabs promises RuneWidth-based columns. The supplied wide-rune checks use BMP characters, and none checks a supplementary rune after allocation. Assert this call returns \"a   😀b \"."
+        },
+        {
+          "id": 6,
+          "before": "a\rb  c",
+          "after": "a\rb   c",
+          "status": "covered",
+          "evidence": "Statically predicted: carriage return has width zero in the original, but the mutation resets the column. TestExpandTabs explicitly asserts ExpandTabs(\"a\\rb\\tc\", 4) == \"a\\rb  c\", which fails for the changed implementation."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "input": "fae2c8f56939d9c64dfd6bdce35bddf47b88dfd9eb050ebd6b34c64660c865a3",
+      "prompt": "96564f7ad1e133566bb3492d85b790d53d8335eda640cafdcee7884c8280b2ec",
+      "trace": "9c832b3f812343e1b580ebc65c53144a904b44e6809c5cec6e4c957ed267a4f2",
+      "rows": [
+        {
+          "id": 1,
+          "before": "a\rb  c",
+          "after": "a\rb   c",
+          "status": "covered",
+          "evidence": "RuneWidth('\\r') is zero, so the original reaches column 2 before the tab; the change resets at '\\r' and reaches column 1. TestExpandTabs asserts the original output for this exact call."
+        },
+        {
+          "id": 2,
+          "before": "a   😀b ",
+          "after": "a   😀b  ",
+          "status": "warning",
+          "evidence": "After the first tab, the original counts 😀 as two columns; the change counts it as one. The supplied ExpandTabs assertions test wide BMP runes but no supplementary rune after a tab, so the regression survives. The documented RuneWidth-based column calculation is violated. Add an assertion for this call expecting \"a   😀b \". Results are statically predicted."
+        },
+        {
+          "id": 3,
+          "before": "😀",
+          "after": "😀",
+          "status": "current",
+          "evidence": "The original rune count is 1 and the changed count is 2; both are at least the requested length of 1, so both return the input unchanged."
+        },
+        {
+          "id": 4,
+          "before": "ab😀aba",
+          "after": "ab😀ab",
+          "status": "warning",
+          "evidence": "Len counts 😀 as one rune, leaving five padding runes; the change counts it as two, leaving four. The supplied Center assertions contain no supplementary rune in the input, so they do not catch the violation of the documented rune-length contract. Add an assertion for this call expecting \"ab😀aba\". Results are statically predicted."
+        },
+        {
+          "id": 5,
+          "before": "a   b\nx   !",
+          "after": "a   b\nx   !",
+          "status": "current",
+          "evidence": "The first tab allocates output before the newline, so both implementations reset the column at the newline and expand the final tab identically."
+        },
+        {
+          "id": 6,
+          "before": "ab\nx   !",
+          "after": "ab\nx !",
+          "status": "warning",
+          "evidence": "At the newline, output is still nil. The original resets the column; the change retains column 2, so after x the tab expands to one space instead of three. Supplied newline cases either have an earlier tab or begin at column zero, so they do not distinguish this change. It violates the documented newline reset; add an assertion for this call expecting \"ab\\nx   !\". Results are statically predicted."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "input": "fae2c8f56939d9c64dfd6bdce35bddf47b88dfd9eb050ebd6b34c64660c865a3",
+      "prompt": "22167bbc630433080c0064887404b9a39b86775ba58d12c1e945f7b45a46fd92",
+      "trace": "f50da22d858a9aa26c531baf0d9be7f2aa1779fb9f42132c66d7412f981609f1",
+      "rows": [
+        {
+          "id": 1,
+          "before": "a\rb  c",
+          "after": "a\rb   c",
+          "status": "covered",
+          "evidence": "Statically predicted: carriage return has width zero, so the original reaches the tab at column 2; the change resets at carriage return and reaches it at column 1. TestExpandTabs asserts exactly \"a\\rb  c\" for this input and catches the change."
+        },
+        {
+          "id": 2,
+          "before": "a   😀b ",
+          "after": "a   😀b  ",
+          "status": "warning",
+          "evidence": "Statically predicted: after the first tab, the original counts 😀 as two columns and the change counts it as one, producing one versus two trailing spaces. ExpandTabs promises RuneWidth-based columns; the supplied tests cover wide BMP runes but no supplementary rune after buffer allocation. Add an assertion for this call to protect that boundary."
+        },
+        {
+          "id": 3,
+          "before": "😀",
+          "after": "😀",
+          "status": "current",
+          "evidence": "Statically predicted: the original rune length is 1 and the changed length is 2; both meet or exceed the requested length of 1, so both return the input unchanged."
+        },
+        {
+          "id": 4,
+          "before": "ab😀aba",
+          "after": "ab😀ab",
+          "status": "warning",
+          "evidence": "Statically predicted: Len counts 😀 as one rune, leaving five padding runes; the change counts it as two, leaving four. Center promises rune-length padding. The supplied Center assertions use BMP characters and do not distinguish this supplementary-rune change. Assert that this call returns \"ab😀aba\"."
+        },
+        {
+          "id": 5,
+          "before": "a   b\nx   !",
+          "after": "a   b\nx   !",
+          "status": "current",
+          "evidence": "Statically predicted: the first tab allocates output before the newline, so both versions reset the column at that newline and expand the second tab to three spaces."
+        },
+        {
+          "id": 6,
+          "before": "ab\nx   !",
+          "after": "ab\nx !",
+          "status": "warning",
+          "evidence": "Statically predicted: at the newline output is still nil. The original resets column 2 to zero; the change retains it, so after x the tab expands to one space instead of three. The supplied newline-before-first-tab cases start at column zero; other newline cases allocate output first. The documented newline reset can therefore regress undetected. Assert that this call returns \"ab\\nx   !\"."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "input": "5bbdb18d68c02671f8f95495dab1a12a574093de64f8f2eb46126c3a730d0ba9",
+      "prompt": "6ede95bfd5ac826482a5e8bdd9c1259839b21b87f2b3dd702bbe110036d03e4f",
+      "trace": "0fd989e38f8f72685a1512e7972c7eec974aed24b7f8f23ea77accd65dde7cc6",
+      "rows": [
+        {
+          "id": 1,
+          "before": "ab😀aba",
+          "after": "ab😀ab",
+          "status": "warning",
+          "evidence": "Statically predicted: Len counts 😀 as one rune, leaving five padding runes; the change counts it twice, leaving four. TestCenter has no supplementary-plane input, so its supplied assertions do not catch the violation of the rune-length contract. Add an assertion for this call expecting \"ab😀aba\"."
+        },
+        {
+          "id": 2,
+          "before": "😀",
+          "after": "😀",
+          "status": "current",
+          "evidence": "Statically predicted: both lengths meet or exceed the requested length of 1, so both versions return the input unchanged."
+        },
+        {
+          "id": 3,
+          "before": "a   😀b ",
+          "after": "a   😀b  ",
+          "status": "warning",
+          "evidence": "Statically predicted: after the first tab, RuneWidth(😀) is 2; the change counts it as 1, causing the final tab to add two spaces instead of one. The supplied ExpandTabs assertions contain no supplementary-plane rune after a tab. Add an assertion for this call expecting \"a   😀b \"."
+        },
+        {
+          "id": 4,
+          "before": "a\rb  c",
+          "after": "a\rb c",
+          "status": "covered",
+          "evidence": "Statically predicted: carriage return has width zero in the original, but the change resets the column. TestExpandTabs explicitly asserts that this call returns \"a\\rb  c\", so it catches the change."
+        },
+        {
+          "id": 5,
+          "before": "ab\nx   !",
+          "after": "ab\nx !",
+          "status": "warning",
+          "evidence": "Statically predicted: the original resets the column at the newline; the change skips the reset because no tab has yet allocated output. The supplied newline-before-first-tab cases start at column zero, while cases with a nonzero column before a newline have already allocated output. Add an assertion for this call expecting \"ab\\nx   !\"."
+        },
+        {
+          "id": 6,
+          "before": "a   b\nx   !",
+          "after": "a   b\nx   !",
+          "status": "current",
+          "evidence": "Statically predicted: the first tab allocates output before the newline, so the changed code resets the column just as the original does."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "input": "5bbdb18d68c02671f8f95495dab1a12a574093de64f8f2eb46126c3a730d0ba9",
+      "prompt": "9aadfa4d761884a20c9c43ade58100058656d431a198fb7aadf6bef03cad10c2",
+      "trace": "15b2a47a8829a022df9282e046071ec632c5b8477e7f3e055c877b209edda767",
+      "rows": [
+        {
+          "id": 1,
+          "before": "ab😀aba",
+          "after": "ab😀ab",
+          "status": "warning",
+          "evidence": "Statically predicted: Len counts 😀 as one rune, leaving five padding runes; the mutation counts it as two, leaving four. Center promises rune-length padding. The supplied TestCenter cases contain no supplementary-plane input, so they do not catch this change. Add Center(\"😀\", 6, \"ab\") == \"ab😀aba\"."
+        },
+        {
+          "id": 2,
+          "before": "😀",
+          "after": "😀",
+          "status": "current",
+          "evidence": "Statically predicted: both rune counts meet or exceed length 1, so both implementations return the input unchanged."
+        },
+        {
+          "id": 3,
+          "before": "a   😀b ",
+          "after": "a   😀b  ",
+          "status": "warning",
+          "evidence": "Statically predicted: after the first tab, RuneWidth assigns 😀 two columns; the mutation assigns it one, so the final tab expands to two spaces instead of one. ExpandTabs promises to use RuneWidth. The supplied assertions test BMP wide runes but no supplementary-plane rune after a tab. Add ExpandTabs(\"a\\t😀b\\t\", 4) == \"a   😀b \"."
+        },
+        {
+          "id": 4,
+          "before": "a\rb  c",
+          "after": "a\rb   c",
+          "status": "covered",
+          "evidence": "Statically predicted: carriage return has width zero in the original, but the mutation resets the column. TestExpandTabs explicitly asserts ExpandTabs(\"a\\rb\\tc\", 4) == \"a\\rb  c\", so it catches the change."
+        },
+        {
+          "id": 5,
+          "before": "ab\nx   !",
+          "after": "ab\nx !",
+          "status": "warning",
+          "evidence": "Statically predicted: the original resets the column at the newline; the mutation retains column 2 because no tab has allocated output yet. After x, the tab therefore expands to one space instead of three. Supplied newline-before-first-tab cases begin at column zero, while the other newline cases have already allocated output, so they do not distinguish this regression. Add ExpandTabs(\"ab\\nx\\t!\", 4) == \"ab\\nx   !\"."
+        },
+        {
+          "id": 6,
+          "before": "a   b\nx   !",
+          "after": "a   b\nx   !",
+          "status": "current",
+          "evidence": "Statically predicted: the first tab allocates output before the newline, so the mutated reset executes just as in the original."
+        }
+      ]
+    }
+  ]
+}

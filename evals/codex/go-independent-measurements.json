@@ -1,0 +1,103 @@
+[
+  {
+    "id": "reset",
+    "source": "4228add9c5dfff66708a1af68a998e6f28fa8a29",
+    "testHash": "41251993888c98e67c8c883fb81e8757fa59d7624fa0789ddd086a5bb18f92a0",
+    "mutationHash": "3d514d45d86ef0488119197b56adb3a023fdc8b361f8c517d4fb9bd700a83cb8",
+    "patch": [
+      "column = 0",
+      "if output != nil { column = 0 }"
+    ],
+    "args": [
+      "ExpandTabs(\"ab\\nx\\t!\", 4)"
+    ],
+    "baselinePassed": true,
+    "baseline": "ab\nx   !",
+    "changed": "ab\nx !",
+    "outcome": "escape"
+  },
+  {
+    "id": "reset-late",
+    "source": "4228add9c5dfff66708a1af68a998e6f28fa8a29",
+    "testHash": "41251993888c98e67c8c883fb81e8757fa59d7624fa0789ddd086a5bb18f92a0",
+    "mutationHash": "3d514d45d86ef0488119197b56adb3a023fdc8b361f8c517d4fb9bd700a83cb8",
+    "patch": [
+      "column = 0",
+      "if output != nil { column = 0 }"
+    ],
+    "args": [
+      "ExpandTabs(\"a\\tb\\nx\\t!\", 4)"
+    ],
+    "baselinePassed": true,
+    "baseline": "a   b\nx   !",
+    "outcome": "current"
+  },
+  {
+    "id": "units",
+    "source": "4228add9c5dfff66708a1af68a998e6f28fa8a29",
+    "testHash": "41251993888c98e67c8c883fb81e8757fa59d7624fa0789ddd086a5bb18f92a0",
+    "mutationHash": "d71eb6a3506f0c50d0fe64cfa8a05b4d7517823c1ee5739f3c125ce475bb3035",
+    "patch": [
+      "func Center(str string, length int, pad string) string {\n\tl := Len(str)",
+      "func Center(str string, length int, pad string) string {\n\tl := Len(str); for _, r := range str { if r > 0xffff { l++ } }"
+    ],
+    "args": [
+      "Center(\"😀\", 6, \"ab\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "ab😀aba",
+    "changed": "ab😀ab",
+    "outcome": "escape"
+  },
+  {
+    "id": "units-exact",
+    "source": "4228add9c5dfff66708a1af68a998e6f28fa8a29",
+    "testHash": "41251993888c98e67c8c883fb81e8757fa59d7624fa0789ddd086a5bb18f92a0",
+    "mutationHash": "d71eb6a3506f0c50d0fe64cfa8a05b4d7517823c1ee5739f3c125ce475bb3035",
+    "patch": [
+      "func Center(str string, length int, pad string) string {\n\tl := Len(str)",
+      "func Center(str string, length int, pad string) string {\n\tl := Len(str); for _, r := range str { if r > 0xffff { l++ } }"
+    ],
+    "args": [
+      "Center(\"😀\", 1, \"ab\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "😀",
+    "outcome": "current"
+  },
+  {
+    "id": "wide",
+    "source": "4228add9c5dfff66708a1af68a998e6f28fa8a29",
+    "testHash": "41251993888c98e67c8c883fb81e8757fa59d7624fa0789ddd086a5bb18f92a0",
+    "mutationHash": "9e61894c059406e4baaea14556f0e29f6f608b050521bf979a59c0b93328fce1",
+    "patch": [
+      "column += RuneWidth(r)",
+      "if output != nil && r > 0xffff { column++ } else { column += RuneWidth(r) }"
+    ],
+    "args": [
+      "ExpandTabs(\"a\\t😀b\\t\", 4)"
+    ],
+    "baselinePassed": true,
+    "baseline": "a   😀b ",
+    "changed": "a   😀b  ",
+    "outcome": "escape"
+  },
+  {
+    "id": "cr",
+    "source": "4228add9c5dfff66708a1af68a998e6f28fa8a29",
+    "testHash": "41251993888c98e67c8c883fb81e8757fa59d7624fa0789ddd086a5bb18f92a0",
+    "mutationHash": "3f7ba17ce4fccf4e8f92127619c84e44211418ee45f9e76dde07f396671254b6",
+    "patch": [
+      "if r == '\\n' {",
+      "if r == '\\n' || r == '\\r' {"
+    ],
+    "args": [
+      "ExpandTabs(\"a\\rb\\tc\", 4)"
+    ],
+    "baselinePassed": true,
+    "baseline": "a\rb  c",
+    "changed": "a\rb   c",
+    "outcome": "covered",
+    "assertion": "TestExpandTabs at util_test.go:22"
+  }
+]
