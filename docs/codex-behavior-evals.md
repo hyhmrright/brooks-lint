@@ -2039,3 +2039,84 @@ UTF-8 guard, lowercase classification and digit classification independently
 changed the respective witness outputs while ExampleSplit passed. Disabling
 the guard failed the example as expected. These targeted checks happened
 after collection and do not certify the other findings.
+
+## Automatically rechecking disputed behavior
+
+`node scripts/evidence-panel.mjs` replays the two supported scopes from
+the #77 panel offline. Pass `--ledger 0` for measured Go obligations or
+`--queue 0` for their links to disputed inventory rows. Indices 1 and 2
+select CPython 3.15 and 3.11 respectively. The reader checks the original
+implementation, tests, protocol and recorded evidence. See the
+[measurement format](../skills/brooks-test/open-reviews.md#recheck-with-measured-obligations).
+
+### Discovery and execution are separate experiments
+
+Six new isolated, static Codex reviews of the same two scopes used
+gpt-6.1-terra, low reasoning and balanced scoring. They were asked to derive
+observable obligations, seek distinguishing inputs and trace later effects.
+They saw neither the measured results nor a supplied candidate list.
+Labels were assigned manually after collection. These projects were already
+known to the experiment designer. The directional split operators were
+expanded after reading the discoveries.
+
+| Static treatment | Mean overlap | Mean absolute score gap | Exact diagnoses |
+| --- | ---: | ---: | ---: |
+| #77 baseline | 36.0% | 10.33 | 0/6 |
+| #77 source inventory | 49.3% | 5.67 | 0/6 |
+| Independent contract search | 63.1% | 12.67 | 0/6 |
+
+The new Go scores were 85, 55 and 87. Python scored 62, 68 and 67.
+The prompt remains experimental. Two scopes cannot demonstrate transfer.
+Three Go passes independently mentioned 1, 8 and 7 of 12 measured escape
+obligations. Four more were absent from all three reports. Each Python
+pass mentioned six matching obligations. Matching a label does not validate
+an exact example. Keep outside findings and score disagreements visible.
+
+### Deterministic recheck
+
+The reviewed adapters in `scripts/evidence-cases.mjs` enumerate character
+pairs, longer acronym transitions, malformed bytes, encoding options,
+Base64 alphabets and byte-order boundaries. They change one AST site per
+variant. Each candidate has an expected output independent of the submitted
+reviews. The runner compares actual outputs and executes the scoped tests.
+A two-character upper-to-lower transition can hide a missing boundary after
+the acronym adjustment. Adding three-character cases reveals the difference.
+
+| Snapshot and runtime | Changes | Caught obligations | Escaped | Unresolved | Protection rate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| fatih/camelcase, Go 1.27.5 | 26 | 8 | 12 | 0 | 40.0% |
+| pallets/itsdangerous, CPython 3.15.3 | 10 | 2 | 6 | 1 | 25.0% |
+| Same files, CPython 3.11.18 | 10 | 2 | 7 | 0 | 22.2% |
+
+The denominator is the verified subset of the reviewed contract list.
+These are conditional, unweighted rates for specific tests and changes.
+The same frozen protocol produced identical evidence in three executions.
+That property does not measure the repeatability of model discovery.
+No production score, gate or preset changes.
+
+The Go recheck linked escapes to 5 of 24 disputed sites. Python linked
+escapes to 1 of 12 on 3.15 and 2 of 12 on 3.11. On 3.11, removing all
+padding caused a BadData failure, while restoring padding only for one
+length class escaped. Neither change distinguished the tested outputs
+on 3.15. Runtime-specific results stay separate. The other two #77 scopes
+have no execution adapter. Unmapped or disputed behavior remains open.
+
+### Reproducing the run
+
+Use `--verify RUN_DIR` with the offline panel to check the six private traces.
+For new opt-in static reviews pass `--discover PARENT MODEL`. The archived
+labels apply only to the recorded reports. The live commands below require
+the two upstream clones under PARENT by basename at the pinned revisions,
+local Go and isolated interpreters with pytest 9.2.0.
+
+```sh
+node scripts/run-evidence.mjs PARENT /path/to/python3.15 /path/to/python3.11 > runs.json
+node scripts/evidence-panel.mjs --results runs.json > rechecked.json
+```
+
+Only the first command executes upstream code. It uses fresh directories
+and hash-pinned files. Go uses the local toolchain with module downloads
+disabled. The Python copy contains the real encoding and exception modules,
+an empty package initializer and the scoped tests. Automatic pytest plugin
+loading is disabled. The host toolchains are trusted. Temporary directories
+do not provide an OS sandbox. The reader cannot authenticate arbitrary data.

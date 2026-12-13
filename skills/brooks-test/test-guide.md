@@ -163,7 +163,9 @@ When execution is requested and authorized, run trusted code only in fresh
 temporary copies. Test each change in a grouped claim separately against
 the same passing baseline. Record both outputs for one distinguishing input
 and rerun the same scoped tests. Cite the failed assertion for a caught
-change. A crash, timeout, missing test or indistinguishable output leaves
+change. For repeated runs, use the [measured obligation workflow](open-reviews.md#recheck-with-measured-obligations)
+to bind the runtime and test snapshot, preserve caught controls and count
+independent contracts once. A crash, timeout, missing test or indistinguishable output leaves
 the check unresolved.
 
 For requested repeated reviews, collect each discovery pass independently.
