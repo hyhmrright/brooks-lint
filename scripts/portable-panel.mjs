@@ -56,6 +56,10 @@ export function controls() {
 
 export function blind(dir) {
   const data = load('blind', 'e378f2745de476701b4e34d9692c2bd8dacb7637b99270336ad43153902a240f');
+  return analyzeBlind(projects, data, dir);
+}
+
+export function analyzeBlind(projects, data, dir) {
   assert.equal(data.guided, false);
   assert.equal(data.rounds, design.replicates);
   const traces = new Set();

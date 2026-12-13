@@ -11,7 +11,7 @@ const local = name => fileURLToPath(new URL(name, import.meta.url));
 export const design = JSON.parse(readFileSync(local('probe-design.json'), 'utf8'));
 export const hash = s => createHash('sha256').update(s).digest('hex');
 
-function typescript(source, entry, compiler) {
+function typescript(source, entry, compiler, semantic) {
   assert.ok(compiler && isAbsolute(compiler), 'Provide the absolute path to a trusted TypeScript installation');
   const ts = createRequire(import.meta.url)(compiler);
   const file = ts.createSourceFile('target.ts', source, ts.ScriptTarget.Latest, true);
@@ -20,6 +20,22 @@ function typescript(source, entry, compiler) {
   assert.equal(matches.length, 1, 'Expected one top-level implementation');
   const sites = [];
   function visit(node) {
+    if (semantic) {
+      if (ts.isFunctionLike(node)) return;
+      const offset = pos => Buffer.byteLength(source.slice(0, pos));
+      const span = n => [offset(n.getStart(file)), offset(n.end)];
+      const add = (kind, n, parts = []) => sites.push({ kind, span: span(n), parts: parts.map(span) });
+      if (ts.isIfStatement(node)) add('branch', node.expression);
+      if (ts.isConditionalExpression(node)) add('branch', node.condition);
+      if (ts.isBinaryExpression(node) && ['&&', '||'].includes(node.operatorToken.getText(file))) {
+        add('omit', node, [node.left, node.right]);
+      }
+      if (ts.isCallExpression(node) && node.arguments.length === 2 && !node.arguments.some(ts.isSpreadElement)) {
+        add('swap', node, node.arguments);
+      }
+      ts.forEachChild(node, visit);
+      return;
+    }
     const token = ts.isBinaryExpression(node) ? node.operatorToken : ts.isCallExpression(node) ? node.expression : null;
     if (token) sites.push({ start: Buffer.byteLength(source.slice(0, token.getStart(file))), op: token.getText(file) });
     ts.forEachChild(node, visit);
@@ -28,20 +44,22 @@ function typescript(source, entry, compiler) {
   return sites;
 }
 
-export function generate(path, source, entry, compiler) {
+export function generate(path, source, entry, compiler, semantic = false) {
+  const args = semantic ? [entry, 'semantic'] : [entry];
   assert.match(entry, /^[A-Za-z_][A-Za-z_0-9]*$/);
   const opts = { input: source, encoding: 'utf8', timeout: 60000, stdio: 'pipe' };
   const language = extname(path);
   let sites;
   if (language === '.py') {
-    sites = JSON.parse(execFileSync('python3', ['-I', local('operator-sites.py'), entry], opts));
+    sites = JSON.parse(execFileSync('python3', ['-I', local('operator-sites.py'), ...args], opts));
   } else if (language === '.go') {
-    sites = JSON.parse(execFileSync('go', ['run', local('operator-sites.go'), entry], {
+    sites = JSON.parse(execFileSync('go', ['run', local('operator-sites.go'), ...args], {
       ...opts, env: { ...process.env, GOENV: 'off', GOFLAGS: '', GOPROXY: 'off', GOWORK: 'off', GOTOOLCHAIN: 'local' },
     }));
-  } else if (language === '.ts') sites = typescript(source, entry, compiler);
+  } else if (language === '.ts') sites = typescript(source, entry, compiler, semantic);
   else throw new Error('Unsupported source language');
   const bytes = Buffer.from(source);
+  if (semantic) return { source: hash(bytes), language, entry, edits: semanticEdits(bytes, language, sites) };
   const edits = sites.sort((a, b) => a.start - b.start).flatMap(({ start, op }) => {
     if (!Object.hasOwn(design.operators, op)) return [];
     const end = start + Buffer.byteLength(op);
@@ -66,6 +84,35 @@ export function inputs(domain) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [path, entry, compiler] = process.argv.slice(2);
-  console.log(JSON.stringify(generate(path, readFileSync(path, 'utf8'), entry, compiler), null, 2));
+  const args = process.argv.slice(2);
+  const semantic = args[0] === '--semantic';
+  const [path, entry, compiler] = semantic ? args.slice(1) : args;
+  console.log(JSON.stringify(generate(path, readFileSync(path, 'utf8'), entry, compiler, semantic), null, 2));
+}
+
+// Keep each edit independent. Replacing a Go guard must still use its bindings.
+function semanticEdits(bytes, language, sites) {
+  const edits = new Map();
+  const read = ([lo, hi]) => bytes.subarray(lo, hi).toString();
+  for (const { kind, span, parts } of sites) {
+    function emit([start, end], replacement) {
+      const op = read([start, end]);
+      if (op === replacement) return;
+      const mutation = hash(Buffer.concat([bytes.subarray(0, start), Buffer.from(replacement), bytes.subarray(end)]));
+      edits.set(mutation, { kind, start, op, replacement, line: read([0, start]).split('\n').length, mutation });
+    }
+    if (kind === 'branch') {
+      for (const value of [false, true]) {
+        if (language === '.go') emit(span, '(' + read(span) + ')' + (value ? ' || true' : ' && false'));
+        else emit(span, language === '.py' ? (value ? 'True' : 'False') : String(value));
+      }
+    } else if (kind === 'omit') {
+      for (const part of parts) emit(span, '(' + read(part) + ')');
+    } else {
+      assert.equal(kind, 'swap');
+      const [a, b] = parts;
+      if (read(a) !== read(b)) emit([a[0], b[1]], read(b) + read([a[1], b[0]]) + read(a));
+    }
+  }
+  return [...edits.values()].sort((a, b) => a.start - b.start);
 }

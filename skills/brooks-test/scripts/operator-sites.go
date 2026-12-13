@@ -20,7 +20,18 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	sites := []operator{}
+	sites := []any{}
+	semantic := len(os.Args) == 3 && os.Args[2] == "semantic"
+	span := func(n ast.Node) []int {
+		return []int{files.PositionFor(n.Pos(), false).Offset, files.PositionFor(n.End(), false).Offset}
+	}
+	add := func(kind string, n ast.Node, parts ...ast.Expr) {
+		ranges := [][]int{}
+		for _, part := range parts {
+			ranges = append(ranges, span(part))
+		}
+		sites = append(sites, map[string]any{"kind": kind, "span": span(n), "parts": ranges})
+	}
 	count := 0
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
@@ -29,6 +40,23 @@ func main() {
 		}
 		count++
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			if semantic {
+				switch x := n.(type) {
+				case *ast.FuncLit:
+					return false
+				case *ast.IfStmt:
+					add("branch", x.Cond)
+				case *ast.BinaryExpr:
+					if x.Op == token.LAND || x.Op == token.LOR {
+						add("omit", x, x.X, x.Y)
+					}
+				case *ast.CallExpr:
+					if len(x.Args) == 2 && !x.Ellipsis.IsValid() {
+						add("swap", x, x.Args...)
+					}
+				}
+				return true
+			}
 			if bin, ok := n.(*ast.BinaryExpr); ok {
 				sites = append(sites, operator{files.PositionFor(bin.OpPos, false).Offset, bin.Op.String()})
 			}

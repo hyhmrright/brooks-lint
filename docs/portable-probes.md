@@ -106,3 +106,6 @@ Set BROOKS_TEST_TYPESCRIPT to an absolute trusted TypeScript package path
 to include its optional parser test. A fresh live collection requires explicit
 opt-in and Codex authentication via `node scripts/portable-panel.mjs --discover PARENT MODEL`.
 It uses the current checkout's skill and writes separate local reports.
+
+The [semantic holdout experiment](semantic-holdouts.md) extends this
+protocol to nonnumeric APIs and independent families of source changes.
