@@ -16,7 +16,14 @@ const pin = digest(raw);
 assert.equal(pin, '82e47d850ce0d062a3b51a57b787639cc62c883e7cce7f0fbac93b5ad386697b');
 const { prompt, projects } = JSON.parse(raw);
 
-function snapshot(directory, project) {
+const interactionPrompt = prompt
+  + ' Enumerate registered tests before counting them. '
+  + 'For every public switch, make a small table crossing each branch with each independent non-default option in turn. '
+  + 'Keep both effects observable on a valid input. Try mistakenly using the default for the second option on just that branch. '
+  + 'Check every assertion against the proposed change, including indirect checks. '
+  + 'Report only concrete surviving regressions and group by the lost obligation.';
+
+export function snapshot(directory, project) {
   const cwd = join(directory, basename(project.repo));
   return Object.entries(project.files).map(([path, hash]) => {
     const content = execFileSync('git', ['show', project.commit + ':' + path], { cwd, encoding: 'utf8' });
@@ -25,7 +32,7 @@ function snapshot(directory, project) {
   });
 }
 
-async function collect(directory, model) {
+async function collect(directory, model, interactions) {
   const options = { codex: 'codex', model, reasoning: 'low', timeout: 240000,
     auth: join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'auth.json') };
   const out = join(root, 'runs', 'upstream-' + Date.now());
@@ -37,7 +44,7 @@ async function collect(directory, model) {
       const destination = join(out, index + '-' + round);
       mkdirSync(destination, { recursive: true, mode: 0o700 });
       const { answer, prompt_sha256, trace_sha256, trace } = await session({
-        c: { files }, arm: 'with', prompt, options, destination,
+        c: { files }, arm: 'with', prompt: interactions ? interactionPrompt : prompt, options, destination,
       });
       const reads = trace.skill_reads.map(r => r.skill);
       runs.push({ index, round, commit: projects[index].commit, prompt_sha256, trace_sha256, reads, answer });
@@ -46,7 +53,7 @@ async function collect(directory, model) {
     return runs;
   }));
   writeFileSync(join(out, 'reports.json'), JSON.stringify({
-    pin, model, reasoning: options.reasoning, rounds: 3, runs: batches.flat(),
+    pin, model, interactions, reasoning: options.reasoning, rounds: 3, runs: batches.flat(),
   }, null, 2) + '\n');
 }
 
@@ -54,6 +61,7 @@ async function collect(directory, model) {
 // map or in an unscored note does not count as a scored diagnosis.
 export function replayUpstream(data, directory) {
   assert.equal(data.pin, pin);
+  assert.ok(data.interactions === undefined || typeof data.interactions === 'boolean');
   assert.equal(data.rounds, 3);
   assert.equal(data.preset ?? 'balanced', 'balanced');
   const stability = summarizeStability(data);
@@ -62,7 +70,7 @@ export function replayUpstream(data, directory) {
   for (const run of data.runs) {
     const project = projects[run.index];
     assert.equal(run.commit, project.commit);
-    assert.equal(run.prompt_sha256, digest(prompt));
+    assert.equal(run.prompt_sha256, digest(data.interactions ? interactionPrompt : prompt));
     assert.ok(Array.isArray(run.reads) && run.reads.includes('brooks-test'));
     if (directory) {
       const events = readFileSync(join(directory, run.index + '-' + run.round, 'events.jsonl'), 'utf8');
@@ -87,12 +95,12 @@ export function replayUpstream(data, directory) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const [mode, value, model] = args;
-  if (mode === '--live' && args.length === 3 && model && !model.startsWith('-')) {
-    await collect(value, model);
+  if (mode === '--live' && (args.length === 3 || (args.length === 4 && args[3] === '--interactions')) && model && !model.startsWith('-')) {
+    await collect(value, model, args.length === 4);
   } else {
     const file = mode === '--archive' ? args.splice(0, 2)[1] : join(root, 'test-upstream-blind-reports.json');
     if (!file || (args.length && (args[0] !== '--traces' || args.length !== 2))) {
-      throw new Error('Expected --live <checkout-parent> <model> or [--archive <file>] [--traces <directory>]');
+      throw new Error('Expected --live <checkout-parent> <model> [--interactions] or [--archive <file>] [--traces <directory>]');
     }
     console.log(JSON.stringify(replayUpstream(JSON.parse(readFileSync(file)), args[1]), null, 2));
   }

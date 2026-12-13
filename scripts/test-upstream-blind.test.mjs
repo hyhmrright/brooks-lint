@@ -32,3 +32,29 @@ test('Tied upstream scores can conceal distinct behaviors and missed targets', (
   assert.equal(result.ties, 2);
   assert.equal(result.differentTies, 2);
 });
+
+test('A tied score and identical behaviors can still hide regrouped findings', () => {
+  const data = read();
+  const first = data.runs[1], second = data.runs[2];
+  first.labels = [['a', 'b'], ['c']];
+  second.labels = [['a'], ['b', 'c']];
+  const result = replayUpstream(data);
+  assert.equal(result.sameBehaviors, 1);
+  assert.equal(result.sameDiagnoses, 0);
+  second.labels = [['c'], ['b', 'a']];
+  assert.equal(replayUpstream(data).sameDiagnoses, 1);
+});
+
+test('Interaction prompt recovers both targets while three ties still conceal drift', () => {
+  const data = JSON.parse(readFileSync(new URL('../evals/codex/test-upstream-interactions.json', import.meta.url)));
+  const result = replayUpstream(data);
+  assert.deepEqual(result.rows.flatMap(row => row.target), Array(6).fill('warning'));
+  assert.deepEqual(result.rows.flatMap(row => row.control), Array(6).fill(null));
+  assert.deepEqual(result.snapshots.map(s => s.scores), [[90, 90, 90], [90, 80, 80]]);
+  assert.equal(result.meanGap, 20 / 6);
+  assert.equal(result.sameDiagnoses, 1);
+  assert.equal(result.ties, 4);
+  assert.equal(result.differentTies, 3);
+  data.interactions = false;
+  assert.throws(() => replayUpstream(data));
+});
