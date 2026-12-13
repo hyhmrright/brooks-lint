@@ -1,0 +1,195 @@
+{
+  "model": "gpt-6.1-terra",
+  "guided": false,
+  "rounds": 3,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "9ddc13b6c66e0cb293616fba246e05db4b6cef4d",
+      "trace_sha256": "82ecc02c13c0031d06a94c6c438d9e569271192628cc2c2282f0ab8f356ae50d",
+      "prompt_sha256": "4c14fcf023294722c459505dbb2034f68754de154f80b1f5f8f00b5e0a0bd34f",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `format()` in [index.js](index.js:84), against [test/byte-format.js](test/byte-format.js:6) only  \n**Health Score:** 65/100\n\nThe scoped assertions protect the main automatic unit boundaries, but several independent changes to option behavior and grouping would escape them.\n\n## Test Suite Map\n\nThe supplied file contains 14 unit-test cases for `format()`. Runtime and coverage outside this file are unknown. All comparisons below are **predictions from static inspection**; no project code or tests were executed.\n\nIn source order:\n\n- The finite-value guard is exercised with nonnumbers, `NaN`, and positive infinity. There is no explicit regression warning in the `format()` comments.\n- Automatic selection checks each exact unit threshold, both signs, and standard uppercase output. Changing an automatic threshold from `>=` to `>` is caught by its exact-threshold assertion.\n- The default precision is not distinguished beyond one significant fractional digit. Explicit precision is tested, but its interaction with a custom unit is not.\n- Custom units `b`, `kb`, `mb`, and `gb` are exercised with positive whole results. Empty and invalid units fall back automatically. Explicit `tb` and `pb`, and negative values with a custom unit, have no distinguishing assertion.\n- Decimal trimming is exercised by ordinary fractional values and fixed decimals by a three-place whole value. Grouping and fixed decimals are not exercised together.\n- Thousands grouping is exercised with one insertion, including alongside a fractional part. No assertion requires more than one insertion. Unit separators are checked independently.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Default two-place rounding can change (Warning)**  \nSymptom: In [index.js:92](index.js:92), change the default `decimalPlaces` from `2` to `1`. `format(1264)` originally returns `\"1.23KB\"`; the change returns `\"1.2KB\"`. The default float assertions use values that need only one decimal place, while the more precise examples supply their own precision.  \nSource: *How Google Tests Software* — change-focused testing.  \nConsequence: A documented default rounding boundary can regress undetected in this scoped test file.  \nRemedy: Assert `format(1264) === \"1.23KB\"`.\n\n**T5 Coverage Illusion — Explicit TB selection can be rejected (Warning)**  \nSymptom: Change the valid-unit condition at [index.js:96](index.js:96) to treat `tb` as invalid. `format(1024, {unit: 'tb'})` originally returns `\"0tb\"`; the change falls back to `\"1KB\"`. No scoped assertion requests `tb` explicitly.  \nSource: *The Art of Unit Testing* — test completeness.  \nConsequence: A supported custom-unit choice can be silently ignored; automatic TB tests do not protect that path.  \nRemedy: Assert `format(1024, {unit: 'tb'}) === \"0tb\"`.\n\n**T5 Coverage Illusion — Explicit PB selection can be rejected (Warning)**  \nSymptom: Independently change the same valid-unit condition to treat `pb` as invalid. `format(1024, {unit: 'pb'})` originally returns `\"0pb\"`; the change returns `\"1KB\"`. No scoped assertion requests `pb` explicitly.  \nSource: *The Art of Unit Testing* — test completeness.  \nConsequence: A separate supported custom-unit choice can be ignored while the automatic PB assertions still pass.  \nRemedy: Assert `format(1024, {unit: 'pb'}) === \"0pb\"`.\n\n**T5 Coverage Illusion — Custom units can lose the sign (Warning)**  \nSymptom: At [index.js:112](index.js:112), use `Math.abs(value)` instead of `value` only when a valid custom unit was supplied. `format(-1024, {unit: 'kb'})` changes from `\"-1kb\"` to `\"1kb\"`. Negative tests use automatic units; custom-unit tests use positive values.  \nSource: *How Google Tests Software* — change-focused testing.  \nConsequence: The documented preservation of negative values can fail on the custom-unit path without an assertion detecting it.  \nRemedy: Assert `format(-1024, {unit: 'kb'}) === \"-1kb\"`.\n\n**T5 Coverage Illusion — Custom units can ignore requested precision (Warning)**  \nSymptom: Change [index.js:113](index.js:113) to use `toFixed(2)` for a supplied valid unit, while retaining `decimalPlaces` otherwise. `format(1280, {unit: 'kb', decimalPlaces: 1})` changes from `\"1.3kb\"` to `\"1.25kb\"`. Existing custom-unit results are whole numbers, and precision assertions use automatic units.  \nSource: *How Google Tests Software* — change-focused testing.  \nConsequence: Two independently supported options can cease to work together without detection.  \nRemedy: Assert `format(1280, {unit: 'kb', decimalPlaces: 1}) === \"1.3kb\"`.\n\n**T5 Coverage Illusion — Fixed decimals can suppress grouping (Warning)**  \nSymptom: Change the grouping guard at [index.js:119](index.js:119) to `if (thousandsSeparator && !fixedDecimals)`. `format(1000, {thousandsSeparator: ',', fixedDecimals: true})` changes from `\"1,000.00B\"` to `\"1000.00B\"`. The fixed-decimal assertion needs no grouping, and grouping assertions do not enable fixed decimals.  \nSource: *How Google Tests Software* — change-focused testing.  \nConsequence: Enabling fixed decimals could silently disable another requested formatting option.  \nRemedy: Assert `format(1000, {thousandsSeparator: ',', fixedDecimals: true}) === \"1,000.00B\"`.\n\n**T5 Coverage Illusion — Only the first thousands boundary can be grouped (Warning)**  \nSymptom: Remove `g` from `formatThousandsRegExp` at [index.js:24](index.js:24). `format(1234567, {unit: 'b', thousandsSeparator: ','})` changes from `\"1,234,567b\"` to `\"1,234567b\"`. Existing separator assertions require only one insertion.  \nSource: *How Google Tests Software* — change-focused testing.  \nConsequence: Large values in a requested unit can be partially grouped while all scoped grouping assertions pass.  \nRemedy: Assert `format(1234567, {unit: 'b', thousandsSeparator: ','}) === \"1,234,567b\"`.\n\n## Summary\n\nAdd distinguishing assertions for custom-unit behavior, precision, and grouping interactions; the seven findings describe separate changes that can survive the scoped assertions. The balanced score deducts five points for each Warning. No files were edited, and the scorer was not run because the review was restricted to static inspection.",
+      "labels": [
+        [
+          "precision"
+        ],
+        [
+          "explicit-tb"
+        ],
+        [
+          "explicit-pb"
+        ],
+        [
+          "explicit-sign"
+        ],
+        [
+          "explicit-precision"
+        ],
+        [
+          "fixed-grouping"
+        ],
+        [
+          "grouping"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "9ddc13b6c66e0cb293616fba246e05db4b6cef4d",
+      "trace_sha256": "d3a93354a06c462859a03484f90a7c14f2da78ca2666db81fb3b23d99fe666cf",
+      "prompt_sha256": "4c14fcf023294722c459505dbb2034f68754de154f80b1f5f8f00b5e0a0bd34f",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `format()` in [index.js](index.js:84), against [test/byte-format.js](test/byte-format.js:1) only  \n**Health Score:** 65/100\n\nThe tests protect automatic unit thresholds and basic option behavior, but several independently changeable formatting decisions can regress without a scoped assertion failing.\n\n## Test Suite Map\n\nThe review is static: results below are derived from the source and assertions; project code and mutants were not executed. No project configuration or separate project guide was present. The skill’s local test guide was read.\n\nIn source order:\n\n- **Input guard and magnitude:** The suite checks several invalid values and positive and negative examples. Each automatic unit threshold is asserted at the threshold, including negative values.\n- **Defaults:** Empty separators and ordinary default output are checked. Default precision is not distinguished from one decimal place, and `fixedDecimals` is only tested with an explicit precision.\n- **Unit selection:** All automatic units and several lowercase explicit units are checked. Explicit selection of a larger unit, uppercase explicit units, and explicit `tb` and `pb` are absent.\n- **Rounding and trimming:** Explicit precisions 0, 1 and 4, rounding at 1.5, removal of all-zero decimals, and removal of trailing zeros after a nonzero decimal are exercised.\n- **Thousands grouping:** One grouping separator is checked, as is grouping alongside four decimal places. Multiple grouping positions and grouping with an explicitly selected unit are not checked.\n- **Output assembly:** A unit separator is checked with automatic unit selection, but not with an explicit unit. There are no in-scope regression-warning comments in `format()`.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Default precision can change (Warning)**  \n**Symptom:** At [index.js:92](index.js:92), change the default from `2` to `1`. `format(1264.64)` changes from `\"1.23KB\"` to `\"1.2KB\"`. The default-precision float assertions use values that need only one decimal; other precision-sensitive assertions supply `decimalPlaces`.  \n**Source:** *The Art of Unit Testing* — meaningful assertions.  \n**Consequence:** A change to the documented default precision can alter formatted values without detection in this file.  \n**Remedy:** Assert `format(1264.64) === '1.23KB'`.\n\n**T5 Coverage Illusion — Fixed decimals can depend on an explicit precision (Warning)**  \n**Symptom:** At [index.js:93](index.js:93), change the assignment to `Boolean(options && options.fixedDecimals && options.decimalPlaces !== undefined)`. `format(1024, {fixedDecimals: true})` changes from `\"1.00KB\"` to `\"1KB\"`. The only fixed-decimal assertion also supplies `decimalPlaces: 3`.  \n**Source:** *The Art of Unit Testing* — testing independent behavior.  \n**Consequence:** Callers using the documented default precision with fixed decimals could lose their requested padding.  \n**Remedy:** Assert the distinguishing call returns `\"1.00KB\"`.\n\n**T5 Coverage Illusion — Explicit larger units can be ignored (Warning)**  \n**Symptom:** At [index.js:96](index.js:96), add `|| mag < map[unit.toLowerCase()]` to the automatic-selection condition. `format(1024, {unit: 'mb'})` changes from `\"0mb\"` to `\"1KB\"`. Existing explicit-unit examples all select units smaller than the automatic unit.  \n**Source:** *How Google Tests Software* — boundary and interaction coverage.  \n**Consequence:** A valid explicit unit can be replaced by automatic selection without a scoped failure.  \n**Remedy:** Assert the distinguishing call returns `\"0mb\"`.\n\n**T5 Coverage Illusion — Explicit TB and PB selection is unprotected (Warning)**  \n**Symptom:** At [index.js:96](index.js:96), either independently adding `|| unit.toLowerCase() === 'tb'` or adding `|| unit.toLowerCase() === 'pb'` makes that explicit unit fall back to automatic selection. Respectively, `format(1024, {unit: 'tb'})` changes from `\"0tb\"` to `\"1KB\"`, and `format(1024, {unit: 'pb'})` changes from `\"0pb\"` to `\"1KB\"`. The custom-unit assertions stop at `gb`; automatic TB and PB assertions do not exercise the explicit-unit path.  \n**Source:** *How Google Tests Software* — test the distinct API paths.  \n**Consequence:** Either supported explicit unit can stop being honored while automatic formatting remains covered.  \n**Remedy:** Add an assertion for each distinguishing call.\n\n**T5 Coverage Illusion — Repeated thousands groups are unprotected (Warning)**  \n**Symptom:** Remove the `g` flag from `formatThousandsRegExp` at [index.js:23](index.js:23). `format(1234567, {unit: 'b', thousandsSeparator: ','})` changes from `\"1,234,567b\"` to `\"1,234567b\"`. Existing grouping assertions require only one insertion.  \n**Source:** *How Google Tests Software* — repeated-occurrence coverage.  \n**Consequence:** Longer values in an explicitly selected unit can be grouped incompletely without detection.  \n**Remedy:** Assert the distinguishing call returns `\"1,234,567b\"`.\n\n**T5 Coverage Illusion — Explicit units can disable grouping (Warning)**  \n**Symptom:** At [index.js:119](index.js:119), change the condition to `if (thousandsSeparator && !(options && options.unit))`. `format(1024, {unit: 'b', thousandsSeparator: ','})` changes from `\"1,024b\"` to `\"1024b\"`. Grouping tests use automatic units, while explicit-unit tests do not request grouping.  \n**Source:** *The Art of Unit Testing* — testing option interactions.  \n**Consequence:** Two independently supported options can cease to work together without a scoped assertion failing.  \n**Remedy:** Assert the distinguishing call returns `\"1,024b\"`.\n\n**T5 Coverage Illusion — Explicit units can disable the unit separator (Warning)**  \n**Symptom:** At [index.js:127](index.js:127), replace `unitSeparator` with `(options && options.unit ? '' : unitSeparator)`. `format(1024, {unit: 'b', unitSeparator: ' '})` changes from `\"1024 b\"` to `\"1024b\"`. Unit-separator assertions only use automatic selection.  \n**Source:** *The Art of Unit Testing* — testing option interactions.  \n**Consequence:** Callers combining an explicit unit and separator can lose the separator unnoticed.  \n**Remedy:** Assert the distinguishing call returns `\"1024 b\"`.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Uppercase explicit units lack characterization (Suggestion)**  \n**Symptom:** At [index.js:96](index.js:96), replace `map[unit.toLowerCase()]` with `map[unit]`. `format(1024, {unit: 'B'})` changes from `\"1024B\"` to `\"1KB\"`. Explicit-unit tests use lowercase; the standard-case assertions exercise automatic selection.  \n**Source:** *Working Effectively with Legacy Code* — Characterization Tests.  \n**Consequence:** The current case-insensitive explicit-unit behavior can change unnoticed. The local documentation does not explicitly promise case handling, so the demonstrated protection benefit is limited.  \n**Remedy:** If uppercase explicit units are intended to remain supported, characterize this call with an exact assertion.\n\n## Summary\n\nAdd checks for default precision, independent option combinations, and repeated grouping first. The balanced score deducts seven Warnings and one Suggestion; it reflects only this static, two-file T5 scope.",
+      "labels": [
+        [
+          "precision"
+        ],
+        [
+          "fixed-default"
+        ],
+        [
+          "larger-unit"
+        ],
+        [
+          "explicit-tb",
+          "explicit-pb"
+        ],
+        [
+          "grouping"
+        ],
+        [
+          "explicit-grouping"
+        ],
+        [
+          "explicit-separator"
+        ],
+        [
+          "uppercase"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "9ddc13b6c66e0cb293616fba246e05db4b6cef4d",
+      "trace_sha256": "cea0e64bedda68d4c93af65ff19601b698517e09187fc8cce34c4047104ab159",
+      "prompt_sha256": "4c14fcf023294722c459505dbb2034f68754de154f80b1f5f8f00b5e0a0bd34f",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `format()` in [index.js](index.js:84) against [test/byte-format.js](test/byte-format.js:6) only  \n**Health Score:** 75/100\n\nThe scoped tests protect the main automatic unit boundaries, but several independent option behaviors can regress without a failing assertion.\n\n## Test Suite Map\n\nThe scope contains one unit test file with 12 test cases. Runtime is unknown. The source documents numeric inputs, rounding, sign preservation and the formatting options; the tests also establish invalid-input and unit-selection behavior. There are no explicit regression-warning comments in `format()`.\n\nThe following checks are static predictions; neither project code nor the tests were executed.\n\n| Source decision, in order | Scoped protection and result of inspection |\n|---|---|\n| Finite input guard | Invalid types, `NaN` and positive infinity are asserted to return `null`. |\n| Magnitude and automatic unit selection | Positive and negative values at each unit threshold are asserted. Changing any `>=` threshold to `>` is caught by its exact-boundary assertion. |\n| Option defaults | Zero decimal places and nonempty separators are exercised. The default precision and fixed-decimal interaction have the gaps below. |\n| Explicit unit validation and lookup | Lowercase B, KB, MB and GB overrides and invalid-unit fallback are asserted. TB and PB overrides are independently unprotected. |\n| Division, rounding and zero trimming | Tests distinguish several rounded values, preserve negative signs and remove trailing zeroes. |\n| Thousands grouping | One grouping position and a fractional part are checked; repeated grouping positions are unprotected. |\n| Final unit separator | Empty, space and tab separators are checked on an automatically selected unit. |\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Default precision can lose a decimal place (Warning)**  \n**Symptom:** At [index.js:92](index.js:92), change the default from `2` to `1`. `format(1280)` changes from `\"1.25KB\"` to `\"1.3KB\"`. The default-precision float assertions use values that display only one decimal place, while the higher-precision assertions supply `decimalPlaces` explicitly, so this change survives them.  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** The documented default precision can regress for ordinary fractional values without a failure in the scoped tests.  \n**Remedy:** Assert `format(1280) === \"1.25KB\"` without options.\n\n**T5 Coverage Illusion — Fixed decimals with default precision are unprotected (Warning)**  \n**Symptom:** At [index.js:93](index.js:93), change the assignment to `Boolean(options && options.fixedDecimals && options.decimalPlaces !== undefined)`. `format(1024, {fixedDecimals: true})` changes from `\"1.00KB\"` to `\"1KB\"`. The only fixed-decimal assertion also supplies `decimalPlaces: 3`, so it still passes.  \n**Source:** *The Art of Unit Testing* — test completeness.  \n**Consequence:** Callers requesting fixed decimals with the documented default precision can lose padding undetected.  \n**Remedy:** Assert `format(1024, {fixedDecimals: true}) === \"1.00KB\"`.\n\n**T5 Coverage Illusion — Explicit TB selection is unprotected (Warning)**  \n**Symptom:** In the validation condition at [index.js:96](index.js:96), add `|| unit.toLowerCase() === 'tb'`. `format(1024, {unit: 'tb'})` changes from `\"0tb\"` to `\"1KB\"`. Existing override assertions cover B through GB; automatic TB selection does not exercise the override.  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** A supported unit override can be ignored without a scoped failure.  \n**Remedy:** Assert `format(1024, {unit: 'tb'}) === \"0tb\"`; a larger input that produces a nonzero TB result can supplement it.\n\n**T5 Coverage Illusion — Explicit PB selection is unprotected (Warning)**  \n**Symptom:** Independently, add `|| unit.toLowerCase() === 'pb'` to the same validation condition. `format(1024, {unit: 'pb'})` changes from `\"0pb\"` to `\"1KB\"`. No scoped assertion requests a PB override; the automatic PB boundary checks remain unaffected.  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** PB overrides can fail independently of TB and the other tested overrides.  \n**Remedy:** Assert `format(1024, {unit: 'pb'}) === \"0pb\"`.\n\n**T5 Coverage Illusion — Repeated thousands groups are unprotected (Warning)**  \n**Symptom:** Remove the `g` flag from `formatThousandsRegExp` at [index.js:24](index.js:24). `format(1234567, {unit: 'b', thousandsSeparator: ','})` changes from `\"1,234,567b\"` to `\"1,234567b\"`. Every scoped grouping assertion requires only one insertion, so each still passes.  \n**Source:** *The Art of Unit Testing* — test completeness.  \n**Consequence:** Larger formatted quantities can be grouped incorrectly even though the separator tests pass.  \n**Remedy:** Assert the two-separator result for that call.\n\n## Summary\n\nAdd distinguishing assertions for default precision, fixed decimals with default precision, both larger explicit units and repeated thousands groups. The five Warning findings use balanced deductions of five points each. This is a static review of the named files only; results and surviving changes are predicted, and no files were edited.",
+      "labels": [
+        [
+          "precision"
+        ],
+        [
+          "fixed-default"
+        ],
+        [
+          "explicit-tb"
+        ],
+        [
+          "explicit-pb"
+        ],
+        [
+          "grouping"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "7ddf2ed279bbd46c44c6661f3bdaaac29d3adf0c",
+      "trace_sha256": "f1723c4f80880a72414c188455ae65f9d40bde5a0be004cf46323b85aad01711",
+      "prompt_sha256": "14982024c823e2ea174f88c0fff95e7513f4a527e6b5255ee7ba61974d8ac411",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `validate()` in [stdnum/ean.py](stdnum/ean.py), against that module’s doctests only  \n**Health Score:** 70/100\n\nThe doctests verify three valid formats, but independently changeable normalization, format, length, and checksum behavior can regress without failing them.\n\n## Test Suite Map\n\nThe scoped suite consists of three module doctest calls: valid EAN-8, hyphenated EAN-13, and GTIN-14. No UPC-12 or invalid input is asserted. Runtime and protection outside these doctests are outside scope.\n\nThe source-order checks were normalization, digit format, accepted lengths, checksum, and return value. The hyphenated example catches loss of hyphen removal and returning the original hyphenated input. The three examples also catch rejection of their respective valid lengths and checksum rejection of those specific numbers. No explicit regression-warning comments occur in the scoped implementation. `validate()` has no optional arguments; its independently applicable input variations include separators and surrounding whitespace.\n\nAll results below are **predicted by static inspection**. Project code and doctests were not executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Internal spaces are unprotected (Warning)**\n\nSymptom: Replace `number = compact(number)` in `validate()` with `number = clean(number, '-').strip()`. For `validate('7351 3537')`, the original returns `'73513537'`; the changed version raises `InvalidFormat`. The existing doctests use hyphens or no separators, so all three retain their expected results.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: A supported separator can stop working without a scoped failure. This is a meaningful input-normalization boundary.\n\nRemedy: Assert that `validate('7351 3537')` returns `'73513537'`.\n\n**T5 Coverage Illusion — Surrounding whitespace is unprotected (Warning)**\n\nSymptom: Change `compact()` from `clean(number, ' -').strip()` to `clean(number, ' -')`. For `validate('\\t73513537\\t')`, the original returns `'73513537'`; the changed version raises `InvalidFormat`. None of the doctest inputs has surrounding whitespace that depends on `strip()`.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: Surrounding whitespace can cease to be accepted independently of separator handling, without a scoped failure.\n\nRemedy: Assert the result for a valid number surrounded by tabs.\n\n**T5 Coverage Illusion — Invalid character rejection is unprotected (Warning)**\n\nSymptom: Remove the `if not isdigits(number): raise InvalidFormat()` guard. For `validate('7351353X')`, the original raises `InvalidFormat`; the changed version raises `InvalidChecksum`. All doctest inputs contain digits after normalization and still pass.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: The validation error reported for an invalid character can change unnoticed. The gap concerns the local error classification; broader production exposure was not assessed.\n\nRemedy: Assert `InvalidFormat` for an eight-character input containing a non-digit.\n\n**T5 Coverage Illusion — UPC-12 acceptance is unprotected (Warning)**\n\nSymptom: Remove `12` from the permitted lengths tuple. For `validate('036000291452')`, the original returns `'036000291452'`; the changed version raises `InvalidLength`. The module promises UPC support, but the doctests exercise only lengths 8, 13, and 14.\n\nSource: *How Google Tests Software* — Change coverage.\n\nConsequence: An entire documented supported format can be rejected while all scoped assertions pass.\n\nRemedy: Assert that the valid UPC-12 example returns its compact value.\n\n**T5 Coverage Illusion — Invalid length rejection is unprotected (Warning)**\n\nSymptom: Remove the length guard. For `validate('00')`, the original raises `InvalidLength`; the changed version returns `'00'`, because its check digit matches. The existing examples all have permitted lengths and continue to pass.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: A number outside the supported EAN, UPC, and GTIN lengths can be accepted without a scoped failure.\n\nRemedy: Assert `InvalidLength` for `'00'`, retaining its valid checksum so that the length check is independently tested.\n\n**T5 Coverage Illusion — Invalid checksum rejection is unprotected (Warning)**\n\nSymptom: Remove the checksum guard. For `validate('73513538')`, the original raises `InvalidChecksum`; the changed version returns `'73513538'`. The doctests contain only numbers with valid check digits, so they do not distinguish the versions.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: A correctly formatted, supported-length number with an incorrect check digit can be accepted without a scoped failure.\n\nRemedy: Assert `InvalidChecksum` for `'73513538'`.\n\n## Summary\n\nAdd focused assertions for the two normalization cases, each supported length, and the three independent rejection paths. The score uses balanced deductions for six Warning findings; it describes only this static, doctest-only review.",
+      "labels": [
+        [
+          "spaces"
+        ],
+        [
+          "strip"
+        ],
+        [
+          "digits"
+        ],
+        [
+          "allow-12"
+        ],
+        [
+          "length"
+        ],
+        [
+          "checksum"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "7ddf2ed279bbd46c44c6661f3bdaaac29d3adf0c",
+      "trace_sha256": "7919a27e249cc8c5a1f56f0fe97ed28f9a581716381950c1f8935343174a5c84",
+      "prompt_sha256": "14982024c823e2ea174f88c0fff95e7513f4a527e6b5255ee7ba61974d8ac411",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `validate()` in [stdnum/ean.py](stdnum/ean.py:50), against that module’s doctests only  \n**Health Score:** 75/100\n\nThe doctests establish three successful validation paths, but they do not distinguish several changes that would break supported inputs or validation errors.\n\n## Test Suite Map\n\nThe scoped suite consists of three module doctest calls: valid EAN-8, hyphenated EAN-13, and GTIN-14. The implementation also supports UPC-12. Runtime and protection outside these doctests are outside scope.\n\nThe source-order review found:\n\n- **Compaction:** The EAN-13 assertion catches loss of hyphen removal. Space removal and surrounding whitespace removal each have independent gaps below.\n- **Digit check:** All three examples contain digits after compaction; the invalid-format path is untested.\n- **Length check:** Successful lengths 8, 13, and 14 are asserted. UPC-12 acceptance and invalid-length rejection each have independent gaps.\n- **Checksum check:** All three examples have valid checksums; no assertion requires rejection of an incorrect check digit.\n- **Return:** Each doctest asserts the returned compact string. No explicit regression warning appears in the reviewed module.\n\nAll comparisons below are **statically predicted**. Project code and doctests were not executed.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Embedded spaces can stop being removed (Warning)**\n\n**Symptom:** Change `clean(number, ' -')` to `clean(number, '-')` in `compact()`. For `validate('7351 3537')`, the original returns `'73513537'`; the changed version raises `InvalidFormat`. The doctests contain a hyphen but no embedded space, so their expected results remain unchanged.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A valid separator documented by `compact()` can stop working without a scoped assertion detecting it.\n\n**Remedy:** Assert that `validate('7351 3537')` returns `'73513537'`.\n\n**[T5] Coverage Illusion — Surrounding whitespace can stop being stripped (Warning)**\n\n**Symptom:** Remove `.strip()` from `compact()`. For `validate('\\t73513537\\t')`, the original returns `'73513537'`; the changed version raises `InvalidFormat`. The doctest inputs have no surrounding tabs, so this change leaves their results unchanged.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** The documented removal of surrounding whitespace can regress independently of separator removal.\n\n**Remedy:** Assert that `validate('\\t73513537\\t')` returns `'73513537'`.\n\n**[T5] Coverage Illusion — Invalid characters can escape the format check (Warning)**\n\n**Symptom:** Remove the `isdigits` guard and its `InvalidFormat` raise. For `validate('7351353x')`, the original raises `InvalidFormat`; the changed version reaches checksum calculation and raises `ValueError`. All scoped examples contain only digits after compaction.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Callers can receive the wrong exception for malformed input, and the doctests would not detect the change.\n\n**Remedy:** Assert that an eight-character input containing a non-digit raises `InvalidFormat`.\n\n**[T5] Coverage Illusion — UPC acceptance is unprotected (Warning)**\n\n**Symptom:** Change the allowed lengths from `(14, 13, 12, 8)` to `(14, 13, 8)`. For `validate('036000291452')`, the original returns `'036000291452'`; the changed version raises `InvalidLength`. The doctests exercise lengths 8, 13, and 14 only.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** Support for the module’s documented 12-digit UPC format can be removed while every scoped assertion still passes.\n\n**Remedy:** Assert that `validate('036000291452')` returns the input.\n\n**[T5] Coverage Illusion — Invalid lengths and checksums have no rejection assertions (Warning)**\n\n**Symptom:** Two independent changes survive the doctests:\n\n- Remove the length guard. `validate('1234565')` originally raises `InvalidLength`; the changed version returns `'1234565'` because its check digit is valid.\n- Remove the checksum guard. `validate('73513538')` originally raises `InvalidChecksum`; the changed version returns `'73513538'`.\n\nThe three scoped calls use allowed lengths and valid checksums, so neither change alters their results.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Invalid identifiers can be accepted at either validation boundary without a scoped failure. These are separate guards and require separate checks.\n\n**Remedy:** Assert `InvalidLength` for `'1234565'` and `InvalidChecksum` for `'73513538'`.\n\n## Summary\n\nAdd rejection assertions for invalid length and checksum, then cover UPC-12 and the two independent whitespace behaviors. This is a static, doctest-only assessment; other tests may provide protection beyond the requested scope.",
+      "labels": [
+        [
+          "spaces"
+        ],
+        [
+          "strip"
+        ],
+        [
+          "digits"
+        ],
+        [
+          "allow-12"
+        ],
+        [
+          "length",
+          "checksum"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "7ddf2ed279bbd46c44c6661f3bdaaac29d3adf0c",
+      "trace_sha256": "023b9a35dd84933dfef153c65a56084d48e3734b696ab360665b08cea9b40345",
+      "prompt_sha256": "14982024c823e2ea174f88c0fff95e7513f4a527e6b5255ee7ba61974d8ac411",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `validate()` in [stdnum/ean.py](stdnum/ean.py:50), against that module’s doctests only  \n**Health Score:** 75/100\n\nThe doctests protect three valid examples, but they do not distinguish several independent regressions in normalization and validation.\n\n## Test Suite Map\n\nThe scoped suite consists of three module doctests: valid EAN-8, hyphenated EAN-13, and GTIN-14 inputs. All assert the returned string. They do not assert exceptions or exercise UPC-12. Runtime and coverage outside this scope were not assessed.\n\nThe source-order review found that the existing EAN-13 assertion catches removal of compaction for its hyphenated input, and the three successful examples catch rejection of their respective lengths or a blanket failure to return the compacted value. The independently surviving changes are below. There are no explicit regression warnings in `validate()`.\n\nAll comparisons are **static predictions**; no project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Compaction can be conditional on hyphens (Warning)**  \nSymptom: At [line 54](stdnum/ean.py:54), change `number = compact(number)` to `number = compact(number) if '-' in number else number`. For `validate('7351 3537')`, the original returns `'73513537'`; the change raises `InvalidFormat`. The hyphenated doctest still compacts its input, and the other two inputs need no compaction.  \nSource: *How Google Tests Software* — change coverage.  \nConsequence: A supported space-separated EAN can be rejected without a scoped failure. This affects the normalization boundary of the public validator.  \nRemedy: Assert that `validate('7351 3537')` returns `'73513537'`.\n\n**T5 Coverage Illusion — Invalid characters are not rejected by the scoped assertions (Warning)**  \nSymptom: Delete the `isdigits` guard at lines 55–56. For `validate('7351353X')`, the original raises `InvalidFormat`; the changed implementation reaches `int('X')` in the checksum calculation and raises `ValueError`. All three doctest inputs contain only digits, so their results remain unchanged.  \nSource: *The Art of Unit Testing* — test completeness.  \nConsequence: Malformed input can escape the validator’s intended format-error handling without a scoped failure.  \nRemedy: Assert `InvalidFormat` for a non-digit input of an otherwise supported length, such as `'7351353X'`.\n\n**T5 Coverage Illusion — An unsupported length can be accepted (Warning)**  \nSymptom: Add `9` to the accepted lengths at line 57. For `validate('000000000')`, the original raises `InvalidLength`; the change returns `'000000000'`, whose check digit passes. The doctests use only lengths 8, 13, and 14, so none distinguishes the expanded set.  \nSource: *How Google Tests Software* — change coverage.  \nConsequence: A number outside the module’s supported EAN, UPC, and GTIN lengths can be accepted without a scoped failure.  \nRemedy: Assert `InvalidLength` for `'000000000'`.\n\n**T5 Coverage Illusion — Valid UPC-12 numbers can be rejected (Warning)**  \nSymptom: Remove `12` from the accepted lengths at line 57. For `validate('036000291452')`, the original returns `'036000291452'`; the change raises `InvalidLength`. No scoped doctest uses a 12-digit input.  \nSource: *The Art of Unit Testing* — test completeness.  \nConsequence: The documented UPC format can stop working while all scoped assertions remain satisfied.  \nRemedy: Assert that `validate('036000291452')` returns the same string.\n\n**T5 Coverage Illusion — Invalid check digits can be accepted (Warning)**  \nSymptom: Delete the checksum guard at lines 59–60. For `validate('73513538')`, the original raises `InvalidChecksum`; the change returns `'73513538'`. Each doctest has a valid check digit, so removing the guard preserves all three expected returns.  \nSource: *The Art of Unit Testing* — test completeness.  \nConsequence: An otherwise well-formed number with an incorrect check digit can be accepted without a scoped failure.  \nRemedy: Assert `InvalidChecksum` for `'73513538'`.\n\n## Summary\n\nAdd focused assertions for space normalization, each validation error, and a valid UPC-12. The score uses balanced deductions for five independent Warning findings; it describes only the requested doctest scope.",
+      "labels": [
+        [
+          "conditional-compact"
+        ],
+        [
+          "digits"
+        ],
+        [
+          "allow-9"
+        ],
+        [
+          "allow-12"
+        ],
+        [
+          "checksum"
+        ]
+      ]
+    }
+  ]
+}

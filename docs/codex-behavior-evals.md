@@ -1648,3 +1648,122 @@ node scripts/probe-go.mjs --basex-followup <checkout-parent>
 node scripts/probe-go.mjs --normalization <checkout-parent>
 node scripts/test-upstream-blind.mjs --inventory --live <checkout-parent> <model> --interactions
 ```
+
+### Cross-language discovery and independent verification
+
+Two new snapshots exercise unrelated contracts. The JavaScript scope is
+`visionmedia/bytes.js` format against 14 synchronous tests in
+`test/byte-format.js`. The Python scope is `arthurdejong/python-stdnum`
+EAN validation against three module doctests. Neither scope covers the
+whole upstream repository. Source and support file pins live in
+`scripts/cross-language.mjs`.
+
+Run `node scripts/cross-language.mjs` for offline replay. To generate a
+verdict-free list directly from the pinned checkouts, use
+`node scripts/cross-language.mjs --inventory <parent>`. The parent contains
+`bytes.js` and `python-stdnum`. The extractor reads Git objects without
+running either project. It derives line locations, literal edits and
+distinguishing arguments from supported decisions in source order.
+
+- For format, extract the option reads and the unit thresholds. Disable
+  each option separately on negative values and change each inclusive
+  threshold to a strict comparison. Option settings are reviewed examples.
+- For validate, remove each length alternative separately, then bypass
+  length and checksum rejection one at a time. Generate zero-filled values
+  of the required lengths and change a check digit for the last probe.
+
+These are narrow source patterns with reviewed operators. An absent pattern
+does not establish coverage. Invalid cases, unavailable tests and execution
+errors must be investigated before extending the panel.
+
+#### Results on the initial guide
+
+The open arm used three fresh read-only Codex sessions per project with
+the same prompt, source and tests. The tool-free verification arm received
+the generated changes and inputs in forward, reverse and rotated order.
+It saw no prior reports, outputs, verdicts or grades. Both used
+`gpt-6.1-terra` at low reasoning. Manual labels assigned after collection
+bind each open finding to one or more proposed changes. Raw trace digests
+are retained. Only temporary checkout prefixes in citations were removed.
+
+| Scope | Blind hits across rounds | Blind covered alarms | Exact guided outputs | Correct guided verdicts |
+| --- | --- | --- | --- | --- |
+| Byte formatting | 0/15 | 0/15 | 30/30 | 30/30 |
+| EAN validation | 8/9 | 0/9 | 18/18 | 18/18 |
+
+An open hit requires the corresponding change. For example, losing the sign
+under a custom unit differs from ignoring that unit on negative inputs.
+Across six within-project pairs, open discovery had one identical behavior
+set and zero identical diagnoses including grouping and severity. Guided
+checks agreed on all six pairs including output and grade. Their projected
+scores of 75 and 85 apply only to the generated panel. Any output mismatch,
+disputed grade or conflict with execution withholds that projection. An
+open report claimed 65 for seven warnings and one suggestion. Replay
+records the discrepancy and uses 64 for arithmetic comparisons, keeping
+the archived answer unchanged.
+
+After discovery, 18 additional reviewed probes exercised 17 other changes.
+Eight changes appeared in multiple rounds and nine appeared only once.
+All changed a result while the scoped tests passed. A majority filter would
+have lost those nine leads. No additional probe enters the initial hit rate.
+Execution shows a gap for a representative edit. Establishing the governing
+contract and checking every proposed remedy still require review.
+
+The character guard illustrates why even repeated findings need output
+checks. Two of three reports predicted ValueError for a final non-digit
+after removing that guard. The calculation receives the prefix without
+the last character, so both executed variants raised InvalidChecksum.
+Replay checks these specific exception claims separately from agreement
+about the missing protection.
+
+#### Same-project retest
+
+After inspecting those results, the revised guide explicitly crosses sign
+and option handling, checks accepted alternatives, and traces the portion of
+input reaching a helper. Six fresh sessions used the original discovery
+prompt without the checklist. The projects were already known when the
+guide changed. This measures a targeted retest with no claim of transfer.
+
+| Metric | Initial | Revised |
+| --- | --- | --- |
+| Formatting hits | 0/15 | 14/15 |
+| EAN hits | 8/9 | 9/9 |
+| Targets found in all three rounds | 2/8 | 7/8 |
+| Covered alarms | 0/24 | 0/24 |
+| Exact final-character exception predictions | 1/3 | 3/3 |
+| Identical open diagnoses | 0/6 | 0/6 |
+| Formatting score range in points | 11 | 30 |
+| EAN score range in points | 5 | 5 |
+
+Seven new leads survived supplemental execution. In particular, shifting
+a threshold one byte early escaped for MB through PB but was caught for
+KB. This differs from changing inclusivity at the threshold itself, which
+was caught for every unit. Variation outside the initial panel still drives
+large score differences. Keep the projected scores separate from the
+full reviews. Zero alarms on selected controls gives no bound on false
+positives elsewhere.
+
+#### Reproduction
+
+The probe runner executes only the selected file snapshots and reviewed
+changes in fresh temporary directories, without installing dependencies.
+It provides synchronous describe/it functions for the pinned Node assertions
+and an isolated Python doctest runner. It has no OS sandbox. Review the pins,
+source and operators before opting in. Never feed model edits to the runner.
+
+```sh
+node scripts/probe-cross.mjs --execute <parent>
+node scripts/probe-cross.mjs --followup <parent>
+node scripts/cross-language.mjs --live <parent> <model>
+node scripts/cross-language.mjs --guided <parent> <model>
+node scripts/cross-language.mjs --verify <parent> <initial-traces> <guided-traces> <retest-traces>
+```
+
+The two live modes each start six isolated sessions. The live discovery
+mode uses the checked-out guide. For the original arm use the guide from
+`6e8455c`. Assign one label group per parsed finding after collection.
+Use an existing ID only for the corresponding change. Record other leads
+separately and review new operators before execution. Verification checks
+the archived answers against their original local traces, the guide excerpts
+read by discovery sessions, prompt digests, generated edits and mutation
+hashes. Fresh sessions have distinct traces and need their own archive.
