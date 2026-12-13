@@ -114,7 +114,7 @@ export function archives() {
   };
 }
 
-export function verifyTrace(run, directory, revised) {
+export function verifyTrace(run, directory, revised, bidirectional) {
   const events = readFileSync(join(directory, run.index + '-' + run.round, 'events.jsonl'), 'utf8');
   assert.equal(digest(events), run.trace_sha256);
   const trace = analyzeTrace(events);
@@ -126,6 +126,9 @@ export function verifyTrace(run, directory, revised) {
       .map(e => e.item.aggregated_output).join('\n');
     assert.ok(output.includes('Before scoring, build a working inventory'));
     assert.equal(output.includes('Build the first pass directly from the source'), revised);
+    if (bidirectional !== undefined) {
+      assert.equal(output.includes('cross-check in both directions before reporting'), bidirectional);
+    }
   }
   const message = items.findLast(e => e.type === 'item.completed' && e.item?.type === 'agent_message');
   assert.equal(sanitize(message.item.text.trim()), run.answer);

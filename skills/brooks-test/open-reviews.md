@@ -66,3 +66,60 @@ the score. Where available, `observedRange` combines per-issue extremes
 among current grades and dismissals. It is a sensitivity range, not a
 confidence interval. Compare the underlying grades and deductions even
 when totals tie. Agreement cannot prove discovery completeness.
+
+## Optional semantic grouping before verification
+
+When independent reviewers are available, start with the same scope and
+rounds. Replace the manual `claims` of each finding with a single `evidence`
+string giving its symptom, observable consequence and remedy. Include the
+failure mechanism and deciding assertion. Keep grades and vote counts out
+of that string. Run these commands from a trusted directory.
+
+```sh
+node "$TEST_SKILL/scripts/group-reviews.mjs" discoveries.json --prompts > prompts.json
+node "$TEST_SKILL/scripts/group-reviews.mjs" discoveries.json votes.json > history.json
+node "$TEST_SKILL/scripts/review-ledger.mjs" history.json
+```
+
+Between the first and second commands, give the four JSON strings to
+independent reviewers in separate sessions. The commands themselves only
+read files. Request a JSON object containing `groups`, each with integer
+`ids`, a concrete `reason` and a boolean `uncertain`. Use every supplied
+number once. Keep bundled independent effects uncertain until split.
+Record an ordered array in `votes.json`. Each entry includes `round` (1–4),
+`trace_sha256` of the session, `prompt_sha256` of the exact decoded prompt
+and `answer` as the raw JSON response string. Retain these votes for audit.
+
+The fourth review challenges whether the same causal operation changed.
+The tool restores shuffled IDs and keeps a pair together only when all four
+reviewers place it in the same unambiguous group. If reviewers agree on a
+pair but disagree about a third member, the pair stays together for review
+and the entire dispute still blocks scoring. It rejects mixed risks, duplicate
+IDs, missing members, stale prompts and reused traces. A changed discovery
+batch requires fresh partitions. Membership changes create new obligation
+keys. For a partial evidence refresh on existing keys use ledger additions.
+Exit 1 with a history and nonempty `groupingPending` preserves disputed
+membership IDs and blocks final scoring. Run the first command without
+`--prompts` to map those IDs to the original findings in round order. Inspect the original evidence,
+split bundles and resolve labels before verification. Group agreement says
+nothing about whether the proposed defect is real.
+
+## When the score reaches zero
+
+Keep the canonical Health Score and preset. Also report the ledger's
+`saturation.deductions` per discovery round and their `spread`. For settled
+reviews give the final deduction and `beyondFloor` (points in excess of 100).
+For disputed grades give the observed `deductionRange` when available.
+For example, deductions of 110 and 136 differ by 26 even though both yield
+zero. Compare only like scopes, presets and grouping policies. Avoid ranking
+projects by raw deductions. Larger scopes can expose more obligations.
+
+
+## Discovery consistency
+
+Once grouping is settled, the ledger reports which keys appeared once and
+which appeared in every discovery pass. Its mean overlap averages intersection
+size divided by union size for each pair of rounds, ignoring pairs with two
+empty reports. Each key counts once per round. A pending group or no comparable
+pair leaves the measure unavailable. Keep one-off findings for verification.
+Repeated discovery and agreement on prompted checks measure different things.

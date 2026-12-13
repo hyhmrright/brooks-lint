@@ -15,19 +15,43 @@ export function scopeHash({ source, tests, preset = 'balanced' }) {
   return hash([source, tests, preset]);
 }
 
+// Compare discoveries before adjudication. Never infer completeness from agreement.
+export function discoveryOverlap(left, right) {
+  const union = new Set([...left, ...right]);
+  if (!union.size) return null;
+  return [...left].filter(key => right.has(key)).length / union.size;
+}
+
+function discoverySummary(rounds, ledger) {
+  const byTrace = new Map(rounds.map(r => [r.trace, new Set()]));
+  for (const issue of ledger) {
+    for (const ref of issue.refs) byTrace.get(ref.trace).add(issue.key);
+  }
+  const sets = [...byTrace.values()];
+  const overlaps = sets.flatMap((left, i) => sets.slice(i + 1).map(right => discoveryOverlap(left, right)))
+    .filter(v => v !== null);
+  return {
+    singletons: ledger.filter(issue => issue.support === 1).map(issue => issue.key),
+    unanimous: ledger.filter(issue => issue.support === rounds.length).map(issue => issue.key),
+    meanOverlap: overlaps.length ? overlaps.reduce((a, b) => a + b, 0) / overlaps.length : null,
+  };
+}
+
 // Labels denote reviewed obligations. Wording, line numbers, severity and
 // review frequency cannot prove equivalence. One finding may split into
 // several claims and each claim keeps its own evidence.
-export function reconcile({ scope, rounds, checks = [], additions = [] }) {
+export function reconcile({ scope, rounds, checks = [], additions = [], groupingPending = [], groupingTraces = [] }) {
   const digest = scopeHash(scope);
   assert.ok(Array.isArray(rounds) && rounds.length);
-  const traces = new Set(), issues = new Map();
+  assert.ok(Array.isArray(groupingPending) && Array.isArray(groupingTraces));
+  const traces = new Set(groupingTraces), issues = new Map();
+  assert.ok(groupingTraces.every(sha) && traces.size === groupingTraces.length, 'Invalid grouping traces');
   function accept(batch) {
     assert.equal(batch.scopeHash, digest, 'Stale review scope');
     assert.ok(sha(batch.trace) && !traces.has(batch.trace), 'Invalid or repeated trace');
     traces.add(batch.trace);
   }
-  const raw = rounds.map(round => {
+  const reports = rounds.map(round => {
     accept(round);
     for (const [i, finding] of round.findings.entries()) {
       const { riskCode, severity, claims } = finding;
@@ -41,7 +65,7 @@ export function reconcile({ scope, rounds, checks = [], additions = [] }) {
         issue.refs.push({ trace: round.trace, finding: i + 1, severity });
       }
     }
-    return scoreFindings(round.findings, scope.preset).score;
+    return scoreFindings(round.findings, scope.preset);
   });
   for (const addition of additions) {
     assert.equal(addition.scopeHash, digest, 'Stale evidence scope');
@@ -88,10 +112,20 @@ export function reconcile({ scope, rounds, checks = [], additions = [] }) {
     status === 'dismissed' ? 0 : grades.has(status) ? scoreFindings([{ severity: status }], scope.preset).deduction : null));
   const complete = ledger.length && rounds.length >= 3 &&
     alternatives.every(values => values.length >= 3 && !values.includes(null));
-  const observedRange = complete ? [Math.max, Math.min].map(pick =>
-    Math.max(0, 100 - alternatives.reduce((sum, values) => sum + pick(...values), 0))) : null;
+  const deductionRange = complete && !groupingPending.length ? [Math.min, Math.max].map(pick =>
+    alternatives.reduce((sum, values) => sum + pick(...values), 0)) : null;
+  const observedRange = deductionRange && [...deductionRange].reverse().map(d => Math.max(0, 100 - d));
+  const final = pending.length || !ledger.length || rounds.length < 3 || groupingPending.length
+    ? null : scoreFindings(active, scope.preset);
+  const raw = reports.map(r => r.score);
+  const deductions = reports.map(r => r.deduction);
+  const saturation = {
+    deductions, spread: Math.max(...deductions) - Math.min(...deductions), deductionRange,
+    final: final && { deduction: final.deduction, beyondFloor: Math.max(0, final.deduction - 100) },
+  };
   return { scopeHash: digest, observedRange, raw, range: Math.max(...raw) - Math.min(...raw), ledger, stale, queue,
-    score: pending.length || !ledger.length || rounds.length < 3 ? null : scoreFindings(active, scope.preset).score };
+    discovery: groupingPending.length ? null : discoverySummary(rounds, ledger),
+    groupingPending, saturation, score: final?.score ?? null };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
