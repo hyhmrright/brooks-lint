@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 import alias_runner
 import ledger_cases
+import retention_cases
 from alias_variants import mutate, variants, vocabulary
 
 
@@ -109,6 +110,8 @@ def plan(entry, source, seed):
             changes = [('normalize case', 'v.toLowerCase()', 'v'),
                        ('normalize case', 'v.toLowerCase()', 'v === v.toUpperCase() ? v.toLowerCase() : v'),
                        ('preserve spaces', 'v.toLowerCase()', 'v.trim().toLowerCase()')]
+    elif entry in retention_cases.CHANGES:
+        changes = retention_cases.CHANGES[entry]
     elif entry in ledger_cases.CHANGES:
         changes = ledger_cases.CHANGES[entry]
     else:
@@ -124,12 +127,15 @@ def run(root, entry, inputs, test):
         return alias_runner.run(root, entry, inputs, test)
     output = root / 'outputs.json'
     output.unlink(missing_ok=True)
-    if entry in ('ForAttempt', 'capacityPool'):
+    if entry == 'roundTo':
+        return retention_cases.run_node(root)
+    if entry in ('ForAttempt', 'capacityPool', 'ApproxEqual'):
+        root = root / 'r1' if entry == 'ApproxEqual' else root
         proc = alias_runner.checked_run(['go', 'test', '-json', '-count=1', '.'], root,
                                         dict(GOWORK='off', GOPROXY='off', GOTOOLCHAIN='local', GOENV='off'))
         events = [json.loads(line) for line in proc.stdout.splitlines()]
         statuses = {e['Test']: e['Action'] for e in events if 'Test' in e and e['Action'] in ('pass', 'fail')}
-        if statuses.get('TestProbe') != 'pass' or len(statuses) != (13 if entry == 'capacityPool' else 11):
+        if statuses.get('TestProbe') != 'pass' or len(statuses) != (13 if entry in ('capacityPool', 'ApproxEqual') else 11):
             raise ValueError(proc.stdout[-600:] + proc.stderr[-500:])
         failures = sum(v == 'fail' for v in statuses.values())
     else:
@@ -139,7 +145,7 @@ def run(root, entry, inputs, test):
         proc = alias_runner.checked_run(['node_modules/.bin/vitest', 'run', test, '--reporter=json',
                                          '--outputFile=vitest.json'], root, {})
         cases = json.loads(report.read_text())['testResults'][0]['assertionResults']
-        if (len(cases) != (3 if entry == 'isPlainObject' else 64) or any(c['status'] not in ('passed', 'failed') for c in cases)
+        if (len(cases) != (3 if entry in ('isPlainObject', 'symbolObject') else 64) or any(c['status'] not in ('passed', 'failed') for c in cases)
                 or not any(c['title'] == 'parts probe' and c['status'] == 'passed' for c in cases)):
             raise ValueError('Unexpected Vitest scope')
         failures = sum(c['status'] == 'failed' for c in cases)
@@ -148,7 +154,7 @@ def run(root, entry, inputs, test):
     return dict(failures=failures, outputs=json.loads(output.read_text()))
 
 
-def observe(project, parent, seed, inputs, expanded, recheck=False):
+def observe(project, parent, seed, inputs, expanded, recheck=False, history=False):
     entry = project['entry']
     test = list(project['files'])[1]
     with TemporaryDirectory() as tmp:
@@ -156,14 +162,20 @@ def observe(project, parent, seed, inputs, expanded, recheck=False):
         alias_runner.prepare(root, project, parent)
         if entry in ('ForAttempt', 'capacityPool'):
             (root / 'probe_test.go').write_text(ledger_cases.GO if entry == 'capacityPool' else GO_TEST)
-        if entry in ('splitByCase', 'isPlainObject'):
+        if entry == 'ApproxEqual':
+            (root / 'r1/probe_test.go').write_text(retention_cases.GO)
+        if entry == 'roundTo':
+            (root / 'probe.mjs').write_text(retention_cases.JS)
+        if entry in ('splitByCase', 'isPlainObject', 'symbolObject'):
             (root / 'node_modules').symlink_to(Path(os.environ['BROOKS_NODE_MODULES']).resolve())
             with (root / test).open('a') as file:
-                file.write(ledger_cases.TS if entry == 'isPlainObject' else TS_TEST)
+                file.write({'isPlainObject': ledger_cases.TS, 'symbolObject': retention_cases.TS}.get(entry, TS_TEST))
         path = root / next(iter(project['files']))
         source = path.read_text()
         (root / 'inputs.json').write_text(json.dumps(inputs))
         original = run(root, entry, inputs, test)
+        if len(original['outputs']) != len(inputs):
+            raise ValueError('Truncated baseline')
         if original['failures']:
             raise ValueError('Baseline failed')
         rows = []
@@ -175,8 +187,9 @@ def observe(project, parent, seed, inputs, expanded, recheck=False):
                 raise ValueError('Truncated output')
             rows.append(dict(group=group, change=change, failures=observed['failures'], delta=delta))
 
-        if recheck:
-            for group, before, after in ledger_cases.RECHECK[entry]:
+        def record_extra():
+            edits = retention_cases.rounding_edits(source) if entry == 'roundTo' else ledger_cases.RECHECK[entry]
+            for group, before, after in edits:
                 if source.count(before) != 1:
                     raise ValueError((group, before))
                 edited = source.replace(before, after)
@@ -184,6 +197,8 @@ def observe(project, parent, seed, inputs, expanded, recheck=False):
                     edited = edited.replace('let previousUpper:', 'const seen = new Set<string>(); let previousUpper:')
                 path.write_text(edited)
                 record(group, before + ' -> ' + after)
+        if recheck:
+            record_extra()
             return dict(inputs=inputs, baseline=original['outputs'], rows=rows)
 
         for group, change, edited in plan(entry, source, seed):
@@ -199,6 +214,8 @@ def observe(project, parent, seed, inputs, expanded, recheck=False):
             path.write_text(edited)
             record(name, before + ' -> ' + after)
             rows[-1]['followUp'] = True
+        if history and entry != 'symbolObject':
+            record_extra()
         if entry == 'StrToBool':
             path.write_text(source)
             wrapper = root / test
@@ -213,10 +230,18 @@ def observe(project, parent, seed, inputs, expanded, recheck=False):
 
 if __name__ == '__main__':
     request = json.load(sys.stdin)
-    if request.get('ledger'):
+    if request.get('retention') or request.get('history'):
+        name = 'ledger-projects.json' if request.get('history') else 'retention-projects.json'
+        PROJECTS = json.loads((Path(__file__).resolve().parents[1] / 'evals/codex' / name).read_text())
+        if request.get('recheck'):
+            PROJECTS = [p for p in PROJECTS if p['entry'] == 'roundTo']
+        for project in PROJECTS:
+            if project['entry'] == 'isPlainObject':
+                project['entry'] = 'symbolObject'
+    elif request.get('ledger'):
         PROJECTS = json.loads((Path(__file__).resolve().parents[1] / 'evals/codex/ledger-projects.json').read_text())
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = [pool.submit(observe, p, request['parent'], request['seed'], values, request['expanded'],
-                            request.get('recheck', False))
+                            request.get('recheck', False), request.get('history', False))
                 for p, values in zip(PROJECTS, request['inputs'], strict=True)]
         print(json.dumps([job.result() for job in jobs]))
