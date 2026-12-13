@@ -67,13 +67,34 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 ### Step 4: Scan for Coverage Illusion and Architecture Mismatch
 
-For **T5 Coverage Illusion**, start with the decisions that implement each
-reviewed obligation. Trace which inputs reach each branch and what the tests
-actually assert. Prioritize boundaries where a small change to a predicate,
-default or parsing rule would alter required behavior. Look for conditions
-exercised separately but never together. Hold one condition fixed while crossing
-another's boundary. Check where a simpler predicate would agree with every
-example but disagree on a valid input.
+For **T5 Coverage Illusion**, list the in-scope obligations in contract order.
+For each, walk the implementing decisions in source order and record which
+assertions distinguish correct from broken outcomes. Revisit unchecked decisions
+before reporting. Mark any sampling limits in the map.
+
+Within each obligation, first check explicit regression warnings in source
+comments and non-obvious guards. Recreate the precise shortcut they warn
+against and derive a valid input that defeats it. If the shortcut still gives
+the right answer, discard that input and isolate the condition it misses.
+In the Test Suite Map, give each in-scope regression warning's distinguishing
+input and the assertion that catches the shortcut or the surviving gap. Mark
+unresolved warnings explicitly when the evidence falls short.
+
+At API boundaries, check whether switching representations or call forms
+could cause literal data to be interpreted as instructions. Choose a value
+that distinguishes the forms.
+Verify every clue against the contract and implementation before testing it
+against the assertions below. A comment alone establishes no gap.
+
+Then probe predicates, defaults and parsing rules. Hold one condition fixed
+while crossing another's boundary, including conditions exercised separately
+but never together.
+
+When an option selects a different implementation, compare both paths on an
+input where the option's own trigger is absent. Which other behavior must stay
+the same? Keep that behavior active and remove neighboring conditions that
+could independently produce the expected result. Check whether the alternate
+path could wrongly require one of those conditions and still pass the suite.
 
 For each candidate, state the smallest plausible change and an input that
 distinguishes it from the original. Trace both versions through all relevant
@@ -83,6 +104,32 @@ outcomes and the smallest assertion that passes the original and fails the
 changed version. A missing combination or arbitrary hardcoding to fit examples
 alone proves no gap. Distinguish a current production defect from missing
 protection against a future regression.
+
+**Independent verification (only when requested).** Freeze scope and discovery
+candidates. Make each independent failure understandable in any order with a
+concrete witness input and the exact change when available. Withhold prior
+judgments, grades and actual suite verdicts until reconciliation. Check the
+contract, current behavior and scoped assertions afresh. Record evidence for
+each candidate in the map and mark it already present, caught, unresolved or
+proven to escape. Grade proven gaps using Step 5. Distinguish loss of a required
+result or documented option meaning from limited characterization of an
+unspecified convention or presentation detail. For disputed severity, cite
+the governing contract and leave the grade unresolved and unscored if the
+evidence cannot settle it.
+
+When execution is requested and authorized, run trusted code only in fresh
+temporary copies. Test each change in a grouped claim separately against
+the same passing baseline. Record both outputs for one distinguishing input
+and rerun the same scoped tests. Cite the failed assertion for a caught
+change. A crash, timeout, missing test or indistinguishable output leaves
+the check unresolved.
+
+At reconciliation, prefer matching observations and scoped assertion evidence
+over even unanimous predictions. Discard caught claims and regrade surviving
+gaps against the contract. Record disagreements and new leads separately.
+Count each supported gap once. Explain unresolved checks and omit the score
+when verification is incomplete.
+This step grants no permission to delegate or run code.
 
 If only an excerpt is available, a proven local blind spot stays local; do not claim
 whole-suite absence. Missing input/coverage obligations remain unresolved. An input
@@ -104,9 +151,33 @@ Critical. Source: Meszaros, *xUnit Test Patterns*, Slow Tests.
 
 ### Step 5: Apply Iron Law, Output Report
 
-Use the standard Report Template, Mode: Test Quality Review. Put the Test Suite Map
-immediately before `## Findings`. For each retained finding, include its obligation,
+Group examples of the same failed obligation with a shared cause and remedy
+into one finding. Keep independently correctable failures separate even when
+they share a risk code. Justify severity in the Consequence with the affected
+behavior and evidence of its reach. For T5, explain which contract boundary a
+regression can cross undetected (normally Warning), or what protection remains
+and why the added check has limited impact (Suggestion). Apply the shared
+Critical threshold and project overrides.
+
+Use the standard Report Template with `**Mode:** Test Quality Review` and a
+`**Scope:**` line naming the reviewed tests and obligations. Put the Test Suite
+Map immediately before `## Findings`. For each retained finding, include its obligation,
 original/changed comparison, scoped consequence and smallest corrective check.
 State decisive missing facts without scoring invented duties. Keep novel supported
 findings even if they differ from an expected example; do not claim execution
 without records or equate passing finite checks with exhaustive correctness.
+
+Omit the score for onboarding, skipped runs and incomplete reviews. For a
+completed review, use the bundled read-only scorer when available and permitted:
+
+```text
+node <skills-root>/brooks-health/scripts/score-dashboard.mjs score <preset> [severity ...]
+```
+
+Resolve `<skills-root>` to the parent of this skill directory. Pass the configured
+strictness (default `balanced`), then one lowercase title severity per active
+finding in final report order. For a clean review, stop after the preset and
+state that no findings remain. Copy the returned `**Health Score:** N/100`
+line unchanged after Scope and the optional Config line. If execution is
+unavailable or disallowed, subtract the same deductions in `common.md` from
+100 with a floor of zero. Recompute whenever findings or severities change.

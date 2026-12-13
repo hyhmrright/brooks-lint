@@ -1,3 +1,9 @@
+import { checkPytest, classifySuite, mutate } from './run-test-mutations.mjs';
+import { reconcileProbes, scoreVerifiedGroups, verifyClaims } from './reconcile-test-probes.mjs';
+import { compareDiagnoses } from './compare-test-diagnoses.mjs';
+import { classify } from './eval-utils.mjs';
+import { parseReport } from './report-parse.mjs';
+import { scoreFindings } from '../skills/brooks-health/scripts/score-dashboard.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, chmodSync } from 'node:fs';
@@ -1093,4 +1099,480 @@ test('Test transfer study pairs both skill versions on identical prompts and sou
     }
   }
   assert.deepEqual(counts, archive.target_counts);
+});
+
+test('Test score replay accounts for every attempt, target and repeated score', () => {
+  const transfer = JSON.parse(readFileSync(new URL('../evals/codex/test-transfer-2026-12-12.json', import.meta.url)));
+  const replay = JSON.parse(readFileSync(new URL('../evals/codex/test-score-replay.json', import.meta.url)));
+  assert.deepEqual(replay.inputs, transfer.inputs);
+  assert.equal(replay.panel_sha256, transfer.panel_sha256);
+  assert.deepEqual(replay.skill_sha256.original, transfer.skill_sha256.candidate);
+  const variants = ['original', 'ordered', 'clues', 'scored'];
+  assert.equal(replay.records.length, variants.length * replay.inputs.length * 2);
+  const traces = new Set();
+  for (const variant of variants) {
+    const summary = { completed: 0, valid: 0, reconciled: 0, toolMatches: 0, targets: [0, 0], spreads: [] };
+    for (const index of replay.inputs.keys()) {
+      const pair = replay.records.filter(r => r.variant === variant && r.index === index);
+      assert.deepEqual(pair.map(r => r.round), [1, 2]);
+      for (const r of pair) {
+        assert.match(r.trace_sha256, /^[a-f0-9]{64}$/);
+        assert.match(r.snapshot_sha256, /^[a-f0-9]{64}$/);
+        assert.ok(!traces.has(r.trace_sha256));
+        traces.add(r.trace_sha256);
+        if (r.error) {
+          assert.equal(r.score, undefined);
+          assert.equal(r.claim, undefined);
+          continue;
+        }
+        assert.deepEqual(r.reads, ['brooks-test']);
+        assert.equal(typeof r.claim, 'boolean');
+        assert.ok(r.reason.trim());
+        const parsed = parseReport(r.answer, { mode: 'test' });
+        assert.equal(parsed.score, r.score);
+        const expected = scoreFindings(parsed.findings).score;
+        if (expected === r.score) summary.reconciled++;
+        if (r.tool_scores.at(-1) === r.score) summary.toolMatches++;
+        if (parsed.valid && expected !== r.score) {
+          assert.equal(classify({ mode: 'test', expected_output: 'T5' }, r.answer), 'fail');
+        }
+        summary.completed++;
+        if (parsed.valid) summary.valid++;
+        if (r.claim) summary.targets[index % 2]++;
+      }
+      summary.spreads.push(pair.every(r => Number.isInteger(r.score))
+        ? Math.abs(pair[0].score - pair[1].score) : null);
+    }
+    assert.deepEqual(summary, replay.summary[variant]);
+  }
+});
+
+test('Test diagnosis replay compares behaviors even when scores tie', () => {
+  const baseline = JSON.parse(readFileSync(new URL('../evals/codex/test-score-replay.json', import.meta.url)));
+  const replay = JSON.parse(readFileSync(new URL('../evals/codex/test-diagnosis-replay.json', import.meta.url)));
+  for (const key of ['inputs', 'panel_sha256', 'scorer_sha256', 'model', 'reasoning', 'cli_version']) {
+    assert.deepEqual(replay[key], baseline[key]);
+  }
+  for (const variant of ['scored', 'partitions']) {
+    const records = variant === 'scored' ? baseline.records.filter(r => r.variant === variant) : replay.records;
+    const labels = replay.labels[variant];
+    assert.equal(records.length, replay.inputs.length * 2);
+    assert.equal(labels.length, records.length);
+    const results = [];
+    for (const index of replay.inputs.keys()) {
+      const pair = records.slice(index * 2, index * 2 + 2);
+      const reports = pair.map((r, i) => {
+        assert.deepEqual([r.variant, r.index, r.round], [variant, index, i + 1]);
+        assert.deepEqual(r.reads, ['brooks-test']);
+        assert.match(r.trace_sha256, /^[a-f0-9]{64}$/);
+        assert.match(r.snapshot_sha256, /^[a-f0-9]{64}$/);
+        assert.equal(typeof r.claim, 'boolean');
+        assert.ok(r.reason.trim());
+        const parsed = parseReport(r.answer, { mode: 'test' });
+        assert.ok(parsed.valid, parsed.errors.join('\n'));
+        assert.equal(parsed.score, r.score);
+        assert.equal(scoreFindings(parsed.findings).score, r.score);
+        assert.equal(r.tool_scores.at(-1), r.score);
+        return { answer: r.answer, labels: labels[index * 2 + i] };
+      });
+      const diff = compareDiagnoses(...reports);
+      results.push({
+        shared: diff.shared.length,
+        union: diff.union,
+        regrouped: diff.regrouped.length,
+        regraded: diff.regraded.length,
+        spread: diff.spread,
+        claims: pair.filter(r => r.claim).length,
+      });
+    }
+    assert.deepEqual(results, replay.summary[variant]);
+  }
+});
+
+test('Test comparison surfaces equal-score substitutions and rejects ambiguous labels', () => {
+  const { records, labels } = JSON.parse(readFileSync(new URL('../evals/codex/test-diagnosis-replay.json', import.meta.url)));
+  const [first, second] = records.slice(0, 2).map(({ answer }, i) => ({ answer, labels: labels.partitions[i] }));
+  const diff = compareDiagnoses(first, second);
+  assert.equal(diff.spread, 0);
+  assert.deepEqual(diff.shared, []);
+  assert.deepEqual(diff.onlyFirst, ['normalization-without-digit', 'isolated-capital']);
+  assert.deepEqual(diff.onlySecond, ['lowercase-after-digit', 'default-contextual-lowercase']);
+  for (const bad of [[], [[], ['b']], [['a'], ['a']], [[' '], ['b']]]) {
+    assert.throws(() => compareDiagnoses(first, { ...second, labels: bad }), /label|behavior/);
+  }
+  assert.throws(() => compareDiagnoses(first, second, 'strict'), /Score/);
+  assert.throws(() => compareDiagnoses(first, { ...second, answer: '' }));
+});
+
+test('Independent verification keeps dissent, checks evidence and rejects incomplete inventories', () => {
+  const row = (id, status) => ({ id, status, evidence: 'See test.js:42' });
+  const first = { reversed: false, rows: [row(1, 'warning'), row(2, 'unresolved')] };
+  const second = { reversed: true, rows: [row(1, 'unresolved'), row(2, 'suggestion')] };
+  const pair = { candidates: ['drops field', 'loses case'], first, second };
+  assert.deepEqual(reconcileProbes(pair).map(x => x.reason), ['severity', 'unresolved']);
+  const observation = { source: 'run A', baseline: '1:00', changed: '1', baselinePassed: true,
+    outcome: 'covered', assertion: 'test.js:42' };
+  const observations = [observation, { source: 'run B', baseline: 'foo', outcome: 'current' }];
+  assert.ok(reconcileProbes({ ...pair, observations }).every(x => x.conflict));
+  for (const bad of [[], [observation], [{ ...observation, assertion: '' }, observations[1]],
+    [{ ...observation, baselinePassed: false }, observations[1]]]) {
+    assert.throws(() => reconcileProbes({ ...pair, observations: bad }));
+  }
+  for (const rows of [[], [row(1, 'covered'), row(1, 'current')], [row(1, 'unknown'), row(2, 'warning')],
+    [row(1, 'warning'), { id: 2, status: 'covered', evidence: '' }]]) {
+    assert.throws(() => reconcileProbes({ ...pair, first: { ...first, rows } }));
+  }
+});
+
+test('Independent Test checks replay all orders against recorded execution', () => {
+  const load = name => JSON.parse(readFileSync(new URL(`../evals/codex/${name}.json`, import.meta.url)));
+  const data = load('test-verification');
+  const panel = load('test-transfer-panel');
+  const baseline = load('test-score-replay');
+  assert.deepEqual(data.inputs, baseline.inputs);
+  assert.equal(data.panel_sha256, baseline.panel_sha256);
+  const traces = new Set();
+  const arms = ['pilot', 'facts', 'exact', 'measured', 'rubric'];
+  assert.equal(data.records.length, arms.length * data.inputs.length * 2);
+  for (const arm of arms) {
+    const stats = { literalPairs: 0, matches: 0, disposition: 0, severity: 0, unresolved: 0, targets: 0, controls: 0 };
+    for (const index of data.inputs.keys()) {
+      const project = Math.floor(index / 2);
+      const tests = index % 2 ? 'after' : 'before';
+      const probes = data.probes[project];
+      const candidates = (['pilot', 'facts'].includes(arm) ? data.bank : data.claims)[project];
+      const inventory = candidates.map((claim, i) => {
+        if (arm === 'pilot' || arm === 'facts') return claim;
+        const { args, change, baseline, changed } = probes[i];
+        const patch = change[0] === 'parent' ? data.parentPatches[project] : change;
+        const item = { claim, args, patch };
+        if (arm === 'measured' || arm === 'rubric') item.observations = { baseline, changed };
+        return item;
+      });
+      const pair = data.records.filter(r => r.arm === arm && r.index === index);
+      assert.deepEqual(pair.map(r => r.round), [1, 2]);
+      for (const r of pair) {
+        assert.equal(r.reversed, arm === 'facts' ? r.round === 1 : r.round === 2);
+        const question = 'Scope of original request: ' + panel.projects[project].test_prompt + '\n'
+          + data.prompts[arm] + JSON.stringify(r.reversed ? [...inventory].reverse() : inventory);
+        assert.equal(digest(question), r.prompt);
+        for (const row of r.rows) {
+          const probe = probes[r.reversed ? probes.length - row.id : row.id - 1];
+          if (row.evidence.includes(probe.baseline)
+            && (!probe.change.length || row.evidence.includes(probe.changed))) stats.literalPairs++;
+        }
+        assert.ok(r.ms > 0 && !traces.has(r.trace));
+        assert.match(r.trace, /^[a-f0-9]{64}$/);
+        traces.add(r.trace);
+      }
+      const observations = probes.map(p => {
+        if (!p.change.length) return { baseline: p.baseline, source: panel.projects[project].after, outcome: 'current' };
+        assert.match(p.sha256, /^[a-f0-9]{64}$/);
+        assert.match(p[tests], /^(pass|test\.js:\d+)$/);
+        return { source: p.sha256, baseline: p.baseline, changed: p.changed, baselinePassed: true,
+          outcome: p[tests] === 'pass' ? 'escape' : 'covered', assertion: p[tests] };
+      });
+      const results = reconcileProbes({ candidates, first: pair[0], second: pair[1], observations });
+      for (const [i, result] of results.entries()) {
+        if (result.reason) stats[result.reason]++;
+        let matches = 0;
+        for (const status of [result.first, result.second]) {
+          const outcome = ['warning', 'critical', 'suggestion'].includes(status) ? 'escape' : status;
+          if (outcome === observations[i].outcome) matches++;
+        }
+        assert.equal(result.conflict, matches !== 2);
+        stats.matches += matches;
+        if (probes[i].change[0] === 'parent') stats[index % 2 ? 'controls' : 'targets'] += matches;
+      }
+    }
+    assert.deepEqual(stats, data.summary[arm]);
+  }
+});
+
+test('Mixed verification control separates a broken count, optional ordering and a caught delimiter', () => {
+  const { control, prompts } = JSON.parse(readFileSync(new URL('../evals/codex/test-verification.json', import.meta.url)));
+  const { first, second, candidates, expected } = control;
+  assert.deepEqual(expected, ['warning', 'suggestion', 'covered']);
+  for (const review of [first, second]) {
+    const order = review.reversed ? [...candidates].reverse() : candidates;
+    assert.equal(digest('Scope of original request: ' + control.prompt + '\n' + prompts.rubric
+      + JSON.stringify(order)), review.prompt);
+  }
+  const rows = reconcileProbes({ candidates: candidates.map(c => c.claim), first, second });
+  assert.deepEqual(rows.map(row => row.first), expected);
+  assert.deepEqual(rows.map(row => row.second), expected);
+});
+
+test('Cross-project Test replay separates discovery from opposite-order verification', () => {
+  const data = JSON.parse(readFileSync(new URL('../evals/codex/test-cross-project.json', import.meta.url)));
+  assert.equal(data.projects.length, 2);
+  assert.equal(data.checks.length, 36);
+  assert.deepEqual(data.expectations, [
+    ['warning', 'suggestion', 'covered'], ['covered', 'suggestion', 'covered'],
+  ]);
+  assert.equal(new Set(data.checks.map(r => r.trace_sha256)).size, data.checks.length);
+  for (const r of data.checks) {
+    assert.deepEqual(r.reads, ['brooks-test']);
+    assert.match(r.trace_sha256, /^[a-f0-9]{64}$/);
+  }
+  function pair(arm, index) {
+    const runs = data.checks.filter(r => r.arm === arm && r.index === index);
+    assert.deepEqual(runs.map(r => r.round), [1, 2]);
+    return runs;
+  }
+  for (const [arm, count] of [['verification', 4], ['challenge', 2]]) {
+    for (let index = 0; index < count; index++) {
+      const [first, second] = pair(arm, index);
+      const project = data.projects[Math.floor(index / 2)];
+      const candidates = arm === 'challenge' ? data.challengeCandidates : project.candidates;
+      const [baseline, target, wording, known] = data.native.failures[index];
+      assert.deepEqual([baseline, target, wording, known],
+        [null, index % 2 ? project.assertions[0] : null, null, project.assertions[1]]);
+      const caught = arm === 'challenge' ? data.native.challengeFailures[index] : known;
+      if (arm === 'challenge') assert.equal(caught, data.challengeAssertion);
+      const assertions = [target, wording, caught];
+      const prefix = project.prompt + '\n' + data.verificationPrompt;
+      assert.equal(digest(prefix + JSON.stringify(candidates)), first.prompt_sha256);
+      assert.equal(digest(prefix + JSON.stringify([...candidates].reverse())), second.prompt_sha256);
+      const rows = reconcileProbes({
+        candidates: candidates.map(c => JSON.stringify(c.patch)),
+        observations: candidates.map((c, i) => ({
+          ...c.observations, source: project.commit, baselinePassed: baseline === null,
+          outcome: assertions[i] ? 'covered' : 'escape', assertion: assertions[i],
+        })),
+        first: { rows: first.rows, reversed: false },
+        second: { rows: second.rows, reversed: true },
+      });
+      assert.ok(rows.every(row => !row.conflict));
+      for (const side of ['first', 'second']) {
+        assert.deepEqual(rows.map(row => row[side]), data.expectations[index % 2]);
+      }
+    }
+  }
+
+  // The labels are manual. Parsing checks structure and arithmetic only.
+  for (const [arm, expected] of Object.entries({ initial: [4, 0, 2], revision: [4, 0, 2], map: [4, 0, 3] })) {
+    const targets = [0, 0];
+    let falseGlobal = 0;
+    for (let index = 0; index < 4; index++) {
+      for (const r of pair(arm, index)) {
+        assert.equal(digest(data.projects[Math.floor(index / 2)].prompt), r.prompt_sha256);
+        const parsed = parseReport(r.answer, { mode: 'test' });
+        assert.ok(parsed.valid);
+        assert.equal(parsed.score, r.score);
+        assert.equal(scoreFindings(parsed.findings).score, r.score);
+        assert.equal(typeof r.falseGlobal, 'boolean');
+        if (r.falseGlobal) falseGlobal++;
+        if (r.target !== null) {
+          assert.equal(r.target, 'warning');
+          assert.ok(parsed.findings.some(f => f.riskCode === 'T5' && f.severity === r.target));
+          targets[index % 2]++;
+        }
+      }
+    }
+    assert.deepEqual([...targets, falseGlobal], expected);
+  }
+});
+
+test('Mutation probes require exactly one literal change', () => {
+  assert.equal(mutate('a.b', ['.', '$&']), 'a$&b');
+  for (const patch of [['', 'x'], ['c', 'x'], ['a', 'x'], ['b', 'b']]) {
+    assert.throws(() => mutate('aba', patch));
+  }
+});
+
+test('Mutation probes require a complete scoped run or identified failed assertions', () => {
+  const ava = (status, stderr) => ({ status, stderr, stdout: '', signal: null });
+  const pytest = (status, stdout) => ({ status, stdout, stderr: '', signal: null });
+  const jsPass = ava(0, '  ✔ main\n  ✔ PCRE\n  ✔ Unicode\n  ─\n\n  3 tests passed\n');
+  const jsFail = ava(1, `  ✘ [fail]: main
+  ✔ PCRE
+  ✔ Unicode
+  ─
+
+  main
+
+  test.js:5
+
+   5:   t.is(
+
+  Difference (- actual, + expected):
+
+  - 'a'
+  + 'b'
+
+  › file://test.js:5:4
+
+  ─
+
+  1 test failed
+`);
+  const pyPass = pytest(0, '....   [100%]\n4 passed, 12 deselected in 0.02s\n');
+  const pyFail = pytest(1, `F...   [100%]
+================ FAILURES ================
+_____________ test_floor_basic ___________
+>       assert floor(247, OPTIONS) == 247
+E       assert 208 == 247
+
+tests/test_mathutils.py:58: AssertionError
+=========== short test summary info ===========
+FAILED tests/test_mathutils.py::test_floor_basic - assert 208 == 247
+1 failed, 3 passed, 12 deselected in 0.03s
+`);
+  assert.equal(classifySuite(jsPass, 'ava', 3), null);
+  assert.equal(classifySuite(jsFail, 'ava', 3), 'test.js:5');
+  const twoFailures = jsFail.stderr.replace('✔ Unicode', '✘ [fail]: Unicode')
+    .replace('1 test failed', 'Value must match expression:\n  › file://test.js:19:4\n  2 tests failed');
+  assert.equal(classifySuite(ava(1, twoFailures), 'ava', 3), 'test.js:5, test.js:19');
+  assert.throws(() => classifySuite(ava(1, twoFailures.replace('Value must match expression:', 'Error')), 'ava', 3));
+  assert.equal(classifySuite(pyPass, 'pytest', 4), null);
+  assert.equal(classifySuite(pyFail, 'pytest', 4), 'tests/test_mathutils.py:58');
+
+  for (const [kind, count, pass, fail] of [['ava', 3, jsPass, jsFail], ['pytest', 4, pyPass, pyFail]]) {
+    for (const run of [pass, fail]) {
+      assert.throws(() => classifySuite(run, kind, count + 1));
+      assert.throws(() => classifySuite({ ...run, error: new Error('ETIMEDOUT') }, kind, count));
+      assert.throws(() => classifySuite({ ...run, signal: 'SIGKILL', status: null }, kind, count));
+    }
+  }
+  assert.throws(() => classifySuite(ava(0, 'No tests found'), 'ava', 3));
+  assert.throws(() => classifySuite(pytest(5, 'no tests ran'), 'pytest', 4));
+  assert.throws(() => classifySuite(ava(1, jsFail.stderr.replace('Difference (- actual, + expected):', 'TypeError: boom')), 'ava', 3));
+  assert.throws(() => classifySuite(pytest(1, pyFail.stdout.replace('AssertionError', 'ValueError')), 'pytest', 4));
+});
+
+test('Measured claims prune false deductions without losing a shared warning', () => {
+  const gap = { source: 'commit', testHash: digest('tests'), mutationHash: digest('hyphen'),
+    baselinePassed: true, baseline: 'original', changed: 'changed', outcome: 'escape' };
+  const caught = { ...gap, mutationHash: digest('global'), outcome: 'covered', assertion: 'test.js:5' };
+  const warning = { claims: [caught, gap], severity: 'warning' };
+  assert.equal(scoreVerifiedGroups([warning]).score, 95);
+  assert.equal(scoreVerifiedGroups([warning], 'strict').score, 92);
+  assert.equal(scoreVerifiedGroups([{ claims: [caught] }, { claims: [gap], severity: 'suggestion' }]).score, 99);
+  assert.equal(scoreVerifiedGroups([{ claims: [caught] }]).score, 100);
+  for (const invalid of [gap, { ...caught, testHash: digest('other') }, { ...caught, assertion: '' },
+    { ...caught, outcome: 'escape' }, { ...caught, baselinePassed: false }, { ...caught, changed: gap.baseline }, { ...caught, outcome: 'unresolved' }]) {
+    assert.throws(() => scoreVerifiedGroups([{ claims: [gap, invalid], severity: 'warning' }]));
+  }
+  assert.throws(() => scoreVerifiedGroups([{ claims: [gap] }]));
+});
+
+test('Frozen mutation transfer plan pairs new coverage with an already caught change', () => {
+  const bytes = readFileSync(new URL('../evals/codex/test-mutation-transfer.json', import.meta.url));
+  assert.equal(digest(bytes), '6bc961ec650b2a2c22ef19ff729d372f900dfcfdf5b067cd8d8316068c964022');
+  const projects = JSON.parse(bytes);
+  assert.equal(projects.length, 3);
+  assert.equal(new Set(projects.map(p => p.repo)).size, 3);
+  for (const { commit, files, probes } of projects) {
+    assert.match(commit, /^[a-f0-9]{40}$/);
+    for (const hash of Object.values(files)) assert.match(hash, /^[a-f0-9]{64}$/);
+    assert.deepEqual(probes.map(p => p.expected), [['escape', 'covered'], ['covered', 'covered']]);
+    for (const probe of probes) assert.notEqual(probe.baseline, probe.changed);
+  }
+});
+
+test('Claim verification binds literal changes and inputs independently of observation order', () => {
+  const scope = { source: 'a'.repeat(40), testHash: digest('suite') };
+  const gap = { patch: ['upper(x)', 'x'], args: ['ab'], baseline: 'AB', changed: 'ab' };
+  const caught = { patch: ['upper(x)', 'lower(x)'], args: ['Ab'], baseline: 'AB', changed: 'ab' };
+  const request = { ...scope, groups: [gap, caught].map(claim => ({ claims: [claim], severity: 'warning' })) };
+  const first = { ...scope, ...gap, baselinePassed: true, mutationHash: digest('x'), outcome: 'escape' };
+  const second = { ...scope, ...caught, baselinePassed: true, mutationHash: digest('lower(x)'),
+    outcome: 'covered', assertion: 'test_case.py:7' };
+  const result = verifyClaims(request, [second, first]);
+  assert.equal(result.score, 95);
+  assert.deepEqual(result.decisions.map(d => d.status), ['retain', 'drop']);
+  assert.deepEqual(verifyClaims(request, [first, second]), result);
+  assert.throws(() => verifyClaims(request, [first]));
+  assert.throws(() => verifyClaims(request, [first, second, { ...second, mutationHash: digest('duplicate') }]));
+  for (const drift of [
+    { source: 'b'.repeat(40) }, { testHash: digest('other') }, { patch: ['upper(x)', 'trim(x)'] },
+    { args: ['AB'] }, { baseline: 'Ab' }, { changed: 'aB' },
+  ]) {
+    assert.throws(() => verifyClaims(request, [first, { ...second, ...drift }]));
+  }
+  // Internally consistent observations from another snapshot are still out of scope.
+  assert.throws(() => verifyClaims({ ...request, testHash: digest('other') }, [first, second]));
+});
+
+test('Transfer evidence requires the same completed cases and assertion failures', () => {
+  const ids = ['test.py::one', 'test.py::two'];
+  const evidence = { ids, completed: ids, assertions: ['test.py:5'] };
+  const fail = { status: 1, stdout: '1 failed, 1 passed, 7 deselected in 0.04s' };
+  assert.equal(checkPytest(fail, evidence, ids), 'test.py:5');
+  assert.throws(() => checkPytest(fail, evidence, [...ids].reverse()));
+  assert.throws(() => checkPytest(fail, { ...evidence, completed: ids.slice(1) }, ids));
+  assert.throws(() => checkPytest(fail, { ...evidence, assertions: [] }, ids));
+  assert.throws(() => checkPytest({ ...fail, stdout: '1 failed, 1 skipped' }, evidence, ids));
+  assert.throws(() => checkPytest({ ...fail, signal: 'SIGKILL' }, evidence, ids));
+});
+
+test('Transfer replay verifies order-independent matching against measured pytest evidence', () => {
+  const read = name => JSON.parse(readFileSync(new URL('../evals/codex/test-mutation-' + name + '.json', import.meta.url)));
+  const plan = read('transfer'), results = read('results');
+  assert.equal(results.length, plan.length * 2);
+  for (const [i, project] of plan.entries()) {
+    const pair = results.slice(i * 2, i * 2 + 2);
+    assert.deepEqual(pair[0].ids, pair[1].ids.filter(id => !id.includes('::test_added_control')));
+    for (const [j, row] of pair.entries()) {
+      assert.equal(row.name, project.repo.split('/')[1]);
+      assert.equal(row.control, Boolean(j));
+      assert.equal(row.ids.length, [8, 12, 3][i] + j);
+      const groups = project.probes.map(probe => ({ severity: 'warning', claims: [probe] }));
+      const request = { source: project.commit, testHash: row.observations[0].testHash, groups };
+      const actual = verifyClaims(request, [...row.observations].reverse());
+      assert.deepEqual(actual, row.verification);
+      assert.equal(actual.score, j ? 100 : 95);
+      assert.deepEqual(row.observations.map(o => o.outcome), project.probes.map(p => p.expected[j]));
+      if (j) assert.match(row.observations[0].assertion, /:\d+$/);
+    }
+  }
+});
+
+test('Blind discovery replay separates incomplete reports and ambiguous mutations', () => {
+  const read = name => JSON.parse(readFileSync(new URL('../evals/codex/test-' + name + '.json', import.meta.url)));
+  const bytes = readFileSync(new URL('../evals/codex/test-blind-discovery.json', import.meta.url));
+  assert.equal(digest(bytes), '235738b8dd05942952925dc26ed15010de14e24d5792349bcf58b5a032bdaab8');
+  const { runs, prompts, measurements } = JSON.parse(bytes);
+  assert.equal(measurements.length, 23);
+  const snapshots = read('mutation-results');
+  assert.equal(runs.length, 24);
+  assert.equal(new Set(runs.map(r => r.trace_sha256)).size, 24);
+  const completed = { d: 0, e: 0 };
+  let findings = 0, retained = 0;
+  for (const [i, run] of runs.entries()) {
+    const { arm, index, round, ids, answer } = run;
+    assert.deepEqual([arm, index, round], [i < 12 ? 'd' : 'e', Math.floor(i / 2) % 6, i % 2 + 1]);
+    assert.deepEqual(run.reads, ['brooks-test']);
+    assert.match(run.trace_sha256, /^[a-f0-9]{64}$/);
+    assert.equal(run.prompt_sha256, digest(prompts[arm][Math.floor(index / 2)]));
+    const parsed = parseReport(answer, { mode: 'test', requireScore: ids.length > 0 });
+    assert.equal(parsed.findings.length, ids.length);
+    if (!ids.length) {
+      assert.equal(parsed.score, null);
+      continue;
+    }
+    assert.ok(parsed.valid);
+    assert.equal(parsed.score, scoreFindings(parsed.findings).score);
+    completed[arm]++;
+    findings += ids.length;
+    const target = snapshots[index].observations[0];
+    const lookup = id => id === 'target' ? target : measurements.find(m => m.index === index && m.id === id);
+    if (ids.includes('ambiguous')) {
+      assert.deepEqual(ids, ['ambiguous']);
+      assert.deepEqual(['default', 'preserve'].map(id => lookup(id).outcome), ['covered', 'escape']);
+      continue; // Neither interpretation can settle the original wording.
+    }
+    // Manual links replay the measured decisions only. They cannot validate prose.
+    const observations = ids.map(lookup);
+    const groups = parsed.findings.map(({ severity }, j) => {
+      const { patch, args, baseline, changed } = observations[j];
+      return { severity, claims: [{ patch, args, baseline, changed }] };
+    });
+    const { score, decisions } = verifyClaims({ source: target.source, testHash: target.testHash, groups }, observations);
+    assert.equal(score, parsed.score);
+    retained += decisions.filter(d => d.status === 'retain').length;
+  }
+  assert.deepEqual(completed, { d: 7, e: 12 });
+  assert.deepEqual([findings, retained], [33, 32]);
 });

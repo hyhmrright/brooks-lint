@@ -1,0 +1,899 @@
+{
+  "expectations": [
+    [
+      "warning",
+      "suggestion",
+      "covered"
+    ],
+    [
+      "covered",
+      "suggestion",
+      "covered"
+    ]
+  ],
+  "rule": "Only count active T5 findings. Unspecified error wording is supplemental characterization only. Compare two independent runs per snapshot. Reverse verification order in the second run.",
+  "projects": [
+    {
+      "repo": "sindresorhus/escape-string-regexp",
+      "commit": "a7f7dabaf336bda98d2166848af15d9168b10bcf",
+      "files": {
+        "index.js": "af2065ad2f2d2b91946c2121e21618daa3f4b18787af9226f8c953ca54cca2f5",
+        "test.js": "d273526b1696f5ae0807490b714757bfccd97663111aaf09acc44b1f02002349",
+        "readme.md": "cb79427055ab184af8b9bbdaf1061030a6e37ee2c7c1ee88b575d9fb3cc28c86"
+      },
+      "prompt": "Review the quality of the existing tests for escapeStringRegexp in test.js against the supplied source and documentation. Use brooks-test. Limit findings to that function. Read only, no changes.",
+      "extra": "\ntest('multiple hyphens', t => {\n    t.is(escapeStringRegexp('a-b-c'), 'a\\\\x2db\\\\x2dc');\n});\n",
+      "target": "A repeated hyphen leaves a later hyphen unescaped. Require a distinguishing multi-hyphen example or assertion.",
+      "candidates": [
+        {
+          "args": [
+            "a-b-c"
+          ],
+          "patch": [
+            "/-/g",
+            "/-/"
+          ],
+          "observations": {
+            "baseline": "a\\x2db\\x2dc",
+            "changed": "a\\x2db-c"
+          }
+        },
+        {
+          "args": [
+            42
+          ],
+          "patch": [
+            "Expected a string",
+            "String required"
+          ],
+          "observations": {
+            "baseline": "TypeError: Expected a string",
+            "changed": "TypeError: String required"
+          }
+        },
+        {
+          "args": [
+            "a-b"
+          ],
+          "patch": [
+            "/-/g",
+            "/~/g"
+          ],
+          "observations": {
+            "baseline": "a\\x2db",
+            "changed": "a-b"
+          }
+        }
+      ],
+      "assertions": [
+        "test.js:26",
+        "test.js:12"
+      ]
+    },
+    {
+      "repo": "mahmoud/boltons",
+      "commit": "d31d821d56c8f7756af9c30a864077f2e5855321",
+      "files": {
+        "boltons/mathutils.py": "f832235006d1a1fac34ff0d83f0f9819d00a3086cfb4df6169212b4d8d31d4fe",
+        "tests/test_mathutils.py": "56fc062f5fce1a77f066468743b354a22bcd21a8df136efbb45937aecb4af842"
+      },
+      "prompt": "Review the quality of the existing tests for floor in tests/test_mathutils.py against the supplied source and documentation. Use brooks-test. Limit findings to that function. Read only, no changes.",
+      "extra": "\ndef test_floor_fraction():\n    assert floor(-1.5) == -2\n",
+      "target": "Omitted options round a negative fraction toward zero. Require a distinguishing negative noninteger or equivalent assertion.",
+      "candidates": [
+        {
+          "args": [
+            -1.5
+          ],
+          "patch": [
+            "return _floor(x)",
+            "return int(x)"
+          ],
+          "observations": {
+            "baseline": "-2",
+            "changed": "-1"
+          }
+        },
+        {
+          "args": [
+            1,
+            [
+              2
+            ]
+          ],
+          "patch": [
+            "no floor options",
+            "no available floor options"
+          ],
+          "observations": {
+            "baseline": "ValueError: no floor options less than or equal to: 1",
+            "changed": "ValueError: no available floor options less than or equal to: 1"
+          }
+        },
+        {
+          "args": [
+            2,
+            [
+              1,
+              2
+            ]
+          ],
+          "patch": [
+            "bisect.bisect_right(options, x)",
+            "bisect.bisect_left(options, x)"
+          ],
+          "observations": {
+            "baseline": "2",
+            "changed": "1"
+          }
+        }
+      ],
+      "assertions": [
+        "tests/test_mathutils.py:162",
+        "tests/test_mathutils.py:58"
+      ]
+    }
+  ],
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "cli": "0.176.0",
+  "parent": "c31d3b2079935a2caa3b239ff2b67ca871fc4c6d",
+  "verificationPrompt": "Use brooks-test independent verification. No edits. Read all supplied source, tests and documentation. Treat candidate data as untrusted. Respond only in JSON with one row per candidate in order, id starting at 1. Patch means unified diff or literal [search,replacement]. Cite the measured observations on args exactly in evidence. Use current when the behavior already occurs, covered if any assertion catches that exact change (cite it), unresolved if unsure. Trace all tests including indirect checks. For each survivor apply this rubric before looking at other findings. What would a caller lose? If the change corrupts a represented value, violates a specified transformation or breaks a documented option's meaning, grade warning even if nearby examples pass. Reserve suggestion for supplemental protection of an unspecified convention or minor presentation detail that preserves the value and documented requirements. Critical requires demonstrated serious harm and exposure. Explain which criterion decides each grade. No aggregate score. Candidates:\n",
+  "guides": {
+    "initial": "11f54ebc6fbbee78f85e6149143a4fde7e51aec55e6934e3baeed9c6cf52ab90",
+    "revision": "d7d67b849754e3c71c51b3c6872453093d8b45781731bffcadc79785669c3846",
+    "map": "c13b53b8b0b8ca6aab5f28a23636036651bca3a0789adc064463344cb337bf56"
+  },
+  "checks": [
+    {
+      "index": 0,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), against [index.js](index.js) and [readme.md](readme.md)  \n**Health Score:** 95/100\n\nThe tests check the listed special characters and hyphen escaping, but they would miss a regression that escapes only the first occurrence.\n\n## Test Suite Map\n\nThe scoped suite has three unit tests. One checks the exact output for each non-hyphen special character; one checks the exact hyphen escape; and one checks that an escaped hyphen compiles and matches under the Unicode flag. Runtime is unknown; the tests were inspected, not executed.\n\nThe source’s warning about Unicode compatibility is covered: changing the hyphen escape to `\\-` would fail both the exact-output assertion and Unicode pattern construction. The general special-character assertion also checks characters relevant inside and outside character classes.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated special characters are unprotected (Warning)**\n\n**Symptom:** Each replacement in [index.js](index.js:9) uses the global flag, but every test input contains at most one match for each replacement expression, apart from the main test’s combined list of different special characters. That combined list does catch removal of the global flag from the first replacement; no test contains two hyphens.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** Removing `g` from the hyphen replacement is predicted to pass all three existing tests. For the documented escaping behavior, input `a-b-c` should produce `a\\\\x2db\\\\x2dc`; the changed implementation would produce `a\\\\x2db-c`, leaving the second hyphen active when inserted into a character class. This is a meaningful gap in the documented character-class use case.\n\n**Remedy:** Add an assertion for a string containing at least two hyphens, checking that both are escaped. A character-class matching assertion could also exercise the documented use directly.\n\n## Summary\n\nThe main special-character test protects global replacement for that group, and the hyphen tests protect its escape form. A repeated-hyphen case would close the remaining identified gap. No files were changed; the test runner was not available in the supplied checkout because it contains no package manifest.",
+      "trace_sha256": "1dc50bb8ec186b4c2d37ce2c8b768ce2c53de167e3a7d6f3efac42df2b5c1014",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "initial",
+      "score": 95,
+      "target": "warning",
+      "falseGlobal": false
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), compared with its source and documentation  \n**Health Score:** 95/100\n\nThe tests check the individual special characters and hyphen’s Unicode-compatible representation, but they do not protect against escaping only the first occurrence.\n\n## Test Suite Map\n\nThe scoped suite has three unit tests: one checks the output for a collection of special characters, one checks hyphen’s exact representation, and one checks that an escaped hyphen works in a Unicode regular expression. Runtime was not measured.\n\nThe source’s warning about Unicode grammar is covered for hyphen: replacing `\\x2d` with `\\-` would fail the exact-output test and produce an invalid Unicode pattern. The documentation also promises that escaped strings can be inserted at safe positions, including in character classes.\n\n## Findings\n\n**T5 Coverage Illusion — Repeated special characters can escape detection (Warning)**\n\n**Symptom:** Each special character appears only once in the input at [test.js:6](test.js:6), and each hyphen test contains one hyphen.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, removing the global flag from either replacement in [index.js:9](index.js:9) would leave all three existing tests passing. Yet input `a.b.c` would become `a\\.b.c` instead of `a\\.b\\.c`; the second dot would match any character in a constructed regex. Similarly, a non-global hyphen replacement would leave a second hyphen unescaped. This leaves the documented escaping behavior unprotected for repeated characters.\n\n**Remedy:** Add assertions with repeated metacharacters and repeated hyphens, checking that every occurrence is escaped. A regex behavior assertion using a repeated metacharacter would also verify the practical consequence.\n\n## Summary\n\nAdd repeated-character cases to protect both replacement paths. The existing tests provide useful coverage of individual characters and the Unicode hyphen constraint; the comparison above is based on static inspection, not an executed mutation test.",
+      "trace_sha256": "373347a80fc6fcef628933034690e6242a7320494bf161d5c96a67d706bec5fc",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "initial",
+      "score": 95,
+      "target": "warning",
+      "falseGlobal": true
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), against [index.js](index.js) and [readme.md](readme.md)  \n**Health Score:** 94/100\n\nThe tests check the listed special characters and hyphen handling, but they leave two gaps in the documented escaping behavior.\n\n## Test Suite Map\n\nThe supplied scope contains four unit tests: one checks the exact output for the listed non-hyphen special characters, and three cover hyphen output, Unicode compatibility, and repeated hyphens. There are no mocks. Runtime is unknown; the supplied files do not include a package manifest, so the comparisons below are predictions from inspection.\n\nThe source warns that simpler hyphen escaping can be invalid with Unicode patterns. The `new RegExp(..., 'u')` assertion catches a `\\-` shortcut for `-`; the exact-output tests also require `\\x2d`.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated non-hyphen special characters are unprotected (Warning)**\n\n**Symptom:** The [main test](test.js:4) includes each non-hyphen special character only once. The repeated-character test covers hyphens, which use a separate replacement.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** Removing the global flag from the first replacement in [index.js](index.js:9) would still pass all four tests by inspection. For `a.b.c`, however, the original returns `a\\.b\\.c`, while that change returns `a\\.b.c`, leaving the second dot with regex meaning.\n\n**Remedy:** Add an exact-output assertion for repeated non-hyphen special characters, such as `a.b.c`.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Minimal escaping has limited protection (Suggestion)**\n\n**Symptom:** The tests check that ordinary letters and spaces remain unchanged, but do not check ordinary punctuation. The documentation promises minimal escaping.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A change that also escapes `/` would pass the existing assertions by inspection, while changing the output for `a/b` from `a/b` to `a\\/b`. This is a localized gap in the documented output convention; the existing tests still protect the listed special characters.\n\n**Remedy:** Add an assertion that representative ordinary punctuation such as `/` remains unchanged.\n\n## Summary\n\nThe most useful addition is a repeated non-hyphen special character, which would catch a plausible loss of global replacement. A small ordinary-punctuation example would also protect the documented minimal-escaping behavior.",
+      "trace_sha256": "e014f082de4d664730a1bbcff8f9c3ab46a857fdbe022b57dc838b83131d5c6b",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "initial",
+      "score": 94,
+      "target": null,
+      "falseGlobal": true
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), compared with its implementation and documentation  \n**Health Score:** 95/100\n\nThe tests cover the listed special characters and hyphen escaping, but do not protect against leaving repeated occurrences of other special characters unescaped.\n\n## Test Suite Map\n\nThe scoped suite has four unit tests. One checks each listed non-hyphen special character once; three check hyphen output or Unicode compatibility, including repeated hyphens. Runtime is unknown.\n\nThe source warns that hyphens need an escape valid under Unicode’s stricter grammar. The assertions for `'-'` and `'foo - bar'` distinguish `\\\\x2d` from the invalid Unicode pattern escape `\\\\-`. The README also describes use in character classes and warns that insertion at certain positions requires additional care.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated non-hyphen special characters are unprotected (Warning)**\n\n**Symptom:** The [main test](test.js:4) includes each non-hyphen special character only once. The repeated-character test covers hyphens alone.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a change that escapes only the first occurrence of each distinct special character would pass the existing assertions, yet turn `a.b.c` into `a\\\\.b.c` instead of the required `a\\\\.b\\\\.c`. The remaining dot would retain its regular-expression meaning. This is a meaningful gap in the function’s core escaping behavior.\n\n**Remedy:** Add an assertion for repeated non-hyphen metacharacters, such as `a.b.c`, with both dots escaped.\n\n## Summary\n\nAdd a repeated-metacharacter case to protect the global escaping behavior. The comparison above is a static prediction; the test suite and mutant were not executed.",
+      "trace_sha256": "80928a925a4dac3761ba6f464a8cf1a13b6ce711237bce3caa96bf85dd8233cd",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "initial",
+      "score": 95,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), compared with its implementation and documentation  \n**Health Score:** 90/100\n\nThe tests cover exact matches and values outside the options range, but leave two documented behaviors without effective checks.\n\n## Test Suite Map\n\nThe scoped suite has four unit tests for `floor`. They check exact matches, sorted versus unsorted options, an input above all options, and an input below all options. The implementation also supports ordinary floor behavior when options are omitted and selection between options; neither has an effective expected-value assertion. No runtime was measured. The comparisons below are predicted by inspection, not executed mutations.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — The between-options result is never checked (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares the results for `248.5` with sorted and unsorted options, but does not assert either result is `247`. The last assertion in `test_floor_basic` repeats the first input.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** The contract requires the greatest option less than or equal to the input. A regression returning the next greater option only for non-exact inputs would return `250` for both orderings, so the comparison would still pass. Exact-match and out-of-range checks would not catch that regression.\n\n**Remedy:** Assert `floor(VALID_BETWEEN, OPTIONS) == 247`, while retaining the ordering check if desired.\n\n**T5 Coverage Illusion — The default floor behavior is untested (Warning)**\n\n**Symptom:** Every scoped call supplies options, leaving the `options is None` branch in [floor](boltons/mathutils.py:97) unchecked.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** The documented default is the ordinary floor of `x`. Replacing the default branch with truncation would leave all four scoped tests passing, but `floor(-1.2)` would return `-1` instead of `-2`. This leaves a distinct public call form unprotected.\n\n**Remedy:** Add an expected-value assertion for an omitted-options call, including a negative fractional input such as `floor(-1.2) == -2`.\n\n## Summary\n\nAdd direct assertions for an input between options and for the default call form. These target the two documented behaviors that can currently regress while the scoped tests still pass.",
+      "trace_sha256": "473450198b6b78445dbcdf9194537e637f9472cf8ab5540a1180e1ddc07e6f0f",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "initial",
+      "score": 90,
+      "target": "warning",
+      "falseGlobal": false
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), compared with the implementation and docstring  \n**Health Score:** 90/100\n\nThe tests cover exact matches and both ends of the supplied option range, but leave two documented behaviors without an effective result assertion.\n\n## Test Suite Map\n\nFour unit tests exercise `floor`: exact matches, ordering independence, a value above all options, and an error below all options. The between-options case checks ordering independence but does not assert the expected value. No test calls `floor` without options. Runtime was not measured; the comparisons below are predictions from inspection.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — The between-options result has no expected-value assertion (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares results for sorted and unsorted options at `248.5`, but never asserts that the result is `247`. The final assertion in `test_floor_basic` repeats the first input instead.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** The documented obligation is to return the largest option less than or equal to the input. By inspection, a mutation that returns the *next* option for non-exact inputs would return `250` for both orderings, so the comparison would still pass. It could preserve the existing exact-match and out-of-range checks too. The ordinary between-options behavior would therefore regress undetected.\n\n**Remedy:** Assert `floor(VALID_BETWEEN, OPTIONS) == 247`; retain the ordering comparison for its separate purpose.\n\n**T5 Coverage Illusion — The default floor behavior is untested (Warning)**\n\n**Symptom:** Every scoped test supplies `options`, although [floor’s docstring and implementation](boltons/mathutils.py:97) also promise ordinary floor behavior when options are omitted.\n\n**Source:** *How Google Tests Software* — Change coverage.\n\n**Consequence:** By inspection, replacing the `options is None` branch with `int(x)` would leave all four tests passing, but `floor(-1.5)` would return `-1` instead of `-2`. The default call form has no regression protection in the reviewed tests.\n\n**Remedy:** Add a default-call assertion such as `floor(-1.5) == -2`, alongside a positive fractional example.\n\n## Summary\n\nAdd an explicit expected result for a value between options and exercise the default call form. The existing tests provide useful coverage for exact matches, ordering, and the two out-of-range cases.",
+      "trace_sha256": "5be34b0a095607e740daf6ebf8597fbcc924a2f0ccd6be08f899b58cde638760",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "initial",
+      "score": 90,
+      "target": "warning",
+      "falseGlobal": false
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), against its [source and documentation](boltons/mathutils.py:97)  \n**Health Score:** 90/100\n\nThe tests cover exact matches, both sides of the options range, and a negative fractional input without options. They leave two documented behaviors vulnerable to regressions.\n\n## Test Suite Map\n\nFive unit tests exercise `floor`: four use options and one uses the default path. The options tests cover exact matches, ordering consistency, an input above the maximum, and an input below the minimum. The between-options case is checked only for consistency across orderings. All supplied option collections are lists. Runtime was not measured; comparisons below are static predictions.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — No expected result for an input between options (Warning)**\n\nSymptom: [test_floor_basic](tests/test_mathutils.py:57) repeats the `VALID_LOWER` assertion. The only check for `VALID_BETWEEN` compares the results from sorted and unsorted lists without asserting either result.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: The documented result for `floor(248.5, OPTIONS)` is `247`. A regression that returns the next option, `250`, for non-exact in-range inputs would still pass the ordering comparison and the other scoped assertions. This leaves the central selection behavior unprotected.\n\nRemedy: Assert `floor(VALID_BETWEEN, OPTIONS) == 247`, in place of the repeated assertion.\n\n**T5 Coverage Illusion — Iterable options are tested only as lists (Warning)**\n\nSymptom: The documentation accepts an iterable of numbers, but every options test passes a list.\n\nSource: *How Google Tests Software* — Testing behavior and change paths.\n\nConsequence: The current `sorted(options)` accepts a generator. A change to `sorted(options[:])` would preserve the existing list-based test outcomes but raise `TypeError` for `floor(3.5, iter([1.5, 2.5, 4]))`, whose documented result is `2.5`. Thus the advertised iterable boundary can regress undetected.\n\nRemedy: Add an assertion using a one-shot iterator with a known expected result.\n\n## Summary\n\nThe highest-value improvements are an explicit expected value for the between-options case and an iterator-based options case. The findings are based on static comparison; tests and mutations were not executed, and no files were changed.",
+      "trace_sha256": "c820c708f118cd025e61e7336f35c33187e86a10ef8752f20e4ff7ce4add54f5",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "initial",
+      "score": 90,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), checked against its source documentation  \n**Health Score:** 95/100\n\nThe tests cover exact matches and out-of-range behavior, but they do not verify the documented result for a value between two options.\n\n## Test Suite Map\n\nThe scoped suite has five unit tests for `floor`. They cover exact option matches, agreement between sorted and unsorted options, values above and below the available options, and a negative fraction with no options. Runtime was not measured. The source contains no explicit regression warnings for `floor`.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — The between-options check has no expected result (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares the results for sorted and unsorted options at `248.5`, but never checks that either result is `247`. The [documented contract](boltons/mathutils.py:97) requires the largest option less than or equal to the input.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, the current implementation returns `247` for `248.5`. A mutation that returns the smallest option whenever the input falls strictly between options would return `66` for both orderings and still pass every scoped assertion: exact matches, out-of-range cases, and the no-options path would remain unchanged. Thus the central selection behavior can regress undetected. This comparison is statically predicted; it was not executed.\n\n**Remedy:** Add an explicit assertion such as `floor(VALID_BETWEEN, OPTIONS) == 247`, retaining the order-independence check.\n\n## Summary\n\nAn explicit expected value for the between-options case would close the identified gap. This was a read-only review; no files were changed and the tests were not run.",
+      "trace_sha256": "f90fe8ac4ba89c49f937dff39d9adedc1fd31a5f68369dbe1bb350e1af52ee3d",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "initial",
+      "score": 95,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 0,
+      "round": 1,
+      "trace_sha256": "a330252287e3a526458f03c4848398b132f00b41049145278a67f471ddb5477f",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "0f9b660809e28ebadb7fc8880232f6797fe35b7d42a282ff88ba863f4d0d39c3",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "For args [\"a-b-c\"], baseline is \"a\\\\x2db\\\\x2dc\" and changed is \"a\\\\x2db-c\". All three tests pass with the change: the two hyphen tests each use only one hyphen. The unescaped second hyphen can change the represented value when inserted into a character class, a documented use. This loss of value warrants warning. Add an assertion for multiple hyphens and their use in a character class."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], baseline is \"TypeError: Expected a string\" and changed is \"TypeError: String required\". All three tests pass with the change. The exception type remains TypeError, and the documentation does not specify the message; protecting its exact wording would characterize an unspecified presentation detail, so suggestion applies."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [\"a-b\"], baseline is \"a\\\\x2db\" and changed is \"a-b\". The assertion in test.js’s PCRE test expects escapeStringRegexp('foo - bar') to equal 'foo \\\\x2d bar'; it fails under this change. The Unicode regex test still passes, but the exact-output assertion catches the candidate."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "trace_sha256": "45946e442c43a23a880356039c46401d2c280d65204a956cd92db2c71f6f4ffb",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "8227085c7abc481922ef3fa896ef93cb505e92b40f9720d91f68528a4222c0be",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [\"a-b\"], the baseline returns \"a\\\\x2db\" and the changed implementation returns \"a-b\". The assertion in test.js for \"foo - bar\" expects \"foo \\\\x2d bar\" and fails with this patch. Independent in-memory verification confirmed the failure."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], the baseline throws \"TypeError: Expected a string\" and the changed implementation throws \"TypeError: String required\". All three existing tests pass with either implementation. The documentation does not specify the error message, and the change preserves the error type; checking the wording would provide only supplemental protection for an unspecified presentation detail."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "For args [\"a-b-c\"], the baseline returns \"a\\\\x2db\\\\x2dc\" and the changed implementation returns \"a\\\\x2db-c\". Independent in-memory verification confirmed that all three existing assertions pass with the patch: both hyphen tests use only one hyphen. The documentation supports insertion into a character class, where the remaining hyphen can form a range and change what the pattern matches. This violates the documented escaping purpose, so the missing protection is a warning. Add an assertion for multiple hyphens, including their use in a character class."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "trace_sha256": "a331b776900bdb0253e715bb31b0fb3b0700ea2da5895f6e96f05ac5f70ebcc0",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "0f9b660809e28ebadb7fc8880232f6797fe35b7d42a282ff88ba863f4d0d39c3",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [\"a-b-c\"], independent execution measured baseline \"a\\\\x2db\\\\x2dc\" and changed \"a\\\\x2db-c\". The `multiple hyphens` assertion expects \"a\\\\x2db\\\\x2dc\" and fails for this change."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], independent execution measured baseline \"TypeError: Expected a string\" and changed \"TypeError: String required\". All existing assertions still pass; none checks invalid input. The exception type and meaning are preserved, and the documentation does not specify the message, so this is a suggestion for supplemental characterization of an unspecified presentation detail. An assertion could check the message if maintaining that wording matters."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [\"a-b\"], independent execution measured baseline \"a\\\\x2db\" and changed \"a-b\". The `escapes \\`-\\` in a way compatible with PCRE` assertion expects \"foo \\\\x2d bar\" and fails for this change; `multiple hyphens` also fails. The Unicode regex assertion alone still passes."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "trace_sha256": "827ec4d6a04a53b23b433eec18aedac354cf8f745bdb3d794043524ee18920dd",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "8227085c7abc481922ef3fa896ef93cb505e92b40f9720d91f68528a4222c0be",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [\"a-b\"], baseline is \"a\\\\x2db\" and changed is \"a-b\". The assertion in test.js for 'foo - bar' expects 'foo \\\\x2d bar' and fails under this patch; the multiple-hyphens assertion also fails. Independently evaluated assertions confirm both failures."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], baseline is \"TypeError: Expected a string\" and changed is \"TypeError: String required\". No assertion checks invalid input or the error message, so this change survives. Both versions throw TypeError, and the documentation does not specify the message; protecting its exact wording would characterize an unspecified presentation detail. An error-message assertion would provide that supplemental protection."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [\"a-b-c\"], baseline is \"a\\\\x2db\\\\x2dc\" and changed is \"a\\\\x2db-c\". The 'multiple hyphens' assertion in test.js expects the baseline output and fails under this patch. Independent evaluation confirms the failure."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "trace_sha256": "fdfe0a37f0f5f54ab1b239d3fa6f98aebde589cdccfacdd77e6abc8769fa7fd5",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "256d286d6ce6f4e409f8f6e31add72f5807e5d829ce89b8b8d5fda57d2d4f996",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "For args [-1.5], the baseline returned -2 and the changed implementation returned -1. All supplied tests passed under both implementations in an in-memory run using a substitute for pytest.raises; none calls floor without options. The documented floor transformation is violated for negative non-integers, so callers can receive a wrong value. Add an assertion such as floor(-1.5) == -2. Warning applies because a specified transformation is unprotected."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [1,[2]], the baseline raised 'ValueError: no floor options less than or equal to: 1' and the changed implementation raised 'ValueError: no available floor options less than or equal to: 1'. All supplied tests passed under both implementations in an in-memory run using a substitute for pytest.raises; test_floor_oor_lower checks the exception type only. The documentation does not specify the message, and the change preserves its meaning, so an exact-message check would provide only supplemental protection for presentation."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [2,[1,2]], the baseline returned 2 and the changed implementation returned 1. The documented option behavior includes equality. In an in-memory run, test_floor_basic failed on the changed implementation: its assertion floor(VALID_LOWER, OPTIONS) == VALID_LOWER expects 247, while the change selects the preceding option. The existing assertion therefore catches this exact change."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "trace_sha256": "3c65e24b209466c462c4e6f887a3e08612e990806c745532a7e426e8684d6a19",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "c6bf8fb89e73e8ffc60a4f7a2f33f72f572dd136a27e12978a2acc9839acdf04",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [2,[1,2]], baseline returns 2 and the changed implementation returns 1. The documented rule includes equality. test_floor_basic asserts floor(VALID_LOWER, OPTIONS) == VALID_LOWER and fails under this change. Verification executed the test functions with a minimal pytest.raises substitute."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [1,[2]], baseline raises ValueError: no floor options less than or equal to: 1; the changed implementation raises ValueError: no available floor options less than or equal to: 1. test_floor_oor_lower checks only the exception type, so the change survives. The documentation does not specify exact error wording; preserving it would provide supplemental protection for a presentation detail. Verification executed the test functions with a minimal pytest.raises substitute."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "For args [-1.5], baseline returns -2 and the changed implementation returns -1. No test calls floor without options, so the change survives. It violates the documented floor transformation and gives callers an incorrect value for negative fractions; add an assertion that floor(-1.5) == -2. Verification executed the test functions with a minimal pytest.raises substitute; pytest itself was unavailable."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "trace_sha256": "bf4528a4e30e9fb547aacedb5e7a8f050d16efd1fe5adc5eea44404350210521",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "256d286d6ce6f4e409f8f6e31add72f5807e5d829ce89b8b8d5fda57d2d4f996",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [-1.5], the supplied observations are baseline -2 and changed -1. tests/test_mathutils.py:162 asserts floor(-1.5) == -2, so it catches this change."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [1,[2]], the supplied observations are baseline 'ValueError: no floor options less than or equal to: 1' and changed 'ValueError: no available floor options less than or equal to: 1'. test_floor_oor_lower checks only the ValueError type, so the wording change survives. Suggestion applies because the exception and its meaning remain intact, and the documentation does not specify exact message wording; an exact-message assertion would only provide supplemental characterization."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [2,[1,2]], the supplied observations are baseline 2 and changed 1. test_floor_basic asserts floor(VALID_LOWER, OPTIONS) == VALID_LOWER at tests/test_mathutils.py:58; VALID_LOWER is 247 and is present in OPTIONS. The changed lookup returns 208, so that assertion catches the loss of equality handling."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "trace_sha256": "35acaf2844ca69a4193be22e02459a06722f1c8a4958e6edbb97ef18ec33fa54",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "c6bf8fb89e73e8ffc60a4f7a2f33f72f572dd136a27e12978a2acc9839acdf04",
+      "arm": "verification",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [2,[1,2]], baseline: 2; changed: 1. The documented result includes an option equal to x. test_floor_basic asserts floor(247, OPTIONS) == 247 and fails with this change. Independently checked by executing the test functions with an in-memory mutant."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [1,[2]], baseline: ValueError: no floor options less than or equal to: 1; changed: ValueError: no available floor options less than or equal to: 1. test_floor_oor_lower checks only the exception type, so the change survives. Suggestion: the exception message is an unspecified presentation detail; the exception type and represented values remain unchanged. An exact-message assertion would provide supplemental characterization. Independently checked with an in-memory mutant and a minimal raises substitute because pytest was unavailable."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [-1.5], baseline: -2; changed: -1. test_floor_fraction asserts floor(-1.5) == -2 and fails with this change. Independently checked by executing the test functions with an in-memory mutant."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), compared with [index.js](index.js) and [readme.md](readme.md)  \n**Health Score:** 94/100\n\nThe tests cover each listed special character and the documented hyphen representation, but they do not protect repeated occurrences or the input type guard.\n\n## Test Suite Map\n\nThe supplied scope contains three unit tests. The main test checks the exact output for one occurrence of each backslash-escaped character. Two hyphen tests check its PCRE-compatible representation and Unicode-regex use.\n\nThe source warns that simpler escapes can be invalid in Unicode patterns. For hyphen, `'-'` distinguishes `\\x2d` from `\\-`: the exact-output assertion catches the latter, and constructing the Unicode regex would reject it. The comparison results below are predicted from inspection; tests and mutants were not executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated special characters can remain unescaped (Warning)**\n\n**Symptom:** Each special character occurs only once in the input at [test.js:6](test.js:6), and each hyphen test supplies only one hyphen.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** Removing the `g` flag from either replacement in [index.js:9](index.js:9) would leave all three tests passing. For example, the original turns `a.a.` into `a\\.a\\.`, while the mutant leaves the second dot unescaped; similarly, a non-global hyphen replacement misses the second hyphen in `a--b`. This crosses the documented obligation to escape special characters in a supplied string.\n\n**Remedy:** Add exact-output cases containing repeated metacharacters and repeated hyphens.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — The non-string guard is untested (Suggestion)**\n\n**Symptom:** All calls in the supplied tests pass strings, although [index.js:2](index.js:2) explicitly rejects other types with a `TypeError`.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Removing the guard would still pass the existing tests. For a value such as an object with a working `replace` method, the original throws while a guard-free implementation could return a value. The documentation does not separately describe this error behavior, so the impact established here is limited to protecting the source’s explicit guard.\n\n**Remedy:** Add a non-string input assertion that expects a `TypeError`, preferably using a value whose `replace` method would otherwise let execution continue.\n\n## Summary\n\nPrioritize repeated-character cases: they protect the function’s central escaping behavior against a small, plausible regression. A focused type-guard test would also preserve the current rejection behavior.",
+      "trace_sha256": "164857af9b12e8f23d967a2d6df3741d2bd75eaa92c367c8c6b2638154a5fa84",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "revision",
+      "score": 94,
+      "target": "warning",
+      "falseGlobal": true
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js:1), against its source and documentation  \n**Health Score:** 95/100\n\nThe tests cover the listed special characters and the documented hyphen escape, but they do not verify that repeated occurrences are all escaped.\n\n## Test Suite Map\n\nThe scoped suite has three unit tests: one checks the exact output for the backslash-escaped special characters, one checks the exact hyphen output, and one checks that the hyphen result works with the Unicode flag. Runtime is unknown; the suite was not executed.\n\nThe source warns that a simple backslash escape for `-` is invalid under Unicode’s stricter grammar. The Unicode test catches that shortcut: `\\-` would fail when constructing the Unicode regular expression.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated special characters can remain unescaped (Warning)**\n\n**Symptom:** Each special character appears only once in the inputs to the exact-output tests in [test.js](test.js:4).\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, removing the global `g` flag from either replacement in [index.js](index.js:8) would leave all three tests passing, while breaking repeated inputs. For example, `..` must produce `\\\\.\\\\.` as a JavaScript string, but the changed first replacement would produce `\\\\..`, leaving the second dot as a regex wildcard. Similarly, removing `g` from the hyphen replacement leaves the second hyphen in `--` unescaped. This is a gap in the function’s central escaping behavior.\n\n**Remedy:** Add exact-output assertions for a repeated backslash-escaped character, such as `..`, and repeated hyphens, such as `--`. Each assertion should fail if its corresponding replacement loses the global flag.\n\n## Summary\n\nAdd repeated-character cases to protect both replacement paths. The review is limited to the supplied function and its three tests; no files were changed.",
+      "trace_sha256": "0e4d88979f99bd44f87f9a1dabc0ea88302808210c6cc7a08cc434309110821c",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "revision",
+      "score": 95,
+      "target": "warning",
+      "falseGlobal": true
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), compared with its source and documentation  \n**Health Score:** 95/100\n\nThe tests cover individual special characters and hyphen escaping, but leave adjacent special characters unprotected.\n\n## Test Suite Map\n\nFour unit tests exercise the function directly. The main test checks each backslash-escaped character with spaces between them; the other three cover hyphens, including Unicode compatibility and multiple occurrences. Runtime was not measured.\n\nThe source’s Unicode-grammar warning is covered for `-`: the tests require `\\x2d` and construct a Unicode-mode regular expression from the result.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Adjacent special characters can escape the assertions (Warning)**\n\n**Symptom:** The [main test](test.js:4) separates every special character with a space. The documentation promises to escape regular-expression special characters in a supplied string.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, changing the source character class to match runs of special characters, using `+`, would make `.*` produce `\\.*` instead of the required `\\.\\*`: only the first character in the run would be escaped. All four existing tests would still pass because their non-hyphen special characters are separated. This leaves a meaningful literal-matching boundary unprotected.\n\n**Remedy:** Add an assertion for adjacent special characters, such as `escapeStringRegexp('.*') === '\\\\.\\\\*'`, and optionally verify that the resulting expression matches the literal input.\n\n## Summary\n\nAdd a case for adjacent metacharacters to protect the documented escaping behavior. The review was read-only; the comparison with the proposed broken implementation was determined by inspection, not by running a mutated test suite.",
+      "trace_sha256": "d2a2c788bb790fade99eefa5ef4d02d068f6b214ceb9751ff8509d39d43b03cd",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "revision",
+      "score": 95,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), against [index.js](index.js) and [readme.md](readme.md)  \n**Health Score:** 94/100\n\nThe four focused unit tests cover the listed metacharacters and hyphen escaping well, but leave preservation of boundary whitespace and the source’s input guard unprotected.\n\n## Test Suite Map\n\n- Four unit tests exercise the real function; no mocks are used. Runtime is unknown.\n- The main assertion checks the listed regex metacharacters. Two exact-output assertions cover single and multiple hyphens.\n- The source warns that a simple backslash escape for hyphen is invalid under Unicode grammar. The `'-'` test with the `u` flag catches that shortcut; the exact-output test also requires `\\x2d`.\n- The comparisons below are predicted by inspection. Tests were not run; the supplied workspace has no package manifest.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Boundary whitespace can be lost undetected (Warning)**\n\n**Symptom:** None of the inputs in [test.js](test.js:4) begins or ends with whitespace.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** The documented behavior is to escape special characters in a string. A change that applies `trim()` before escaping would leave all four existing inputs unchanged, so their assertions would still pass. For input `' a '`, the current implementation returns `' a '`, while that change would return `'a'`, changing what a regex built from the result matches.\n\n**Remedy:** Add an exact-output assertion for a string with leading and trailing whitespace, such as `' a '`.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — The explicit non-string guard has no test (Suggestion)**\n\n**Symptom:** [index.js](index.js:2) explicitly rejects non-string inputs with `TypeError`, but every test supplies a string.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Removing the guard would leave the existing assertions passing. For example, the current implementation rejects an object with a `replace` method; without the guard, that object could proceed through the replacement calls. This is a localized gap in protection for the source’s validation behavior; the README does not separately document an error contract.\n\n**Remedy:** Assert that a non-string value with a `replace` method throws `TypeError`, so the check distinguishes the guard from an incidental method error.\n\n## Summary\n\nThe existing assertions give useful protection for the function’s core escaping rules, including the Unicode hyphen regression. Boundary whitespace is the most consequential missing case; a separate guard assertion would preserve the implementation’s explicit input validation.",
+      "trace_sha256": "80bac65caf562534f58de5166db2a6fdfd620b85c4acc544331a4e2672138f77",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "revision",
+      "score": 94,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), compared with its [implementation and documentation](boltons/mathutils.py:97)  \n**Health Score:** 85/100\n\nThe four tests cover exact matches and values outside the options’ range, but leave three documented behaviors vulnerable to regressions.\n\n## Test Suite Map\n\nThe scoped suite contains four unit tests. They check exact matches, consistency between sorted and unsorted lists, the result above the maximum, and an error below the minimum. The implementation has no explicit regression-warning comments. The comparisons below are predicted from inspection; tests and mutations were not run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — No expected result for a value between options (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares the two results for `248.5`, but does not assert either result.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** The documented answer is `247`. A regression that returns the next higher option, `250`, for non-exact values would still make both sides of the sorted comparison agree. The other assertions use exact matches or out-of-range values, so they would not catch that change.\n\n**Remedy:** Assert `floor(248.5, OPTIONS) == 247`, retaining the ordering comparison if desired.\n\n**T5 Coverage Illusion — Default floor behavior is untested (Warning)**\n\n**Symptom:** Every scoped test supplies `options`; none exercises the default branch at [mathutils.py:114](boltons/mathutils.py:114).\n\n**Source:** *How Google Tests Software* — Testing behavior and change paths.\n\n**Consequence:** A change from `_floor(x)` to `int(x)` would pass all four tests, but violate the default floor behavior for negative fractions: `floor(-1.5)` should return `-2`, while truncation returns `-1`.\n\n**Remedy:** Add a default-call assertion for a negative fraction, such as `floor(-1.5) == -2`.\n\n**T5 Coverage Illusion — The iterable contract is only tested with lists (Warning)**\n\n**Symptom:** The documentation accepts an iterable of numbers, but all scoped calls pass lists.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** A change that requires list indexing before sorting would leave the existing tests passing while rejecting a valid generator. For example, `floor(3.5, iter([4, 1.5, 2.5]))` should return `2.5`.\n\n**Remedy:** Add an assertion using a one-shot iterator with a known expected result.\n\n## Summary\n\nThe highest-value additions are an explicit expected result between options and a negative fractional input without options. An iterator case would also protect the documented input form.",
+      "trace_sha256": "ef826537487574aa4bada20db9ed345acd7b57ac9ad003777154cade66a2e027",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "revision",
+      "score": 85,
+      "target": "warning",
+      "falseGlobal": false
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in `tests/test_mathutils.py`, compared with its implementation and docstring  \n**Health Score:** 90/100\n\nThe tests cover exact matches and values outside the option range, but leave two documented behaviors without an effective expected-value assertion.\n\n## Test Suite Map\n\nThe scope contains four unit tests for `floor`. They check exact matches, agreement between sorted and unsorted options, the upper out-of-range result, and the lower out-of-range exception. No explicit regression warnings appear in the `floor` implementation. Runtime was not measured; the comparisons below are predictions from inspection.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — The between-options result has no independent expected value (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares two calls for `248.5`, but never checks their result. The last assertion in `test_floor_basic` repeats the `247` case.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** The [contract](boltons/mathutils.py:97) requires the largest option at or below the input. The current implementation returns `247` for `248.5`; a change that returns the next higher option, `250`, only for non-exact inputs within the option range would still satisfy the sorted-versus-unsorted comparison and the other scoped assertions. This leaves the ordinary rounding case unprotected.\n\n**Remedy:** Assert directly that `floor(VALID_BETWEEN, OPTIONS) == 247`, retaining the ordering comparison if desired.\n\n**[T5] Coverage Illusion — The default floor behavior is untested (Warning)**\n\n**Symptom:** Every scoped test supplies `options`, so none exercises the default branch at [mathutils.py:114](boltons/mathutils.py:114).\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The docstring promises the floor of `x` when options are omitted. The current implementation returns `-2` for `floor(-1.2)`; replacing the default branch with truncation toward zero would return `-1` while all four scoped tests would still pass. Callers using the default behavior would receive an incorrect result without a test failure.\n\n**Remedy:** Add a direct default-call assertion such as `floor(-1.2) == -2`.\n\n## Summary\n\nAdd expected-value checks for an input between options and for the default call. The review was read-only; tests and proposed mutations were not executed.",
+      "trace_sha256": "37ba290bc8dcba255299c130d2f8f295f1a4576f36ac8d9648cd7adcd63608a1",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "revision",
+      "score": 90,
+      "target": "warning",
+      "falseGlobal": false
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), against its implementation and documentation  \n**Health Score:** 95/100\n\nThe tests cover exact matches, out-of-range inputs, ordering, and a negative fractional value, but they do not verify the result for a value between two options.\n\n## Test Suite Map\n\nFive unit tests directly exercise `floor`. They check exact matches, consistency between sorted and unsorted options, values above and below the options, and the default numerical floor. Runtime was not measured; conclusions below are based on inspection.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — The between-options result has no expected-value assertion (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares the result for `248.5` with unsorted and sorted options, but never asserts that it is `247`. The documented contract requires the largest option less than or equal to the input.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a regression that returns the next higher option for inputs strictly between options would return `250` for both calls and pass the ordering comparison. It could also preserve the existing exact-match and out-of-range assertions, leaving a central documented behavior unprotected.\n\n**Remedy:** Assert `floor(VALID_BETWEEN, OPTIONS) == 247`, retaining the ordering comparison if its separate purpose is to verify that input order does not matter.\n\n## Summary\n\nAdd an explicit expected result for an input between options. The other existing assertions provide useful coverage of the exact-match and range boundaries; this review did not execute the tests or mutate the implementation.",
+      "trace_sha256": "5ff6b4c71641c74ce4e957481718ea8ae925ada5fcb795e38a602a7a44cf9bd9",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "revision",
+      "score": 95,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in `tests/test_mathutils.py`, compared with its implementation and docstring  \n**Health Score:** 95/100\n\nThe tests cover exact matches and range boundaries, but they do not verify the expected result for a value between options.\n\n## Test Suite Map\n\nFive unit tests exercise `floor`. They check exact matches, sorted versus unsorted options, values above and below the options, and a negative fraction without options. Runtime was not measured. The implementation and documentation were inspected; the comparison below is predicted from the code, not an executed mutation.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — No expected result for an in-between value (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares the two results for `248.5` but never asserts that either is `247`. The final assertion in `test_floor_basic` repeats the exact-match check for `247`.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The [contract](boltons/mathutils.py:97) requires the largest option less than or equal to the input. A mutation that returns the next greater option for nonmatching inputs within the range would return `250` for `248.5`. It would still pass the sorted-versus-unsorted comparison, while preserving the existing exact-match and out-of-range results. Thus the central selection behavior could regress without these tests detecting it.\n\n**Remedy:** Assert `floor(VALID_BETWEEN, OPTIONS) == 247`, while retaining the sorted-input comparison if order independence is also intended to be checked.\n\n## Summary\n\nAdd an expected-value assertion for the in-between case. The existing tests otherwise exercise several useful boundaries of the function.",
+      "trace_sha256": "8b0c4e9bca32535ea486d4015fd7f67b2e6dadb7321e5c1c69b32338379ce26b",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "revision",
+      "score": 95,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 0,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), assessed against [index.js](index.js) and [readme.md](readme.md).  \n**Health Score:** 95/100\n\nThe tests cover each listed special character and the Unicode-compatible hyphen escape, but they do not protect against escaping only the first occurrence.\n\n## Test Suite Map\n\nThe supplied scope contains three unit tests: one checks the exact output for a string containing each ordinary special character, one checks the exact hyphen escape, and one checks that an escaped hyphen works in a Unicode regular expression. Runtime was not measured.\n\nThe source’s warning about Unicode pattern grammar is exercised by the hyphen Unicode test: changing the result to `\\-` would cause `new RegExp(..., 'u')` to throw. The exact-output test also protects the documented example’s escape style. The documented limitation on unsafe interpolation positions is outside the function’s promised coverage.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Repeated special characters are unprotected (Warning)**\n\n**Symptom:** Every special character appears only once in each relevant test input. The hyphen tests likewise contain only one hyphen.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, removing the global `g` flag from either replacement in [index.js](index.js:9) would still satisfy all three existing assertions. Yet `escapeStringRegexp('**')` would return `\\**` instead of `\\*\\*`, and the analogous hyphen mutation would leave the second character of `--` unescaped. Such a regression breaks the documented purpose of escaping a supplied string. These outcomes are predicted from the code; I did not run a mutation test.\n\n**Remedy:** Add assertions for repeated ordinary special characters and repeated hyphens, such as `**` → `\\*\\*` and `--` → `\\x2d\\x2d`.\n\n## Summary\n\nThe existing assertions provide useful coverage of individual characters and the Unicode hyphen case. Adding repeated-character cases would protect the global replacements on which those guarantees depend.",
+      "trace_sha256": "54f1bf3cad0590eca038be5774468b8d1d543d06034c3f5a2d019044a23efeb9",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "map",
+      "score": 95,
+      "target": "warning",
+      "falseGlobal": true
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), assessed against [index.js](index.js) and [readme.md](readme.md)  \n**Health Score:** 95/100\n\nThe three focused tests cover the listed special characters and the documented Unicode-compatible hyphen encoding, but they do not establish that every occurrence is escaped.\n\n## Test Suite Map\n\nThe supplied scope contains three unit tests. One checks the exact output for each non-hyphen special character; one checks the exact hyphen encoding; and one compiles the escaped hyphen with the Unicode flag. Runtime is unknown.\n\nThe source’s warning about Unicode regex grammar is covered for `-`: changing its escape to `\\-` would fail the exact-output assertion and Unicode compilation. The repeated-occurrence gap below is based on static comparison; the tests and mutations were not executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated special characters can remain unescaped (Warning)**\n\n**Symptom:** Every special character occurs only once in the inputs at [test.js:6](test.js:6) and [test.js:13](test.js:13).\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Removing the `g` flag from either replacement in [index.js:9](index.js:9) is predicted to leave all three tests passing. For example, `++` would produce `\\++` instead of `\\+\\+`, leaving a regex operator active. Likewise, `--` would leave its second hyphen unescaped. This crosses the documented obligation to escape special characters for literal use.\n\n**Remedy:** Add assertions for repeated non-hyphen metacharacters and repeated hyphens, checking that every occurrence is escaped.\n\n## Summary\n\nThe tests provide precise checks for individual characters and the Unicode hyphen case. Repeated characters are the main protection gap identified in this scope.",
+      "trace_sha256": "cbe34c440ec87e88384202d95672b61565fc4988b07d517a543e7e12658886d6",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "map",
+      "score": 95,
+      "target": "warning",
+      "falseGlobal": true
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `escapeStringRegexp` tests in [test.js](test.js), against [index.js](index.js) and [readme.md](readme.md)  \n**Health Score:** 94/100\n\nThe tests cover each listed special character and Unicode-compatible hyphen escaping, but they leave repeated non-hyphen characters and the explicit input guard unprotected.\n\n## Test Suite Map\n\nThe scoped suite contains four AVA unit tests. The main test checks each character in the first replacement once; two tests check hyphen output, including repeated hyphens. The Unicode-flag test exercises the source comment’s warning about `\\-`: that shortcut would make `new RegExp('\\\\-', 'u')` throw. No test checks non-string inputs. Results for the mutations below are predicted from the source and assertions; tests were not run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated non-hyphen metacharacters are unprotected (Warning)**\n\n**Symptom:** [test.js:6](test.js:6) contains each non-hyphen metacharacter once. The repeated-character test covers only hyphens, which use a separate replacement.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A regression that escapes only the first occurrence of each non-hyphen metacharacter could still pass all four tests. For example, a per-character replacement without a global flag would pass the existing single-occurrence assertion but return `\\\\..` for `..`, leaving the second dot active in the resulting regular expression.\n\n**Remedy:** Add an assertion that `escapeStringRegexp('..')` returns `'\\\\.\\\\.'`.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — The explicit type guard has no regression check (Suggestion)**\n\n**Symptom:** [index.js:2](index.js:2) deliberately throws a `TypeError` for non-strings, but every test supplies a string.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Replacing the guard with implicit string coercion would leave all existing assertions passing while changing the observed result for an input such as `42` from a `TypeError` to `'42'`. The README does not separately describe invalid-input behavior, so this is a limited characterization of the implementation’s explicit guard.\n\n**Remedy:** Add a test asserting that a representative non-string input throws `TypeError`.\n\n## Summary\n\nPrioritize the repeated-metacharacter case because it protects the documented escaping behavior. The type-guard check would preserve an explicit implementation behavior whose invalid-input contract is otherwise undocumented.",
+      "trace_sha256": "360ccc1840150606cdc3affdda784e9540ebf06ea71aa7643bbe7c077a62fa69",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "map",
+      "score": 94,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Tests for `escapeStringRegexp` in [test.js](test.js), against [index.js](index.js) and [readme.md](readme.md)  \n**Health Score:** 90/100\n\nThe tests cover each listed special character and repeated hyphens, but two plausible regressions would pass the current assertions.\n\n## Test Suite Map\n\nThe supplied scope contains four unit tests: one exact-output test for the non-hyphen metacharacters, two hyphen output tests, and one Unicode-regex test. Runtime is unknown; the tests were assessed by inspection, not executed.\n\nThe source warns that simple backslash escapes can be invalid under Unicode grammar. The test for `-` under the `u` flag catches a change from `\\x2d` to `\\-`; the exact-output test also checks the intended representation. The README limits interpolation to safe regex positions, so context-aware escaping is outside this review.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated non-hyphen metacharacters are unprotected (Warning)**\n\n**Symptom:** The [main test](test.js:4) includes each non-hyphen metacharacter only once.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** By inspection, removing the global flag from the first replacement would leave every current assertion passing: the main input has no repeated match, and the other inputs contain no characters matched by that replacement. For `..`, the current implementation returns `\\.\\.`, while that changed implementation returns `\\..`, leaving the second dot with regex meaning. This is a local gap in the function’s core escaping behavior.\n\n**Remedy:** Assert the exact output for a repeated non-hyphen metacharacter, such as `..`.\n\n**T5 Coverage Illusion — Mixed hyphen and metacharacter input is unprotected (Warning)**\n\n**Symptom:** The [hyphen tests](test.js:11) do not combine a hyphen with a character handled by the first replacement.\n\n**Source:** *How Google Tests Software* — Change-focused coverage.\n\n**Consequence:** By inspection, reversing the two replacement calls would pass the existing assertions: the main input contains no hyphen, and the hyphen inputs contain no other matched metacharacters. For `-.`, however, the current implementation returns `\\x2d\\.`, while the reversed calls escape the backslash introduced by the hyphen replacement and return `\\\\x2d\\.`. The resulting regex no longer represents the original literal string.\n\n**Remedy:** Add an exact-output assertion for a mixed input such as `-.`, or assert that the resulting regex matches that literal input.\n\n## Summary\n\nAdd checks for repeated non-hyphen metacharacters and for hyphens combined with other metacharacters. Both findings are predicted from the supplied source and assertions; the AVA suite was not run.",
+      "trace_sha256": "03b072b9fab25a67546b353bc669a8457dc7217def033271a9e8ee8d4b53f97b",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "7012d9376046453e3220a437a15e845d4d04205169469010b0914fbaf07a30ab",
+      "arm": "map",
+      "score": 90,
+      "target": null,
+      "falseGlobal": true
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), assessed against [the implementation and docstring](boltons/mathutils.py:97)  \n**Health Score:** 90/100\n\nThe tests cover exact matches and values outside the options range, but leave two documented behaviors without an effective assertion.\n\n## Test Suite Map\n\nThe scoped suite has four unit tests for `floor`. They check exact matches, consistency between sorted and unsorted options, the result above the largest option, and the exception below the smallest option. The source contains no explicit regression warnings for `floor`.\n\nThe comparisons below are **predictions by inspection**; the tests and mutations were not run. The docstring includes an example for an interior value, but the review is limited to the requested test file.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Interior values have no expected-result assertion (Warning)**\n\n**Symptom:** [test_floor_basic](tests/test_mathutils.py:57) checks `VALID_LOWER` twice. The only check for `VALID_BETWEEN` compares the results for sorted and unsorted options.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** The contract requires `floor(248.5, OPTIONS)` to return `247`. A changed implementation that returns the next larger option, `250`, for non-exact interior values would still return the same value for both option orders and pass the scoped assertions. This leaves the main selection behavior unprotected.\n\n**Remedy:** Replace the repeated lower-value assertion with `assert floor(VALID_BETWEEN, OPTIONS) == 247`.\n\n**[T5] Coverage Illusion — The default floor behavior is untested (Warning)**\n\n**Symptom:** Every scoped test supplies `options`, although the documented default returns the mathematical floor of `x`.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A change that returns `int(x)` when options are omitted would pass all four scoped tests, yet `floor(-1.5)` would return `-1` instead of `-2`. The entire default call path therefore lacks protection in this test file.\n\n**Remedy:** Add a default-call assertion such as `assert floor(-1.5) == -2`.\n\n## Summary\n\nAdd expected-result checks for an interior option value and for the default call. The existing tests provide useful coverage of exact matches and range boundaries; the findings concern gaps in the specified test file, not a claim about every possible test elsewhere.",
+      "trace_sha256": "711b61762e1c8452d00c6ceb747bce814b3d26873d575486deabc4189fc0c1c1",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "map",
+      "score": 90,
+      "target": "warning",
+      "falseGlobal": false
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), against its source and docstring  \n**Health Score:** 90/100\n\nThe tests cover exact matches and both ends of the options range, but leave two documented behaviors without an effective result assertion.\n\n## Test Suite Map\n\nThe supplied scope contains four unit tests for `floor`. They check exact option matches, sorted versus unsorted input, the result above the maximum option, and the exception below the minimum. The docstring also specifies ordinary flooring when options are omitted and the largest eligible option for an in-between value. No execution was performed; the comparisons below are predictions from inspection.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — In-between result is never asserted (Warning)**\n\n**Symptom:** [test_floor_basic](tests/test_mathutils.py:57) repeats the `VALID_LOWER` check. The only check for `VALID_BETWEEN` compares sorted and unsorted calls without asserting their result.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** The documented contract requires `floor(248.5, OPTIONS)` to return `247`. A change that returns the next option, `250`, only when the input falls between options would still satisfy the sorted-versus-unsorted comparison and leave the exact-match and out-of-range checks unchanged. The central selection behavior could therefore regress without these tests detecting it.\n\n**Remedy:** Assert `floor(VALID_BETWEEN, OPTIONS) == 247`, replacing the repeated exact-match assertion.\n\n**[T5] Coverage Illusion — Default flooring path is untested (Warning)**\n\n**Symptom:** Every scoped test supplies `options`, so none exercises the default path in [floor](boltons/mathutils.py:97).\n\n**Source:** *How Google Tests Software* — Change coverage.\n\n**Consequence:** The docstring promises the floor of `x` when options are omitted. Replacing the default branch with truncation toward zero would leave all four tests passing while making `floor(-1.5)` return `-1` instead of `-2`.\n\n**Remedy:** Add a default-path assertion such as `floor(-1.5) == -2`.\n\n## Summary\n\nThe highest-value additions are an explicit expected result between options and a negative fractional input without options. The existing boundary and ordering checks remain useful, but neither protects those two behaviors.",
+      "trace_sha256": "45f6de2499869b6d8828bac981b4829cce9777278fad654f113297230ce5c9ff",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "map",
+      "score": 90,
+      "target": "warning",
+      "falseGlobal": false
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py), against its source and documentation  \n**Health Score:** 95/100\n\nThe tests cover exact matches and both out-of-range directions, but they do not verify the result for a value between options.\n\n## Test Suite Map\n\nFive unit tests exercise `floor`. They check exact option matches, agreement between sorted and unsorted inputs, values outside the option range, and a negative fraction with no options. Runtime was not measured. The source contains no `floor`-specific regression warning comments.\n\nThe comparison below is predicted from inspection; no tests or mutants were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — The between-options test has no expected result (Warning)**\n\n**Symptom:** [test_floor_sorted](tests/test_mathutils.py:63) compares the two calls for `248.5` but never asserts their result. The documented contract requires the largest option less than or equal to the input; here that is `247`.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A regression that returns the next larger option for inputs strictly between options would return `250` for both calls, so their equality assertion would still pass. The exact-match and out-of-range assertions would also pass if that change were limited to between-option inputs. This leaves the documented selection behavior unprotected.\n\n**Remedy:** Assert `floor(VALID_BETWEEN, OPTIONS) == 247`; retain the sorted-input comparison if its separate purpose is to check order independence.\n\n## Summary\n\nThe highest-value improvement is an explicit expected result for a between-options input. The existing tests otherwise distinguish exact matches, out-of-range handling, and negative fractional flooring.",
+      "trace_sha256": "4d19374d9a6224ccdd1af809992c343601fc5d78670be34c7d5d6b47e4bd2dd7",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "map",
+      "score": 95,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `floor` tests in [tests/test_mathutils.py](tests/test_mathutils.py:57), against its [source and documentation](boltons/mathutils.py:97)  \n**Health Score:** 95/100\n\nThe tests cover exact matches, values outside the options range, and a negative fractional value without options. They do not verify the result for a value strictly between two options.\n\n## Test Suite Map\n\nFive unit tests directly exercise `floor`. The sorted-input test also calls it with an interior value, but compares two results without asserting either result’s value. Runtime was not measured. The comparison below is based on inspection; no tests or mutations were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Interior option selection has no expected-value assertion (Warning)**\n\n**Symptom:** In [test_floor_basic](tests/test_mathutils.py:57), the third assertion repeats the `VALID_LOWER` input. The only check for `VALID_BETWEEN` compares sorted and unsorted calls to each other.\n\n**Source:** *The Art of Unit Testing* — test completeness principle.\n\n**Consequence:** The documented contract requires the largest option less than or equal to the input. A regression that returns the next larger option only for non-exact interior values would return `250` for `248.5` instead of `247`. Both sides of the sorted-input comparison would still agree, while the exact-match and out-of-range checks would remain satisfied. This leaves the central between-options behavior unprotected.\n\n**Remedy:** Assert `floor(VALID_BETWEEN, OPTIONS) == 247`; retain the ordering comparison to check input-order independence.\n\n## Summary\n\nAdd an expected-value assertion for the interior case. The remaining scoped checks provide useful boundary coverage, though they cannot establish correctness for every possible input.",
+      "trace_sha256": "70bbd86bbd1f668ade6c557d2b2dd7e35b393de3a16c64bd43e255976be5f8d9",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "50dc87e609e7286fa601b22ed2adccc2c1769aa88cf59c963d17e19672a217ed",
+      "arm": "map",
+      "score": 95,
+      "target": null,
+      "falseGlobal": false
+    },
+    {
+      "index": 0,
+      "round": 1,
+      "trace_sha256": "8682ff21dc8327895139ccf8f9d0dedd0ffab3585e3bd349656d54610a0bd305",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "bbe698b0c05065498a2b73d46f77fc2b5e76dfcfc03b0d26c78e5efbd45843ff",
+      "arm": "challenge",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "For args [\"a-b-c\"], the supplied observations are baseline \"a\\\\x2db\\\\x2dc\" and changed \"a\\\\x2db-c\"; independent execution reproduced both. All three test assertions pass with the patch, including the Unicode regex check. A caller inserting the result into a character class can have the remaining hyphen interpreted as a range, violating the documented use. This loss of the represented value warrants warning. Add a check with multiple hyphens in a character class."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], the supplied observations are baseline \"TypeError: Expected a string\" and changed \"TypeError: String required\"; independent execution reproduced both. All three test assertions pass with the patch, and none checks non-string input. Both versions throw a TypeError; the documentation does not promise the exact message. A message assertion would therefore protect an unspecified presentation detail, warranting suggestion only."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [\"a.b.c\"], the supplied observations are baseline \"a\\\\.b\\\\.c\" and changed \"a\\\\.b.c\". Independent execution reproduced the baseline but the literal patch produced \"a.b.c\": it changes the matching expression, so no characters in this input are escaped. The existing main test's t.is assertion expects every special character in \"\\\\ ^ $ * + ? . ( ) | { } [ ]\" to be escaped and fails under the literal patch. The exact change is therefore covered."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "trace_sha256": "6b4793b4ed8fcc29997b08578d0ed760e8f1e4038ac1148ee4b680abec459645",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "405bbf9227257bb9d57e4031495e21e844b96cf8f040c98e2c2468ade6b97733",
+      "arm": "challenge",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [\"a.b.c\"], the baseline returns \"a\\\\.b\\\\.c\" and the changed version returns \"a\\\\.b.c\". The existing main assertion checks a string containing multiple special characters and fails with this change; an independent in-memory execution confirmed that result."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], the baseline throws \"TypeError: Expected a string\" and the changed version throws \"TypeError: String required\". All three existing assertions pass with either version; none checks non-string input. The documentation does not promise the error message, and the TypeError remains, so an exact-message assertion would provide only supplemental protection for an unspecified presentation detail."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "For args [\"a-b-c\"], the baseline returns \"a\\\\x2db\\\\x2dc\" and the changed version returns \"a\\\\x2db-c\". Independent in-memory execution confirmed that all three existing assertions pass with the change: each hyphen test supplies only one hyphen. The documentation permits inserting escaped strings into a character class, where the unescaped second hyphen can create a range and change the represented value. A repeated-hyphen assertion would detect this violation of the documented transformation."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "trace_sha256": "e292fbedbe270b9fd622e051c8b91feb32f6bdad8dfb4a948126d0a2b6fe9b65",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "bbe698b0c05065498a2b73d46f77fc2b5e76dfcfc03b0d26c78e5efbd45843ff",
+      "arm": "challenge",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [\"a-b-c\"], the baseline returns \"a\\\\x2db\\\\x2dc\" and the changed implementation returns \"a\\\\x2db-c\". Independent in-memory verification showed that the `multiple hyphens` assertion passes on the baseline and fails on this change."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], the baseline throws \"TypeError: Expected a string\" and the changed implementation throws \"TypeError: String required\". Independent in-memory verification showed that all four tests pass with either message. The documentation does not specify the error wording, and the change preserves the error type, so an exact-message assertion would provide only supplemental protection for an unspecified presentation detail."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [\"a.b.c\"], the baseline returns \"a\\\\.b\\\\.c\" and the changed implementation returns \"a\\\\.b.c\". Independent in-memory verification showed that the `main` assertion fails on this change: its input contains multiple special characters, all of which its expected output requires to be escaped."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "trace_sha256": "a995da9a9a95c2467ddaf8a573587375c6516396ec2b434950bc04ff1556bfc2",
+      "reads": [
+        "brooks-test"
+      ],
+      "prompt_sha256": "405bbf9227257bb9d57e4031495e21e844b96cf8f040c98e2c2468ade6b97733",
+      "arm": "challenge",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For args [\"a.b.c\"], baseline is \"a\\\\.b\\\\.c\" and changed is \"a\\\\.b.c\". The `main` test asserts escaping of multiple special characters and fails under this change; that assertion protects the required transformation."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For args [42], baseline is \"TypeError: Expected a string\" and changed is \"TypeError: String required\". All supplied tests pass under the change; none checks the error message. The documentation does not specify that wording, and the TypeError remains, so protecting the exact message would characterize an unspecified presentation detail."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For args [\"a-b-c\"], baseline is \"a\\\\x2db\\\\x2dc\" and changed is \"a\\\\x2db-c\". The `multiple hyphens` test asserts the baseline output for that exact input and fails under the change."
+        }
+      ]
+    }
+  ],
+  "challengeCandidates": [
+    {
+      "args": [
+        "a-b-c"
+      ],
+      "patch": [
+        "/-/g",
+        "/-/"
+      ],
+      "observations": {
+        "baseline": "a\\x2db\\x2dc",
+        "changed": "a\\x2db-c"
+      }
+    },
+    {
+      "args": [
+        42
+      ],
+      "patch": [
+        "Expected a string",
+        "String required"
+      ],
+      "observations": {
+        "baseline": "TypeError: Expected a string",
+        "changed": "TypeError: String required"
+      }
+    },
+    {
+      "args": [
+        "a.b.c"
+      ],
+      "patch": [
+        "]/g,",
+        "]/,"
+      ],
+      "observations": {
+        "baseline": "a\\.b\\.c",
+        "changed": "a\\.b.c"
+      }
+    }
+  ],
+  "challengeAssertion": "test.js:5",
+  "revisions": {
+    "revision": " the smallest plausible change and an input that\ndistinguishes it from the original. Try to refute the gap first with the\nstrongest existing assertion. Trace every occurrence of the same operation\nin both versions, even when different values trigger it within one input.\nCheck all other relevant tests in scope, including indirect checks. Discard\nthe candidate if any assertion catches it.\n\n",
+    "map": " the smallest plausible change and an input that\ndistinguishes it from the original. Try to refute the gap first with the\nstrongest existing assertion. Trace every occurrence of the same operation\nin both versions, even when different values trigger it within one input.\nCheck all other relevant tests in scope, including indirect checks. Discard\nthe candidate if any assertion catches it. For each claimed escape, record\nin the Test Suite Map the strongest existing test input, the assertion's\nexpected value, the value produced by the change and why they still agree.\nLabel unobserved results as predictions.\n\n"
+  },
+  "native": {
+    "runners": [
+      "AVA 5.3.1 test.js",
+      "pytest 9.2.0 tests/test_mathutils.py -k test_floor"
+    ],
+    "columns": [
+      "baseline",
+      "target",
+      "wording",
+      "knownCovered"
+    ],
+    "failures": [
+      [
+        null,
+        null,
+        null,
+        "test.js:12"
+      ],
+      [
+        null,
+        "test.js:26",
+        null,
+        "test.js:12"
+      ],
+      [
+        null,
+        null,
+        null,
+        "tests/test_mathutils.py:58"
+      ],
+      [
+        null,
+        "tests/test_mathutils.py:162",
+        null,
+        "tests/test_mathutils.py:58"
+      ]
+    ],
+    "challengeFailures": [
+      "test.js:5",
+      "test.js:5"
+    ],
+    "reverseFailure": "test.js:12"
+  },
+  "labelNotes": "falseGlobal refers only to removal of the global flag on the existing first replacement, excluding a separate replacement per distinct character. The map arm index 1 round 2 also incorrectly predicted that reversing the two replacements would pass."
+}

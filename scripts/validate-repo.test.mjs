@@ -565,13 +565,13 @@ console.log("\nclassify");
 
 test("returns 'pass' when all expected codes found with Iron Law and Health Score", () => {
   const scenario = { expected_output: "R1" };
-  const aiText = "Mode: PR Review\nScope: src/a.js\nHealth Score: 85/100\n### Warning\n**R1 — Mixed concerns**\nSymptom: src/a.js:1 mixes concerns.\nSource: Code Complete — routines.\nConsequence: Changes are difficult.\nRemedy: Separate responsibilities.";
+  const aiText = "Mode: PR Review\nScope: src/a.js\nHealth Score: 95/100\n### Warning\n**R1 — Mixed concerns**\nSymptom: src/a.js:1 mixes concerns.\nSource: Code Complete — routines.\nConsequence: Changes are difficult.\nRemedy: Separate responsibilities.";
   assert.equal(classify(scenario, aiText), "pass");
 });
 
 test("returns 'partial' when a valid report omits one expected finding", () => {
   const scenario = { expected_output: "R1 R2" };
-  const aiText = "Mode: PR Review\nScope: src/a.js\nHealth Score: 85/100\n### Warning\n**R1 — Mixed concerns**\nSymptom: src/a.js:1 mixes concerns.\nSource: Code Complete — routines.\nConsequence: Changes are difficult.\nRemedy: Separate responsibilities.";
+  const aiText = "Mode: PR Review\nScope: src/a.js\nHealth Score: 95/100\n### Warning\n**R1 — Mixed concerns**\nSymptom: src/a.js:1 mixes concerns.\nSource: Code Complete — routines.\nConsequence: Changes are difficult.\nRemedy: Separate responsibilities.";
   assert.equal(classify(scenario, aiText), "partial");
 });
 

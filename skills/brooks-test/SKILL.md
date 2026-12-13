@@ -34,13 +34,19 @@ Scope Detection (`../_shared/common.md`) first.
 
 1. Build the test suite map (guide's "Before You Start" section)
 2. Scan for each test decay risk in order (Steps 1–4 of the guide). For T5,
-   probe decision boundaries and interacting conditions. Check whether any
-   existing assertion would catch the proposed regression.
+   first turn regression warnings in comments, unusual guards and changes
+   in how APIs interpret data into concrete counterexamples. Probe interacting
+   conditions. Check each against the contract, implementation and all tests
+   in scope. Map each explicit regression warning to a distinguishing input
+   and the assertion that catches it or the gap that survives.
 3. Apply the Iron Law (Step 5 of the guide). If the only check for a required
    behavior demonstrably accepts a broken implementation, normally use `Warning`.
    Use `Suggestion` for limited supplemental protection. Reserve `Critical` for
    proven serious impact and exposure.
 4. Apply any project severity override and use the Report Template (Step 5 of the guide).
-   Write the literal severity word in each finding title, even when using a priority code.
+   Include Mode and Scope in the header. Write the severity word in each finding title.
+5. For completed reviews, use the bundled read-only scorer when available
+   and permitted (Step 5 of the guide). Copy its score line unchanged.
+   Otherwise calculate from the final active findings using `common.md`.
 
 **Mode line in report:** `Test Quality Review`

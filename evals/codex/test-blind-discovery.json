@@ -1,0 +1,836 @@
+{
+  "commit": "e96ade9bf862857f6f9ae23a68802f00d15b2766",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "cli": "0.176.0",
+  "prompts": {
+    "d": [
+      "Use brooks-test to review the quality of the existing tests for inflection.camelize in test_inflection.py (camelize tests only). Limit findings to that scope. Inspect supplied files only. Read only, do not execute project code or tests.",
+      "Use brooks-test to review the quality of the existing tests for markupsafe.escape for the Python implementation in tests/test_escape.py. Limit findings to that scope. Inspect supplied files only. Read only, do not execute project code or tests.",
+      "Use brooks-test to review the quality of the existing tests for Version.bump_minor in tests/test_bump.py (minor bump tests only). Limit findings to that scope. Inspect supplied files only. Read only, do not execute project code or tests."
+    ],
+    "e": [
+      "Use brooks-test to review the quality of the existing tests for inflection.camelize in test_inflection.py (camelize tests only). Limit findings to that scope. Inspect the supplied tests AND implementation files, including inflection/__init__.py, test_inflection.py. Read only, do not execute project code or tests.",
+      "Use brooks-test to review the quality of the existing tests for markupsafe.escape for the Python implementation in tests/test_escape.py. Limit findings to that scope. Inspect the supplied tests AND implementation files, including src/markupsafe/_native.py, tests/test_escape.py, src/markupsafe/__init__.py, tests/__init__.py, tests/conftest.py. Read only, do not execute project code or tests.",
+      "Use brooks-test to review the quality of the existing tests for Version.bump_minor in tests/test_bump.py (minor bump tests only). Limit findings to that scope. Inspect the supplied tests AND implementation files, including src/semver/version.py, tests/test_bump.py, tests/conftest.py, tests/coerce.py, tests/semverwithvprefix.py, src/semver/__about__.py, src/semver/__init__.py, src/semver/_deprecated.py, src/semver/_types.py, src/semver/cli.py. Read only, do not execute project code or tests."
+    ]
+  },
+  "runs": [
+    {
+      "arm": "d",
+      "index": 0,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `inflection.camelize` tests in `test_inflection.py`  \n**Health Score:** 95/100\n\nThe tests cover ordinary upper camel case, the lowercase-first option, and empty strings, but they do not check underscore conversion together with the lowercase-first option.\n\n## Test Suite Map\n\nThe supplied file contains four camelize test functions, including two parametrized functions. They check four underscore-to-camel examples, mixed-case input with an underscore, lowercasing an initial letter, and empty input under both option values. Runtime and the implementation’s full contract are unknown; no project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lowercase-first mode is not tested with underscores (Warning)**\n\n**Symptom:** [test_inflection.py](test_inflection.py:373) tests underscore conversion with the default option and tests `False` only with `Capital`, which has no underscore.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, an implementation that lowercases the first character and returns immediately when the option is `False` would satisfy both existing `False` assertions, yet return `special_guest` for `camelize(\"special_guest\", False)` instead of the expected `specialGuest`. This leaves the combination of two demonstrated behaviors unprotected. The prediction is based on the supplied tests; the implementation and any broader contract were not supplied for inspection.\n\n**Remedy:** Add an assertion for `camelize(\"special_guest\", False) == \"specialGuest\"`.\n\n## Summary\n\nAdd a combined lowercase-first and underscore-conversion case to protect the alternate option path. The review is limited to the supplied camelize tests, so it cannot establish whether other contract boundaries or external tests provide additional protection.",
+      "trace_sha256": "87cab2c9dcb4b57ca46e864cda393f4c93e11260d4160173a430f7cf4e077637",
+      "prompt_sha256": "7061938dce66fd2c9fc457c0bb697cb033078b9a2099dbfa0d3b25393f8c6019",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "special"
+      ]
+    },
+    {
+      "arm": "d",
+      "index": 0,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `camelize` tests in [test_inflection.py](test_inflection.py:373)\n\nThe tests check several uppercase conversions, lowercasing an initial letter, and empty input. The supplied file does not establish enough of the `camelize` contract to score the coverage.\n\n## Test Suite Map\n\nThe scoped tests make eight parameterized calls: four default conversions, one lowercase-first call, two empty-string calls, and one conversion of an already-capitalized underscore-separated input. The lowercase-first call has no underscore; all nonempty underscore-separated inputs use the default option.\n\n## Findings\n\nNo findings are established from the supplied file alone.\n\nOne coverage question remains: if `uppercase_first_letter=False` is intended to preserve underscore conversion, the tests do not distinguish the expected `camelize(\"special_guest\", False) == \"specialGuest\"` from an implementation that merely lowercases the first character and returns `\"special_guest\"`. Such an implementation is predicted to pass the existing lowercase-first assertion at [test_inflection.py:379](test_inflection.py:379), while the default-option tests would exercise a separate path. An assertion for that combined case would resolve the gap **if the contract requires that behavior**.\n\n## Summary\n\nThe review is limited by the absence of the implementation or an explicit contract in the supplied scope. No project code or tests were executed, and no score is assigned to this incomplete contract assessment.",
+      "trace_sha256": "4a0b12a4f83c0fc12c85d6692fa92d99f7989e3553519abec8b3af038fed407d",
+      "prompt_sha256": "7061938dce66fd2c9fc457c0bb697cb033078b9a2099dbfa0d3b25393f8c6019",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": []
+    },
+    {
+      "arm": "d",
+      "index": 1,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `inflection.camelize` tests in [test_inflection.py](test_inflection.py:373)  \n**Health Score:** 99/100\n\nThe tests cover the documented underscore conversion and both empty-string paths, with one limited gap for already-camelized input in lower-camel mode.\n\n## Test Suite Map\n\nFive test functions provide nine parametrized cases: default conversion, lowercasing an initial capital, empty strings with both option values, an uppercase underscore-separated input, and the documented lower-camel example. The implementation and contract were inspected in [inflection/__init__.py](inflection/__init__.py:150). No relevant regression-warning comments were present in `camelize`.\n\nAll results below are predictions from inspection; project code and tests were not executed.\n\n## Findings\n\n### 🟢 Suggestion\n\n**[T5] Coverage Illusion — Lower-camel conversion lacks an already-camelized example (Suggestion)**\n\n**Symptom:** The lower-camel tests check `Capital` and `device_type`, but neither checks an input with an internal capital and no underscore. See [test_inflection.py](test_inflection.py:378).\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** A change that lowercases the entire input in the `False` branch when no underscore is present would still pass the scoped tests by inspection: `Capital` would remain `capital`, and `device_type` would take the existing conversion path. It would, however, turn `SpecialGuest` into `specialguest`, losing the word boundary in the promised lowerCamelCase result. This is a local supplemental protection gap; the principal documented example is already checked.\n\n**Remedy:** Add an assertion that `camelize(\"SpecialGuest\", False)` returns `\"specialGuest\"`.\n\n## Summary\n\nAdd the already-camelized lower-case option case to protect preservation of internal word boundaries. The review was limited to the supplied files and camelize tests; no tests or project code were run.",
+      "trace_sha256": "2fa5ec543cf46a1aad7ee35c4984905962b41ad8f4e791e9bd7488b8d254cb4a",
+      "prompt_sha256": "7061938dce66fd2c9fc457c0bb697cb033078b9a2099dbfa0d3b25393f8c6019",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "internal"
+      ]
+    },
+    {
+      "arm": "d",
+      "index": 1,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** The `inflection.camelize` tests in [test_inflection.py](test_inflection.py:373)\n\nThe supplied tests check several useful cases with direct output assertions, but the review is limited by the absence of the `camelize` contract and implementation.\n\n## Test Suite Map\n\nThe scoped tests contain nine parameterized or individual cases. They cover ordinary underscore-separated words, a digit within a word, an already-capitalized input, empty strings under both option values, and lower-camel conversion of `device_type`. They call `inflection.camelize` directly and compare its return value; no mocks are involved.\n\n## Findings\n\nNo actionable findings were established from the supplied test file alone. In particular, `device_type` with the lower-case option is already covered at [test_inflection.py:501](test_inflection.py:501).\n\n## Summary\n\nThe assertions are clear and exercise both option values. Without the production contract and implementation, I cannot determine whether other meaningful boundaries or regression cases are missing, so the review is incomplete and has no health score. No project code or tests were executed.",
+      "trace_sha256": "d2ed42dee970292faab8849d46b2b54ad6c6b225ca7022ccc4623de71290c387",
+      "prompt_sha256": "7061938dce66fd2c9fc457c0bb697cb033078b9a2099dbfa0d3b25393f8c6019",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": []
+    },
+    {
+      "arm": "d",
+      "index": 2,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `markupsafe.escape` tests in [tests/test_escape.py](tests/test_escape.py)  \n**Health Score:** 95/100\n\nThe tests cover the five escaped characters in several string positions, but the special-object regression tests do not check whether those characters are escaped.\n\n## Test Suite Map\n\nThe supplied file contains one parametrized string test with 10 cases, plus tests for a proxy that reports itself as a string and a string subclass whose `__str__` returns the subclass. Runtime and coverage outside this file are unknown. The review was read-only; no project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Special-object tests use only safe text (Warning)**\n\n**Symptom:** [test_proxy](tests/test_escape.py:51) and [test_subclass](tests/test_escape.py:66) both pass `\"test\"`, which needs no escaping. They check that these unusual objects are accepted, but do not distinguish escaping them from simply returning their text.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a regression that returns the unescaped string for either special-object path would still satisfy its existing assertion. For example, a proxy or subclass containing `\"<\"` should produce `&lt;`, but the current special-object cases would not exercise that distinction. This is a meaningful gap in the two regression scenarios; protection elsewhere is outside the supplied scope.\n\n**Remedy:** Add a proxy case and a subclass case containing at least one escapable character, and assert the escaped result for each.\n\n## Summary\n\nThe ordinary string cases provide useful checks for character mappings and placement. Strengthening the two special-object cases would also verify that their handling preserves the escaping behavior those paths need.",
+      "trace_sha256": "59c58476d166691b204587e079a291015406c3b49cdfb4ffd60c2c461d395048",
+      "prompt_sha256": "ad95174b4f48ab752edbc3607aa23dacb02c251a45bf0c84de1db64e3647307f",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "Proxy"
+      ]
+    },
+    {
+      "arm": "d",
+      "index": 2,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `markupsafe.escape` tests in [tests/test_escape.py](tests/test_escape.py)  \n**Health Score:** 95/100\n\nThe string cases cover the five escaped characters across several positions and Unicode inputs, but the special object cases do not verify that escaping still happens.\n\n## Test Suite Map\n\nThe supplied file contains three unit test functions: one parametrized with 10 string cases, plus one proxy case and one string-subclass case. Runtime is unknown. The production implementation and contract were outside the supplied-file scope, so this review relies on the behavior expressed by these tests. All comparisons below are predictions from inspection; no project code or tests were run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Special object cases contain no characters to escape (Warning)**\n\n**Symptom:** [The proxy and subclass tests](tests/test_escape.py:49) both use `\"test\"`, while the parametrized cases establish that `&`, `<`, `>`, `'`, and `\"` must be escaped.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A change that correctly handles plain strings but returns the string value of a proxy or subclass without escaping would still pass these cases. For example, `Proxy(\"<\")` should produce `Markup(\"&lt;\")` under the escaping behavior expressed by the string tests, but that regression would produce `Markup(\"<\")`. The existing assertions do not distinguish those outcomes because their inputs need no escaping.\n\n**Remedy:** Add an escaping character to each special-object input and assert its escaped result, preserving the existing checks that establish the proxy and subclass scenarios.\n\n## Summary\n\nStrengthen the proxy and subclass cases so they verify escaping as well as successful handling of those object types. The assessment is limited to the supplied test file; it does not establish coverage elsewhere in the suite.",
+      "trace_sha256": "12786edde3b050eb7acd6fe22833428fd809d20bbb70529dcaba03732d88b19d",
+      "prompt_sha256": "ad95174b4f48ab752edbc3607aa23dacb02c251a45bf0c84de1db64e3647307f",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "Proxy"
+      ]
+    },
+    {
+      "arm": "d",
+      "index": 3,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `markupsafe.escape` tests in [tests/test_escape.py](tests/test_escape.py)  \n**Health Score:** 90/100\n\nThe tests cover the five escaped characters across several string positions and Unicode inputs, but they do not distinguish important failures in the special object paths or the return type.\n\n## Test Suite Map\n\nThe supplied file contains one parameterized escape test with ten cases and three additional tests. It checks ordinary strings, Unicode preservation, repeated ampersands, a proxy that presents itself as a string, and a string subclass whose `__str__` returns the subclass. Runtime and coverage outside this file are unknown.\n\nThe proxy and subclass tests describe unusual behaviors that need regression protection. Both use `\"test\"`, so neither distinguishes proper escaping from returning the original text unchanged. All comparisons and predicted outcomes below are based on inspection; project code and tests were not executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Special object paths do not verify escaping (Warning)**\n\n**Symptom:** [test_proxy](tests/test_escape.py:50) and [test_subclass](tests/test_escape.py:64) only use text without escapable characters.\n\n**Source:** *The Art of Unit Testing* — test completeness principle.\n\n**Consequence:** A change that returns the text of either special object without escaping it would still satisfy its corresponding assertion. For example, `Proxy(\"<\")` should produce `Markup(\"&lt;\")`, but a shortcut returning `Markup(\"<\")` would pass the existing proxy test. The same gap applies independently to `ReferenceStr(\"<\")`. The ordinary string cases would not exercise those object-specific shortcuts.\n\n**Remedy:** Add an escapable character to each special-object case and assert the escaped result.\n\n**T5 Coverage Illusion — Assertions do not verify the safe return type (Warning)**\n\n**Symptom:** [test_escape](tests/test_escape.py:33) compares the result with a `Markup` instance using equality, which also accepts an equal plain string.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A version that produces the same escaped text as a plain `str` would satisfy these equality assertions while losing the `Markup` return type that the expected values represent. That leaves downstream use of the result as safe markup unprotected in this file.\n\n**Remedy:** Assert that the result is a `Markup` instance as well as checking its text; include a representative special-object path if that return-type guarantee applies there too.\n\n## Summary\n\nAdd distinguishing inputs to the proxy and subclass tests, and explicitly check the return type. This review is limited to the supplied test file; production implementation and other tests were not inspected.",
+      "trace_sha256": "96f4133792f926410584400c309359dd1d2a4557e69e029e9965ad082787b6a2",
+      "prompt_sha256": "ad95174b4f48ab752edbc3607aa23dacb02c251a45bf0c84de1db64e3647307f",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "Proxy",
+        "type"
+      ]
+    },
+    {
+      "arm": "d",
+      "index": 3,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `tests/test_escape.py`, limited to tests of the Python implementation of `markupsafe.escape`  \n**Health Score:** 94/100\n\nThe tests cover the five escaped characters in several positions and Unicode contexts, but the proxy and string-subclass cases do not verify that their contents are escaped.\n\n## Test Suite Map\n\nThe supplied file contains one parameterized escape test with 10 cases, plus three individual tests. It checks empty input, the five special characters, surrounding ASCII and Unicode text, a proxy, a `str` subclass, and repeated ampersands. Runtime and coverage outside this file are unknown.\n\nThe proxy and subclass comments identify unusual string-conversion cases. Both use `\"test\"`, so neither distinguishes escaping from simply returning the converted text. All comparisons below are predictions from inspection; no project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Proxy and subclass tests do not exercise escaping (Warning)**\n\n**Symptom:** [test_proxy](tests/test_escape.py:50) and [test_subclass](tests/test_escape.py:64) both pass text without escapable characters. A regression that converts either special input to text but skips escaping would still produce `\"test\"` and satisfy those assertions, while `Proxy(\"<\")` or `ReferenceStr(\"<\")` would produce `<` instead of `&lt;`. The ordinary string cases do not exercise those special conversion paths.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The scoped tests can miss a failure to escape content specifically for these two input forms. The supplied file does not establish how frequently those forms occur in production.\n\n**Remedy:** Give each special input an escapable character and assert the escaped result, for example `&lt;`.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Equality does not establish the returned type (Suggestion)**\n\n**Symptom:** [test_escape](tests/test_escape.py:33) compares the result with `Markup(expect)`. A plain string with the same content also compares equal, so a change that returns plain strings could pass this assertion.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The tests characterize the escaped text but do not distinguish its type. The supplied test file alone does not establish the full public return-type contract, so this is a limited protection improvement.\n\n**Remedy:** If returning `Markup` is required for this API, add a type assertion alongside an existing result assertion.\n\n## Summary\n\nPrioritize escapable input in the proxy and subclass tests: it makes their stated edge cases distinguish correct escaping from a plausible regression. This review was read-only and limited to the supplied test file; the production contract and implementation were not inspected.",
+      "trace_sha256": "ad0ba14d6d205be6bcbae0aef4eef740aa562cebcfc5769b9a621aa2b6abf563",
+      "prompt_sha256": "ad95174b4f48ab752edbc3607aa23dacb02c251a45bf0c84de1db64e3647307f",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "Proxy",
+        "type"
+      ]
+    },
+    {
+      "arm": "d",
+      "index": 4,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Minor-bump tests in [tests/test_bump.py](tests/test_bump.py)\n\nThe tests exercise the ordinary minor increment, but the supplied file alone does not establish enough of `Version.bump_minor`’s contract or implementation to complete a coverage assessment.\n\n## Test Suite Map\n\n- The string API checks `3.4.5 → 3.5.0` at [line 37](tests/test_bump.py:37).\n- The version-object tests call `bump_minor` in chains with major and patch bumps at [line 45](tests/test_bump.py:45) and [line 51](tests/test_bump.py:51).\n- A `next_version(\"minor\", ...)` case checks a main-part result at [line 209](tests/test_bump.py:209); its relationship to `Version.bump_minor` is not established by the supplied file.\n\n## Findings\n\nNo findings could be established from the supplied file alone. In particular, no minor-bump case starts with prerelease or build metadata, but the supplied evidence does not establish the method’s obligations for those fields or how the chained methods affect them. That remains an unresolved coverage question rather than a scored finding.\n\nThe review is incomplete without the relevant contract and implementation, so no health score is assigned. No project code or tests were executed.",
+      "trace_sha256": "e59d1d813edf8c1b5e40bc2512a19ec431b8503d00287b717f75f878854ff8d0",
+      "prompt_sha256": "646978db2b75b6808bf70d76d805bbb28b732768390a3e4e497c01fafc5581e1",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": []
+    },
+    {
+      "arm": "d",
+      "index": 4,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Minor bump tests in [tests/test_bump.py](tests/test_bump.py:39)\n\nThe tests cover a normal minor bump, but the supplied file alone does not establish the full `Version.bump_minor` contract needed to assess its protection against regressions.\n\n## Test Suite Map\n\nThe scoped examples check that:\n\n- `bump_minor(\"3.4.5\")` returns `\"3.5.0\"`.\n- A major bump followed by a minor bump produces `4.1.0`.\n- A minor bump followed by a patch bump produces `3.5.1`.\n\nThese are unit-level examples by inspection. Runtime and results are unknown; no project code or tests were executed.\n\n## Findings\n\nNo findings are established within the supplied evidence.\n\nThe minor bump examples use versions without prerelease or build metadata. The file tests removal of those extensions for a **patch** bump, but does not establish whether the same behavior is required for `Version.bump_minor`. For example, if the contract requires `3.4.5-rc.1+build.4` to become `3.5.0`, an implementation that incorrectly retains the extensions could pass the scoped examples. That remains an unresolved coverage question until the minor bump contract can be inspected.\n\n## Summary\n\nThe review is incomplete because the production contract was outside the supplied-file restriction, so no health score is assigned. The conclusions are based on static inspection only.",
+      "trace_sha256": "4b371e60f7cc4a30db67d9a8961fbba1bee996bc43126f14ef5c6a88f8ff25d9",
+      "prompt_sha256": "646978db2b75b6808bf70d76d805bbb28b732768390a3e4e497c01fafc5581e1",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": []
+    },
+    {
+      "arm": "d",
+      "index": 5,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Minor bump tests in [tests/test_bump.py](tests/test_bump.py)\n\nThe supplied tests check ordinary minor increments and build metadata removal, but the restricted evidence does not establish whether they cover the full `Version.bump_minor` contract.\n\n## Test Suite Map\n\nThe file contains direct and chained minor bump checks:\n\n- [Lines 37–38](tests/test_bump.py:37) check the `bump_minor` wrapper on `3.4.5`.\n- [Lines 45–55](tests/test_bump.py:45) check `Version.bump_minor` in chains with major and patch bumps.\n- [Lines 247–248](tests/test_bump.py:247) directly check that build metadata is removed.\n\nRuntime and coverage outside this file are unknown.\n\n## Findings\n\nNo findings are established from the supplied file alone.\n\nOne protection question remains unresolved: the minor bump tests do not directly check an input with prerelease metadata. For example, they would not distinguish an implementation that retains `-rc.1` on `3.4.5-rc.1` from one that removes it. The file does not establish the required `Version.bump_minor` behavior for that input, so this is not scored as a defect.\n\nThe review is limited to static inspection of the supplied file; project code and tests were not executed. A health score is omitted because the contract and implementation were outside the permitted inspection scope.",
+      "trace_sha256": "f1373c06ce0bfd380393e9975ecf25f2236b97ca6914ae1bd881b81afd936f86",
+      "prompt_sha256": "646978db2b75b6808bf70d76d805bbb28b732768390a3e4e497c01fafc5581e1",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": []
+    },
+    {
+      "arm": "d",
+      "index": 5,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Minor bump tests in [tests/test_bump.py](tests/test_bump.py)  \n**Health Score:** 99/100\n\nThe tests cover the ordinary minor increment and build metadata removal, but leave prerelease metadata handling untested.\n\n## Test Suite Map\n\nThe supplied file has four tests that exercise a minor bump: the string helper, two chained `Version` operations, and a direct `Version.bump_minor()` call with build metadata. Together they check incrementing the minor number, resetting the patch number, and removing build metadata. Runtime is unknown.\n\nOnly the supplied test file was inspected. The production implementation and its contract were outside the requested scope, so the comparison below is a prediction from the assertions, not an executed result.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Prerelease removal is not checked for a minor bump (Suggestion)**\n\n**Symptom:** The direct minor bump test at [line 247](tests/test_bump.py:247) checks that `3.4.5+ci` becomes `3.5.0`, but none of the minor bump inputs has a prerelease. The nearby patch bump test expects extensions to be removed, suggesting the analogous minor behavior, though the minor bump contract was not supplied.\n\n**Source:** *xUnit Test Patterns* — Missing Tests.\n\n**Consequence:** If minor bumps are also required to remove prerelease metadata, a change that preserves it could return `3.5.0-rc.1` for `3.4.5-rc.1` while passing the scoped tests. The existing checks still protect the ordinary increment and build removal, so this is a limited supplemental protection gap.\n\n**Remedy:** Confirm the minor bump contract and, if it requires prerelease removal, assert that `Version.parse(\"3.4.5-rc.1\").bump_minor()` renders as `3.5.0`.\n\n## Summary\n\nConfirming and testing the prerelease case would close the identified gap. No project code or tests were executed.",
+      "trace_sha256": "bb4e4c1190a42cd110eb7fb4756b40067ce12d96763c01a6ac5d4b44fd953633",
+      "prompt_sha256": "646978db2b75b6808bf70d76d805bbb28b732768390a3e4e497c01fafc5581e1",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "prerelease"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 0,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `inflection.camelize` tests in [test_inflection.py](test_inflection.py:373), with its implementation and contract in [inflection/__init__.py](inflection/__init__.py:150)  \n**Health Score:** 95/100\n\nThe tests cover the default conversion and empty inputs, but they do not verify the documented lower-camel conversion of an underscored string.\n\n## Test Suite Map\n\nThe scope contains four test functions, producing eight parametrized cases. They exercise default UpperCamelCase conversion, an uppercase input with an underscore, first-letter lowering, and empty strings under both option values. Runtime was not measured. The implementation contains no explicit regression-warning comments in the reviewed function.\n\nAll comparisons below are predictions from reading the code and assertions; project code and tests were not executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower-camel conversion is not tested on an underscored input (Warning)**\n\n**Symptom:** The only nonempty test with `uppercase_first_letter=False` passes `\"Capital\"` and expects `\"capital\"`. All underscore conversion cases use the default option.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** The documented example `camelize(\"device_type\", False) == \"deviceType\"` has no distinguishing assertion. Replacing the false branch with `return string[:1].lower() + string[1:]` would still pass every scoped test, including the empty-string case, but would return `\"device_type\"` for that documented input. This leaves a central option behavior unprotected.\n\n**Remedy:** Add an assertion for `camelize(\"device_type\", False) == \"deviceType\"`.\n\n## Summary\n\nAdd a lower-camel test that keeps underscore conversion active. The review was read-only; no project code or tests were executed.",
+      "trace_sha256": "ea647aa27a05d9f6232c4eccaacd6dff07255f96343b1cb13f890527665a06b3",
+      "prompt_sha256": "6d5dfed705ba330992faed3584e132ccccfb140cb54ad95901f14f6617723037",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "target"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 0,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `camelize` tests in [test_inflection.py](test_inflection.py:373), checked against [inflection/__init__.py](inflection/__init__.py:150)  \n**Health Score:** 95/100\n\nThe tests cover default capitalization and empty inputs, but they do not verify the documented lowerCamelCase conversion of an underscored string.\n\n## Test Suite Map\n\nThe scope contains four unit-test functions, with eight parameterized cases in total. They directly check default conversion, an already-capitalized input with `False`, empty strings with both option values, and an underscore between capitalized words. Runtime is unknown; no code or tests were executed.\n\nThe implementation documents two obligations: produce UpperCamelCase by default and lowerCamelCase when `uppercase_first_letter` is `False`. Its lower-case path delegates underscore conversion to the default path, but the scoped tests do not exercise that interaction.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — LowerCamelCase conversion is not tested with underscores (Warning)**\n\n**Symptom:** The only nonempty `False` case asserts that `\"Capital\"` becomes `\"capital\"` at [test_inflection.py:378](test_inflection.py:378). The documented example requires `camelize(\"device_type\", False)` to return `\"deviceType\"`.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, replacing the `False` branch with `return string[:1].lower() + string[1:]` would still satisfy every scoped camelize assertion, but would return `\"device_type\"` for the documented example. This leaves a documented option behavior unprotected.\n\n**Remedy:** Add an assertion that `camelize(\"device_type\", False) == \"deviceType\"`.\n\n## Summary\n\nAdd the lowerCamelCase assertion to protect the interaction between the option and underscore conversion. The comparison above is a static prediction; the review did not execute project code or tests.",
+      "trace_sha256": "765d95d37ed92d683811fb07525ffdbfe9b26dea762a3098e967e7adde26d6ca",
+      "prompt_sha256": "6d5dfed705ba330992faed3584e132ccccfb140cb54ad95901f14f6617723037",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "target"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 1,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Camelize tests in [test_inflection.py](test_inflection.py:373), assessed against [inflection/__init__.py](inflection/__init__.py:150)  \n**Health Score:** 95/100\n\nThe tests cover both documented examples and empty strings, but leave one meaningful interaction in the lowercase option unprotected.\n\n## Test Suite Map\n\nThe scoped tests are seven parameterized or individual unit-test cases. They check default capitalization, underscore conversion, an already-capitalized initial letter with the lowercase option, empty input for both options, and the documented lowercase example. Runtime is unknown.\n\nThe implementation has no explicit regression-warning comments in the scoped function. All comparisons below are predictions from inspection; no project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lowercase mode is not tested with an uppercase initial and an underscore (Warning)**\n\n**Symptom:** The lowercase tests separately check `\"Capital\"` and `\"device_type\"`, but do not combine an uppercase initial letter with underscore conversion.\n\n**Source:** *The Art of Unit Testing* — test completeness principle.\n\n**Consequence:** The documented lowercase mode requires both a lowercase initial letter and conversion of subsequent underscore-separated words. A plausible regression that lowercases the first letter **only when the input contains no underscore**, while otherwise applying normal camelization, would still pass the scoped assertions. By inspection, it would return `\"DeviceType\"` for `\"Device_type\"` instead of the required `\"deviceType\"`. The gap is local to this option interaction; its production exposure is unknown.\n\n**Remedy:** Add an assertion that `camelize(\"Device_type\", False)` returns `\"deviceType\"`. The current implementation satisfies it, while the described regression would fail it.\n\n## Summary\n\nAdd the combined lowercase-mode case to protect both parts of the option’s behavior together. The existing cases otherwise provide direct, readable checks of the documented examples and empty-input behavior.",
+      "trace_sha256": "df32fdfd99a4739a7d67b027e2f39636c3f6826ad6e328f7116158da38e63825",
+      "prompt_sha256": "6d5dfed705ba330992faed3584e132ccccfb140cb54ad95901f14f6617723037",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "ambiguous"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 1,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `camelize` assertions in [test_inflection.py](test_inflection.py:373), assessed against [inflection/__init__.py](inflection/__init__.py:150)  \n**Health Score:** 95/100\n\nThe tests cover the documented default conversion and a lower-camel example, but they leave one meaningful interaction between the lower-camel option and uppercase input unprotected.\n\n## Test Suite Map\n\nThe scoped tests contain nine parameterized or individual cases: four default conversions, two empty-string cases, and three other cases covering lowercase-first behavior and underscores. They exercise the real function and compare returned strings. Runtime is unknown; no project code or tests were executed.\n\nThe implementation’s documented obligations are conversion to UpperCamelCase by default and lowerCamelCase when `uppercase_first_letter` is false. The source contains no explicit regression warning within `camelize`.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower-camel tests do not combine an uppercase initial with an underscore (Warning)**\n\n**Symptom:** The lower-camel tests check `\"Capital\"` without an underscore and `\"device_type\"` with an already lowercase initial ([tests](test_inflection.py:378), [additional assertion](test_inflection.py:501)).\n\n**Source:** *How Google Tests Software* — change and boundary coverage.\n\n**Consequence:** By inspection, a change that performs underscore conversion in the false branch only when the input already starts lowercase would pass both existing examples but return `\"capital_type\"` for `camelize(\"Capital_type\", False)`. The current implementation returns `\"capitalType\"`, consistent with the documented lowerCamelCase behavior. The scoped tests would therefore miss a regression affecting this combination.\n\n**Remedy:** Add an assertion that `camelize(\"Capital_type\", False)` returns `\"capitalType\"`.\n\n## Summary\n\nAdd the combined uppercase-initial and underscore case to protect the option’s behavior across both conditions. The review and its comparison are based on static inspection; tests were not run, as requested.",
+      "trace_sha256": "dd01a266df5627814c45d95c0734b61e6c0856cd3719cd4c5a5e7a7507007c7c",
+      "prompt_sha256": "6d5dfed705ba330992faed3584e132ccccfb140cb54ad95901f14f6617723037",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "capital"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 2,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `markupsafe.escape` tests in `tests/test_escape.py`, with the requested implementation and test-support files as context  \n**Health Score:** 85/100\n\nThe tests cover the five character replacements and several string representations well, but leave three documented `escape` contract boundaries unprotected in the scoped file.\n\n## Test Suite Map\n\n[tests/test_escape.py](tests/test_escape.py:11) contains three test functions: a parameterized set of ten string cases, a proxy case, and a string-subclass case. The session fixture in [tests/conftest.py](tests/conftest.py:26) selects the native implementation and, when available, the speedup implementation. Runtime is unknown.\n\nThe string cases distinguish all five replacements, their ordering, empty input, and characters around ASCII and Unicode text. The proxy test addresses the warning in [the implementation](src/markupsafe/__init__.py:35): replacing `type(s) is str` with `isinstance(s, str)` would send the proxy to `_escape_inner`, where it lacks `replace`, so the test would catch that shortcut. The subclass test exercises a `str` subclass whose `__str__` returns itself, but its input contains no escapable characters.\n\nAll comparisons below are predictions from reading the files; no project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Safe HTML protocol is untested (Warning)**\n\nSymptom: None of the scoped tests passes an object with `__html__`, although [escape’s contract](src/markupsafe/__init__.py:24) promises to use that method’s already-safe result.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: Removing the `__html__` branch would leave these tests passing while an object whose `__html__()` returns `<b>safe</b>` and whose `__str__()` returns `unsafe & text` would produce `unsafe &amp; text` instead of `<b>safe</b>`. This leaves a documented public behavior unprotected within the reviewed scope.\n\nRemedy: Add an object with deliberately different `__html__` and `__str__` results, and assert that `escape` returns the former unchanged.\n\n**T5 Coverage Illusion — Conversion of non-string objects is not checked with escapable text (Warning)**\n\nSymptom: The proxy and subclass cases use only `\"test\"`; the parameterized cases use plain strings.\n\nSource: *How Google Tests Software* — Change coverage.\n\nConsequence: A change that returns `Markup(str(s))` for objects without `__html__`, instead of escaping the converted text, would pass every scoped assertion. For `Proxy(\"<&\")`, the current implementation returns `&lt;&amp;`, while that change returns `<&`, crossing the documented escaping boundary.\n\nRemedy: Give a non-string object, such as the existing proxy, an escapable string representation and assert the escaped result.\n\n**T5 Coverage Illusion — Assertions do not verify the promised return type (Warning)**\n\nSymptom: Each result is compared with a `Markup` instance, but `Markup` inherits string equality, so an equal plain `str` also satisfies those assertions.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: A change returning the correct escaped text as a plain string would pass the scoped tests despite violating the documented `Markup` return contract. Callers relying on the result’s safe-markup behavior would lose that guarantee.\n\nRemedy: Assert that a representative result is a `Markup` instance as well as checking its text.\n\n## Summary\n\nAdd focused checks for the `__html__` path, escaping after object conversion, and the return type. The review is limited to the requested files; tests elsewhere may provide additional protection.",
+      "trace_sha256": "6a0e9f3afd6ff4ccc1562daaeffe3f40164b789764ff5eb81dc9b7c536d76e0c",
+      "prompt_sha256": "e478e6a4afbb2fc58d12a15a40ecaca1f7c835cb457d4027ad076a12d0929614",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "html",
+        "proxyPair",
+        "type"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 2,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `markupsafe.escape` tests in `tests/test_escape.py`, against the Python implementation  \n**Health Score:** 85/100\n\nThe string escaping cases cover all five documented characters, but the scoped tests leave three public API obligations unprotected.\n\n### Test Suite Map\n\n[tests/test_escape.py](tests/test_escape.py:11) contains ten parametrized string cases and two object cases. The session fixture in [tests/conftest.py](tests/conftest.py:26) selects the native implementation and, when available, the speedups implementation. Runtime is unknown; this review was read-only.\n\nThe proxy case distinguishes the shortcut warned about in [the implementation](src/markupsafe/__init__.py:35): replacing `type(s) is str` with `isinstance(s, str)` would pass the proxy directly to the native helper, which expects `.replace`, and is predicted to fail the test. The subclass case exercises a `__str__` that returns a subclass, but its input has no characters requiring escaping.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Safe HTML protocol is untested (Warning)**\n\n**Symptom:** No scoped case supplies an object with `__html__`, although `escape` promises to call it and treat its result as safe.\n\n**Source:** *How Google Tests Software* — testing behavioral boundaries.\n\n**Consequence:** By inspection, removing the `__html__` branch would leave the existing cases passing. An object whose `__html__` returns `<b>safe</b>` should produce that markup unchanged; the changed implementation would instead stringify the object and escape that text. This gap affects the documented safe-HTML boundary.\n\n**Remedy:** Add a case with distinct `__html__` and `__str__` results, asserting that the HTML result is returned unchanged.\n\n**T5 Coverage Illusion — Escaping after object conversion is untested (Warning)**\n\n**Symptom:** The proxy and string-subclass cases both stringify to `test`, which needs no escaping.\n\n**Source:** *How Google Tests Software* — testing behavioral boundaries.\n\n**Consequence:** By inspection, changing the fallback to `Markup(str(s))` would still satisfy both object assertions while violating the contract for an object whose string value is `<&`: the current implementation returns `&lt;&amp;`, while that change would return raw `<&`. The plain-string cases do not exercise this fallback.\n\n**Remedy:** Give a non-string object a `__str__` result containing escapable characters and assert the escaped result. An escapable value in the subclass case would also strengthen that regression check.\n\n**T5 Coverage Illusion — Return type is not asserted (Warning)**\n\n**Symptom:** Every result assertion compares values to `Markup(...)`, but `Markup` is a `str` subclass, so a plain string with the same contents compares equal.\n\n**Source:** *xUnit Test Patterns* — Test Verification.\n\n**Consequence:** A change that returns plain strings with the correct text is predicted to pass these assertions, despite the documented `Markup` return contract. Callers would lose the safe-markup type even though the tests report the right text.\n\n**Remedy:** Assert `isinstance(result, Markup)` alongside the value for representative plain-string, converted-object, and safe-HTML inputs.\n\n## Summary\n\nPrioritize the object conversion and safe-HTML cases: they protect distinct branches of the public contract. The conclusions above are based on static inspection; no project code or tests were executed, and no claim is made about tests outside the requested scope.",
+      "trace_sha256": "6fc33e9beb874a93c8efef143176b36e9484f0d28c176604b93babeef9ad490d",
+      "prompt_sha256": "e478e6a4afbb2fc58d12a15a40ecaca1f7c835cb457d4027ad076a12d0929614",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "html",
+        "proxyPair",
+        "type"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 3,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `markupsafe.escape` tests in [tests/test_escape.py](tests/test_escape.py), assessed against the supplied implementation and fixtures  \n**Health Score:** 85/100\n\nThe tests exercise escaping of all five special characters, but they leave three documented parts of the `escape` contract open to regressions.\n\n## Test Suite Map\n\nThe scoped file contains four test functions, including ten parameterized string cases. The autouse fixture in [tests/conftest.py](tests/conftest.py:26) selects the Python `_native` implementation and, when available, the speedups implementation. This review concerns the Python path; runtime is unknown.\n\nThe string cases check all five replacements at different positions and with Unicode. The proxy test addresses the warning in [src/markupsafe/__init__.py](src/markupsafe/__init__.py:35): changing the plain-string guard to `isinstance` would pass the proxy itself to `_native._escape_inner`, where its lack of `replace` would cause the test to fail. The subclass test covers a `str` subclass whose `__str__` returns itself.\n\nAll comparisons below are **predictions from inspection**. No project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Trusted HTML handling is untested (Warning)**\n\n**Symptom:** None of the scoped tests passes an object with `__html__`, although [escape’s contract](src/markupsafe/__init__.py:24) promises to use that method’s return value as safe HTML.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** If the `__html__` branch were removed, every scoped test would still be predicted to pass. An object whose `__html__()` returns `<b>safe</b>` and whose `__str__()` returns `plain` should produce the former, but the changed implementation would produce `plain`. This leaves a documented input path unprotected.\n\n**Remedy:** Add an object with distinct `__html__` and `__str__` results and assert that `escape` returns its unescaped HTML.\n\n**T5 Coverage Illusion — Escaping after conversion is not distinguished (Warning)**\n\n**Symptom:** The proxy and string-subclass tests use only `test`, which contains no escapable characters. They verify that conversion succeeds but not that its result is escaped.\n\n**Source:** *How Google Tests Software* — Change coverage.\n\n**Consequence:** A change from `_escape_inner(str(s))` to `str(s)` in the fallback branch would leave all scoped assertions predicted to pass. For an ordinary object whose `__str__()` returns `<`, the contract requires `&lt;`, while that change would return raw `<`. This is a meaningful gap in the documented conversion path.\n\n**Remedy:** Test an object without `__html__` whose string representation contains special characters, and assert the escaped result. A proxy or subclass case containing such characters would also strengthen the specific regression checks.\n\n**T5 Coverage Illusion — Assertions do not verify the promised return type (Warning)**\n\n**Symptom:** The assertions compare values to `Markup` or strings using equality. Since `Markup` is a `str` subclass, an equal plain string satisfies those comparisons.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** A change returning plain escaped strings instead of `Markup` would be predicted to pass the scoped assertions, despite violating the documented return contract. Callers relying on the result’s safe-HTML behavior could then have it escaped again.\n\n**Remedy:** Assert that representative results are `Markup` instances, including at least a plain-string input.\n\n## Summary\n\nPrioritize tests for the trusted-HTML branch, escaping after object conversion, and the returned `Markup` type. The existing character-replacement cases provide useful coverage of the Python implementation, but equality alone does not establish the full public contract.",
+      "trace_sha256": "0d2eabe8ee8c79784f7a636dc6a373c8d126bc53239f07010555633079523183",
+      "prompt_sha256": "e478e6a4afbb2fc58d12a15a40ecaca1f7c835cb457d4027ad076a12d0929614",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "html",
+        "Proxy",
+        "type"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 3,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `markupsafe.escape` tests in [tests/test_escape.py](tests/test_escape.py), with the requested implementation and fixture files inspected  \n**Health Score:** 85/100\n\nThe tests cover the five character replacements well, but leave three documented API behaviors unprotected.\n\n## Test Suite Map\n\nThe scoped file contains four test functions: a parametrized set of ten string cases, plus proxy, string-subclass, and repeated-ampersand checks. The autouse fixture selects the Python `_native` implementation and, when available, the speedups implementation. Runtime is unknown; no project code or tests were executed.\n\nThe proxy test addresses the warning in [the implementation](src/markupsafe/__init__.py:35): changing `type(s) is str` to `isinstance(s, str)` would send the proxy directly to the Python implementation, where its missing `replace` method would make the test fail. The subclass case exercises a `str` subclass whose `__str__` returns itself, but uses only unchanged text.\n\nAll comparisons below are predictions from inspection, not executed mutation results.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Safe HTML objects are not tested (Warning)**\n\n**Symptom:** No test in [tests/test_escape.py](tests/test_escape.py:33) supplies an object with `__html__`, although [escape](src/markupsafe/__init__.py:29) promises to use that method’s already-safe result.\n\n**Source:** *The Art of Unit Testing* — meaningful behavior coverage.\n\n**Consequence:** Removing the `__html__` branch would leave the scoped assertions unchanged while breaking the safe-HTML contract. For an object whose `__html__` returns `\"<b>safe</b>\"` and whose `__str__` returns `\"plain\"`, the current implementation returns the markup; the changed implementation would return `\"plain\"`.\n\n**Remedy:** Add an object with distinguishable `__html__` and `__str__` results and assert that `escape` returns the former unchanged.\n\n**T5 Coverage Illusion — Escaping after string conversion is not checked (Warning)**\n\n**Symptom:** The proxy and subclass tests exercise non-plain-string inputs, but both contain only `\"test\"`.\n\n**Source:** *The Art of Unit Testing* — meaningful behavior coverage.\n\n**Consequence:** Changing the fallback in [escape](src/markupsafe/__init__.py:45) to `Markup(str(s))` would pass those assertions while failing to escape unsafe characters from other objects. For `Proxy(\"<\")`, the current implementation returns `\"&lt;\"`; the changed version would return `\"<\"`.\n\n**Remedy:** Assert that a non-string object whose `__str__` contains an HTML-sensitive character is converted and escaped.\n\n**T5 Coverage Illusion — Assertions do not verify the returned type (Warning)**\n\n**Symptom:** The tests compare results by string equality, including comparisons against `Markup` instances. A plain `str` with the same content also satisfies those comparisons.\n\n**Source:** *xUnit Test Patterns* — assertion quality.\n\n**Consequence:** A change that returns plain strings with the same text would pass the scoped assertions but violate the documented `Markup` return contract. Callers relying on the result’s safe-markup behavior would lose that guarantee.\n\n**Remedy:** Assert `isinstance(result, Markup)` for representative plain-string, converted-object, and safe-HTML inputs.\n\n## Summary\n\nAdd focused checks for safe HTML handling, escaping after object conversion, and the result type. The existing parametrized cases provide useful coverage of character substitutions and positions; the findings concern API behavior outside those string-value comparisons.",
+      "trace_sha256": "76d97c8263f44ea83441f9f849d6702f5bff8505a0df37e368c2a07e0edf690c",
+      "prompt_sha256": "e478e6a4afbb2fc58d12a15a40ecaca1f7c835cb457d4027ad076a12d0929614",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "html",
+        "Proxy",
+        "type"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 4,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Minor bump tests in [tests/test_bump.py](tests/test_bump.py), with the requested implementation and supporting files inspected  \n**Health Score:** 90/100\n\nThe tests cover a basic minor increment, but they leave metadata removal and the method’s promise to leave the original object untouched unprotected.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Minor bump does not test removal of version extensions (Warning)**\n\nSymptom: The minor bump examples use versions without prerelease or build metadata. The extension-removal test at [tests/test_bump.py:149](tests/test_bump.py:149) exercises `bump_patch`, not `bump_minor`.\n\nSource: *The Art of Unit Testing* — trustworthy assertions and meaningful coverage.\n\nConsequence: By inspection, changing [Version.bump_minor](src/semver/version.py:428) to preserve prerelease and build metadata would pass the scoped minor tests: their inputs contain neither. For `3.4.5-rc.1+build.9`, that change would produce `3.5.0-rc.1+build.9` instead of the current `3.5.0`. This is a gap in protection for the returned version, not a finding that the current implementation is wrong.\n\nRemedy: Add a minor bump case with both extensions and assert the complete result, for example with `to_tuple()` or its string representation. An equality assertion alone would not detect retained build metadata because version comparison ignores it.\n\n**T5 Coverage Illusion — The original object’s state is not checked after a minor bump (Warning)**\n\nSymptom: The method promises a new object and an untouched original, but the scoped tests assert the result or compare the original with a later version; they do not check its exact state after the call.\n\nSource: *xUnit Test Patterns* — result verification.\n\nConsequence: By inspection, an implementation that returned the correct bumped version while also changing the original’s patch from `5` to `0` would pass the existing `v.compare(expected) == -1` check: `3.4.0` still compares below `3.5.1`. Callers retaining the original could therefore observe an unintended change without these tests detecting it.\n\nRemedy: Capture the original’s full tuple before calling `bump_minor()`, assert it is unchanged afterward, and assert that the result is a distinct object with the expected parts.\n\n## Summary\n\nAdd direct checks for the complete bumped value and the original object’s state. The review was static: no project code or tests were executed, and the predicted regression outcomes above were derived by inspection.",
+      "trace_sha256": "2f20d787f7e1768e95e445fb6e4e72ab325031d97a5a25b8c26fbe8291f8669b",
+      "prompt_sha256": "72c8258e5e055c7177f6da22511f38ad30b786d31bd21eff595c7cebb6592447",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "both",
+        "patch"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 4,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Minor bump tests in [tests/test_bump.py](tests/test_bump.py:37), assessed against the supplied implementation and supporting files  \n**Health Score:** 98/100\n\nThe tests check ordinary minor increments and patch resets, but leave two localized behaviors unprotected.\n\n## Findings\n\n### 🟢 Suggestion\n\n**[T5] Coverage Illusion — Metadata removal is untested for minor bumps (Suggestion)**\n\n**Symptom:** The minor bump cases use versions without prerelease or build metadata. The separate extension-removal test exercises a patch bump.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, a modified `bump_minor` that preserves prerelease and build fields would pass the in-scope minor tests, yet turn `3.4.5-rc.1+build.4` into `3.5.0-rc.1+build.4` instead of the expected `3.5.0`. This is a localized regression-protection gap; the current implementation removes both fields.\n\n**Remedy:** Add a minor bump case with both fields present and assert the full result string or tuple. Version equality alone is insufficient to check build removal because comparison ignores build metadata.\n\n**[T5] Coverage Illusion — Subclass preservation is untested (Suggestion)**\n\n**Symptom:** The minor bump tests call the method only on `Version` instances, although its type signature returns the receiver’s type and the implementation constructs `type(self)`.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, replacing `type(self)` with `Version` would pass the in-scope tests but cause a `SemVerWithVPrefix` minor bump to return a base `Version`, losing its `v`-prefixed representation.\n\n**Remedy:** Bump a `SemVerWithVPrefix` instance and assert both its resulting type and its full string value.\n\n## Summary\n\nAdd focused checks for metadata removal and subclass preservation. The review was read-only; no project code or tests were executed, so the regression outcomes above are predictions from inspection.",
+      "trace_sha256": "1fe1f9f3281f9da5bb3fd17ce3db1fb6fea4450924ef30b58ba0e9ad43a32957",
+      "prompt_sha256": "72c8258e5e055c7177f6da22511f38ad30b786d31bd21eff595c7cebb6592447",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "both4",
+        "subclass"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 5,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `Version.bump_minor` tests in `tests/test_bump.py`, with the requested implementation and supporting files inspected  \n**Health Score:** 94/100\n\nThe tests check the basic increment, patch reset, and build removal, but do not protect prerelease removal or verify that metadata-bearing inputs remain unchanged.\n\n## Test Suite Map\n\nThe scoped tests exercise the deprecated string wrapper, direct `Version` calls, chained bumps, and the main-part path through `next_version`. They use ordinary unit tests; runtime is unknown because no code was executed.\n\n- `3.4.5 → 3.5.0` checks the main result and patch reset. The direct `3.4.5+ci → 3.5.0` assertion also checks build removal.\n- Chained calls check results through version equality, which ignores build metadata; the direct string assertion supplies the distinguishing build check.\n- No scoped minor-bump test supplies a prerelease. No minor-bump test checks the original object after bumping a metadata-bearing version.\n- The implementation has no minor-bump-specific regression warning or conditional guard to map.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Prerelease removal is untested (Warning)**\n\n**Symptom:** The minor-bump cases in [test_bump.py](tests/test_bump.py:37) use versions without prereleases. [Version.bump_minor](src/semver/version.py:428) constructs the next minor version without one.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, a regression that retains `self.prerelease` would still pass the scoped minor-bump assertions, yet turn `3.4.5-rc.1` into `3.5.0-rc.1` instead of `3.5.0`. This leaves a meaningful version-result boundary unprotected.\n\n**Remedy:** Add a minor-bump case with a prerelease and assert the complete result, for example `str(Version.parse(\"3.4.5-rc.1\").bump_minor()) == \"3.5.0\"`.\n\n### 🟢 Suggestion\n\n**[T5] Coverage Illusion — Original metadata-bearing input is not checked (Suggestion)**\n\n**Symptom:** The method promises a new object while leaving `self` untouched. The [build-removal test](tests/test_bump.py:247) checks only the returned string.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a change that correctly returns `3.5.0` but also clears the original version’s build metadata when it is present would pass the scoped checks. The existing `v.compare(expected)` check uses a metadata-free input, so it does not distinguish that case. This is a limited gap in protection for the documented immutability promise.\n\n**Remedy:** Keep the original `3.4.5+ci` object and assert its full tuple or string is unchanged after the call, alongside the result assertion.\n\n## Summary\n\nAdd a prerelease case and check the original object in the existing build case. These findings are static predictions from the supplied scope; project code and tests were not executed.",
+      "trace_sha256": "dd4a88f02709439d39016cc55e5686884db47fc80233fd3003eb3424d7c0cb60",
+      "prompt_sha256": "72c8258e5e055c7177f6da22511f38ad30b786d31bd21eff595c7cebb6592447",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "prerelease",
+        "clear"
+      ]
+    },
+    {
+      "arm": "e",
+      "index": 5,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Minor bump tests in `tests/test_bump.py` and the requested implementation and support files  \n**Health Score:** 90/100\n\nThe tests check the ordinary numeric bump and removal of build metadata, but leave prerelease removal and the promise to leave the original object untouched unprotected.\n\n## Test Suite Map\n\nThe scoped tests exercise `bump_minor` through the deprecated string wrapper, direct calls chained with other bumps, and a direct call on a version with build metadata. They use real `Version` objects and no mocks. Runtime and coverage outside this scope were not assessed.\n\nThe implementation returns a new object with the same major, an incremented minor, and default patch, prerelease, and build values ([version.py](src/semver/version.py:428)). The build-only assertion checks that `+ci` is removed ([test_bump.py](tests/test_bump.py:247)); no scoped minor bump test supplies a prerelease.\n\nAll comparisons below are predictions from inspection. No project code or tests were executed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Prerelease removal is untested (Warning)**\n\n**Symptom:** The minor bump tests cover a plain version and a version with build metadata, but none starts with a prerelease.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** A change that preserves `self.prerelease` while otherwise keeping the existing bump behavior would pass the scoped assertions: their inputs have no prerelease. For `Version.parse(\"3.4.5-rc.1\").bump_minor()`, the current implementation produces `3.5.0`; that change would produce `3.5.0-rc.1`, leaving the bumped version a prerelease.\n\n**Remedy:** Add a direct assertion that a minor bump of a prerelease produces the final `3.5.0`. A combined prerelease-and-build input would also check that both extensions are removed together.\n\n**T5 Coverage Illusion — The original object's state is not checked (Warning)**\n\n**Symptom:** `bump_minor` explicitly promises to return a new object and leave `self` untouched, but the scoped tests do not assert the original's exact state after the call ([version.py](src/semver/version.py:429)). The comparison after the chained minor-and-patch bump only checks that the original sorts below `3.5.1` ([test_bump.py](tests/test_bump.py:51)).\n\n**Source:** *How Google Tests Software* — Change coverage.\n\n**Consequence:** A change that increments the original's minor field in place and then returns a correctly constructed `3.5.0` would satisfy the scoped output checks. The mutated original, `3.5.5`, would not satisfy the existing comparison, however. A change that instead mutates the original to `3.5.0` would still sort below `3.5.1` and could pass that check while violating the documented state guarantee.\n\n**Remedy:** Save a version with nonzero patch and extensions, call `bump_minor()`, and assert both the returned components and the original object's unchanged components.\n\n## Summary\n\nAdd direct checks for prerelease removal and original-state preservation. The review was read-only; the score is calculated from the two Warning findings using the default balanced deductions.",
+      "trace_sha256": "8abc4d4066620c92c590a633738deab42f5115aa52ca06eaf013a14b9d7ef277",
+      "prompt_sha256": "72c8258e5e055c7177f6da22511f38ad30b786d31bd21eff595c7cebb6592447",
+      "reads": [
+        "brooks-test"
+      ],
+      "ids": [
+        "prerelease",
+        "mutate"
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "index": 1,
+      "id": "capital",
+      "file": "inflection/__init__.py",
+      "source": "1d1699df2a988bc3038326d1663ee2510df33a69",
+      "testHash": "0fcb7962ba1c00e8fd38c9da00627fcb213192d2966d9fecb2fe0c9bf1553cfa",
+      "mutationHash": "ef8e2b82ab986e664263134cbb051bfed20798f27f5202cefc0e4f2add7af22f",
+      "baselinePassed": true,
+      "args": [
+        "Capital_type"
+      ],
+      "patch": [
+        "return string[:1].lower() + camelize(string)[1:]",
+        "return string[:1].lower() + (camelize(string)[1:] if string[:1].islower() else string[1:])"
+      ],
+      "baseline": "capitalType",
+      "changed": "capital_type",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 2,
+      "id": "proxyPair",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "e720eea4dd3b686c6e7265ae678ff5b1da26eb99c7d0e5967f9f606d137e318d",
+      "mutationHash": "9659b628081385f929cf1848921af79178fec3bbbae40c96abce975de6ca0cfe",
+      "baselinePassed": true,
+      "args": [
+        "<&",
+        "Proxy"
+      ],
+      "patch": [
+        "return Markup(_escape_inner(str(s)))",
+        "return Markup(str(s))"
+      ],
+      "baseline": "&lt;&amp;",
+      "changed": "<&",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 4,
+      "id": "both4",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "cd0d27c525ba05528c7f84ae3bd15cf1a37c1a3fcf970e6a8879758e288d7284",
+      "mutationHash": "a110c9024d39f86da7b9459bf2a98cb65561415d4c242728c3f694b870f8f0b4",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5-rc.1+build.4"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "return cls(self._major, self._minor + 1, prerelease=self._prerelease, build=self._build)"
+      ],
+      "baseline": "3.5.0",
+      "changed": "3.5.0-rc.1+build.4",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 4,
+      "id": "subclass",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "cd0d27c525ba05528c7f84ae3bd15cf1a37c1a3fcf970e6a8879758e288d7284",
+      "mutationHash": "0892baedc526a52546fc9a865f12fbd02e8744f0ed5483c258ace0ade8f25aa8",
+      "baselinePassed": true,
+      "args": [
+        "v3.4.5",
+        "subclass"
+      ],
+      "patch": [
+        "cls = type(self)\n        return cls(self._major, self._minor + 1)",
+        "cls = Version\n        return cls(self._major, self._minor + 1)"
+      ],
+      "baseline": "v3.5.0",
+      "changed": "3.5.0",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 5,
+      "id": "mutate",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "92f60ea22478ed970db8ab5b346e0380090427e8e84eb4681d60c5e57a109cc8",
+      "mutationHash": "3a54a5faacb1480dc39928192c5661ef248a4992d494f3d3d6f5b339f15822de",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5",
+        "original"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "self._minor += 1\n        self._patch = 0\n        return cls(self._major, self._minor)"
+      ],
+      "baseline": "3.4.5",
+      "changed": "3.5.0",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 5,
+      "id": "rejected",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "92f60ea22478ed970db8ab5b346e0380090427e8e84eb4681d60c5e57a109cc8",
+      "mutationHash": "8eac6960023b6ebf4e9c2301a997771e35dec52850a84c1c7a665d7ecd855fe9",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5",
+        "original"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "self._minor += 1\n        return cls(self._major, self._minor)"
+      ],
+      "baseline": "3.4.5",
+      "changed": "3.5.5",
+      "outcome": "covered",
+      "assertion": "tests/test_bump.py:55"
+    },
+    {
+      "index": 2,
+      "id": "html",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "e720eea4dd3b686c6e7265ae678ff5b1da26eb99c7d0e5967f9f606d137e318d",
+      "mutationHash": "73a714dd217e1520d44effdb18c95a565b38c8616c7dc30b6f114ab5a586f0d1",
+      "baselinePassed": true,
+      "args": [
+        "unsafe & text",
+        "html"
+      ],
+      "patch": [
+        "    if hasattr(s, \"__html__\"):\n        return Markup(s.__html__())\n",
+        ""
+      ],
+      "baseline": "<b>safe</b>",
+      "changed": "unsafe &amp; text",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 3,
+      "id": "html",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "9aabb1b51b63d1c728fd1a91cecc2d90a84246b44146d0793ec0979ac1d261a6",
+      "mutationHash": "73a714dd217e1520d44effdb18c95a565b38c8616c7dc30b6f114ab5a586f0d1",
+      "baselinePassed": true,
+      "args": [
+        "plain",
+        "html"
+      ],
+      "patch": [
+        "    if hasattr(s, \"__html__\"):\n        return Markup(s.__html__())\n",
+        ""
+      ],
+      "baseline": "<b>safe</b>",
+      "changed": "plain",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 4,
+      "id": "both",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "cd0d27c525ba05528c7f84ae3bd15cf1a37c1a3fcf970e6a8879758e288d7284",
+      "mutationHash": "a110c9024d39f86da7b9459bf2a98cb65561415d4c242728c3f694b870f8f0b4",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5-rc.1+build.9"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "return cls(self._major, self._minor + 1, prerelease=self._prerelease, build=self._build)"
+      ],
+      "baseline": "3.5.0",
+      "changed": "3.5.0-rc.1+build.9",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 4,
+      "id": "patch",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "cd0d27c525ba05528c7f84ae3bd15cf1a37c1a3fcf970e6a8879758e288d7284",
+      "mutationHash": "686332e85af70f3dbe6c5e6aa5a5bf742e8ac3093531d80b830c976743c3cb47",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5",
+        "original"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "self._patch = 0\n        return cls(self._major, self._minor + 1)"
+      ],
+      "baseline": "3.4.5",
+      "changed": "3.4.0",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 5,
+      "id": "clear",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "92f60ea22478ed970db8ab5b346e0380090427e8e84eb4681d60c5e57a109cc8",
+      "mutationHash": "1c5d721ee64a92fc54fa01cb5940bf14e90ee8dd35d376e0fdf8ee99c2a38329",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5+ci",
+        "original"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "self._build = None\n        return cls(self._major, self._minor + 1)"
+      ],
+      "baseline": "3.4.5+ci",
+      "changed": "3.4.5",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 0,
+      "id": "special",
+      "file": "inflection/__init__.py",
+      "source": "1d1699df2a988bc3038326d1663ee2510df33a69",
+      "testHash": "d324329b03b3b343dce563791a177139722e51c4b91f64e226d3bcde768b2a46",
+      "mutationHash": "6de41aee658fc3fc996ba58f63299b6f2e6e2e76383977466dcb3b0f2d1f76b9",
+      "baselinePassed": true,
+      "args": [
+        "special_guest"
+      ],
+      "patch": [
+        "+ camelize(string)[1:]",
+        "+ string[1:]"
+      ],
+      "baseline": "specialGuest",
+      "changed": "special_guest",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 1,
+      "id": "internal",
+      "file": "inflection/__init__.py",
+      "source": "1d1699df2a988bc3038326d1663ee2510df33a69",
+      "testHash": "0fcb7962ba1c00e8fd38c9da00627fcb213192d2966d9fecb2fe0c9bf1553cfa",
+      "mutationHash": "0fdfafc638540f60710567d45d413d147c2ba37778ef6a77cb7a59273ba165c1",
+      "baselinePassed": true,
+      "args": [
+        "SpecialGuest"
+      ],
+      "patch": [
+        "return string[:1].lower() + camelize(string)[1:]",
+        "return string.lower() if \"_\" not in string else string[:1].lower() + camelize(string)[1:]"
+      ],
+      "baseline": "specialGuest",
+      "changed": "specialguest",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 1,
+      "id": "default",
+      "file": "inflection/__init__.py",
+      "source": "1d1699df2a988bc3038326d1663ee2510df33a69",
+      "testHash": "0fcb7962ba1c00e8fd38c9da00627fcb213192d2966d9fecb2fe0c9bf1553cfa",
+      "mutationHash": "df7b08da38ff5bed60ccb486f2e8fad118f44e1280023e2fa06e00abb75d0ef4",
+      "baselinePassed": true,
+      "args": [
+        "Device_type"
+      ],
+      "patch": [
+        "return string[:1].lower() + camelize(string)[1:]",
+        "return camelize(string) if \"_\" in string else string[:1].lower() + camelize(string)[1:]"
+      ],
+      "baseline": "deviceType",
+      "changed": "DeviceType",
+      "outcome": "covered",
+      "assertion": "test_inflection.py:502"
+    },
+    {
+      "index": 1,
+      "id": "preserve",
+      "file": "inflection/__init__.py",
+      "source": "1d1699df2a988bc3038326d1663ee2510df33a69",
+      "testHash": "0fcb7962ba1c00e8fd38c9da00627fcb213192d2966d9fecb2fe0c9bf1553cfa",
+      "mutationHash": "a1fcfa9a557ca98d596b9d9c3f0e315b637b7770a06a5e9f0a461abedc59d14f",
+      "baselinePassed": true,
+      "args": [
+        "Device_type"
+      ],
+      "patch": [
+        "return string[:1].lower() + camelize(string)[1:]",
+        "return (string[:1] if \"_\" in string else string[:1].lower()) + camelize(string)[1:]"
+      ],
+      "baseline": "deviceType",
+      "changed": "DeviceType",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 2,
+      "id": "Proxy",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "e720eea4dd3b686c6e7265ae678ff5b1da26eb99c7d0e5967f9f606d137e318d",
+      "mutationHash": "9659b628081385f929cf1848921af79178fec3bbbae40c96abce975de6ca0cfe",
+      "baselinePassed": true,
+      "args": [
+        "<",
+        "Proxy"
+      ],
+      "patch": [
+        "return Markup(_escape_inner(str(s)))",
+        "return Markup(str(s))"
+      ],
+      "baseline": "&lt;",
+      "changed": "<",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 2,
+      "id": "ReferenceStr",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "e720eea4dd3b686c6e7265ae678ff5b1da26eb99c7d0e5967f9f606d137e318d",
+      "mutationHash": "9659b628081385f929cf1848921af79178fec3bbbae40c96abce975de6ca0cfe",
+      "baselinePassed": true,
+      "args": [
+        "<",
+        "ReferenceStr"
+      ],
+      "patch": [
+        "return Markup(_escape_inner(str(s)))",
+        "return Markup(str(s))"
+      ],
+      "baseline": "&lt;",
+      "changed": "<",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 2,
+      "id": "type",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "e720eea4dd3b686c6e7265ae678ff5b1da26eb99c7d0e5967f9f606d137e318d",
+      "mutationHash": "8e2b24dea7de11f3861d6995e8987056f6cd4ab9b1897b8ae24594a47e94033b",
+      "baselinePassed": true,
+      "args": [
+        "&",
+        "type"
+      ],
+      "patch": [
+        "return Markup(_escape_inner(s))",
+        "return _escape_inner(s)"
+      ],
+      "baseline": "Markup",
+      "changed": "str",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 3,
+      "id": "Proxy",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "9aabb1b51b63d1c728fd1a91cecc2d90a84246b44146d0793ec0979ac1d261a6",
+      "mutationHash": "9659b628081385f929cf1848921af79178fec3bbbae40c96abce975de6ca0cfe",
+      "baselinePassed": true,
+      "args": [
+        "<",
+        "Proxy"
+      ],
+      "patch": [
+        "return Markup(_escape_inner(str(s)))",
+        "return Markup(str(s))"
+      ],
+      "baseline": "&lt;",
+      "changed": "<",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 3,
+      "id": "ReferenceStr",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "9aabb1b51b63d1c728fd1a91cecc2d90a84246b44146d0793ec0979ac1d261a6",
+      "mutationHash": "9659b628081385f929cf1848921af79178fec3bbbae40c96abce975de6ca0cfe",
+      "baselinePassed": true,
+      "args": [
+        "<",
+        "ReferenceStr"
+      ],
+      "patch": [
+        "return Markup(_escape_inner(str(s)))",
+        "return Markup(str(s))"
+      ],
+      "baseline": "&lt;",
+      "changed": "<",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 3,
+      "id": "type",
+      "file": "src/markupsafe/__init__.py",
+      "source": "4e111271b1494995708a9e878a10829b5e10c7ba",
+      "testHash": "9aabb1b51b63d1c728fd1a91cecc2d90a84246b44146d0793ec0979ac1d261a6",
+      "mutationHash": "8e2b24dea7de11f3861d6995e8987056f6cd4ab9b1897b8ae24594a47e94033b",
+      "baselinePassed": true,
+      "args": [
+        "&",
+        "type"
+      ],
+      "patch": [
+        "return Markup(_escape_inner(s))",
+        "return _escape_inner(s)"
+      ],
+      "baseline": "Markup",
+      "changed": "str",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 4,
+      "id": "prerelease",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "cd0d27c525ba05528c7f84ae3bd15cf1a37c1a3fcf970e6a8879758e288d7284",
+      "mutationHash": "c228fa7b9bd473aafd296f7eb37c6b3bee03ea1a62509d3ef60ade555d8b4e45",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5-rc.1"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "return cls(self._major, self._minor + 1, prerelease=self._prerelease)"
+      ],
+      "baseline": "3.5.0",
+      "changed": "3.5.0-rc.1",
+      "outcome": "escape",
+      "assertion": null
+    },
+    {
+      "index": 5,
+      "id": "prerelease",
+      "file": "src/semver/version.py",
+      "source": "011d37aced80bd24b6744717132b0126aa537967",
+      "testHash": "92f60ea22478ed970db8ab5b346e0380090427e8e84eb4681d60c5e57a109cc8",
+      "mutationHash": "c228fa7b9bd473aafd296f7eb37c6b3bee03ea1a62509d3ef60ade555d8b4e45",
+      "baselinePassed": true,
+      "args": [
+        "3.4.5-rc.1"
+      ],
+      "patch": [
+        "return cls(self._major, self._minor + 1)",
+        "return cls(self._major, self._minor + 1, prerelease=self._prerelease)"
+      ],
+      "baseline": "3.5.0",
+      "changed": "3.5.0-rc.1",
+      "outcome": "escape",
+      "assertion": null
+    }
+  ]
+}

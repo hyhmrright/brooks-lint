@@ -100,8 +100,13 @@ by searching the whole answer for risk-code strings. Out-of-range scores and
 keyword-only answers are not valid reports.
 
 `npm run evals` validates scenario structure. The live runner's deterministic
-classification validates the report contract and finding risk codes. Neither
-proves that evidence is true, that a cited location establishes the diagnosis,
+classification validates the report contract and finding risk codes. For review,
+audit, debt and test it also recomputes the score from active parsed severities.
+Set the scenario's optional `strictness` field to match the supplied project
+configuration (`balanced` by default, `strict` or `legacy-friendly`). The evaluator
+takes this value from fixture metadata independently of the answer. Composite
+scores require a dimension ledger and are excluded from this arithmetic check. These
+checks cannot prove that evidence is true, that a cited location establishes the diagnosis,
 or that a remedy is appropriate. Those require human or semantic evaluation.
 Maintain the frozen parser corpus separately from model-quality evaluation.
 

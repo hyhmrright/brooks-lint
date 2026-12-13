@@ -4,6 +4,7 @@
  */
 
 import { PRODUCTION_RISK_COUNT, TEST_RISK_COUNT } from "./frontmatter.mjs";
+import { scoreFindings } from "../skills/brooks-health/scripts/score-dashboard.mjs";
 import { parseReport, readScore } from "./report-parse.mjs";
 
 /**
@@ -32,6 +33,9 @@ export function classify(scenario, aiText) {
       ? "fail" : "false-positive-pass";
   }
   if (!parsed.valid) return "fail";
+  // Composite scores need dimension ledgers. Flat reports can be reconciled directly.
+  if (!["health", "sweep"].includes(scenario.mode) &&
+      scoreFindings(parsed.findings, scenario.strictness).score !== parsed.score) return "fail";
   const expectedCodes = extractRiskCodes(scenario.expected_output);
   const foundCodes = new Set(parsed.findings.map((finding) => finding.riskCode).filter(Boolean));
   if (scenario.no_risk_codes) {

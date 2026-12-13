@@ -15,6 +15,22 @@ const DEDUCTIONS = {
 };
 const own = (object, key) => Object.hasOwn(object, key);
 
+export function isStrictness(value) {
+  return typeof value === 'string' && own(DEDUCTIONS, value);
+}
+
+// Standalone reviews use the same deductions without dashboard dimension caps.
+export function scoreFindings(findings, strictness = 'balanced') {
+  if (!isStrictness(strictness)) throw new Error('strictness must be a resolved supported preset');
+  const deduction = findings.reduce((total, { severity }, index) => {
+    if (typeof severity !== 'string' || !own(DEDUCTIONS[strictness], severity)) {
+      throw new Error(`findings[${index}]: invalid severity`);
+    }
+    return total + DEDUCTIONS[strictness][severity];
+  }, 0);
+  return { deduction, score: Math.max(0, 100 - deduction) };
+}
+
 function object(value, allowed, required, at) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`${at} must be an object`);
@@ -31,7 +47,7 @@ function object(value, allowed, required, at) {
 export function calculateDashboard(ledger) {
   object(ledger, ['strictness', 'hasDiff', 'dimensions', 'suppliedCappedLedger'], ['hasDiff', 'dimensions'], 'ledger');
   const strictness = own(ledger, 'strictness') ? ledger.strictness : 'balanced';
-  if (typeof strictness !== 'string' || !own(DEDUCTIONS, strictness)) {
+  if (!isStrictness(strictness)) {
     throw new Error('strictness must be a resolved supported preset');
   }
   if (typeof ledger.hasDiff !== 'boolean') throw new Error('hasDiff must be a boolean');
@@ -83,13 +99,9 @@ export function calculateDashboard(ledger) {
         if (key === 'debt' && count > 2) throw new Error('debt: at most two findings per risk code');
         byRisk.set(finding.risk, count);
       }
-      if (typeof finding.severity !== 'string' || !own(DEDUCTIONS[strictness], finding.severity)) {
-        throw new Error(`${at}: invalid severity`);
-      }
       return { ...finding };
     });
-    const deduction = findings.reduce((sum, finding) => sum + DEDUCTIONS[strictness][finding.severity], 0);
-    return { key, label, weight, status: 'assessed', findings, deduction, score: Math.max(0, 100 - deduction) };
+    return { key, label, weight, status: 'assessed', findings, ...scoreFindings(findings, strictness) };
   });
   const incomplete = dimensions.filter(dimension => dimension.status === 'unassessed');
   const denominator = dimensions.reduce((sum, dimension) => sum + dimension.weight, 0);
@@ -200,23 +212,31 @@ function isMainModule() {
 
 if (isMainModule()) {
   try {
-    const [command, ledgerPath, reportPath, outputPath, ...extra] = process.argv.slice(2);
-    if (!['render', 'check', 'finalize', 'check-report'].includes(command) || !ledgerPath || extra.length ||
-        (command === 'render' && (reportPath || outputPath)) ||
-        (['check', 'check-report'].includes(command) && (!reportPath || outputPath)) ||
-        (command === 'finalize' && (!reportPath || !outputPath))) {
-      throw new Error('Usage: node score-dashboard.mjs render LEDGER.json | check LEDGER.json REPORT.md | finalize LEDGER.json DRAFT.md REPORT.md | check-report LEDGER.json REPORT.md');
-    }
-    const ledger = JSON.parse(readFileSync(ledgerPath, 'utf8'));
-    if (command === 'render') process.stdout.write(renderScoreBlock(ledger));
-    else if (command === 'finalize') {
-      const report = finalizeDashboard(ledger, readFileSync(reportPath, 'utf8'));
-      // Refuse overwriting evidence or an earlier final artifact. Choose a fresh path.
-      writeFileSync(outputPath, report, { flag: 'wx' });
-      process.stdout.write(`${JSON.stringify(verifyDashboard(ledger, report))}\n`);
+    const [command, ...args] = process.argv.slice(2);
+    if (command === 'score') {
+      const [preset, ...severities] = args;
+      if (!preset) throw new Error('Usage: node score-dashboard.mjs score PRESET [SEVERITY ...]');
+      const { score } = scoreFindings(severities.map(severity => ({ severity })), preset);
+      console.log(`**Health Score:** ${score}/100`);
     } else {
-      const verify = command === 'check-report' ? verifyDashboard : verifyScoreBlock;
-      process.stdout.write(`${JSON.stringify(verify(ledger, readFileSync(reportPath, 'utf8')))}\n`);
+      const [ledgerPath, reportPath, outputPath, ...extra] = args;
+      if (!['render', 'check', 'finalize', 'check-report'].includes(command) || !ledgerPath || extra.length ||
+          (command === 'render' && (reportPath || outputPath)) ||
+          (['check', 'check-report'].includes(command) && (!reportPath || outputPath)) ||
+          (command === 'finalize' && (!reportPath || !outputPath))) {
+        throw new Error('Usage: node score-dashboard.mjs render LEDGER.json | check LEDGER.json REPORT.md | finalize LEDGER.json DRAFT.md REPORT.md | check-report LEDGER.json REPORT.md');
+      }
+      const ledger = JSON.parse(readFileSync(ledgerPath, 'utf8'));
+      if (command === 'render') process.stdout.write(renderScoreBlock(ledger));
+      else if (command === 'finalize') {
+        const report = finalizeDashboard(ledger, readFileSync(reportPath, 'utf8'));
+        // Refuse overwriting evidence or an earlier final artifact. Choose a fresh path.
+        writeFileSync(outputPath, report, { flag: 'wx' });
+        process.stdout.write(`${JSON.stringify(verifyDashboard(ledger, report))}\n`);
+      } else {
+        const verify = command === 'check-report' ? verifyDashboard : verifyScoreBlock;
+        process.stdout.write(`${JSON.stringify(verify(ledger, readFileSync(reportPath, 'utf8')))}\n`);
+      }
     }
   } catch (error) {
     process.stderr.write(`${error.message}\n`);

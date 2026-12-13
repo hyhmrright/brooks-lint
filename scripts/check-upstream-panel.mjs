@@ -36,11 +36,25 @@ function snapshot(repo, read) {
 }
 
 assert.equal(digest(panel), archive.panel_sha256);
+const verification = transfer
+  ? JSON.parse(readFileSync(new URL('../evals/codex/test-verification.json', import.meta.url)))
+  : null;
 const inputs = [];
 for (const [i, project] of projects.entries()) {
   const git = (...args) => execFileSync('git', ['-C', directories[i], ...args], { encoding: 'utf8' });
   assert.equal(git('rev-parse', project.after + '^').trim(), project.before);
   if (transfer) {
+    const source = git('show', project.after + ':index.js');
+    for (const { change, sha256 } of verification.probes[i]) {
+      if (!change.length) continue;
+      if (change[0] === 'parent') {
+        assert.equal(digest(git('show', project.before + ':index.js')), sha256);
+      } else {
+        const [search, replacement] = change;
+        assert.equal(source.split(search).length, 2, 'Expected exactly one replacement site');
+        assert.equal(digest(source.replace(search, () => replacement)), sha256);
+      }
+    }
     const fixed = file => digest(git('show', project.after + ':' + file));
     for (const revision of [project.before, project.after]) {
       inputs.push({

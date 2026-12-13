@@ -1,0 +1,139 @@
+[
+  {
+    "repo": "jpvanhal/inflection",
+    "commit": "1d1699df2a988bc3038326d1663ee2510df33a69",
+    "files": {
+      "inflection/__init__.py": "c7adf8c13eaf6af2b814a103c9c851b9986ebaa0e565c0bfa9ce417d746e39ba",
+      "test_inflection.py": "c0031b5e6a290ff3f80ff1a4356bfb3bc861e05214d46b669ed003df5818ef01"
+    },
+    "selector": "camelize",
+    "extra": "\n\ndef test_added_control():\n    assert inflection.camelize(\"device_type\", False) == \"deviceType\"\n",
+    "probes": [
+      {
+        "patch": [
+          "+ camelize(string)[1:]",
+          "+ string[1:]"
+        ],
+        "args": [
+          "device_type"
+        ],
+        "baseline": "deviceType",
+        "changed": "device_type",
+        "expected": [
+          "escape",
+          "covered"
+        ]
+      },
+      {
+        "patch": [
+          "string[:1].lower() +",
+          "string[:1] +"
+        ],
+        "args": [
+          "Capital"
+        ],
+        "baseline": "capital",
+        "changed": "Capital",
+        "expected": [
+          "covered",
+          "covered"
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "pallets/markupsafe",
+    "commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "files": {
+      "src/markupsafe/_native.py": "8522ecf099b3e5aa9acae7a780927791d4f93f0369056a4aae6412762a67742f",
+      "tests/test_escape.py": "68b4dac1f27ea365f3ceb9a306bed1543db5e232b7311e319fe82b6fcce722a1",
+      "src/markupsafe/__init__.py": "310afadaabdd94a53d5b57c84cbd56b1ebe1877454be8ba986237d142e533df0",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "99538b3c47ab99267d2c2872d639caf26ad55fca3b064e25a6d30047c9e859db"
+    },
+    "selector": "_native",
+    "extra": "\n\ndef test_added_control():\n    assert escape(\"&&\") == \"&amp;&amp;\"\n",
+    "probes": [
+      {
+        "patch": [
+          "s.replace(\"&\", \"&amp;\")",
+          "s.replace(\"&\", \"&amp;\", 1)"
+        ],
+        "args": [
+          "&&"
+        ],
+        "baseline": "&amp;&amp;",
+        "changed": "&amp;&",
+        "expected": [
+          "escape",
+          "covered"
+        ]
+      },
+      {
+        "patch": [
+          ".replace(\">\", \"&gt;\")",
+          ""
+        ],
+        "args": [
+          ">"
+        ],
+        "baseline": "&gt;",
+        "changed": ">",
+        "expected": [
+          "covered",
+          "covered"
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "python-semver/python-semver",
+    "commit": "011d37aced80bd24b6744717132b0126aa537967",
+    "files": {
+      "src/semver/version.py": "54bd7359fdd84e6903cfde49f8820a9837ee805cdde558dfe3048f8e3fccce55",
+      "tests/test_bump.py": "0aabfd949a67a2cf8aee9d8c3b289704099f8df28bd481aa84107ff9e4182b1f",
+      "tests/conftest.py": "f111cc31bf8accc95fffd76c2bed5dc5d6c575d1ce1b0cfc34e7a3bc2183577f",
+      "tests/coerce.py": "cd098531d268470b2f5581a4c81647b899444f2aafabf4cf3a8b536f52aad01a",
+      "tests/semverwithvprefix.py": "b2d895bfa60b21e1b2edeacf28749bfe361c18cd64726b8aa3684e69bb4631ef",
+      "src/semver/__about__.py": "eb6264710100fc98f25e78901fe193e36a69f51231c8c2f9c0c25e81dedfc6d6",
+      "src/semver/__init__.py": "451063ea4bae61a098e41f602f1c04d21ee6781c2ead811b7d0667bfbb7590a3",
+      "src/semver/_deprecated.py": "38e5fe01e698f90a892b6810184f2974913187fd774cffbd012640920a829ade",
+      "src/semver/_types.py": "f807dacd98279a631eed6b614b1fccfb0d410a7ab674f166cac8e6b533a6d687",
+      "src/semver/cli.py": "f96872e605f201463a1ce8487b1b4857a6a787e32cc018fae5f8c0b9ddb2795a"
+    },
+    "selector": "bump_minor or major_and_minor or minor_and_patch",
+    "extra": "\n\ndef test_added_control():\n    assert str(Version.parse(\"3.4.5+ci\").bump_minor()) == \"3.5.0\"\n",
+    "probes": [
+      {
+        "patch": [
+          "return cls(self._major, self._minor + 1)",
+          "return cls(self._major, self._minor + 1, build=self._build)"
+        ],
+        "args": [
+          "3.4.5+ci"
+        ],
+        "baseline": "3.5.0",
+        "changed": "3.5.0+ci",
+        "expected": [
+          "escape",
+          "covered"
+        ]
+      },
+      {
+        "patch": [
+          "return cls(self._major, self._minor + 1)",
+          "return cls(self._major, self._minor + 1, self._patch)"
+        ],
+        "args": [
+          "3.4.5"
+        ],
+        "baseline": "3.5.0",
+        "changed": "3.5.5",
+        "expected": [
+          "covered",
+          "covered"
+        ]
+      }
+    ]
+  }
+]

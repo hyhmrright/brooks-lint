@@ -337,3 +337,402 @@ its Health Score. The largest observed within-snapshot score spread was 12
 points for the original and 6 for the candidate, with only two runs per
 snapshot and one incomplete score pair. One additional hit on three distinct
 histories does not establish a general accuracy or stability gain.
+
+### Repeating the Test study with score checks
+
+The [development replay](../evals/codex/test-score-replay.json) reuses the six
+Test transfer snapshots and their original target definitions. Each version
+gets two fresh sessions per snapshot. The baseline at `c343dd3` and the first
+revision (`ordered`) alternated order. Two subsequent revisions ran separately
+after inspecting earlier answers. `clues` prioritized regression warnings and
+API interpretation. `scored` added an explicit check for distinguishing inputs
+and a read-only scoring command. These are known development cases, with no
+independent holdout or separate judge. The coding agent assessed each
+answer against the frozen target and control criteria.
+
+The archive includes sanitized answers, input and trace hashes, and scores
+observed in successful scorer commands. A failed session contributes neither
+a hit nor a miss. A spread is the absolute score difference for the two runs
+of one snapshot, with `null` for missing pairs. In each `targets` array the
+first number counts parent hits and the second counts updated-suite false
+alarms. Arithmetic checks use the active findings parsed from the answer.
+Full report validity also requires the report header and finding fields.
+
+| Revision | Completed | Parsed valid | Correct arithmetic | Parent hits | Updated false alarms | Largest spread (complete pairs) |
+|---|---:|---:|---:|---:|---:|---:|
+| original | 10/12 | 8/10 | 10/10 | 4/5 | 0/5 | 6 (4) |
+| ordered | 11/12 | 10/11 | 11/11 | 2/5 | 0/6 | 5 (5) |
+| clues | 12/12 | 12/12 | 11/12 | 5/6 | 0/6 | 5 (6) |
+| scored | 12/12 | 12/12 | 12/12 | 5/6 | 0/6 | 5 (6) |
+
+Three traces with reconnect errors were excluded without retries. All 45
+accepted answers contained scores. The earlier missing score did not recur
+even in the baseline. One `clues` answer reported 85 for four warnings on
+updated pretty-ms. The evaluator now rejects that arithmetic error. Every
+`scored` answer matched both its final tool output and the deductions for its
+actual findings. One session recalculated from 85 to 80 before answering.
+
+The last two revisions each detected the isolated-capital regression once
+in two attempts and the other two regressions twice each. In the final
+revision, the missed case used an uppercase run and the hit used `a@B`.
+The two revisions had identical absolute spreads on all six snapshots.
+A deterministic calculation can reproduce a score given the same findings.
+It cannot ensure that separate assessments select or grade the same findings.
+
+### Do repeated Test reviews identify the same failures?
+
+The [diagnosis replay](../evals/codex/test-diagnosis-replay.json) compares
+the archived `scored` reports above with 12 later runs on the same six inputs.
+The experimental guide partitioned inputs by required outcome, separated
+independent regressions and graded gaps against the closest existing assertion.
+The archive includes the rejected patch against f6847ac in `candidate_patch`.
+
+| Revision | Shared behaviors / union | Regrouped / shared | Regraded / shared | Mean absolute score gap | Maximum gap |
+|---|---:|---:|---:|---:|---:|
+| scored | 8/25 | 2/8 | 0/8 | 3.17 | 5 |
+| partitions | 9/29 | 1/9 | 3/9 | 2.17 | 6 |
+
+Counts sum over six pairs. Both revisions had two pairs with equal scores
+and no shared behaviors. Both caught 5/6 historical targets with 0/6 targeted
+control errors. All 12 new reports parsed and matched the scoring tool.
+The smaller average gap came with lower pooled overlap and a larger worst
+gap, so the experimental wording was dropped. With two runs per input on
+known examples, these results cannot establish a general effect.
+
+To compare two completed Test reports for the same input, run
+`node scripts/compare-test-diagnoses.mjs pair.json`. Supply a JSON object
+with `first`, `second` and optional `preset` (default `balanced`). Each report
+object contains the full Markdown `answer` and a `labels` array in parsed
+finding order. For example, `[["separator-length", "replacement-expansion"], ["isolated-acronym"]]`
+describes two findings, the first covering two failures. Use an empty array
+for a clean report. Use each label once per report.
+
+Assign labels manually by the behavior that could break. Match equivalent
+failures across examples. Losing a separator and inserting the default
+separator are different outcomes even for the same input. The command lists
+one-sided labels and shared labels that changed group membership or severity.
+A shared label can change both. A zero union gives no evidence of agreement
+on positive findings. The command checks structure and arithmetic. The caller
+must verify comparable scope and review the labels. These annotations are
+development judgments with no independent human validation.
+
+### Independent verification of proposed regressions
+
+For a requested second pass, freeze the scope and write each candidate so
+it stands alone. Include the exact change and a witness input when possible.
+Keep the discovery verdicts, grades and suite outcomes hidden. Ask two fresh
+reviewers to check every candidate, reversing the list for one. Preserve new
+discoveries separately. Resolve differences against the contract and test
+evidence before scoring. Reviewers using the same model can share errors.
+
+Run `node scripts/reconcile-test-probes.mjs pair.json` on the resulting
+checks. The command only compares supplied records. For example, this input
+produces a severity disagreement even though both reviewers predict escape.
+
+```json
+{
+  "candidates": ["Drop zero minutes between hours and seconds at one hour"],
+  "first": {"reversed": false, "rows": [
+    {"id": 1, "status": "warning", "evidence": "The lost field changes the represented duration."}
+  ]},
+  "second": {"reversed": true, "rows": [
+    {"id": 1, "status": "suggestion", "evidence": "Other tests already check zero seconds."}
+  ]},
+  "observations": [
+    {"source": "local run A", "baselinePassed": true, "baseline": "1:00:00",
+     "changed": "1:00", "outcome": "escape"}
+  ]
+}
+```
+
+IDs start at one in each reviewer's presentation order. A row records
+`covered`, `current`, `unresolved`, or the severity of a surviving change.
+The optional observations follow original order. Record a passing baseline
+suite, both outputs as nonempty strings (serialize empty values), provenance
+and `escape` or `covered` for a change. A covered change also needs a failing
+`assertion` reference. For `current`, supply just the observed baseline,
+source and outcome. Inspect both `reason` and `conflict`. Two agreeing
+reviewers can contradict execution. The tool trusts supplied observations,
+does not run patches, and never turns agreement into an automatic score.
+
+#### Development experiment
+
+The [archive](../evals/codex/test-verification.json) uses 20 hypotheses
+adapted from prior reports across both test revisions of each project.
+They include three current behaviors, three historical changes and 14
+constructed changes. The same fixed implementation passed both suites in
+each project. Each change produced a distinct witness output. We ran both
+suites on each changed implementation and inspected all nine failing runs
+for assertion failures. The three historical implementations passed the old
+tests and failed the updated tests. Node 26.15.0 ran camelcase with
+`node --test test.js`, decamelize with AVA 5.3.1 and pretty-ms with AVA
+2.4.0 and parse-ms 2.1.0. The provenance command above also checks the
+changed source hashes without executing upstream code.
+
+Each variant used two isolated Codex sessions per input, opposite orders,
+the same model and effort as the score replay, and no prior verdicts.
+Elapsed times include isolated installation and prompt checks. Each variant
+has 80 candidate judgments in 40 pairs. Matching means the reviewer
+identified current behavior, a caught change or a surviving change.
+Unresolved answers count as misses. Literal presence checks whether the
+evidence contains each observed output as a substring. This weak check can
+match incidental text. Neither metric establishes correctness of the
+explanation, contract or grade.
+
+| Prompt | Execution matches | Literals present | Disposition disagreements | Grade disagreements | Mean seconds/session |
+|---|---:|---:|---:|---:|---:|
+| pilot | 60/80 | 44/80 | 6 | 2 | 35.0 |
+| facts | 70/80 | 60/80 | 5 | 4 | 37.8 |
+| exact | 80/80 | 74/80 | 0 | 2 | 39.1 |
+| measured | 80/80 | 80/80 | 0 | 4 | 39.1 |
+| rubric | 80/80 | 80/80 | 0 | 1 | 61.3 |
+
+The pilot omitted a current-behavior status. The first two prompts also
+had two context-dependent descriptions that broke in reverse order.
+Their natural-language hypotheses were less precise than the executable
+changes used to check them. From `exact` onward we made each description
+stand alone and supplied the literal change and arguments. In `measured`
+and `rubric` we also supplied observed outputs, so literal presence there
+measures copying. No suite verdicts were supplied. Reviewers could inspect
+files and perform their own checks. The last prompt required the reviewer
+to explain which contract requirement or characterization detail justified
+the grade. The guide summarizes the method and was edited after these runs.
+These sequential experiments changed several variables, including order,
+prompt and guide. Timing reflects individual sessions under concurrency.
+
+Of 40 pairs in the last variant, 25 involved a surviving change. Reviewers
+agreed on 24 of those grades. For `a@B` both found the escape but disagreed
+on whether the isolated capital was a required result. The README explicitly
+mentions consecutive capitals. Preserve the dispute until the intended
+contract is established. Almost all assigned grades were warnings, so high
+agreement alone gives little evidence of calibration.
+
+This is verification given candidate changes. The panel was used during
+development. The experiment cannot estimate discovery recall, establish
+that an arbitrary new mutation represents a real defect, or predict score
+stability on new repositories. Offline replay checks recorded observations
+and identities. It runs neither Codex nor the changed implementations.
+
+A separate synthetic control checked for uniform grading after we observed
+the concentration of warnings. Two fresh sessions reviewed a word-count
+formatter in opposite orders. Both classified lost repetitions as a warning,
+optional ordering for snapshot migration as a suggestion and a changed
+delimiter as caught. Running the three changes confirmed only the delimiter
+broke the suite. The fixture author supplied the expected grades. This single
+control is excluded from the table.
+
+### Cross-project discovery and calibration
+
+[The cross-project replay](../evals/codex/test-cross-project.json) records
+two projects outside the earlier development panels. We fixed the prompts,
+targets, patches, expected grades and added assertions before reading the
+answers. Each project has two snapshots. Odd indices append one local test
+to the preceding even index, keeping the implementation fixed. These are
+constructed controls, not upstream fixes.
+
+- In escape-string-regexp, dropping global replacement for hyphens leaves
+  the second hyphen in `a-b-c` unescaped.
+- In boltons, truncating instead of rounding down when options are omitted
+  changes `floor(-1.5)` from −2 to −1.
+
+We ran the scoped AVA 5.3.1 tests and pytest 9.2.0 with `-k test_floor`
+separately from the reviewers. Each baseline passed. Each target change
+survived the original tests and failed the added assertion. Each change to
+error wording survived both suites. Breaking single-hyphen escaping or
+excluding equal floor options failed an existing assertion in both suites.
+
+Two fresh Codex sessions per snapshot received only the files and a scoped
+Test request through the installed package. We manually counted a target
+when an active T5 finding included a distinguishing example or corrective
+assertion, including a request to check every hyphen in a repeated sequence.
+A finding can include a valid target and a separate false prediction.
+
+| Discovery instructions | Target found | Target repeated after fix | False prediction about first replacement |
+|---|---:|---:|---:|
+| Initial guide | 4/4 | 0/4 | 2/4 |
+| Challenge the strongest assertion first | 4/4 | 0/4 | 2/4 |
+| Also require a comparison in the map | 4/4 | 0/4 | 3/4 |
+
+The last column counts JavaScript reports claiming that removing the global
+flag from the **first** replacement would pass. The main assertion fails
+because different characters in one input match the same expression.
+Replacing each distinct character once is a different change. The last
+variant also incorrectly predicted that reversing the replacements would
+pass. The existing hyphen assertion catches the extra escaped backslash.
+We rejected both revisions. Only the initial discovery runs used unseen
+projects. The table measures selected claims, not total precision or recall.
+
+In separate verification sessions the initial guide received three exact
+changes and measured input/output pairs per snapshot in opposite orders,
+with suite outcomes withheld. All 24 judgments matched the preset labels
+(4 warnings, 8 suggestions and 12 caught changes). A suggestion here means
+optional characterization of unspecified wording. The fixture author chose
+the grades. Two projects and repeated judgments provide limited evidence
+about severity on other contracts.
+
+A follow-up replaced the known caught JavaScript change with the disputed
+first replacement. All four fresh checks identified the failing main
+assertion. One check nevertheless claimed the changed output was
+`a.b.c`. Applying the literal patch returned `a\.b.c`, with the first dot
+escaped. The status matched while the explanation conflicted with execution.
+This was a targeted retest after seeing the error. When a
+finding groups several changes, verify each change separately before
+using that finding to deduct points. A correct score calculation cannot
+validate its premises.
+
+The replay checks prompt hashes, paired labels and report arithmetic
+offline. The archive stores input hashes, local test additions, predictions,
+manually inspected failures and reports with temporary paths removed.
+Replaying the archive runs neither upstream code nor live sessions.
+
+### Reproduce the cross-project mutations locally
+
+Run this optional maintainer experiment only with trusted local dependencies
+and permission to execute the two upstream test suites. Temporary copies
+isolate edits but provide no security sandbox. Use the two checkouts pinned
+in [the replay](../evals/codex/test-cross-project.json), a local Node dependency
+directory containing AVA 5.3.1 and a Python interpreter with pytest 9.2.0.
+The runner requires no installation or network access and runs outside CI.
+
+```sh
+node scripts/run-test-mutations.mjs /path/to/escape-string-regexp /path/to/boltons \
+  /path/to/node_modules /path/to/venv/bin/python
+```
+
+The runner checks input hashes and uses fixed commands in fresh directories.
+It runs four passing baselines and 18 individual mutations across the original
+and strengthened suites. JSON output includes the literal edits, inputs, both
+outputs, test and mutation hashes, failed assertion locations and comparisons
+with the archived paired checks. A failed baseline, unchanged witness, timeout,
+incomplete test count or unrecognized failure stops the run without scores.
+The comparisons check dispositions only. They cannot verify the reviewers'
+explanations.
+
+We manually mapped the two initial reports with a false first-global prediction
+to their individual changes and reviewed the remaining grades against the
+documented contract. Both runs of the experiment produced identical JSON.
+
+| JavaScript report | Original | After verification | Remaining evidence |
+|---|---:|---:|---|
+| Original tests, round 2 | 95 | 95 | The grouped Warning still applies to repeated hyphens. |
+| Strengthened tests, round 1 | 94 | 99 | The main assertion catches the Warning. Escaping an ordinary slash survives, retaining the minimal-escaping Suggestion. |
+
+Reversing the replacements also fails the existing assertions at lines 12
+and 19. The added test fails at line 26. These targeted rechecks measure
+selected historical claims only. They do not estimate future discovery accuracy.
+
+For other trusted observations, `scoreVerifiedGroups(groups, strictness)` in
+[the reconciler](../scripts/reconcile-test-probes.mjs) accepts one group per
+reviewed obligation. Each group supplies `claims` in the runner's observation
+format and a reviewed `severity` if any claim escapes. Supply the complete
+inventory from one snapshot. The helper rejects mixed scopes, duplicate mutations
+and unresolved evidence, drops fully caught groups and counts each surviving
+group once. The caller owns claim mapping, evidence provenance, completeness
+and severity. Ordinary Test reviews never invoke this experiment automatically.
+
+### Verify structured claims against recorded executions
+
+Use `node scripts/reconcile-test-probes.mjs --verify claims.json observations.json`
+for an offline comparison. The command reads JSON only. It never executes
+the requested patches. Use trusted measurements from a separate authorized
+run. A hash identifies a snapshot but does not authenticate the producer.
+
+- The request contains `source` (commit), `testHash` (scope fingerprint),
+  optional `strictness` and a nonempty `groups` array. Each group has a
+  reviewed `severity` and one or more `claims`. Each claim predicts an
+  escape and specifies a literal `patch` pair, positional `args`, and
+  exact `baseline` and `changed` output strings.
+- The second file contains one snapshot's `observations` array as shown
+  in the [recorded runs](../evals/codex/test-mutation-results.json).
+  The verifier matches patches and arguments regardless of observation order.
+  Missing or ambiguous matches, incorrect witness outputs, mixed scopes
+  and incomplete matched evidence stop scoring.
+- The result lists decisions in request order, including the mutation hash
+  and failed assertions for each caught change. Only a group with at least
+  one verified escape retains its reviewed deduction. A score covers only
+  the submitted groups. The caller still identifies obligations, translates
+  prose into exact changes and reviews severity for the remaining claims.
+
+### Three-project transfer check
+
+The [plan](../evals/codex/test-mutation-transfer.json) fixes source hashes,
+test additions, witnesses and expected outcomes before execution. Each
+project has a deliberately unsupported claim alongside a real scoped gap.
+The control adds one assertion for that gap. All probes use a hypothetical
+Warning to exercise the arithmetic. No live model generated these predictions.
+
+| Project and scope | Change missed by original tests | Already caught change | Original / strengthened test counts |
+|---|---|---|---:|
+| inflection, camelize | Leave underscores in lower camel case | Keep the initial capital | 8 / 9 |
+| MarkupSafe, Python escape tests | Replace only the first ampersand | Omit greater-than escaping | 12 / 13 |
+| python-semver, selected minor bumps | Carry build metadata into the new version | Keep the old patch number | 3 / 4 |
+
+All six baselines passed. Of twelve scoped changes, nine failed assertions
+and three escaped. The six already caught claims were dropped, as were
+the three target claims after strengthening. The two-claim scores went
+from 95 to 100 in each pair. These results measure the verifier on constructed
+claims. They provide no estimate of discovery precision or whole-project health.
+
+To reproduce, put the pinned local checkouts in sibling directories named
+`inflection`, `markupsafe` and `python-semver` and use a trusted virtual
+environment with pytest 9.2.0 and its dependencies. The recorded runs used
+Python 3.15.3. The same execution permissions and isolation limits apply as above.
+
+```sh
+node scripts/run-test-mutations.mjs --transfer /path/to/checkouts /path/to/venv/bin/python
+```
+
+The runner verifies the collected and completed pytest IDs for every mutation,
+requires assertion failures in the scoped test file and compares the pair's
+test inventories. An early run selected an unavailable C extension for the
+added MarkupSafe test and stopped on a skipped case. Both snapshots now
+select only the Python implementation. The scope fingerprint includes the
+test contents, selector and ordered IDs. Two complete runs gave identical
+JSON. CI replays that JSON offline without executing these checkouts.
+
+### Blind discovery on the three transfer projects
+
+[The archived reports](../evals/codex/test-blind-discovery.json) come from
+24 isolated read-only Codex sessions on the packaged skills at `e96ade9`.
+We used CLI 0.176.0, gpt-6.1-terra and low reasoning effort. Each session
+received one snapshot and a free Test review request. The reviewers saw
+neither the other snapshot nor the mutation plan, predictions or outcomes.
+Each project had two runs per snapshot per prompt. The first prompt (d)
+referred to supplied files. After some reviewers interpreted the scope as
+test files alone, the follow-up (e) explicitly listed all supplied paths.
+The files were identical across prompts. This follow-up was exploratory.
+
+| Prompt | Scored reports | Correct arithmetic | Original target reported | Target repeated after strengthening |
+|---|---:|---:|---:|---:|
+| Supplied files | 7/12 | 7/7 | 1/6 | 0/6 |
+| Explicit paths | 12/12 | 12/12 | 4/6 | 0/6 |
+
+A target requires an active finding covering lower camel case with underscores,
+repeated ampersands, or build metadata surviving a minor bump. The counts
+include incomplete attempts in the denominator. A prerelease-only finding
+does not count as the build target. Both explicit-path runs missed repeated
+ampersands, while finding other supported gaps. The two original minor-bump
+reviews scored 90 and 98 with different secondary findings and different
+grades for the metadata gap. Execution alone cannot choose those grades.
+
+After discovery we manually linked each finding in report order to a
+representative change. We reused the frozen target where applicable and
+executed 23 additional probes, including alternative interpretations and
+a counterexample the reviewer had already rejected. Temporary path prefixes
+were stripped from answers. For 32 of 33 findings at least one representative
+change altered observable behavior and passed the scoped tests. Several
+findings share a probe across runs. The remaining finding (e, index 1,
+round 1) describes skipping initial lowercasing for underscored inputs.
+Delegating to default camelization fails the added assertion at line 502.
+Preserving the first character instead passes. Both turn `Device_type`
+into `DeviceType`. Withhold a verified score for that report until the
+change is specified. The archive preserves its original score.
+
+The offline test replays the manual links and measured outputs. It does
+not extract patches from prose. No unequivocal false deduction was removed
+in this sample, so the study cannot establish a reduction in false positives.
+A surviving change also cannot prove contractual relevance or severity.
+To re-execute the pinned probes with the trusted local setup above, run
+`node scripts/run-test-mutations.mjs --discovery /path/to/checkouts /path/to/venv/bin/python`.
+This includes the original transfer panel and checks the additional evidence
+against the archive. It makes no model calls.
