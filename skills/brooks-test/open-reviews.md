@@ -234,3 +234,19 @@ held SHA-256 of the compact serialized run. Keep unresolved changes visible.
 Check each surviving example against the public contract before reporting T5.
 Never use the experimental percentage as a Health Score or infer a clean suite
 from a perfect result.
+
+### Optional branch and argument probes
+
+Use `node scripts/portable-probes.mjs --semantic FILE ENTRY` with the same
+parser requirements. The plan includes forced branches, omitted Boolean
+operands and exchanged argument values. Review candidates for type and
+contract validity. Record rejected changes separately. Freeze the input
+domain, expected scalar results and family split before observing outcomes.
+Keep the omission and swap cases out of assertion selection.
+
+Run `node scripts/portable-obligations.mjs --challenge RUN.json PIN` for a
+pinned run containing both families. Compare the original suite on each arm
+with the simulated public-only assertions. Check the novel signatures and
+their escaping examples. Missing controls, rejected or unresolved changes
+and a lack of novel signatures prevent a clean run. A perfect arm still
+needs independent review of behaviors the generator cannot express.

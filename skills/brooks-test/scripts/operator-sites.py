@@ -26,6 +26,33 @@ if len(nodes) != 1:
     raise ValueError("Expected one top-level function")
 
 sites = []
+def span(node):
+    return [starts[node.lineno - 1] + node.col_offset,
+            starts[node.end_lineno - 1] + node.end_col_offset]
+
+
+def collect(node):
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        return
+    if isinstance(node, (ast.If, ast.IfExp)):
+        sites.append(dict(kind="branch", span=span(node.test), parts=[]))
+    if isinstance(node, ast.BoolOp) and len(node.values) == 2:
+        sites.append(dict(kind="omit", span=span(node), parts=list(map(span, node.values))))
+    if isinstance(node, ast.Call):
+        if len(node.args) == 2 and not any(isinstance(a, ast.Starred) for a in node.args):
+            sites.append(dict(kind="swap", span=span(node), parts=list(map(span, node.args))))
+        if len(node.keywords) == 2 and all(k.arg for k in node.keywords):
+            sites.append(dict(kind="swap", span=span(node), parts=[span(k.value) for k in node.keywords]))
+    for child in ast.iter_child_nodes(node):
+        collect(child)
+
+
+if sys.argv[2:] == ["semantic"]:
+    for statement in nodes[0].body:
+        collect(statement)
+    print(json.dumps(sites))
+    sys.exit()
+
 for node in ast.walk(nodes[0]):
     if isinstance(node, ast.BinOp):
         operands = [node.left, node.right]
