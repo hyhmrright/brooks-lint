@@ -92,6 +92,14 @@ keeping the first value when a later one should replace it. Check for a
 test where that update actually changes the expected result. Reaching a
 comparison alone does not protect both directions.
 
+For an exact set of accepted strings, compare the normalized inputs with
+the words actually asserted. Try a missing word, a fragment, an accepted
+word inside a longer string, an unlisted synonym and mixed case. Check both
+edges and the exact result type. Follow each branch through normalization
+and discard cases already covered or allowed by the contract. For example,
+a parser that intentionally trims spaces need not reject a padded token.
+Only report an independently supported gap with a concrete surviving change.
+
 When a result depends on text length or position, identify the promised
 unit. At an exact boundary, compare counting bytes, Unicode code points
 and UTF-16 code units. Choose a character that separates each plausible

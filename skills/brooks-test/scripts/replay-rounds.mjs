@@ -14,7 +14,7 @@ export function literalClaim({ riskCode, symptom }, entry) {
   if (!Array.isArray(row) || row.length !== 3) return null;
   const [args, original, changed] = row;
   if (!Array.isArray(args) || !args.every(scalar) || !scalar(original) || !scalar(changed) || original === changed) return null;
-  if (entry === 'booleanize' && args.length === 1 && typeof args[0] === 'string') return row;
+  if ((entry === 'booleanize' || entry === 'single-string') && args.length === 1 && typeof args[0] === 'string') return row;
   if (entry === 'toInt' && [1, 2].includes(args.length) &&
       (args.length === 1 || args[1] === null || Number.isFinite(args[1]))) return row;
   return null;

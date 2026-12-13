@@ -86,3 +86,6 @@ as RUN_DIR. The second command verifies traces and replays the new claims.
 node scripts/replay-panel.mjs --discover PARENT MODEL
 node scripts/replay-panel.mjs --execute PARENT RUN_DIR
 ```
+
+The [Python token panel](token-panel.md) reruns the original booleanize
+changes and compares two prompts across three Python projects.
