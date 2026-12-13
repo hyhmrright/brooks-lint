@@ -128,3 +128,5 @@ generator can reach all 62 distinguishable survivors on the expanded
 panel by design. That is a coverage control, not autonomous model recall.
 The overflow omission remains unresolved. Confirm the contract and
 corrective assertion before promoting any candidate into a real finding.
+
+The [independent scoring experiment](ledger-panel.md) repeats the two outliers and adds capacity accounting and object classification.

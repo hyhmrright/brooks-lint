@@ -20,6 +20,14 @@ export function sweep(entry, tables, expanded = false) {
     const extra = expanded ? [['a', ['ab']], ['a1', ['1']], ['aB', ['B']]] : [];
     return extra.concat(words.flatMap(w => [[w], [w, []], [w, ['-']]]));
   }
+  if (entry === 'capacityPool') {
+    const costs = [0, 1, 2, 3, 5, 10];
+    return [-2, -1, 0, 1, 3, 10].flatMap(n => costs.flatMap(a => costs.map(b => [n, a, b])));
+  }
+  if (entry === 'isPlainObject') {
+    return ['plain', 'null', 'class'].flatMap(proto => [true, false].flatMap(iterator =>
+      [null, '', 'Module', 'module', 'MODULE', 'Object'].map(tag => [proto, iterator, tag])));
+  }
   const values = candidates(tables.flat());
   return [...new Set([...values, ' True ', ' true', 'true ', 'tRue', 'FALSE', 'nO', 'No', ' YES ',
     'enable', 'disable', 'ok', 'nope', 'active', 'inactive'])];
@@ -27,6 +35,9 @@ export function sweep(entry, tables, expanded = false) {
 
 const text = v => typeof v === 'string' && v.length <= 128 && !/[\uD800-\uDFFF]/u.test(v);
 const parts = v => Array.isArray(v) && v.length <= 128 && v.every(text);
+
+const poolResult = v => Array.isArray(v) && v.length === 3 && typeof v[0] === 'boolean' &&
+  v.slice(1).every(Number.isSafeInteger);
 
 function literal(entry, span) {
   if (span.length > 2048) return null;
@@ -44,6 +55,14 @@ function literal(entry, span) {
     if (![1, 2].includes(args.length) || !text(args[0]) || (args.length === 2 && !parts(args[1])) ||
         !parts(a) || !parts(b)) return null;
     return row;
+  }
+  if (entry === 'capacityPool') {
+    return args.length === 3 && args.every(Number.isSafeInteger) && args.slice(1).every(n => n >= 0) &&
+      poolResult(a) && poolResult(b) ? row : null;
+  }
+  if (entry === 'isPlainObject') {
+    return args.length === 3 && ['plain', 'null', 'class'].includes(args[0]) && typeof args[1] === 'boolean' &&
+      (args[2] === null || text(args[2])) && [a, b].every(v => typeof v === 'boolean') ? row : null;
   }
   return args.length === 1 && text(args[0]) && [a, b].every(v => v === 'invalid' || typeof v === 'boolean')
     ? [args[0], a, b] : null;
@@ -95,6 +114,8 @@ export function evidence(project, reports, tables, matrix, expanded = false) {
   assert.ok(rows.length && new Set(rows.map(r => key([r.group, r.change]))).size === rows.length);
   const open = [], unresolved = [], swept = [];
   const valid = v => project.entry === 'ForAttempt' ? typeof v === 'string' && /^-?\d+$/.test(v) :
+    project.entry === 'capacityPool' ? poolResult(v) :
+    project.entry === 'isPlainObject' ? typeof v === 'boolean' :
     project.entry === 'splitByCase' ? Array.isArray(v) && v.every(x => typeof x === 'string') :
       typeof v === 'boolean' || v === 'invalid';
   assert.ok(baseline.every(valid));
@@ -120,6 +141,11 @@ export function evidence(project, reports, tables, matrix, expanded = false) {
         const k = positions.get(key(args));
         if (key(baseline[k]) !== key(original)) return { status: 'wrong baseline' };
         const ids = open.filter(id => key(rows[id].delta[k]) === key(changed));
+        if (!ids.length) {
+          const blocked = rows.flatMap((r, id) =>
+            r.failures && key(r.delta[k]) === key(changed) ? [id] : []);
+          if (blocked.length) return { index: k, ids, blocked, status: 'outside' };
+        }
         for (const id of ids) hits.add(id);
         const groups = [...new Set(ids.map(id => rows[id].group)
           .filter(g => sites[project.entry]?.[g]?.includes(line)))];

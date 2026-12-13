@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import alias_runner
+import ledger_cases
 from alias_variants import mutate, variants, vocabulary
 
 
@@ -108,6 +109,8 @@ def plan(entry, source, seed):
             changes = [('normalize case', 'v.toLowerCase()', 'v'),
                        ('normalize case', 'v.toLowerCase()', 'v === v.toUpperCase() ? v.toLowerCase() : v'),
                        ('preserve spaces', 'v.toLowerCase()', 'v.trim().toLowerCase()')]
+    elif entry in ledger_cases.CHANGES:
+        changes = ledger_cases.CHANGES[entry]
     else:
         changes = DELAY if entry == 'ForAttempt' else PARTS
     for name, before, after in changes:
@@ -121,18 +124,22 @@ def run(root, entry, inputs, test):
         return alias_runner.run(root, entry, inputs, test)
     output = root / 'outputs.json'
     output.unlink(missing_ok=True)
-    if entry == 'ForAttempt':
+    if entry in ('ForAttempt', 'capacityPool'):
         proc = alias_runner.checked_run(['go', 'test', '-json', '-count=1', '.'], root,
                                         dict(GOWORK='off', GOPROXY='off', GOTOOLCHAIN='local', GOENV='off'))
         events = [json.loads(line) for line in proc.stdout.splitlines()]
         statuses = {e['Test']: e['Action'] for e in events if 'Test' in e and e['Action'] in ('pass', 'fail')}
-        if statuses.get('TestProbe') != 'pass' or len(statuses) != 11:
+        if statuses.get('TestProbe') != 'pass' or len(statuses) != (13 if entry == 'capacityPool' else 11):
             raise ValueError(proc.stdout[-600:] + proc.stderr[-500:])
         failures = sum(v == 'fail' for v in statuses.values())
     else:
-        proc = alias_runner.checked_run(['node_modules/.bin/vitest', 'run', test, '--reporter=json'], root, {})
-        cases = json.loads(proc.stdout)['testResults'][0]['assertionResults']
-        if (len(cases) != 64 or any(c['status'] not in ('passed', 'failed') for c in cases)
+        # node:test can also emit TAP on stdout when used alongside Vitest.
+        report = root / 'vitest.json'
+        report.unlink(missing_ok=True)
+        proc = alias_runner.checked_run(['node_modules/.bin/vitest', 'run', test, '--reporter=json',
+                                         '--outputFile=vitest.json'], root, {})
+        cases = json.loads(report.read_text())['testResults'][0]['assertionResults']
+        if (len(cases) != (3 if entry == 'isPlainObject' else 64) or any(c['status'] not in ('passed', 'failed') for c in cases)
                 or not any(c['title'] == 'parts probe' and c['status'] == 'passed' for c in cases)):
             raise ValueError('Unexpected Vitest scope')
         failures = sum(c['status'] == 'failed' for c in cases)
@@ -141,18 +148,18 @@ def run(root, entry, inputs, test):
     return dict(failures=failures, outputs=json.loads(output.read_text()))
 
 
-def observe(project, parent, seed, inputs, expanded):
+def observe(project, parent, seed, inputs, expanded, recheck=False):
     entry = project['entry']
     test = list(project['files'])[1]
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         alias_runner.prepare(root, project, parent)
-        if entry == 'ForAttempt':
-            (root / 'probe_test.go').write_text(GO_TEST)
-        if entry == 'splitByCase':
+        if entry in ('ForAttempt', 'capacityPool'):
+            (root / 'probe_test.go').write_text(ledger_cases.GO if entry == 'capacityPool' else GO_TEST)
+        if entry in ('splitByCase', 'isPlainObject'):
             (root / 'node_modules').symlink_to(Path(os.environ['BROOKS_NODE_MODULES']).resolve())
             with (root / test).open('a') as file:
-                file.write(TS_TEST)
+                file.write(ledger_cases.TS if entry == 'isPlainObject' else TS_TEST)
         path = root / next(iter(project['files']))
         source = path.read_text()
         (root / 'inputs.json').write_text(json.dumps(inputs))
@@ -167,6 +174,17 @@ def observe(project, parent, seed, inputs, expanded):
             if len(observed['outputs']) != len(inputs):
                 raise ValueError('Truncated output')
             rows.append(dict(group=group, change=change, failures=observed['failures'], delta=delta))
+
+        if recheck:
+            for group, before, after in ledger_cases.RECHECK[entry]:
+                if source.count(before) != 1:
+                    raise ValueError((group, before))
+                edited = source.replace(before, after)
+                if group == 'custom repetition':
+                    edited = edited.replace('let previousUpper:', 'const seen = new Set<string>(); let previousUpper:')
+                path.write_text(edited)
+                record(group, before + ' -> ' + after)
+            return dict(inputs=inputs, baseline=original['outputs'], rows=rows)
 
         for group, change, edited in plan(entry, source, seed):
             path.write_text(edited)
@@ -195,7 +213,10 @@ def observe(project, parent, seed, inputs, expanded):
 
 if __name__ == '__main__':
     request = json.load(sys.stdin)
+    if request.get('ledger'):
+        PROJECTS = json.loads((Path(__file__).resolve().parents[1] / 'evals/codex/ledger-projects.json').read_text())
     with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = [pool.submit(observe, p, request['parent'], request['seed'], values, request['expanded'])
+        jobs = [pool.submit(observe, p, request['parent'], request['seed'], values, request['expanded'],
+                            request.get('recheck', False))
                 for p, values in zip(PROJECTS, request['inputs'], strict=True)]
         print(json.dumps([job.result() for job in jobs]))
