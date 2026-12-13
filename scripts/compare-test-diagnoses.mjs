@@ -40,7 +40,55 @@ export function compareDiagnoses(first, second, preset = 'balanced') {
   };
 }
 
+// Compare all pairs within each snapshot. A tied score alone says
+// nothing about whether two runs identified the same behaviors.
+export function summarizeStability({ rounds, runs, preset = 'balanced' }) {
+  if (!Number.isSafeInteger(rounds) || rounds < 2 || !Array.isArray(runs) || !runs.length) {
+    throw new Error('Expected repeated reviews');
+  }
+  const snapshots = new Map(), traces = new Set();
+  for (const run of runs) {
+    if (!Number.isSafeInteger(run.index) || run.index < 0 || !Number.isInteger(run.round)
+        || run.round < 1 || run.round > rounds || !/^[a-f0-9]{64}$/.test(run.trace_sha256)
+        || !/^[a-f0-9]{64}$/.test(run.prompt_sha256) || traces.has(run.trace_sha256)) {
+      throw new Error('Invalid review or repeated trace');
+    }
+    traces.add(run.trace_sha256);
+    if (!snapshots.has(run.index)) snapshots.set(run.index, []);
+    snapshots.get(run.index).push(run);
+  }
+  const results = [];
+  let pairs = 0, totalGap = 0, ties = 0, differentTies = 0, sameBehaviors = 0;
+  for (const [index, group] of snapshots) {
+    group.sort((a, b) => a.round - b.round);
+    if (group.length !== rounds || group.some((r, i) => r.round !== i + 1 || r.prompt_sha256 !== group[0].prompt_sha256)) {
+      throw new Error('Incomplete snapshot or prompt drift');
+    }
+    const scores = group.map(r => inventory(r, preset).score);
+    let range = 0;
+    for (let i = 0; i < rounds; i++) {
+      for (let j = i + 1; j < rounds; j++) {
+        const { spread, onlyFirst, onlySecond } = compareDiagnoses(group[i], group[j], preset);
+        const identical = !onlyFirst.length && !onlySecond.length;
+        if (identical) sameBehaviors++;
+        if (!spread) {
+          ties++;
+          if (!identical) differentTies++;
+        }
+        pairs++;
+        totalGap += spread;
+        range = Math.max(range, spread);
+      }
+    }
+    results.push({ index, scores, range });
+  }
+  return { snapshots: results.sort((a, b) => a.index - b.index), pairs,
+    meanGap: totalGap / pairs, ties, differentTies, sameBehaviors };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { first, second, preset } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  console.log(JSON.stringify(compareDiagnoses(first, second, preset), null, 2));
+  const repeat = process.argv[2] === '--stability';
+  const data = JSON.parse(readFileSync(process.argv[repeat ? 3 : 2], 'utf8'));
+  const result = repeat ? summarizeStability(data) : compareDiagnoses(data.first, data.second, data.preset);
+  console.log(JSON.stringify(result, null, 2));
 }

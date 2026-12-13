@@ -809,3 +809,84 @@ the isolated live command reproduced 94 to 99 without installed skills.
 The catalogue still requires trusted changes and witnesses, and two mappers
 can agree on an incorrect link. These selected examples cannot establish
 general accuracy.
+
+### New-project blind panel and score stability
+
+The [frozen plan](../evals/codex/test-unseen-panel.json) specifies three
+repositories outside the previous Test panels, source hashes, prompts,
+targets, witness inputs and one local assertion per project. We fixed the
+plan before starting the reviews. The reviewer received just the implementation
+and scoped test file, with the extra assertion present only in the strengthened
+snapshot. It never received the target, other snapshot, generated edits or
+execution results. We ran three separate read-only Codex sessions per snapshot
+using the packaged skills at `0b9c00e`, CLI 0.176.0, gpt-6.1-terra and low
+reasoning effort. All 18 reports parsed and matched their balanced deductions.
+Temporary path prefixes were removed.
+
+| Selected obligation | Original scores | Strengthened scores | Original target hits |
+|---|---|---|---:|
+| cachetools typedkey, keyword order | 85, 90, 90 | 90, 95, 85 | 1/3 |
+| humanize natural_list, preserve intermediate items beyond length three | 99, 99, 98 | 100, 99, 100 | 3/3 |
+| python-dotenv parse_variables, explicit empty versus absent default | 99, 99, 99 | 98, 95, 99 | 2/3 |
+
+We manually labeled behavior per active finding in the [reports](../evals/codex/test-unseen-reports.json).
+The six hits count selected gaps only. No review of the strengthened tests
+repeated the exact original mutation claim. One strengthened cachetools review
+still found an ordering issue with heterogeneous types. Sorting value pairs
+but recording types in insertion order is distinct from dropping sorting
+entirely. The added assertion uses two integers and cannot distinguish that
+case. The empty default is a characterization of current parsing behavior.
+Grades and broader contract obligations were not independently adjudicated.
+
+Compare every pair of rounds on each snapshot offline with
+`node scripts/compare-test-diagnoses.mjs --stability evals/codex/test-unseen-reports.json`.
+Across 18 pairs the mean absolute score gap was 2.33 points. The largest
+within-snapshot range was 10. Only three pairs had identical behavior sets.
+Three of six tied pairs had different sets, including two 99-point reviews
+of the original variable parser. Set equality ignores grouping and severity.
+Do not compare this maximum directly with the earlier two-run development
+panel. Both the projects and number of repetitions changed.
+
+### Generate and check mutation catalogues
+
+For static suggestions on a Python file, run the following from the checkout.
+
+```sh
+python3 -I -B scripts/generate-test-patches.py FUNCTION < module.py
+node scripts/build-test-catalog.mjs observations.json > plan.json
+```
+
+The first command only parses source. It proposes literal edits for a named
+top-level function, covering sorting, type tracking, slices, final elements,
+falsy values and strict comparisons. The second command accepts a separate
+array of trusted observations from one snapshot in the format of
+[the measurements](../evals/codex/test-unseen-measurements.json). It removes
+suite verdicts and assertion locations and assigns stable IDs from the edits
+and inputs. Pass its output to the mapping verifier above. A static suggestion
+alone cannot enter the measured catalogue.
+
+To reproduce the full experiment, place the pinned checkouts in directories
+named `cachetools`, `humanize` and `python-dotenv` under a common parent.
+Only run trusted code and dependencies. The following opt-in command uses
+pytest 9.2.0 in temporary copies and makes no model calls.
+
+```sh
+node scripts/run-test-mutations.mjs --unseen /path/to/checkouts /path/to/venv/bin/python
+```
+
+The runner hashes both files, creates a minimal package initializer
+(re-exporting `natural_list` for humanize) and runs just the named tests.
+It excludes upstream packaging, unrelated fixtures and the rest of each
+suite. It checks the collected and completed test IDs against the passing
+baseline. It tries the planned inputs in order and records the first that
+distinguishes each edit. Witness selection and runner adapters are still
+project-specific. Of 14 edits across both snapshots, two had no distinguishing
+input and stayed outside the catalogue. Of the other 12, nine failed
+assertions and three escaped. The two catalogues for each project match,
+while their test fingerprints and verdicts differ. A second execution
+reproduced the same JSON.
+
+As an end-to-end check, two isolated mappers linked the first humanize report
+to the generated fixed-prefix change in opposite catalogue orders. The original
+tests missed the lost item, retaining the provisional score of 99. This single
+mapping check does not establish accuracy across the remaining findings.
