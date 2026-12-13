@@ -41,8 +41,8 @@ export function discoveryPrompt(project) {
     'Use the standard report with balanced scoring.';
 }
 
-export function sourceInventory(parent) {
-  return projects.map(project => {
+export function sourceInventory(parent, panel = projects) {
+  return panel.map(project => {
     const [source] = snapshot(parent, project);
     return { repo: project.repo, commit: project.commit, scope: project.scope,
       decisions: extract(source.path, source.content) };
@@ -68,14 +68,14 @@ export function checklist(project, files, round) {
     JSON.stringify({ files, candidates });
 }
 
-async function collect(parent, model, guided) {
+export async function collect(parent, model, guided, panel = projects) {
   assert.ok(model && !model.startsWith('-'));
   const options = { codex: 'codex', model, reasoning: 'low', timeout: 300000,
     auth: join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'auth.json'),
     judgeSchema: join(root, 'guide-pair-schema.json') };
   const out = join(root, 'runs', 'cross-' + Date.now());
   console.error(out);
-  const batches = await Promise.all(projects.map(async (project, index) => {
+  const batches = await Promise.all(panel.map(async (project, index) => {
     const files = snapshot(parent, project);
     const runs = [];
     for (const round of [1, 2, 3]) {
@@ -114,7 +114,7 @@ export function archives() {
   };
 }
 
-function verifyTrace(run, directory, revised) {
+export function verifyTrace(run, directory, revised) {
   const events = readFileSync(join(directory, run.index + '-' + run.round, 'events.jsonl'), 'utf8');
   assert.equal(digest(events), run.trace_sha256);
   const trace = analyzeTrace(events);
@@ -162,7 +162,7 @@ export function crossCheck(observations, runs) {
 
 // Leave archived answers intact. Record arithmetic drift before comparing
 // findings with the balanced score that their severity ledger implies.
-function compareBlind(blind) {
+export function compareBlind(blind) {
   const scoreErrors = [];
   const runs = blind.runs.map(run => {
     const report = parseReport(run.answer, { mode: 'test' });

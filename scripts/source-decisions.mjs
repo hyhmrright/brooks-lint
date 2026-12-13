@@ -1,4 +1,5 @@
-// Bounded operators for two reviewed grammars. No expressions from reports.
+// Bounded operators for reviewed grammars. No expressions from reports.
+import { extractTransfer } from './stable-panel.mjs';
 import assert from 'node:assert/strict';
 
 const options = new Map([
@@ -17,7 +18,9 @@ export function extract(path, source) {
     assert.ok(original !== replacement && !decisions.some(d => d.id === id), 'Ambiguous decision');
     decisions.push({ id, line: index + 1, patch: [original, replacement], args });
   }
-  if (path === 'stdnum/ean.py') {
+  if (path === 'lib/abbrev.rb' || path === 'lru/lru.go') {
+    extractTransfer(path, lines, add);
+  } else if (path === 'stdnum/ean.py') {
     const start = lines.findIndex(line => /^def validate\(/.test(line));
     assert.ok(start >= 0);
     for (let i = start + 1; i < lines.length && !/^def /.test(lines[i]); i++) {

@@ -202,6 +202,15 @@ Critical. Source: Meszaros, *xUnit Test Patterns*, Slow Tests.
 
 ### Step 5: Apply Iron Law, Output Report
 
+For requested comparisons on a fixed T5 inventory, keep its score separate
+from the complete review. Freeze the preset, source, tests, reviewed
+obligations and their measured examples before checking. Use the read-only
+`scripts/score-inventory.mjs` with the input format in `inventory.md` when
+available. Report the inventory digest, per-round scores, spread, rejected
+claims and unresolved evidence. Keep discoveries outside the frozen scope
+visible for the next revision. Never use a fixed score as the Health Score
+of a wider review or infer stability from matching totals alone.
+
 Before scoring, build a working inventory from the reviewed paths. For each
 independently changeable decision record the required behavior, setup, call,
 original and changed result, and the assertion that would catch the change

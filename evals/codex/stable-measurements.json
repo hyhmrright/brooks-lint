@@ -1,0 +1,245 @@
+[
+  [
+    {
+      "id": "regexp",
+      "line": 78,
+      "patch": [
+        "    if pattern.is_a?(String)",
+        "    pattern = nil if pattern.is_a?(Regexp)\n    if pattern.is_a?(String)"
+      ],
+      "args": [
+        "%w[cat dog].abbrev(/^ca/).keys.sort.join(\",\")"
+      ],
+      "source": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "testHash": "c9b19a1f3ab0e334e3f56fc8dd3fcb5e01d82910653c85bbfca091d5789959ed",
+      "mutationHash": "bac6a7448d3c5adf0b594918544e9571df1c5818b28779c32d507cec8334c92d",
+      "baselinePassed": true,
+      "baseline": "ca,cat",
+      "changed": "c,ca,cat,d,do,dog",
+      "outcome": "escape"
+    },
+    {
+      "id": "literal",
+      "line": 79,
+      "patch": [
+        "      pattern = /\\A#{Regexp.quote(pattern)}/  # regard as a prefix",
+        "      pattern = /\\A#{pattern}/  # regard as a prefix"
+      ],
+      "args": [
+        "%w[xa .b].abbrev(\".\").keys.sort.join(\",\")"
+      ],
+      "source": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "testHash": "c9b19a1f3ab0e334e3f56fc8dd3fcb5e01d82910653c85bbfca091d5789959ed",
+      "mutationHash": "d9aa65ecdf325409859250eb539559873013b30b8f9224f8068ea47add350baf",
+      "baselinePassed": true,
+      "baseline": ".,.b",
+      "changed": ".,.b,x,xa",
+      "outcome": "escape"
+    },
+    {
+      "id": "anchor",
+      "line": 79,
+      "patch": [
+        "      pattern = /\\A#{Regexp.quote(pattern)}/  # regard as a prefix",
+        "      pattern = /#{Regexp.quote(pattern)}/  # regard as a prefix"
+      ],
+      "args": [
+        "%w[xa ab].abbrev(\"a\").keys.sort.join(\",\")"
+      ],
+      "source": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "testHash": "c9b19a1f3ab0e334e3f56fc8dd3fcb5e01d82910653c85bbfca091d5789959ed",
+      "mutationHash": "13ed8fa71f7f793716ebec23488f9c36b8f9749aaf6ee683952dc335a89a8c93",
+      "baselinePassed": true,
+      "baseline": "a,ab",
+      "changed": "a,ab,xa",
+      "outcome": "covered",
+      "assertion": "test_abbrev_lf at test_abbrev.rb:50"
+    },
+    {
+      "id": "ambiguous",
+      "line": 93,
+      "patch": [
+        "          table.delete(abbrev)",
+        "          nil"
+      ],
+      "args": [
+        "%w[car cat].abbrev.keys.sort.join(\",\")"
+      ],
+      "source": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "testHash": "c9b19a1f3ab0e334e3f56fc8dd3fcb5e01d82910653c85bbfca091d5789959ed",
+      "mutationHash": "4e3ea8e65ffbf071ad0fbf8508ccc24705cb4ed47d8a79ab4d624b744ad62bc2",
+      "baselinePassed": true,
+      "baseline": "car,cat",
+      "changed": "c,ca,car,cat",
+      "outcome": "covered",
+      "assertion": "test_abbrev at test_abbrev.rb:9 | test_abbrev_lf at test_abbrev.rb:42"
+    },
+    {
+      "id": "forward",
+      "line": 131,
+      "patch": [
+        "    Abbrev::abbrev(self, pattern)",
+        "    Abbrev::abbrev(self)"
+      ],
+      "args": [
+        "%w[cat dog].abbrev(\"ca\").keys.sort.join(\",\")"
+      ],
+      "source": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "testHash": "c9b19a1f3ab0e334e3f56fc8dd3fcb5e01d82910653c85bbfca091d5789959ed",
+      "mutationHash": "2306f81f63ffd72463857e88634fe47deee25123485e90f10c6a26a2107d6be6",
+      "baselinePassed": true,
+      "baseline": "ca,cat",
+      "changed": "c,ca,cat,d,do,dog",
+      "outcome": "covered",
+      "assertion": "test_abbrev at test_abbrev.rb:27 | test_abbrev_lf at test_abbrev.rb:50"
+    }
+  ],
+  [
+    {
+      "id": "promote-Add",
+      "line": 62,
+      "patch": [
+        "\t\tc.ll.MoveToFront(ee)",
+        ""
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); c.Add(\"a\", 4); c.Add(\"c\", 3); v, ok := c.Get(\"a\"); return fmt.Sprint(v, ok) }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "6dbd7281439a4e512d20a33fc2a4b803695c06ae7fbbe01ed2ed9c6b6596c425",
+      "baselinePassed": true,
+      "baseline": "4 true",
+      "changed": "<nil> false",
+      "outcome": "escape"
+    },
+    {
+      "id": "overwrite",
+      "line": 63,
+      "patch": [
+        "\t\tee.Value.(*entry).value = value",
+        ""
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); c.Add(\"a\", 4); v, ok := c.Get(\"a\"); return fmt.Sprint(v, ok) }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "6fe01b38b71d459d600a9e8a7b28dee23689b7566363d6e6af71cc936c671a0e",
+      "baselinePassed": true,
+      "baseline": "4 true",
+      "changed": "1 true",
+      "outcome": "escape"
+    },
+    {
+      "id": "capacity",
+      "line": 68,
+      "patch": [
+        "\tif c.MaxEntries != 0 && c.ll.Len() > c.MaxEntries {",
+        "\tif c.MaxEntries != 0 && c.ll.Len() >= c.MaxEntries {"
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); v, ok := c.Get(\"a\"); return fmt.Sprint(v, ok) }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "e8495ae400de9da15fd3ac29b5f025f2e3984e3a1d8f90c34a7c2f2ad5eca186",
+      "baselinePassed": true,
+      "baseline": "1 true",
+      "changed": "<nil> false",
+      "outcome": "covered",
+      "assertion": "TestEvict at lru_test.go:89: got 3 evicted keys; want 2"
+    },
+    {
+      "id": "promote-Get",
+      "line": 79,
+      "patch": [
+        "\t\tc.ll.MoveToFront(ele)",
+        ""
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); c.Get(\"a\"); c.Add(\"c\", 3); v, ok := c.Get(\"a\"); return fmt.Sprint(v, ok) }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "df10d2c0e00efde4ad718ded3b0155379c026a60b0da60e76d9a8a3d2f1db850",
+      "baselinePassed": true,
+      "baseline": "1 true",
+      "changed": "<nil> false",
+      "outcome": "escape"
+    },
+    {
+      "id": "oldest",
+      "line": 100,
+      "patch": [
+        "\tele := c.ll.Back()",
+        "\tele := c.ll.Front()"
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); c.Add(\"c\", 3); v, ok := c.Get(\"a\"); return fmt.Sprint(v, ok) }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "5cf61db2418f4e9549345b72f39e6c8fe04de41ca7eef256b8f5487b15e1ad63",
+      "baselinePassed": true,
+      "baseline": "<nil> false",
+      "changed": "1 true",
+      "outcome": "covered",
+      "assertion": "TestEvict at lru_test.go:92: got myKey20 in first evicted key; want myKey0"
+    },
+    {
+      "id": "payload-removeElement",
+      "line": 111,
+      "patch": [
+        "\t\tc.OnEvicted(kv.key, kv.value)",
+        "\t\tc.OnEvicted(kv.key, nil)"
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); s := \"missing\"; c.OnEvicted = func(k Key, v interface{}) { if k == \"a\" { s = fmt.Sprint(v) } }; c.Remove(\"a\"); return s }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "ca39fe3a1f6189a3259cabe6ba14c01f7253bcc100f144f740e7ff4a9e3340e0",
+      "baselinePassed": true,
+      "baseline": "1",
+      "changed": "<nil>",
+      "outcome": "escape"
+    },
+    {
+      "id": "length",
+      "line": 120,
+      "patch": [
+        "\treturn c.ll.Len()",
+        "\treturn c.ll.Len() + 1"
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); return fmt.Sprint(c.Len()) }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "b53dd05cf15bec7bf80711c1c639f0105bcb83b017e30ba377bcf6d736b597e2",
+      "baselinePassed": true,
+      "baseline": "2",
+      "changed": "3",
+      "outcome": "escape"
+    },
+    {
+      "id": "payload-Clear",
+      "line": 128,
+      "patch": [
+        "\t\t\tc.OnEvicted(kv.key, kv.value)",
+        "\t\t\tc.OnEvicted(kv.key, nil)"
+      ],
+      "args": [
+        "func() string { c := New(2); c.Add(\"a\", 1); c.Add(\"b\", 2); s := \"missing\"; c.OnEvicted = func(k Key, v interface{}) { if k == \"a\" { s = fmt.Sprint(v) } }; c.Clear(); return s }()"
+      ],
+      "source": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "testHash": "d2e17c5be9ad028192efe292078449e912436a086afa38ef2f991a4135f10baa",
+      "mutationHash": "f251dfb4e2775a6d60139df550a0e13b4666d3af567c051c8c1143cf66bbc278",
+      "baselinePassed": true,
+      "baseline": "1",
+      "changed": "<nil>",
+      "outcome": "escape"
+    }
+  ]
+]

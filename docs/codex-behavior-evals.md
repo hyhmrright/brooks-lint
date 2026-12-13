@@ -1767,3 +1767,60 @@ separately and review new operators before execution. Verification checks
 the archived answers against their original local traces, the guide excerpts
 read by discovery sessions, prompt digests, generated edits and mutation
 hashes. Fresh sessions have distinct traces and need their own archive.
+
+### Fixed inventory scores on new Ruby and Go projects
+
+The shipped [inventory workflow](../skills/brooks-test/inventory.md) scores
+a frozen set of measured T5 obligations. The scorer binds each round to
+the same revision, test scope, examples, contracts and strictness. It
+compares the actual finding ledger across rounds and uses the dashboard's
+deduction function. Complete agreement is required for a final score.
+When a scoped assertion caught the change, the scorer records contrary
+predictions and removes the claim from deductions. Unlike the earlier
+experimental projection, a confirmed caught change cannot veto the entire
+score. Incorrect escape outputs or conflicting escape grades still withhold it.
+
+Two new projects exercised string matching and cache lifecycle behavior.
+The Ruby adapter extracts prefix matching, quoting, collisions and delegation.
+The Go adapter locates cache promotions by method, overwrite, capacity,
+eviction, count and callback payloads. Both use reviewed witness scenarios
+for the pinned source shapes. They do not handle arbitrary Ruby or Go.
+
+Six independent discovery sessions used the guide merged in #73 before
+adding the inventory scoring instructions. Six separate tool-free checks
+saw the candidate edits in three orders. Both used gpt-6.1-terra at low
+reasoning. The initial discovery prompts omitted the candidate list.
+The scoped measurement covered two Ruby tests and three Go tests.
+Manual labels associate open findings with proposed changes after collection.
+
+| Project | Open scores | Open range | Fixed T5 scores | Target hits in open reports | Open control alarms |
+| --- | --- | --- | --- | --- | --- |
+| ruby/abbrev | 80, 70, 79 | 10 | 90, 90, 90 | 5/6 | 1/9 |
+| golang/groupcache LRU | 45, 25, 20 | 25 | 70, 70, 70 | 12/18 | 1/6 |
+
+None of the six open pairs had identical diagnoses. The guided checks
+predicted 39/39 exact output pairs and 36/39 correct dispositions. All
+three Ruby checks missed the same newline assertion at test_abbrev.rb:50
+when the string prefix lost its anchor. Execution excluded the unsupported
+deduction in every round. The fixed inventory contains eight escapes and
+five controls. It reproduces the earlier JavaScript and Python projections
+of 75 and 85 on their own scopes. Its zero range says nothing about the
+stability of out-of-inventory findings. Those labels remain in `overlap`
+for separate review. Open alarms count only matching control edits.
+
+Run `node scripts/stable-scores.mjs` offline. Use `--example ruby` or
+`--example go` to print an inventory and checks bundle for the shipped
+scorer. For optional reproduction, put the pinned Git checkouts under
+`<parent>/abbrev` and `<parent>/groupcache`. Review the sources and
+operators first. The probe runs Ruby with test-unit and Go with module
+downloads disabled in temporary directories without an OS sandbox.
+The live commands start three sessions per project. Verification requires
+the original trace directories and the pinned source snapshots.
+
+```sh
+node scripts/stable-scores.mjs --inventory <parent>
+node scripts/probe-cross.mjs --transfer <parent>
+node scripts/stable-scores.mjs --live <parent> <model>
+node scripts/stable-scores.mjs --guided <parent> <model>
+node scripts/stable-scores.mjs --verify <parent> <blind-traces> <guided-traces>
+```
