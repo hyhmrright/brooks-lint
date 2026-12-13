@@ -1,7 +1,8 @@
 /** Local experiment on reviewed snapshots. Never load patches from a report. */
+import { inventoryPanel, inventoryFollowup, basexFollowup } from './go-inventory.mjs';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, readdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -83,6 +84,25 @@ export function suiteResult(result, names, expectedFailure) {
   return events;
 }
 
+// Reuse only the pinned Go distribution's vendored normalization sources.
+// No module fetch, module cache or upstream build script is needed.
+function installNormalization(cwd, put) {
+  const root = execFileSync('go', ['env', 'GOROOT'], {
+    cwd, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: cwd, GOENV: 'off', GOTOOLCHAIN: 'local' },
+  }).trim();
+  const files = [];
+  for (const dir of ['transform', 'unicode/norm']) {
+    const source = join(root, 'src/vendor/golang.org/x/text', dir);
+    mkdirSync(join(cwd, dir), { recursive: true });
+    for (const file of readdirSync(source).sort().filter(f => f.endsWith('.go'))) {
+      files.push([dir + '/' + file, readFileSync(join(source, file), 'utf8')]);
+    }
+  }
+  assert.equal(digest(JSON.stringify(files)), 'cc7516e3d97e0709f1e417d93d6d18ec0a0315f1d0a687b1d69478e6cb1cf009');
+  put('go.mod', 'module golang.org/x/text\n\ngo 1.27\n');
+  for (const [path, body] of files) put(path, body);
+}
+
 function measure(parent, project) {
   const files = snapshot(parent, project);
   const source = project.mutate ? files.find(f => f.path === project.mutate) : files[0];
@@ -106,6 +126,11 @@ function measure(parent, project) {
   const cwd = mkdtempSync(join(tmpdir(), 'brooks-go-'));
   try {
     const put = (name, body) => writeFileSync(join(cwd, name), body);
+    if (project.normalization) {
+      installNormalization(cwd, put);
+      helpers.push({ path: 'normalize.go', content: 'package levenshtein\nimport "golang.org/x/text/unicode/norm"\nvar nfc = norm.NFC.String' });
+      put('normalize.go', helpers.at(-1).content);
+    }
     for (const f of [source, ...rest]) put(f.path, f.content);
     const run = files => spawnSync('go', ['test', '-json', '-count=1', source.path, ...helpers.map(f => f.path), ...files], {
       cwd, encoding: 'utf8', timeout: 120000,
@@ -115,7 +140,7 @@ function measure(parent, project) {
     const suite = failure => suiteResult(run(tests.map(t => t.path)), names, failure);
     function witness(expression, setup = '') {
       put('probe_test.go', `package ${source.content.match(/^package (\w+)/m)[1]}
-import ("testing"; "encoding/json"; "fmt"${expression.includes('strings.Repeat(') ? '; "strings"' : ''})
+import ("testing"; "encoding/json"; "fmt"${expression.includes('h.EncodeToString(') ? '; h "encoding/hex"' : expression.includes('strings.Repeat(') ? '; "strings"' : ''})
 ${source.path === 'indent.go' ? writer : ''}
 func TestWitness(t *testing.T) {
   ${setup}
@@ -155,6 +180,12 @@ func TestWitness(t *testing.T) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const modes = new Map([
+    ['--normalization', [{ ...fidelity[1], normalization: true, probes: [
+      ['normalization', 'func ComputeDistance(a, b string) int {',
+        'func ComputeDistance(a, b string) int { a, b = nfc(a), nfc(b)',
+        'ComputeDistance("é", "e\\u0301")', 2],
+    ] }]],
+    ['--basex-followup', basexFollowup], ['--inventory-followup', inventoryFollowup(fidelity)], ['--inventory', inventoryPanel],
     ['--execute', panel(true).projects], ['--transfer', transfer], ['--guarded', guardedProjects()],
     ['--independent', [independent]], ['--followup', followup(fidelity)], ['--fidelity', fidelity], ['--witnesses', witnesses],
   ]);
