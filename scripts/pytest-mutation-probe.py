@@ -39,6 +39,18 @@ def witness(project, value, mode="default"):
         original = Version.parse(value)
         result = original.bump_minor()
         return str(original if mode == "original" else result)
+    if project == "cachetools":
+        from cachetools.keys import typedkey
+        if value == "keyword-order":
+            return typedkey(a=1, b=2) == typedkey(b=2, a=1)
+        if value == "positional-types":
+            return typedkey(1) != typedkey(1.0)
+    if project == "humanize":
+        from humanize import natural_list
+        return natural_list(value)
+    if project == "python-dotenv":
+        from dotenv.variables import parse_variables
+        return [repr(atom) for atom in parse_variables(value)]
     raise ValueError(project)
 
 
@@ -58,6 +70,10 @@ class Evidence:
         if call.excinfo is None:
             return
         frame = call.excinfo.traceback[-1]
+        if call.excinfo.type is AssertionError and self.test == "tests/test_keys.py":
+            # unittest assertions raise inside the standard library.
+            frame = next((f for f in reversed(call.excinfo.traceback)
+                          if Path(f.path).resolve() == root / self.test), frame)
         if (call.when == "call" and call.excinfo.type is AssertionError
                 and Path(frame.path).resolve() == root / self.test):
             self.assertions.append(f"{self.test}:{frame.lineno + 1}")

@@ -26,7 +26,7 @@ function normalize(check, count) {
 
 // Observations are supplied by the caller. Never infer coverage from an exit
 // code alone or treat a surviving change as proof of contract or severity.
-function validateObservation(row) {
+export function validateObservation(row) {
   const text = s => typeof s === 'string' && s.trim().length > 0;
   if (!row || !text(row.baseline) || !text(row.source)) throw new Error('Missing observation or source');
   if (row.outcome === 'current') {

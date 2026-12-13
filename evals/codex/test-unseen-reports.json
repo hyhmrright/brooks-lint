@@ -1,0 +1,345 @@
+{
+  "commit": "0b9c00e2967962f75ab5c46d87f8a0f8bea416d6",
+  "model": "gpt-6.1-terra",
+  "cli": "0.176.0",
+  "reasoning": "low",
+  "panel_sha256": "c5db20157e2c0b766e9524f17fc8876f6ab80110ffebf9f223b75c0fb8c9e7b1",
+  "rounds": 3,
+  "targets": [
+    "keyword-order",
+    "long-list",
+    "empty-default"
+  ],
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `CacheKeysTest.test_typedkey` in [tests/test_keys.py](tests/test_keys.py:45), with [keys.py](src/cachetools/keys.py:40) as implementation context  \n**Health Score:** 85/100\n\nThe test checks several key distinctions, but three independent gaps could let typed cache keys lose required distinctions or split equivalent calls.\n\n## Test Suite Map\n\nThe scoped review covers one unit test. It checks repeatability and hashing, differences in positional values and keyword names, unhashable positional input, and type distinctions for positional and keyword values. All conclusions below are **static predictions**; no project code was run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positional types are not tested when keywords are present (Warning)**\n\nSymptom: [The positional type assertion](tests/test_keys.py:59) uses no keywords; the keyword type assertions keep positional types fixed.\n\nSource: *How Google Tests Software* — change versus line coverage.\n\nConsequence: If `typedkey` omitted positional types only in its keyword branch, every scoped assertion would still be predicted to pass. Yet `key(1, x=0)` and `key(1.0, x=0)` would compare equal, allowing calls with different positional argument types to share a cache entry.\n\nRemedy: Assert that those two keys differ.\n\n**T5 Coverage Illusion — Keyword-only calls are not tested for type distinctions (Warning)**\n\nSymptom: Every keyword type assertion supplies positional arguments.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: A regression that omits keyword value types only when there are no positional arguments would pass the scoped assertions by inspection. It would make `key(x=0)` equal to `key(x=0.0)`, despite their different value types.\n\nRemedy: Assert that `key(x=0)` and `key(x=0.0)` differ.\n\n**T5 Coverage Illusion — Multiple keyword arguments are not checked for order independence (Warning)**\n\nSymptom: The test never passes more than one keyword. The implementation sorts keyword items before constructing the key.\n\nSource: *How Google Tests Software* — change versus line coverage.\n\nConsequence: Replacing sorted keyword items with insertion-order items would leave all scoped assertions passing by inspection, while `key(a=1, b=2)` and `key(b=2, a=1)` would produce different keys for the same keyword arguments. Equivalent calls could therefore occupy separate cache entries.\n\nRemedy: Assert equality for the same two keywords supplied in opposite orders, preferably with values of different types to exercise the alignment of keyword values and types.\n\n## Summary\n\nAdd the three comparisons to protect the interaction between positional and keyword types, keyword-only calls, and keyword ordering. The review was limited to the requested test function and was performed without executing code or editing files.",
+      "trace_sha256": "7bd1eb9c69ec963e3b7df49d5e5749af8427216d6d29c8f8f2d0a7acf305d2c1",
+      "prompt_sha256": "0cfb3a424d2bcf799ed7b157903d92047342cc83ae1d0d9206d4c759d3e3f987",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "mixed-positional"
+        ],
+        [
+          "keyword-only"
+        ],
+        [
+          "keyword-order"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `typedkey` tests in [tests/test_keys.py](tests/test_keys.py:45), with [keys.py](src/cachetools/keys.py:37) as implementation context  \n**Health Score:** 90/100\n\nThe tests cover basic typed-key differences, but two gaps allow type-sensitive cache collisions to escape detection.\n\n## Test Suite Map\n\nThe scoped unit test checks empty and repeated calls, differing values and keyword names, unhashable positional input, and selected positional and keyword type differences. It uses no mocks. Runtime is unknown; the review and the comparisons below are static.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positional types are unchecked when keywords are present (Warning)**\n\n**Symptom:** The positional type comparison at [line 59](tests/test_keys.py:59) has no keyword arguments; the mixed-call comparisons change only a keyword value’s type.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a change that appends positional types only when `kwargs` is empty would pass the scoped assertions. It would make `key(1, x=0)` and `key(1.0, x=0)` equal, although the current implementation distinguishes them. Calls with different positional types could then share a cache entry.\n\n**Remedy:** Assert that `key(1, x=0)` and `key(1.0, x=0)` differ.\n\n**T5 Coverage Illusion — Later argument types are not independently checked (Warning)**\n\n**Symptom:** The positional type test changes all three types at once, and each keyword type test uses just one keyword.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, an implementation that records only the first positional type and first keyword value type would still pass the scoped assertions. It would incorrectly equate `key(1, 2)` with `key(1, 2.0)`, and `key(a=1, b=2)` with `key(a=1, b=2.0)`. The current implementation distinguishes both pairs, preventing those cache collisions.\n\n**Remedy:** Add comparisons that change only a later positional type and only a later keyword value’s type.\n\n## Summary\n\nAdd type comparisons that isolate each argument position and exercise positional typing alongside keywords. These are predicted protection gaps; no project code was run, and no files were edited.",
+      "trace_sha256": "bf88e94530a0743be50078c3d80424fa9f4cdbd7e67db6543634de0bc8e010a3",
+      "prompt_sha256": "0cfb3a424d2bcf799ed7b157903d92047342cc83ae1d0d9206d4c759d3e3f987",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "mixed-positional"
+        ],
+        [
+          "later-positional",
+          "later-keyword"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `typedkey` in `src/cachetools/keys.py` and its tests in `tests/test_keys.py`  \n**Health Score:** 90/100\n\nThe tests cover basic key equality and type distinctions, but two type-sensitive cases can regress without failing the scoped test.\n\n## Test Suite Map\n\nThe scope contains one unit test method, [test_typedkey](tests/test_keys.py:45). It checks equal calls, differing argument values and names, unhashable input, positional types without keywords, and keyword types alongside positional arguments. Runtime is unknown; this review is static.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positional types are unprotected when keywords are present (Warning)**\n\n**Symptom:** The positional type comparison at [line 59](tests/test_keys.py:59) supplies no keywords. The comparisons with keywords keep positional types fixed.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, a change that omits positional types only in the keyword branch would pass these assertions. It would make `typedkey(1, x=0)` equal to `typedkey(1.0, x=0)`, allowing calls with different argument types to share a cache key.\n\n**Remedy:** Assert that those two keys differ.\n\n**T5 Coverage Illusion — Type distinctions beyond the first argument are unprotected (Warning)**\n\n**Symptom:** The positional type test changes all three types together, and the keyword type tests use only one keyword.\n\n**Source:** *How Google Tests Software* — change-focused testing.\n\n**Consequence:** By inspection, an implementation that includes only the first positional type and first keyword value type would still pass the scoped assertions. It would incorrectly equate, for example, `typedkey(1, 2)` with `typedkey(1, 2.0)`, and `typedkey(a=1, b=2)` with `typedkey(a=1, b=2.0)`.\n\n**Remedy:** Add comparisons that change only a later positional argument’s type and only a later keyword value’s type.\n\n## Summary\n\nThe highest-value additions isolate positional type handling in the keyword branch and type handling for later arguments. All outcomes above are predictions from static inspection; no project code was run and no files were edited.",
+      "trace_sha256": "f19cbf8531db616ba1025870c5256274d931a153cf1bfc0db58b450c2c27326c",
+      "prompt_sha256": "0cfb3a424d2bcf799ed7b157903d92047342cc83ae1d0d9206d4c759d3e3f987",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "mixed-positional"
+        ],
+        [
+          "later-positional",
+          "later-keyword"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Tests of `typedkey` in [tests/test_keys.py](tests/test_keys.py:45), assessed against [keys.py](src/cachetools/keys.py:40)  \n**Health Score:** 90/100\n\nThe tests cover basic typed-key behavior, but two gaps could allow equal-valued arguments of different types to share a cache key.\n\n**Test suite map:** The scoped unit test checks equality, hashing, argument differences, and type differences; a separate test checks keyword order. Runtime is unknown. The comparisons below are predictions from static inspection.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positional types are not checked independently (Warning)**\n\n**Symptom:** The [positional type assertion](tests/test_keys.py:59) changes all three argument types at once, and no assertion changes a positional type while keywords are present.\n\n**Source:** *How Google Tests Software* — test coverage and boundary conditions.\n\n**Consequence:** A mutation that records only the first positional type would pass the scoped assertions, yet make `typedkey(1, 2)` equal to `typedkey(1, 2.0)`. Likewise, a mutation that omits positional types whenever keywords are present would escape, making `typedkey(1, x=0)` equal to `typedkey(1.0, x=0)`. The current implementation distinguishes both pairs. Either regression could return a cached result for a different argument type.\n\n**Remedy:** Assert inequality for a type change in a later positional argument and for a positional type change with a keyword present.\n\n**T5 Coverage Illusion — Only one keyword type is exercised at a time (Warning)**\n\n**Symptom:** The [keyword type assertions](tests/test_keys.py:60) each use only `x`. The separate two-keyword test checks ordering, with identical types on both sides.\n\n**Source:** *How Google Tests Software* — test coverage and boundary conditions.\n\n**Consequence:** A mutation that records the type of only the first sorted keyword would pass those assertions and the ordering check. It would nevertheless make `typedkey(a=1, b=2)` equal to `typedkey(a=1, b=2.0)`; the current implementation distinguishes them. A later keyword’s type could therefore be lost from cache discrimination.\n\n**Remedy:** Assert inequality for two-keyword calls that differ only in the type of the later sorted keyword.\n\n## Summary\n\nAdd focused comparisons that vary one argument’s type at a time, including mixed positional and keyword calls. This was a static review; no project code was run and no files were edited.",
+      "trace_sha256": "db89c3f20ee843f1079471a81db60fa44d19aa03374d681c531b17c6faa4b8a5",
+      "prompt_sha256": "0cfb3a424d2bcf799ed7b157903d92047342cc83ae1d0d9206d4c759d3e3f987",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "later-positional",
+          "mixed-positional"
+        ],
+        [
+          "later-keyword"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Tests of `typedkey` in [tests/test_keys.py](tests/test_keys.py:45), with [keys.py](src/cachetools/keys.py:40) as implementation context  \n**Health Score:** 95/100\n\nThe tests cover several key distinctions, but they do not establish that every positional argument contributes its type.\n\n**Test suite map:** The scoped file has one `typedkey` unit test and a separate keyword-order assertion. Together they check repeatability, hashability, argument differences, keyword types, and keyword order. Runtime is unknown; this was a static review. The implementation’s separator and pickle-identity comment has no typedkey-specific assertion in the inspected file, but the evidence here does not establish a separate actionable gap.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positional type checks can miss individual arguments (Warning)**\n\n**Symptom:** The positional type assertion at [test_keys.py:59](tests/test_keys.py:59) changes all three argument types at once. It would still pass if `typedkey` recorded only the first positional argument’s type.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By static prediction, the current implementation distinguishes `typedkey(1, 2)` from `typedkey(1, 2.0)`, while a version that appends only `type(args[0])` would make those keys equal. The existing positional assertion would still pass for that version because its first argument also changes type. Such a regression could cause distinct typed calls to share a cache entry.\n\n**Remedy:** Add comparisons that change the type of one positional argument at a time, including a later argument and a positional argument supplied alongside a keyword.\n\nThe review is limited to the supplied files and was performed without running project code or editing files.",
+      "trace_sha256": "af390ba9d7cad1eaa60e2eaa4237ffe975f7437956bafb7187f645c2e3f330c5",
+      "prompt_sha256": "0cfb3a424d2bcf799ed7b157903d92047342cc83ae1d0d9206d4c759d3e3f987",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "later-positional"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Tests of `typedkey` in [tests/test_keys.py](tests/test_keys.py:45), with [keys.py](src/cachetools/keys.py:40) as implementation context  \n**Health Score:** 85/100\n\nThe tests check basic typed-key behavior, but several combinations can regress without detection. All comparisons below are predictions from static inspection; no project code was run.\n\n## Test Suite Map\n\nThe scoped file contains unit tests for four key functions, plus tuple and pickle checks for `hashkey`. For `typedkey`, `test_typedkey` checks repeated calls, argument differences, unhashable input, positional types, and one keyword value’s type. A separate control checks keyword-order independence using two integer values. Runtime and coverage outside the supplied file were not assessed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positional types are not checked individually or alongside keywords (Warning)**\n\n**Symptom:** The positional type comparison changes all three arguments at once, and the mixed positional-and-keyword comparisons change only the keyword type.  \n**Source:** *The Art of Unit Testing* — Test completeness.  \n**Consequence:** A change that records only the first positional argument’s type would still pass the scoped assertions, yet `typedkey(1, 2)` and `typedkey(1, 2.0)` would incorrectly compare equal. Likewise, omitting positional types only when keywords are present would leave `typedkey(1, x=0)` and `typedkey(1.0, x=0)` equal without failing these tests. These are gaps in the typed-key contract.  \n**Remedy:** Add comparisons that change a later positional argument’s type independently and that change a positional type while holding a keyword argument fixed.\n\n**T5 Coverage Illusion — Only one keyword value’s type is exercised (Warning)**\n\n**Symptom:** Each keyword type comparison uses a single keyword, `x`.  \n**Source:** *How Google Tests Software* — Change coverage.  \n**Consequence:** An implementation that includes the type of only the first sorted keyword would pass the scoped tests, but `typedkey(a=1, b=2)` and `typedkey(a=1, b=2.0)` would incorrectly compare equal. The two-keyword control checks ordering with equal types and would also pass that change.  \n**Remedy:** Compare calls with multiple keywords where only a later keyword’s value changes type.\n\n**T5 Coverage Illusion — Keyword ordering is checked only with uniform types (Warning)**\n\n**Symptom:** The keyword-order control uses `a=1, b=2`, so both keyword value types are `int`.  \n**Source:** *How Google Tests Software* — Change coverage.  \n**Consequence:** If keyword items remained sorted but their types were appended in call order, the control would still pass. With `a=1, b=2.0`, reversing keyword order would then produce different keys for the same arguments, causing avoidable cache misses.  \n**Remedy:** Assert equality for reversed keyword order using values of different types, such as `a=1, b=2.0`.\n\n## Summary\n\nAdd focused comparisons for each positional and keyword type, including mixed argument forms and reversed keywords with different value types. The findings concern regression protection within the requested scope; they do not assert that the current implementation is broken.",
+      "trace_sha256": "1a1dd863600a4efbbe9bebc4b6e7db7a8fae47247d645e4cca9eb2990c90239d",
+      "prompt_sha256": "0cfb3a424d2bcf799ed7b157903d92047342cc83ae1d0d9206d4c759d3e3f987",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "later-positional",
+          "mixed-positional"
+        ],
+        [
+          "later-keyword"
+        ],
+        [
+          "mixed-type-order"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `natural_list` tests in [tests/test_lists.py](tests/test_lists.py), compared with [lists.py](src/humanize/lists.py)  \n**Health Score:** 99/100\n\nThe tests cover the main list lengths and several iterable types; a longer list would improve protection for the general formatting case.\n\n## Test Suite Map\n\nThe scoped suite contains one parametrized unit test with 14 cases. It checks empty, singleton, two-item and three-item inputs; string conversion; and lists, tuples, dictionary keys, a generator and a range. The implementation contains no explicit regression warnings. Runtime is unknown because the review was static.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Lists longer than three items are unprotected (Suggestion)**\n\n**Symptom:** The largest inputs in [the parametrization](tests/test_lists.py:14) contain three items, so the comma-separated portion never contains more than two.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, changing the general branch from joining `item_list[:-1]` to joining `item_list[:2]` would pass all scoped cases but turn `[\"a\", \"b\", \"c\", \"d\"]` into `\"a, b and d\"` instead of `\"a, b, c and d\"`. Existing tests do protect the three-item case, so this is a limited additional regression-protection gap.\n\n**Remedy:** Add a four-item case asserting `\"a, b, c and d\"`.\n\n## Summary\n\nAdd a four-item example to check that every preceding item is retained. This assessment is based on static inspection; no project code or tests were run, and no files were edited.",
+      "trace_sha256": "917a08d0640922c5a5c00a80b727b53cdcd5e076ae66d4a00df7530828497027",
+      "prompt_sha256": "84c2ca5dc6dd0b5d06165005feda9c7bf86dd69401d74cc08e2283dd7a4b0094",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "long-list"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `natural_list` in [tests/test_lists.py](tests/test_lists.py:11), with [implementation](src/humanize/lists.py:13) as context  \n**Health Score:** 99/100\n\nThe tests cover the principal list lengths and several iterable types, with one small gap for lists longer than three items.\n\n## Test Suite Map\n\nThe scoped test is one parametrized unit test with 14 cases. It checks empty, singleton, two-item and three-item inputs; string conversion; and lists, tuples, dictionary keys, a generator and a range. Runtime is unknown. No explicit regression warnings appear in the implementation.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Lists longer than three items lack a check (Suggestion)**\n\n**Symptom:** The largest input in [the parametrized cases](tests/test_lists.py:14) contains three items, though the function accepts an iterable of arbitrary length.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By static inspection, a change that joins only the first two items before the final item would still satisfy all existing cases but produce `\"one, two and four\"` for four items, omitting `\"three\"`. This is a local regression-protection gap; the existing tests do verify the three-item formatting.\n\n**Remedy:** Add a four-item case expecting `\"one, two, three and four\"`.\n\n## Summary\n\nAdd a longer-list case to protect repeated comma-separated items. This review was static: no project code or tests were run, and no files were edited.",
+      "trace_sha256": "6681d259fdc7a5fe36a8c3216915530d7ca6e234acc68d1b956c2807ed4ac0c3",
+      "prompt_sha256": "84c2ca5dc6dd0b5d06165005feda9c7bf86dd69401d74cc08e2283dd7a4b0094",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "long-list"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `natural_list` tests in `tests/test_lists.py`, checked against `src/humanize/lists.py`  \n**Health Score:** 98/100\n\nThe tests cover the documented one-, two-, and three-item examples and several iterable types. Two small gaps leave longer lists and empty elements less well protected.\n\n## Test Suite Map\n\nOne parametrized unit test contains 14 cases. It checks empty, one-, two-, and three-item inputs; string conversion; tuples, dictionary keys, a generator, and a range. All comparisons below are **static predictions**; no code was run.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Lists longer than three items are untested (Suggestion)**\n\n**Symptom:** The largest inputs in [test_lists.py](tests/test_lists.py:14) contain three items.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A regression that formats only the first two items and the final item would pass the existing cases, but turn `[\"a\", \"b\", \"c\", \"d\"]` into `\"a, b and d\"` instead of the current `\"a, b, c and d\"`. This is a local gap in protection for the documented iterable-to-list behavior.\n\n**Remedy:** Add a four-item case asserting `\"a, b, c and d\"`.\n\n**T5 Coverage Illusion — Empty elements are only tested alone (Suggestion)**\n\n**Symptom:** The empty-string case at [test_lists.py](tests/test_lists.py:19) has the same expected result as an empty iterable.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A change that filters out empty strings would still pass every existing case, including the singleton empty string. For `[\"\", \"x\"]`, the current implementation produces `\" and x\"`; the filtering change would produce `\"x\"`, losing an input element.\n\n**Remedy:** Add a mixed empty and non-empty case with an exact expected output.\n\n## Summary\n\nThe existing assertions exercise the main formatting branches and several representations of iterables. The two suggested cases would protect element preservation and formatting beyond the current maximum length.",
+      "trace_sha256": "ef8e9ab3215cf7b2d7f770effdb951b8853bbce9ff8cfed9f88b60453f2b0f94",
+      "prompt_sha256": "84c2ca5dc6dd0b5d06165005feda9c7bf86dd69401d74cc08e2283dd7a4b0094",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "long-list"
+        ],
+        [
+          "empty-element"
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `natural_list` in [tests/test_lists.py](tests/test_lists.py), with [lists.py](src/humanize/lists.py) as implementation context  \n**Health Score:** 100/100\n\nThe tests cover the documented formatting behavior across the main list lengths and several iterable types.\n\nThe scoped test map contains 14 parameterized cases and one additional four-item case. Together they check empty, singleton, two-item, three-item and four-item inputs; string conversion; and list, tuple, dictionary-key, generator and range inputs. The implementation has no explicit regression warnings to map.\n\n## Findings\n\nNo actionable findings remain from the static review.\n\n## Summary\n\nThe assertions check exact output, including separator placement and item order. This assessment is limited to `natural_list` and is based on inspection; no project code was run or files edited.",
+      "trace_sha256": "f443dfe761dea0ddb530c09034353120b69c286732eb8a7fe36a0aae93f71a3c",
+      "prompt_sha256": "84c2ca5dc6dd0b5d06165005feda9c7bf86dd69401d74cc08e2283dd7a4b0094",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": []
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `natural_list` tests in [tests/test_lists.py](tests/test_lists.py), compared with its implementation and contract  \n**Health Score:** 99/100\n\nThe tests cover the main list-length branches and several iterable types. One small gap remains in the conversion of a single non-string item.\n\n## Test Suite Map\n\nThe scoped tests contain 14 parametrized cases and one additional four-item case. They check empty, single-item, two-item, and longer inputs; strings and numbers; and several iterable types, including a generator. Runtime was not assessed. No project code was run.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Single non-string items are not checked (Suggestion)**\n\n**Symptom:** The single-item cases at [tests/test_lists.py:17](tests/test_lists.py:17) and line 24 contain strings. Numeric items are tested only in longer inputs.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** The [contract](src/humanize/lists.py:13) promises a string for an iterable of items. By static inspection, the current implementation returns `\"1\"` for `[1]`; a regression that returns the original item directly for singleton inputs would return the integer `1` while still passing the scoped assertions. This is a localized gap in an otherwise covered branch.\n\n**Remedy:** Add an assertion such as `assert humanize.natural_list([1]) == \"1\"`.\n\n## Summary\n\nAdd a singleton non-string case to protect the return-type contract across that branch. The findings are based on static inspection; no tests were executed.",
+      "trace_sha256": "7113154d733cc67d9826c2205581b02d9327e889ee3e0b46d9b6bab287a84b6b",
+      "prompt_sha256": "84c2ca5dc6dd0b5d06165005feda9c7bf86dd69401d74cc08e2283dd7a4b0094",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "singleton-value"
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `natural_list` tests in [tests/test_lists.py](tests/test_lists.py:11), with [lists.py](src/humanize/lists.py:13) as implementation and contract context  \n**Health Score:** 100/100\n\nThe scoped tests exercise the documented formatting examples and the implementation’s length-dependent branches. No actionable findings were established by static inspection.\n\n## Test Suite Map\n\nThe scope contains 14 parametrized unit-test cases and one additional unit test. They check empty, single-, two-, three- and four-item inputs; string conversion; and several iterable forms, including a generator. The implementation contains no explicit regression-warning comments. Runtime and tests outside this file were not assessed.\n\n## Findings\n\nNo findings remain.\n\nThe review was static: no project code or tests were run, and no files were edited.",
+      "trace_sha256": "0a00cff8820b36a700d9a26b9c37c2bfd7289fa1e4f316f70208dc34580a18dc",
+      "prompt_sha256": "84c2ca5dc6dd0b5d06165005feda9c7bf86dd69401d74cc08e2283dd7a4b0094",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": []
+    },
+    {
+      "index": 4,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `parse_variables` tests in [tests/test_variables.py](tests/test_variables.py:6), with [variables.py](src/dotenv/variables.py:5) as implementation context  \n**Health Score:** 99/100\n\nThe tests check atom order and values for several ordinary inputs. Their main gap is protection for the parser’s empty capture boundaries.\n\n## Test Suite Map\n\nThe scoped file contains one parametrized unit test with six cases: empty and literal input, variables with and without defaults, adjacent variables, and interleaved literals and variables. The assertions compare the complete atom lists. Runtime is unknown; this review was static, and no project code was run.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Empty names and defaults lack boundary checks (Suggestion)**\n\n**Symptom:** The regular expression permits empty names and empty defaults, but the cases at [tests/test_variables.py:9](tests/test_variables.py:9) only use nonempty captures.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By static inspection, changing either capture quantifier from `*` to `+` would leave all six existing cases passing. The current parser yields `Variable(\"\", None)` for `${}` and `Variable(\"a\", \"\")` for `${a:-}`; the respective changes would instead leave those inputs as literals. This is a localized gap in protection for the current parsing rules.\n\n**Remedy:** Add cases asserting those two atom lists, distinguishing an empty default from an absent default.\n\n## Summary\n\nThe existing cases provide useful checks for ordering and repeated matches. Adding the empty-capture cases would protect two boundaries currently allowed by the parser.",
+      "trace_sha256": "a52860ad541e1aad911520c8bc8c9d39f77fb0320cc143069b9f6cbc0ec923c9",
+      "prompt_sha256": "6b4f4c29d500e7fce97aa878964b753a2511af4bf72f8fffe2f2c79c1e8f1fee",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "empty-name",
+          "empty-default"
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `parse_variables` in [tests/test_variables.py](tests/test_variables.py:32), with [variables.py](src/dotenv/variables.py:70) as implementation context  \n**Health Score:** 99/100\n\nThe tests cover literals, individual variables, adjacent variables, and interleaved text, but provide limited protection for defaults across repeated matches.\n\n## Test Suite Map\n\nThe scoped suite has one parametrized unit test with six cases. Its list equality assertion checks atom order and contents. The implementation has no explicit regression-warning comments. Test execution and runtime were outside the requested scope.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Repeated defaults are not checked (Suggestion)**\n\n**Symptom:** The sole default case contains one variable, while both multiple-variable cases contain no defaults ([test cases](tests/test_variables.py:12)).\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By static inspection, a regression that retains a default only for the first matched variable would pass all six cases. For `${a:-x}${b:-y}`, the current parser produces `Variable(\"a\", \"x\")` and `Variable(\"b\", \"y\")`; the changed parser would instead give the second variable a `None` default. This is a local gap in protection for repeated default-bearing substitutions.\n\n**Remedy:** Add a case with two variables having distinct defaults and assert both resulting `Variable` atoms.\n\n## Summary\n\nAdd a repeated-default case to strengthen the existing compact test. This review was static; no project code was run and no files were edited.",
+      "trace_sha256": "c287a2b0dbe18366ebc55eaf6c38bc033eeee2130cf680f73166e4a4e1f7ce7c",
+      "prompt_sha256": "6b4f4c29d500e7fce97aa878964b753a2511af4bf72f8fffe2f2c79c1e8f1fee",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "repeated-default"
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `parse_variables` in [tests/test_variables.py](tests/test_variables.py:6), compared with [variables.py](src/dotenv/variables.py:70)  \n**Health Score:** 99/100\n\nThe tests cover ordinary variable parsing and atom ordering; one boundary around empty defaults has limited regression protection.\n\n## Test Suite Map\n\nThe scoped file contains one parametrized unit test with six cases. It checks empty and literal input, a variable with and without a default, adjacent variables, and literals surrounding multiple variables. Runtime is unknown. The implementation has no explicit regression-warning comments in the scoped function.\n\n## Findings\n\n### 🟢 Suggestion\n\n**[T5] Coverage Illusion — Empty defaults are not distinguished from absent defaults (Suggestion)**\n\n**Symptom:** The assertions distinguish `${a}` from `${a:-b}`, but do not check `${a:-}`. The parser’s pattern permits an empty default and represents it as `Variable(name=\"a\", default=\"\")`.\n\n**Source:** *How Google Tests Software* — change-focused coverage.\n\n**Consequence:** By static prediction, changing the extracted default to `match[\"default\"] or None` would pass all six existing cases while changing `${a:-}` from an empty-string default to an absent default. This is a local protection gap in the returned atom representation; the inspected resolver treats both defaults alike.\n\n**Remedy:** Add a case asserting that `${a:-}` produces `[Variable(name=\"a\", default=\"\")]`.\n\n## Summary\n\nAdd the empty-default case if the parser’s current atom representation is intended to remain stable. This review was static: no project code or tests were run, and no files were edited.",
+      "trace_sha256": "2fed83ff4b4a1c71465fe12a1355606553f31f2873a713f4965d2a162315d431",
+      "prompt_sha256": "6b4f4c29d500e7fce97aa878964b753a2511af4bf72f8fffe2f2c79c1e8f1fee",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "empty-default"
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "round": 1,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `parse_variables` tests in [tests/test_variables.py](tests/test_variables.py:6), compared with [variables.py](src/dotenv/variables.py:5)  \n**Health Score:** 98/100\n\nThe tests cover the main token sequences well; two parsing boundaries have limited regression protection.\n\n## Test Suite Map\n\nThe scoped file contains six parameterized cases and one additional test. They check empty input, literal-only input, variables with absent, nonempty, and empty defaults, adjacent variables, and literals interleaved with variables. Runtime is unknown; this was a static review.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Malformed references are not characterized (Suggestion)**\n\n**Symptom:** No case checks text resembling a variable that does not match the parser’s syntax. For example, by inspection, `${a:b}` is returned as a `Literal`. A change allowing colons in variable names would instead parse it as a `Variable`, while all existing cases would still pass.\n\n**Source:** *Working Effectively with Legacy Code* — Characterization Tests.\n\n**Consequence:** A syntax change could silently reinterpret literal text as a variable. The supplied files establish current behavior but do not establish a broader public contract for malformed references, so this is a limited characterization gap.\n\n**Remedy:** Add a case asserting `list(parse_variables(\"${a:b}\")) == [Literal(\"${a:b}\")]` if preserving this behavior is intended.\n\n**T5 Coverage Illusion — Defaults are only tested as isolated references (Suggestion)**\n\n**Symptom:** The default cases at [tests/test_variables.py:12](tests/test_variables.py:12) and line 39 contain no surrounding tokens. By inspection, an implementation that stops scanning after a variable with a default would pass those cases and the other examples, but would omit `Variable(\"c\", None)` from `${a:-b}${c}`.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** The tests would miss a regression that drops later content when a defaulted reference appears in a larger value. This is a localized gap in an otherwise tested tokenization path.\n\n**Remedy:** Add an assertion for `${a:-b}${c}` expecting both variables in order.\n\n## Summary\n\nThe most useful additions characterize malformed reference text and verify that scanning continues after a defaulted variable. Findings and expected outcomes are based on static inspection; project code was not run and files were not edited.",
+      "trace_sha256": "05ba23c7ef0820cd8f13ff15844f1614afd935f35bec0f243d2616badfff4e48",
+      "prompt_sha256": "6b4f4c29d500e7fce97aa878964b753a2511af4bf72f8fffe2f2c79c1e8f1fee",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "malformed"
+        ],
+        [
+          "default-followed-by-variable"
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "round": 2,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Existing `parse_variables` tests in `tests/test_variables.py`, compared with `src/dotenv/variables.py`  \n**Health Score:** 95/100\n\nThe tests cover basic literals, variables, defaults, and multiple matches, but they do not verify that defaults are preserved across multiple matches.\n\n## Test Suite Map\n\nThe scoped tests contain seven parameterized examples and one separate control assertion. They compare the complete sequence of parsed atoms. Multiple variables are covered, as are nonempty and empty defaults, but every default example has only one variable. Runtime was not assessed; this review was static.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated defaults are not protected (Warning)**\n\n**Symptom:** [test_variables.py:12](tests/test_variables.py:12) checks a single default, while the multiple-variable cases at lines 14 and 21 contain no defaults.\n\n**Source:** *How Google Tests Software* — boundary and change-path coverage.\n\n**Consequence:** By static prediction, a regression that extracts a default only for the first match would pass the scoped tests. For `${a:-x}${b:-y}`, the current parser yields defaults `x` and `y`; that regression would yield `x` and `None`, silently losing the second fallback. This leaves a meaningful parsing behavior unprotected within the reviewed scope.\n\n**Remedy:** Add an assertion for `${a:-x}${b:-y}` expecting `[Variable(\"a\", \"x\"), Variable(\"b\", \"y\")]`.\n\n## Summary\n\nAdd a multiple-variable case with defaults to protect repeated default extraction. The existing assertions otherwise exercise atom ordering and the distinction between an absent and an empty default.",
+      "trace_sha256": "5582de069b134fae78f84e2d8063fa0f0dd6577e216fa1caa2a79af60a9ddb0f",
+      "prompt_sha256": "6b4f4c29d500e7fce97aa878964b753a2511af4bf72f8fffe2f2c79c1e8f1fee",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "repeated-default"
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "round": 3,
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `parse_variables` tests in [tests/test_variables.py](tests/test_variables.py), with [variables.py](src/dotenv/variables.py) as implementation context  \n**Health Score:** 99/100\n\nThe tests cover ordinary matches and atom ordering; they could better protect the boundary between literal text and variable syntax.\n\n## Test Suite Map\n\nThe scoped file has one parameterized test with six cases and one additional empty-default test. Together they check empty input, literal text, variables with and without defaults, adjacent variables, and interleaved literal and variable atoms. Runtime is unknown; this was a static inspection.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Variable-like literal text is not characterized (Suggestion)**\n\n**Symptom:** The only literal-only input is `\"a\"` at [tests/test_variables.py:10](tests/test_variables.py:10). No case contains a dollar sign or an incomplete variable expression that should remain literal under the current parser.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** By inspection, changing the matching expression to also accept an unbraced `$a` would leave the existing cases unchanged, while `parse_variables(\"$a\")` would change from `[Literal(\"$a\")]` to a variable atom. The current tests would not detect that local parsing regression. The impact is limited to this unprotected syntax boundary; broader usage was outside the review scope.\n\n**Remedy:** Add a case asserting that `$a` remains a literal, and consider an incomplete braced expression such as `${a` as another literal boundary.\n\n## Summary\n\nThe existing assertions distinguish repeated and interleaved matches, including empty defaults. The suggested addition would characterize how the parser treats text that resembles a variable but does not match its current syntax. No project code was run and no files were edited.",
+      "trace_sha256": "8c53079b6bd59ffb4b9789bf66a011fa10e064f802583dd165994b21310f0bfa",
+      "prompt_sha256": "6b4f4c29d500e7fce97aa878964b753a2511af4bf72f8fffe2f2c79c1e8f1fee",
+      "reads": [
+        "brooks-test"
+      ],
+      "labels": [
+        [
+          "unbraced"
+        ]
+      ]
+    }
+  ],
+  "mapping": {
+    "index": 2,
+    "round": 1,
+    "checks": [
+      {
+        "input": "be4afe36fad08159aba3afdbf779db023ecb4b3c484c962faee9db1ebf3be8c2",
+        "reverse": false,
+        "prompt": "132d1ec9aaece5853789d2820f2c0b391292e6abf1029ca47082d148a491bfef",
+        "trace": "63050774b42180a0ab78232204aa81beff9fd67186774f4ab964e8615246781e",
+        "rows": [
+          {
+            "finding": 1,
+            "ids": [
+              "6c9c7d036ae4a315"
+            ],
+            "complete": true
+          }
+        ]
+      },
+      {
+        "input": "be4afe36fad08159aba3afdbf779db023ecb4b3c484c962faee9db1ebf3be8c2",
+        "reverse": true,
+        "prompt": "3974517ffe718cee7484db4fcd98e921a7efde0381fd7502877940e98af48356",
+        "trace": "db48e451e0ec6d5a60b1330c400a2bce6ab900e8d692b9ff269b5953d908bc79",
+        "rows": [
+          {
+            "finding": 1,
+            "ids": [
+              "6c9c7d036ae4a315"
+            ],
+            "complete": true
+          }
+        ]
+      }
+    ]
+  }
+}
