@@ -217,3 +217,20 @@ control change and a nonempty denominator. Exit 1 with JSON indicates an
 unresolved obligation or missing control. Unmapped source sites still need
 review even when the bounded experiment completes. Do not compare rates
 across different protocols or substitute them for the Health Score.
+
+### Optional source probes for numeric APIs
+
+For a named top-level function, run `node scripts/portable-probes.mjs FILE ENTRY`
+from this skill directory. Use a trusted Python 3 or Go toolchain. For a .ts
+file append an absolute path to a trusted TypeScript package. This only plans
+operator substitutions. An empty plan gives no test coverage evidence.
+
+Before inspecting results, freeze the source, test scope, finite input domain,
+independent expected outputs and operator rules. Review any code before native
+execution in a disposable environment. For the evidence format see the
+maintenance checkout's `docs/portable-probes.md`. Use
+`node scripts/portable-obligations.mjs RUN.json PIN` with an independently
+held SHA-256 of the compact serialized run. Keep unresolved changes visible.
+Check each surviving example against the public contract before reporting T5.
+Never use the experimental percentage as a Health Score or infer a clean suite
+from a perfect result.
