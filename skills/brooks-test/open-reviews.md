@@ -326,3 +326,31 @@ recorded edits against the frozen plan before trusting a run. With an
 independently held run fingerprint, use
 `node scripts/source-obligations.mjs --score RUN.json PIN`. The automatic
 partition takes no labels or model output. The same withholding rules apply.
+
+### Comparing Python outcomes with a held-out change
+
+For an optional Python experiment, run
+`python3 -I scripts/python-outcomes.py ENTRY < FILE` from this skill directory.
+The planner reads UTF-8 and emits source spans in bytes. It recognizes selected
+guards, text transformations and codec error policies. It skips loop bodies
+and nested definitions. Check method semantics and the contract before using
+a row. Treat the entire plan as private until assertions are fixed.
+
+Send only the source, tests and numbered line and promise pairs to each
+reviewer. Start each Symptom with the primary candidate ID such as `[O1]`
+or `[OTHER]` for unmapped findings. Allow distinct failures on one ID.
+For repeated reviews compare the risk, severity and ID of every finding,
+including multiplicity. Recheck tied scores when mappings, symptoms or titles
+differ or any findings are unmapped. Verify the actual fault, input and
+consequence before deciding that two reports disagree. Never merge on ID alone.
+
+Freeze cases, independently expected strings and both changes per row
+before execution. Give an assertion selector only the public differences.
+Use a reviewed adapter and hold the evidence fingerprint independently.
+Run `node scripts/outcome-challenge.mjs BUNDLE.json PIN` for one entry.
+A bundle contains project, domain and evidence objects as in the maintenance
+checkout's `scripts/outcome-panel.mjs` export `bundles()`. The pin is the
+SHA-256 of UTF-8 JSON.stringify of the bundle. An obligation requires both
+changes to be caught. Withhold the rate for unresolved changes, no caught
+pair or no new hidden input signature. Keep the ordinary score separate.
+Rotate disclosed challenges before reuse.

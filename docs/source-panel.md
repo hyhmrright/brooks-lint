@@ -80,3 +80,5 @@ with trusted tools. The original runs used Go 1.27.5, Python 3.15.3, Deno
 ```sh
 node scripts/run-source.mjs PARENT /absolute/path/to/typescript --boundaries
 ```
+
+See [Python outcome challenges](outcome-panel.md) for the prospective follow-up.
