@@ -123,3 +123,6 @@ diff -u evals/codex/retention-rounding.json rounding.json
 
 For opt-in live collection use `--discover PARENT MODEL`. Append the
 printed directory to `--execute PARENT` to verify and analyze fresh runs.
+
+The [scope and scoring comparison](duty-contrast.md) reuses all 30
+rounding edits and checks generated assertions against the upstream tests.

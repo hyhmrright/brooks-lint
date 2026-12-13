@@ -9,7 +9,7 @@ import { fingerprint } from '../skills/brooks-test/scripts/portable-obligations.
 import { entryInstructions, hash } from '../skills/brooks-test/scripts/portable-probes.mjs';
 
 export function sourcePrompt(project) {
-  return prompt(project) + ' ' + entryInstructions({ edits: project.lines.map(line => ({ line })) }) +
+  return prompt(project) + ' ' + entryInstructions({ edits: project.lines.map(line => ({ line })), includeHelpers: project.includeHelpers }) +
     ' Pair each public promise with a source decision. Look for a refuting assertion before retaining a finding. Recheck score arithmetic.';
 }
 

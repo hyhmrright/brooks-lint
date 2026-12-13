@@ -97,10 +97,13 @@ export function generate(path, source, entry, compiler, semantic = false) {
 export function entryInstructions(plan) {
   const lines = [...new Set(plan.edits.map(e => e.line))];
   assert.ok(lines.length, 'No mapped sites. Review the source directly.');
+  const scope = plan.includeHelpers
+    ? 'Score changes in the named function and in the helpers explicitly included in scope. Report other helper changes as unscored context after the summary. '
+    : 'Score changes in the named function, including arguments it forwards. ' +
+      'Report changes confined to helpers outside that function separately as unscored context after the summary. ';
   return 'For this named-entry review, use the following source line inventory of decisions and calls: ' +
     lines.join(', ') + '. For each line name the public outcome and the distinguishing assertion or surviving change. ' +
-    'Also check missing sites. Score changes in the named function, including arguments it forwards. ' +
-    'Report changes confined to helpers outside that function separately as unscored context after the summary. ' +
+    'Also check missing sites. ' + scope +
     'Before scoring, group witnesses only when the same violated guarantee, defective decision and corrective assertion ' +
     'are shared. Keep independent failures separate even on the same line. Review all six risks.';
 }
