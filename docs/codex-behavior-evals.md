@@ -2120,3 +2120,6 @@ disabled. The Python copy contains the real encoding and exception modules,
 an empty package initializer and the scoped tests. Automatic pytest plugin
 loading is disabled. The host toolchains are trusted. Temporary directories
 do not provide an OS sandbox. The reader cannot authenticate arbitrary data.
+
+See [Portable numeric probes](portable-probes.md) for the separate three-language
+experiment on open-review variance, generated counterexamples and score sensitivity.
