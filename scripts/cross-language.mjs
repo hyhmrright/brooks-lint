@@ -68,7 +68,7 @@ export function checklist(project, files, round) {
     JSON.stringify({ files, candidates });
 }
 
-export async function collect(parent, model, guided, panel = projects) {
+export async function collect(parent, model, guided, panel = projects, openPrompt = discoveryPrompt) {
   assert.ok(model && !model.startsWith('-'));
   const options = { codex: 'codex', model, reasoning: 'low', timeout: 300000,
     auth: join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'auth.json'),
@@ -81,7 +81,7 @@ export async function collect(parent, model, guided, panel = projects) {
     for (const round of [1, 2, 3]) {
       const destination = join(out, index + '-' + round);
       mkdirSync(destination, { recursive: true, mode: 0o700 });
-      const prompt = guided ? checklist(project, files, round) : discoveryPrompt(project);
+      const prompt = guided ? checklist(project, files, round) : openPrompt(project, files);
       const { answer, trace, trace_sha256, prompt_sha256 } = await session({
         c: { files }, arm: 'with', judge: guided, prompt, options, destination,
       });
@@ -162,11 +162,11 @@ export function crossCheck(observations, runs) {
 
 // Leave archived answers intact. Record arithmetic drift before comparing
 // findings with the balanced score that their severity ledger implies.
-export function compareBlind(blind) {
+export function compareBlind(blind, allTestRisks = false) {
   const scoreErrors = [];
   const runs = blind.runs.map(run => {
     const report = parseReport(run.answer, { mode: 'test' });
-    assert.ok(report.valid && report.findings.every(f => f.riskCode === 'T5'));
+    assert.ok(report.valid && report.findings.every(f => allTestRisks ? /^T[1-6]$/.test(f.riskCode) : f.riskCode === 'T5'));
     const expected = scoreFindings(report.findings).score;
     if (report.score === expected) return run;
     scoreErrors.push({ index: run.index, round: run.round, reported: report.score, expected });

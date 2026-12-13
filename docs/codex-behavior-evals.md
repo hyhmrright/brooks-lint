@@ -1824,3 +1824,61 @@ node scripts/stable-scores.mjs --live <parent> <model>
 node scripts/stable-scores.mjs --guided <parent> <model>
 node scripts/stable-scores.mjs --verify <parent> <blind-traces> <guided-traces>
 ```
+
+## Complete test reviews with open discovery
+
+Run `node scripts/open-reviews.mjs` offline to replay the pinned
+`evals/codex/open-*.json` evidence. Export a review history with
+`node scripts/open-reviews.mjs --history python-humanize/humanize` or
+`--history invl/retry`. See [the review workflow](../skills/brooks-test/open-reviews.md)
+for queue and scoring rules.
+
+Two new Python snapshots in [ast-panel.mjs](../scripts/ast-panel.mjs) cover
+list formatting and retry behavior. Each received three isolated complete
+T1–T6 reviews per arm with the guide at `7c13fde`, Codex gpt-6.1-terra,
+low reasoning and balanced scoring. Both arms allowed unrestricted findings
+within the listed files. The second added Python AST sites and source-order
+instructions together. No finding labels were supplied to discovery.
+Manual labels bind parsed findings to independently correctable obligations
+after collection. All reported findings happened to be T5.
+
+| Scoped project | Guide alone | Guide plus map | Union (seen once) | Initial union rechecks |
+| --- | --- | --- | --- | --- |
+| python-humanize/humanize | 85, 80, 75 | 85, 96, 85 | 7 (3) | 69, 73, 65 |
+| invl/retry | 50, 4, 25 | 40, 30, 39 | 29 (11) | 0, 0, 0 |
+
+Scores use parsed severities. Two retry reports stated 0 and 35 where the
+ledger gives 4 and 39. Across six within-project pairs per arm, mean absolute
+score difference fell from 18.67 to 7. The list range grew from 10 to 11.
+Neither arm had any exact diagnosis matches or identical obligation sets.
+The sample cannot isolate an AST effect or demonstrate general stability.
+
+Three tool-free checks per project assessed the shared union in different
+orders. Retry had three identical decisions per issue (27 warnings, one
+suggestion and one dismissal). Each incurred 136 points before flooring.
+This is conditional agreement over a larger set than any one report.
+It does not estimate whole-project quality or confirm every mutation.
+
+For humanize, two disputed changes survived all 14 scoped tests with an
+explicit public export. A control failed four. Three further checks used
+this evidence, retiring six old votes. Treating a string as one element
+settled at warning. Using repr instead of str still split warning and
+suggestion. The remaining sensitivity spans 65–69. Withhold the final score.
+Model checks and manually bound claims still require semantic review.
+
+### Reproduction boundaries
+
+With the two git clones under a parent directory by repository basename,
+`--verify PARENT BASE_DIR MAPPED_DIR CHECK_DIR REFRESH_DIR` additionally
+checks the four private run directories against regenerated prompts and
+trace hashes. Raw traces stay local. To repeat the execution probe use
+`python -I scripts/probe-open.py PARENT/humanize` in an isolated environment
+with pytest 9.2.0. This explicitly runs pinned upstream tests.
+
+Live collection is opt-in. Pass one of `--base`, `--mapped`, `--recheck`
+or `--refresh` followed by the parent directory and model to
+`node scripts/open-reviews.mjs`. Fresh discovery uses the current checkout.
+The last two modes use the archived union and measured evidence respectively.
+New discovery requires independent label binding before constructing a new
+union. Go parser tests exercise syntax only. Neither Go blind transfer nor
+the subsequent guide edits were evaluated in this panel.
