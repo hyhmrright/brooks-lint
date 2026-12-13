@@ -1,0 +1,122 @@
+{
+  "pin": "82e47d850ce0d062a3b51a57b787639cc62c883e7cce7f0fbac93b5ad386697b",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "rounds": 3,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "4e80ba16dc381d4b86f5fb686cf66805d83a9c12",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "beffd902de506300bceeed784c60c51d55db4e5c556fa4c5a6a759bc24a96d36",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All repository tests in `test.js` and `index.test-d.ts`, against `readme.md`, `index.d.ts`, and `index.js`; T5 only  \n**Health Score:** 95/100\n\nThe tests cover the main newline cases, but they do not verify the documented shared-memory behavior for `Uint8Array` results.\n\n## Test Suite Map\n\n`test.js` defines 15 runtime tests: three invalid-type cases and six newline cases each for strings and byte arrays. `index.test-d.ts` contains four type assertions. Runtime is unknown; this review was static and no project code was run.\n\nThe runtime assertions distinguish LF, CRLF, a trailing CR, and repeated newlines. The README’s explicit warning that modifying a returned byte array can modify the input identifies a separate regression to check: returning a copied array would preserve all tested bytes while breaking the documented reference behavior. No existing assertion checks that distinction.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Shared byte-array storage is untested (Warning)**\n\n**Symptom:** `test.js:16–18` compares byte contents, but does not check the relationship between the returned array and its input. The documented contract in `readme.md:26–30` says the original storage is referenced; `index.js:18–21` currently fulfills this with `subarray`.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By static prediction, replacing `subarray` with `slice` would pass the existing byte-content assertions but break the documented behavior. For example, with input bytes `[102, 111, 111, 10]`, changing the first byte of the returned result should also change the input’s first byte; a copied result would leave it unchanged. This is a meaningful gap in a public behavior, though the repository does not establish its production reach.\n\n**Remedy:** Add a test with a newline-terminated `Uint8Array` that mutates a byte in the returned array and asserts that the corresponding byte in the original changes.\n\n## Summary\n\nAdd a shared-storage assertion to protect the documented byte-array behavior. The score covers only T5 findings in the inspected repository; all outcomes above are predictions from static inspection.",
+      "labels": [
+        [
+          "binary-sharing"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "4e80ba16dc381d4b86f5fb686cf66805d83a9c12",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "d3ae91b4e6c217e0e50b3a8a0ed4a56800513380ae7907cccb954978fa3c0341",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All existing tests in `test.js` and `index.test-d.ts`, against `readme.md`, `index.d.ts`, and `index.js`; T5 only  \n**Health Score:** 90/100\n\nThe tests cover the main newline forms, but they do not protect the documented binary sharing behavior or the single-character newline boundary.\n\n## Test Suite Map\n\n- `test.js` contains 15 AVA test cases: three invalid-type checks and six newline cases each for strings and `Uint8Array`. Its shared assertion compares returned values.\n- `index.test-d.ts` contains four type assertions for accepted and rejected inputs.\n- The specification promises removal of one final newline and says a returned `Uint8Array` references the original storage. No explicit regression warnings appear in the implementation.\n- This review is static. Project code and tests were not run, and runtime is unknown. The comparisons below are predictions from inspection.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Binary storage sharing is unverified (Warning)**\n\n**Symptom:** `test.js:16–17` compares binary results by value. The documented sharing behavior in `readme.md:28–30` has no corresponding assertion.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** For `Uint8Array([97, 10])`, the current `subarray` implementation returns a view containing `[97]`. Replacing `subarray` with `slice` in `index.js:20` would return the same bytes, so the existing value assertions would still pass, but changing the returned byte would no longer change the original. That regression would break the documented storage-sharing contract undetected.\n\n**Remedy:** Add a binary test that strips a final newline, changes a byte in the result, and asserts that the corresponding byte in the original input changes.\n\n**T5 Coverage Illusion — A newline-only input is unprotected (Warning)**\n\n**Symptom:** Every newline-stripping case in `test.js:20–26` has a `foo` prefix. Neither runtime test path checks an input consisting solely of `\\n`.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** The contract requires `'\\n'` to become `''`, and the current implementation does so. A regression that strips LF only when the input length exceeds one would still satisfy all existing cases while leaving `'\\n'` unchanged; the same gap exists for its one-byte `Uint8Array` representation.\n\n**Remedy:** Add assertions for `'\\n' → ''` and `Uint8Array([10]) → Uint8Array([])`.\n\n## Summary\n\nAdd checks for binary storage sharing and newline-only inputs to protect two distinct contract boundaries. The existing cases otherwise distinguish LF, CRLF, repeated trailing newlines, and a trailing CR for both supported representations.",
+      "labels": [
+        [
+          "binary-sharing"
+        ],
+        [
+          "newline-only"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "4e80ba16dc381d4b86f5fb686cf66805d83a9c12",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "9ac37c2d9c7067be31341bd5eacf0526f0c08dfb415843ec013ad629a363ef0a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `test.js` and `index.test-d.ts` against `readme.md`, `index.d.ts`, and `index.js`  \n**Health Score:** 90/100\n\nThe tests cover the documented newline forms, but two required behaviors can regress without a test failing.\n\n## Test Suite Map\n\n- `test.js` contains 15 runtime tests: three invalid-type cases and six newline cases each for strings and `Uint8Array`.\n- `index.test-d.ts` contains four type assertions.\n- The newline cases check LF, CRLF, repeated LF, and preservation of a trailing CR. No source comments contain explicit regression warnings.\n- This was a static review. Project code and tests were not run; the comparisons below are predictions from inspection.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Ordinary input without a final newline is unprotected (Warning)**\n\nSymptom: `test.js:24–25` and `test.js:40–55` check a trailing CR, but neither input type is tested with ordinary text such as `foo` that has no final newline. The contract in `readme.md:3` requires removing the *final newline*, leaving other input intact.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: A change that removes the last character whenever the input does not end in CR would still satisfy the existing cases, but would return `fo` for `foo` instead of `foo`. This would silently alter valid input with no newline.\n\nRemedy: Assert that both the string `foo` and its `Uint8Array` encoding are returned unchanged in content.\n\n**T5 Coverage Illusion — Binary buffer sharing is not verified (Warning)**\n\nSymptom: `readme.md:28–30` promises that the returned `Uint8Array` references the original value. `test.js:16–17` compares only contents, so it does not distinguish the current `subarray()` implementation at `index.js:18–21` from a copied `slice()` result.\n\nSource: *How Google Tests Software* — Change coverage.\n\nConsequence: Replacing `subarray()` with `slice()` would pass the existing content assertions while breaking the documented sharing behavior and its memory benefit. For input bytes representing `foo\\n`, modifying the returned first byte must also modify the original; a copied result would not.\n\nRemedy: Add a test that strips a newline from a `Uint8Array`, modifies the returned view, and asserts that the corresponding byte in the original changed.\n\n## Summary\n\nAdd checks for unchanged ordinary input and shared binary storage. Both findings concern documented behavior that the current assertions do not distinguish from a plausible regression.",
+      "labels": [
+        [
+          "plain-no-newline"
+        ],
+        [
+          "binary-sharing"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "4d37be9198352c1ff458e377d60a88797f0cd666",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "572dc9ee7838be646c7a61f7d8369b76723b00b91a37d5908136cea9560e614f",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `test.js` against `readme.md`, `index.d.ts`, and `index.js`  \n**Health Score:** 90/100\n\nThe suite covers ordinary indentation, empty lines, CRLF, and several replacement patterns, but two documented behaviors can regress without an existing assertion detecting them.\n\n## Test Suite Map\n\n`test.js` contains 14 unit tests for the exported function. No integration or end-to-end test files were found. Runtime was not measured; this review was static.\n\nThe CRLF regression warning in `index.js:35` is covered: the assertions at `test.js:110` and `test.js:112` distinguish intact CRLF from an insertion between `\\r` and `\\n`. The replacement-string warning at `index.js:39` is partially covered by `$&` and `$$` assertions, but the context-dependent pattern described below remains unprotected. The performance warning at `index.js:36` was not assessed by execution.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Single-line input with `includeEmptyLines` is unprotected (Warning)**\n\n**Symptom:** Every `includeEmptyLines: true` example in `test.js:103`–`test.js:114` contains a line separator. The option also applies to an ordinary single line under the contract in `readme.md:3` and `readme.md:56`.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By static prediction, the current implementation returns `' foo'` for `indentString('foo', 1, {includeEmptyLines: true})`. A changed implementation that skips indentation on the true-option path whenever the input has no line separator would return `'foo'` while passing the existing true-option examples. This leaves a valid combination of input and option unprotected.\n\n**Remedy:** Assert that the call above returns `' foo'`.\n\n**T5 Coverage Illusion — Context-dependent replacement patterns are unprotected (Warning)**\n\n**Symptom:** `index.js:39`–`index.js:42` explicitly preserve JavaScript replacement-string behavior. `test.js:131`–`test.js:136` checks `$&` and `$$`, but only on a single-line input.\n\n**Source:** *How Google Tests Software* — Change coverage.\n\n**Consequence:** By static prediction, `indentString('a\\nb', 1, {indent: '$`'})` returns `'a\\na\\nb'`: the second replacement expands to the text preceding that match. An implementation that handles `$&` and `$$` as the tests expect but inserts `$`` literally would pass those assertions while changing the published replacement behavior.\n\n**Remedy:** Add a multi-line assertion for a context-dependent replacement pattern such as the example above.\n\n## Summary\n\nAdd the two distinguishing assertions to protect the option path and the published replacement behavior. No project code or tests were run, and no files were edited; the comparisons are predictions from static inspection.",
+      "labels": [
+        [
+          "true-single-line"
+        ],
+        [
+          "replacement-prefix"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "4d37be9198352c1ff458e377d60a88797f0cd666",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "dfdb4b97f7c94c64a476af6a768011a598716419482abb4e96e13f6eedeb9a6f",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `test.js`, reviewed against `readme.md`, `index.d.ts`, and `index.js`; T5 only  \n**Health Score:** 90/100\n\nThe suite covers the main indentation paths and several regression guards, but two combinations of documented behavior lack distinguishing assertions.\n\n## Test Suite Map\n\n`test.js` contains 12 unit tests for `indentString`, covering input checks, defaults, line separators, empty lines, custom indentation, replacement patterns, and zero count. No integration or end-to-end tests were found in the repository inventory. Runtime is unknown.\n\nThe CRLF guard in `index.js:35` is distinguished by the assertions at `test.js:109–115`, including consecutive CRLFs and a lone CR. The whitespace-only guard is covered for spaces and blank lines at `test.js:75–86`; its stated protection against quadratic work is not measured by the suite. The replacement-string behavior at `index.js:39–42` is checked on single-line inputs at `test.js:131–137`, but not on multiple lines.\n\nAll comparisons below are **predictions from static inspection**. No project code or tests were run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — The empty-line option does not verify ordinary LF-separated lines on its own (Warning)**\n\nSymptom: The `includeEmptyLines: true` assertions in `test.js:103–115` all contain an empty or whitespace-only line, a CR separator, or both. The API in `readme.md:51–56` says the option *also* indents empty lines, so ordinary lines must still be indented when neither condition is present.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: A regression that takes the alternate option path only when an empty line or CR is present could pass those assertions while returning `foo\\nbar` unchanged for `indentString('foo\\nbar', 1, {includeEmptyLines: true})`. The current implementation produces ` foo\\n bar`. This leaves a documented option combination unprotected.\n\nRemedy: Add an assertion for that input and expected output.\n\n**T5 Coverage Illusion — Replacement-pattern behavior is only checked on one line (Warning)**\n\nSymptom: `index.js:39–42` explicitly preserves JavaScript replacement-string expansion, and `test.js:131–137` checks `$&` and `$$` only for `foo`. Custom-indent tests on multiple lines use no replacement patterns.\n\nSource: *How Google Tests Software* — change-path coverage.\n\nConsequence: A multiline implementation that switches to a replacement callback returning the indent literally, while retaining replacement-string behavior for single-line inputs, would pass the existing assertions but change `indentString('foo\\nbar', 1, {indent: '$$'})` from `$foo\\n$bar` to `$$foo\\n$$bar`. The published behavior would regress for multiline strings.\n\nRemedy: Assert the expected expansion of `$$` or `$&` on at least two lines.\n\n## Summary\n\nAdd the two distinguishing assertions to protect the option interaction and multiline replacement behavior. The review was static and did not assess performance at runtime or establish that either hypothetical regression currently exists.",
+      "labels": [
+        [
+          "true-ordinary-lf"
+        ],
+        [
+          "multiline-dollar-pair"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "4d37be9198352c1ff458e377d60a88797f0cd666",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "a425fe591ee3e513d10c3080e7b83f8c92fc3279880cd2aa0d75b04b094a5688",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All tests in `test.js`, against `readme.md`, `index.d.ts`, and `index.js`; T5 only  \n**Health Score:** 85/100\n\nThe suite covers the main line-indentation paths, but three contract boundaries can regress without an existing assertion detecting them. All comparisons below are predictions from static inspection; no project code was run.\n\n## Test Suite Map\n\n`test.js` contains 14 unit tests for the exported function. They cover argument errors, default and custom indentation, empty lines, CRLF handling, replacement patterns, and zero count. Runtime is unknown.\n\nThe implementation’s explicit regression warnings map to these checks:\n\n- **CRLF with `includeEmptyLines`:** `foo\\r\\nbar` distinguishes intact CRLF from inserting indentation between `\\r` and `\\n`; `test.js:110` catches it.\n- **Whitespace-only lines and lookahead across line breaks:** `test.js:79` and `test.js:83–86` check output for blank lines. They do not establish whether a long run of blank lines avoids quadratic work; that performance protection remains unresolved by static inspection.\n- **Replacement-string expansion:** `$&` and `$$` at count 1 are checked at `test.js:134–136`. Repetition interacting with expansion remains a gap described below.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Empty-line option can suppress ordinary indentation (Warning)**\n\nSymptom: Every nonzero-count test using `includeEmptyLines: true` contains a line separator (`test.js:103–115`). The option also applies when the input is a single nonempty line.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: A changed option path that returns the input unchanged whenever it has no line separator would pass the existing true-option assertions. For `indentString('foo', 1, {includeEmptyLines: true})`, the current implementation produces `' foo'`; that change would produce `'foo'`, violating the documented requirement to indent each line.\n\nRemedy: Assert that this call returns `' foo'`.\n\n**T5 Coverage Illusion — Default handling of lone carriage-return lines is unprotected (Warning)**\n\nSymptom: The suite checks a lone `\\r` only with `includeEmptyLines: true` (`test.js:113–114`). Default-mode line checks use `\\n` or CRLF (`test.js:89–95`).\n\nSource: *How Google Tests Software* — change-path coverage.\n\nConsequence: A default-mode implementation that recognizes only LF and CRLF as separators could pass those assertions while failing `indentString('foo\\rbar')`: the current implementation produces `' foo\\r bar'`, whereas that changed implementation would produce `' foo\\rbar'`. The documented operation would no longer indent each line for this input.\n\nRemedy: Add a default-options assertion for `'foo\\rbar'` expecting `' foo\\r bar'`.\n\n**T5 Coverage Illusion — Repetition and replacement-pattern expansion are tested only separately (Warning)**\n\nSymptom: Custom-indent repetition is tested with ordinary strings (`test.js:122–128`), while replacement patterns are tested only at count 1 (`test.js:131–136`). The implementation explicitly preserves replacement-string expansion (`index.js:39–42`).\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: A change that expands each indent separately and then repeats it could pass those assertions but change published behavior. For `indentString('foo', 2, {indent: '$'})`, the current implementation repeats first, turning `'$'` into `'$$'`, which replacement expands to one dollar; the result is `'$foo'`. Expanding each single dollar first and then repeating would produce `'$$foo'`.\n\nRemedy: Add an assertion for that input expecting `'$foo'`.\n\n## Summary\n\nAdd the three distinguishing assertions to protect option behavior, line-separator handling, and replacement-pattern semantics. The existing tests check the stated CRLF regression and several blank-line outputs; the performance consequence of the blank-line lookahead was not verified.",
+      "labels": [
+        [
+          "true-single-line"
+        ],
+        [
+          "default-lone-cr"
+        ],
+        [
+          "repeat-before-expansion"
+        ]
+      ]
+    }
+  ]
+}

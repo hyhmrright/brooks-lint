@@ -1055,3 +1055,57 @@ finding and `[]` for none. Review novel behaviors separately before extending
 the vocabulary. Use `--archive <labeled-file> --traces <run-directory>` to
 check the labels' structure, scores, fixture hashes and raw responses.
 Label meaning still requires review. Keep private traces outside Git.
+
+### Optional characterization and blind behavior labels
+
+With the same typed fixtures and model (gpt-6.1-terra, low), a separate
+experimental prompt asks for a supplemental finding only when the supplied
+material identifies a concrete maintenance use. The six optional reviews
+returned six Suggestions (previously five), the required cases returned six
+Warnings and the protected cases stayed clean. All 18 within-snapshot pairs
+matched in score and behavior. The experiment reused known fixtures and gave
+explicit guidance. It does not establish transfer to other projects. The
+shipped skills and deduction table are unchanged.
+
+Run `node scripts/test-boundaries.mjs --typed --calibrated` to replay.
+To repeat collection, insert `--live <model>` before the two flags.
+Use the same labeling and trace checks as the typed panel.
+
+`node scripts/label-boundaries.mjs` replays two separate shell-disabled Codex
+classifications in opposite excerpt orders. Use `--live <model>` to collect
+new judgments. Each excerpt contains the symptom and consequence only. Both
+judges receive the same two behavior definitions, without reference labels,
+contract grades or scores. A label needs agreement and a verbatim excerpt
+of at least 12 characters from each judge. Mixed or unclear evidence, invalid
+quotes and disagreements remain unresolved. Duplicate ids and traces fail replay.
+The two passes agreed with reference labels on all 41 scored findings across
+the three badge panels. This measures alignment on a closed vocabulary.
+A matching quote alone cannot establish relevance, validate the contract,
+detect omitted findings or prove a false positive. No scores change automatically.
+
+### Unseen JavaScript projects
+
+The original static prompt was run three times per project on pinned source,
+declarations, tests and README files. The preselected targets and controls in
+`evals/codex/test-upstream-blind.json` were excluded from the sessions.
+Both projects share a maintainer. No upstream dependencies were installed
+and no upstream code was executed.
+
+| Project | Static target | Scored detections | Scores |
+| --- | --- | --- | --- |
+| strip-final-newline | Shared storage of a binary result | 3/3 Warning | 95, 90, 90 |
+| indent-string | Custom indentation with includeEmptyLines | 0/3 | 90, 90, 85 |
+
+The two covered controls drew no findings in six reviews. Across six pairs
+the mean absolute difference was 3.33 points. Even the two ties had different
+diagnoses. None had identical behavior sets. Treat extra findings as observed
+claims. The third newline report's unconditional one-byte trim would break
+the CRLF tests. The indentation reports counted 14, 12 and 14 tests where
+the file registers 15.
+
+Replay with `node scripts/test-upstream-blind.mjs`. For opt-in collection
+use `--live <checkout-parent> <model>` with local Git repositories named by
+the final component of each manifest entry. The runner reads pinned Git objects
+and verifies each file hash. Assign a stable behavior label group per parsed
+finding in each run's `labels`, then replay with
+`--archive <labeled-file> --traces <run-directory>`. Keep raw runs private.

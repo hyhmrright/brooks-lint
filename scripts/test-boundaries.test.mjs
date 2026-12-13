@@ -43,3 +43,16 @@ test('Replay rejects swapped panels, stale fixture digests and unknown behavior 
   original.runs[0].labels = [['unrelated']];
   assert.throws(() => replay(original, false));
 });
+
+test('Calibration is opt-in and tied to the actual review prompt', () => {
+  const data = read('calibrated');
+  const result = replay(data, true, undefined, true);
+  assert.equal(result.counts.suggestion.suggestion, 6);
+  assert.equal(result.counts.warning.warning, 6);
+  assert.equal(result.counts.covered.absent, 6);
+  assert.equal(result.sameBehaviors, result.pairs);
+  assert.equal(result.meanGap, 0);
+  assert.throws(() => replay(data, true));
+  delete data.calibrated;
+  assert.throws(() => replay(data, true));
+});

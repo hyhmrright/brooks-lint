@@ -1,0 +1,99 @@
+/** Static discovery on pinned upstream files. No installation or test execution. */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { analyzeTrace, digest } from './codex-eval.mjs';
+import { summarizeStability } from './compare-test-diagnoses.mjs';
+import { parseReport } from './report-parse.mjs';
+import { session } from './run-codex-evals.mjs';
+
+const root = fileURLToPath(new URL('../evals/codex/', import.meta.url));
+const raw = readFileSync(join(root, 'test-upstream-blind.json'), 'utf8');
+const pin = digest(raw);
+assert.equal(pin, '82e47d850ce0d062a3b51a57b787639cc62c883e7cce7f0fbac93b5ad386697b');
+const { prompt, projects } = JSON.parse(raw);
+
+function snapshot(directory, project) {
+  const cwd = join(directory, basename(project.repo));
+  return Object.entries(project.files).map(([path, hash]) => {
+    const content = execFileSync('git', ['show', project.commit + ':' + path], { cwd, encoding: 'utf8' });
+    assert.equal(digest(content), hash, path);
+    return { path, content };
+  });
+}
+
+async function collect(directory, model) {
+  const options = { codex: 'codex', model, reasoning: 'low', timeout: 240000,
+    auth: join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'auth.json') };
+  const out = join(root, 'runs', 'upstream-' + Date.now());
+  console.error(out);
+  const inputs = projects.map(project => snapshot(directory, project));
+  const batches = await Promise.all(inputs.map(async (files, index) => {
+    const runs = [];
+    for (const round of [1, 2, 3]) {
+      const destination = join(out, index + '-' + round);
+      mkdirSync(destination, { recursive: true, mode: 0o700 });
+      const { answer, prompt_sha256, trace_sha256, trace } = await session({
+        c: { files }, arm: 'with', prompt, options, destination,
+      });
+      const reads = trace.skill_reads.map(r => r.skill);
+      runs.push({ index, round, commit: projects[index].commit, prompt_sha256, trace_sha256, reads, answer });
+      console.error(index, round, reads);
+    }
+    return runs;
+  }));
+  writeFileSync(join(out, 'reports.json'), JSON.stringify({
+    pin, model, reasoning: options.reasoning, rounds: 3, runs: batches.flat(),
+  }, null, 2) + '\n');
+}
+
+// Labels are assigned per finding after collection. A mention in the suite
+// map or in an unscored note does not count as a scored diagnosis.
+export function replayUpstream(data, directory) {
+  assert.equal(data.pin, pin);
+  assert.equal(data.rounds, 3);
+  assert.equal(data.preset ?? 'balanced', 'balanced');
+  const stability = summarizeStability(data);
+  assert.deepEqual(stability.snapshots.map(s => s.index), projects.map((_, i) => i));
+  const rows = projects.map(({ repo }) => ({ repo, target: [], control: [] }));
+  for (const run of data.runs) {
+    const project = projects[run.index];
+    assert.equal(run.commit, project.commit);
+    assert.equal(run.prompt_sha256, digest(prompt));
+    assert.ok(Array.isArray(run.reads) && run.reads.includes('brooks-test'));
+    if (directory) {
+      const events = readFileSync(join(directory, run.index + '-' + run.round, 'events.jsonl'), 'utf8');
+      assert.equal(digest(events), run.trace_sha256);
+      const trace = analyzeTrace(events);
+      assert.ok(trace.turn_completed);
+      assert.deepEqual(trace.skill_reads.map(r => r.skill), run.reads);
+      const message = events.trim().split(/\r?\n/).map(line => JSON.parse(line))
+        .findLast(e => e.type === 'item.completed' && e.item?.type === 'agent_message');
+      assert.equal(message.item.text.trim(), run.answer);
+    }
+    const { findings } = parseReport(run.answer, { mode: 'test' });
+    for (const finding of findings) assert.equal(finding.riskCode, 'T5');
+    for (const kind of ['target', 'control']) {
+      const i = run.labels.findIndex(group => group.includes(project[kind]));
+      rows[run.index][kind][run.round - 1] = findings[i]?.severity ?? null;
+    }
+  }
+  return { ...stability, rows };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const [mode, value, model] = args;
+  if (mode === '--live' && args.length === 3 && model && !model.startsWith('-')) {
+    await collect(value, model);
+  } else {
+    const file = mode === '--archive' ? args.splice(0, 2)[1] : join(root, 'test-upstream-blind-reports.json');
+    if (!file || (args.length && (args[0] !== '--traces' || args.length !== 2))) {
+      throw new Error('Expected --live <checkout-parent> <model> or [--archive <file>] [--traces <directory>]');
+    }
+    console.log(JSON.stringify(replayUpstream(JSON.parse(readFileSync(file)), args[1]), null, 2));
+  }
+}
