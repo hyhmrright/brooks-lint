@@ -167,3 +167,53 @@ unresolved rows. Exit 1 with a queue or remaining IDs requests follow-up.
 Inspect those rows against source and assertions before semantic grouping.
 Identical statuses alone cannot establish equivalent findings or truth.
 This experiment does not change the Health Score or standard report.
+
+## Recheck with measured obligations
+
+When execution is explicitly in scope, use a reviewed adapter on pinned
+files in disposable copies. Never run changes, argument expressions or
+commands from a report. Before execution freeze the source plan, tests,
+dependencies, runtime, candidate inputs, expected outputs and mutations.
+Use a separate specification for expected results. Check the unmodified
+suite first. Record the same named tests and observations for every change.
+
+An obligation is one independently correctable promise of a public operation.
+Examples may share an obligation. An encoding option and an error policy
+can appear in the same call but fail independently. Keep them separate.
+Confirm that two distinct input examples of the same promise count once.
+Do not infer a promise solely from the presence of an operation.
+
+The portable reader takes one inventory and one measurement bundle.
+Optionally supply a JSON array of independent reports with `testHash` and
+`report` fields. The reports must contain the source dispositions above.
+
+```sh
+node "$TEST_SKILL/scripts/verified-obligations.mjs" plan.json measurements.json reports.json
+```
+
+The reader never executes the payload. Use `protocolHash` before execution.
+The bundle binds `repo`, `plan` digest, `implementation` and `tests` hashes,
+`dependency` hash or null, `runtime`, shared `inputs` and `mutations`.
+Each mutation gives an obligation ID, contract, source site ID, patch pair,
+mutation digest and cases with input index and expected result. The baseline
+and each mutation include outputs in input order and a map of test outcomes.
+The reference adapters use passed, failed (assertion) and BadData (observed
+decoder exception). Verify provenance separately. A digest detects drift
+only against a trusted copy.
+
+- A differing output with every test passing establishes an escape for the
+  specified change. A failing test demonstrates detection of that example.
+- Identical outputs leave the change unresolved. Never infer equivalence
+  from a finite search. A broken baseline or incomplete run invalidates it.
+- An escape takes precedence over caught examples of the same obligation.
+  Otherwise require every change to be caught before counting protection.
+  The queue joins on exact source site IDs and preserves the prior evidence.
+  A caught example cannot clear the whole site.
+
+Report the **experimental protection rate** with counts and runtime.
+Divide fully caught obligations by caught plus escaped obligations.
+Show unresolved obligations separately. Require at least one detected
+control change and a nonempty denominator. Exit 1 with JSON indicates an
+unresolved obligation or missing control. Unmapped source sites still need
+review even when the bounded experiment completes. Do not compare rates
+across different protocols or substitute them for the Health Score.
