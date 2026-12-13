@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { settleIndent } from './indent-consensus.mjs';
+import { lineContract, settleIndent } from './indent-consensus.mjs';
 import { probes, suiteResult } from './probe-indent.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../evals/codex/indent-' + file + '.json', import.meta.url)));
@@ -54,5 +54,25 @@ test('Missing, duplicate and mixed evidence fails closed', () => {
     const data = read('checks');
     mutate(data);
     assert.throws(() => settleIndent(data));
+  }
+});
+
+test('Only a measured, in-scope contract dispute can be adjudicated', () => {
+  const archive = read('measured-checks');
+  const result = settleIndent(archive, true);
+  assert.deepEqual(result.rawScores, [74, 70, 70]);
+  assert.equal(result.decisions[2].ruling.grade, 'warning');
+  assert.equal(result.score, 70);
+  assert.throws(() => settleIndent(read('checks'), true));
+  archive.runs[0].rows[2].status = 'critical';
+  assert.equal(settleIndent(archive, true).score, null);
+  const witness = read('measurements')[2];
+  const votes = ['suggestion', 'suggestion', 'warning'];
+  assert.equal(lineContract(witness, votes), 'warning');
+  assert.equal(lineContract({ ...witness, args: ['  \nZ', 1, { includeEmptyLines: true }],
+    baseline: '   \n Z', changed: '  \n Z' }, votes), 'warning');
+  for (const change of [{ source: 'other' }, { outcome: 'covered' }, { changed: 'other' },
+    { args: ['a\n \nb', 1, { includeEmptyLines: true, indent: '>' }] }]) {
+    assert.equal(lineContract({ ...witness, ...change }, votes), null);
   }
 });

@@ -1,0 +1,168 @@
+{
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "input": "0c526c2c687429b644d48db4fe4d6fd2d0d4b638eeb0688f3381d90cdb476d2d",
+      "prompt": "0ef3f92119026c5deeceddb5d2a84e2ebbdb7d97fa49fb2c5174710240f19811",
+      "trace": "27402d195f163d39ed4d88b36cc8552755ad649cd22554794693d7aa12f6d0ee",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "FormatFloat gives \"1.209000\"; stripping zeros first gives \"1.209\", then limiting to two decimal places gives \"1.20\" (bytes 0–3), versus baseline \"1.2\". This breaks the documented no-trailing-zeros requirement. TestFtoaWithDigits has no case where truncation exposes a trailing zero, so its assertions pass."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The new zero-digits branch formats \"1.230000\" and strips zeros to return \"1.23\" (bytes 0–3), versus baseline \"1\". TestFtoaWithDigits explicitly asserts FtoaWithDigits(1.23, 0) == \"1\"."
+        },
+        {
+          "id": 3,
+          "status": "current",
+          "evidence": "Output remains \">ab\" (bytes 0–2). After writing \"a\", off is 1; resetting bol before \"b\" writes the empty prefix slice pre[0][1:], so no extra prefix appears."
+        },
+        {
+          "id": 4,
+          "status": "current",
+          "evidence": "Output remains \">ab\" (bytes 0–2). Resetting off before \"b\" has no effect because bol is false, so no prefix is written."
+        },
+        {
+          "id": 5,
+          "status": "warning",
+          "evidence": "Output is \">a>b\" (bytes 0–3), versus baseline \">ab\": before \"b\", resetting bol and off writes the first prefix again. This breaks NewIndentWriter's per-line prefix requirement. TestIndentWriter writes each input in a single call and does not assert behavior across calls."
+        },
+        {
+          "id": 6,
+          "status": "warning",
+          "evidence": "Output is \">x\\n>y\" (bytes 0–4, newline at offset 2), versus baseline \">x\\n+y\". The newline leaves sel=1, bol=true and off=0; resetting sel before \"y\" selects \">\". This breaks the documented prefix order. TestIndentWriter uses one Write per case and does not catch the reset between calls."
+        },
+        {
+          "id": 7,
+          "status": "warning",
+          "evidence": "Output is \">x\\n>y\" (bytes 0–4, newline at offset 2), versus baseline \">x\\n+y\". After the newline, off is 0; resetting sel to 0 and bol to true causes \">\" to be written before \"y\". This breaks the documented prefix order. TestIndentWriter uses one Write per case and does not catch the reset between calls."
+        },
+        {
+          "id": 8,
+          "status": "current",
+          "evidence": "Output remains \">xy\" (bytes 0–2). After \"x\", off=1; resetting sel and bol causes the empty slice pre[0][1:] to be written before \"y\"."
+        },
+        {
+          "id": 9,
+          "status": "covered",
+          "evidence": "Output is \">a\\n+b\\n>c\" (bytes 0–7, newlines at offsets 2 and 5), versus baseline \">a\\n+b\\n+c\". The second newline resets sel from 1 to 0. TestIndentWriter asserts that the final prefix repeats on subsequent lines, including its two-prefix, four-line case."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "input": "f793d6a8f3dc9a8addea528d8f85780b124cc7e9d1b5c54322912b7da18e91ee",
+      "prompt": "1731c991fccb2df820bb4d8a9bfec7faea4396981843690046c1b5f56047a99e",
+      "trace": "85f402f4684e1644a4d20542940c0f2f25786247d917cc59076d06b35b891ec0",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Output: \">a\\n+b\\n>c\"; byte offsets 0–7 are >, a, newline, +, b, newline, >, c. After the second newline, the selector wraps to 0. TestIndentWriter asserts that the last prefix repeats on later lines, so it catches the change."
+        },
+        {
+          "id": 2,
+          "status": "current",
+          "evidence": "Output: \">xy\"; byte offsets 0–2 are >, x, y. The first call leaves prefix offset w.off at 1; although the second call resets bol, it writes the empty prefix suffix at offset 1. This matches the baseline."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "Output: \">x\\n>y\"; byte offsets 0–4 are >, x, newline, >, y. The newline resets w.off to 0, then the second call resets the selector to 0. NewIndentWriter promises successive lines use successive prefixes, so the second line should use +. TestIndentWriter checks multiple lines only in a single Write call."
+        },
+        {
+          "id": 4,
+          "status": "warning",
+          "evidence": "Output: \">x\\n>y\"; byte offsets 0–4 are >, x, newline, >, y. The newline leaves w.off at 0 and advances the selector, but the second call resets that selector. This breaks the documented successive-prefix behavior; TestIndentWriter does not split its input across Write calls."
+        },
+        {
+          "id": 5,
+          "status": "warning",
+          "evidence": "Output: \">a>b\"; byte offsets 0–3 are >, a, >, b. The second call resets both bol and w.off, causing the first prefix to be emitted again in the middle of the line. This breaks the documented line-prefix behavior; TestIndentWriter uses one Write call per writer."
+        },
+        {
+          "id": 6,
+          "status": "current",
+          "evidence": "Output: \">ab\"; byte offsets 0–2 are >, a, b. Resetting w.off before the second call has no visible effect because bol remains false, so no prefix is written. This matches the baseline."
+        },
+        {
+          "id": 7,
+          "status": "current",
+          "evidence": "Output: \">ab\"; byte offsets 0–2 are >, a, b. Resetting bol causes a prefix write on the second call, but w.off remains 1, so the prefix suffix is empty. This matches the baseline."
+        },
+        {
+          "id": 8,
+          "status": "covered",
+          "evidence": "Output: \"1.23\"; byte offsets 0–3 are 1, ., 2, 3. The new zero-digit branch strips zeros from \"1.230000\" without limiting decimal places. TestFtoaWithDigits explicitly asserts FtoaWithDigits(1.23, 0) == \"1\"."
+        },
+        {
+          "id": 9,
+          "status": "warning",
+          "evidence": "Output: \"1.20\"; byte offsets 0–3 are 1, ., 2, 0. Stripping zeros first turns \"1.209000\" into \"1.209\", then limiting to two decimal places yields \"1.20\". This breaks the documented no-trailing-zeros requirement. TestFtoaWithDigits covers other values and limits but has no case where truncation exposes a trailing zero."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "input": "cf0778d88ec865615c22c970f46cd3f9474bdf37dae2692cd7524747046b1df2",
+      "prompt": "afec37cec251a2b79b39ca19945f8e7180fe099a12aa1e05144f6dee45c27529",
+      "trace": "9674111122e195c1015363ba95b92d201cc3433e8343b025e493fc41cc2b2620",
+      "rows": [
+        {
+          "id": 1,
+          "status": "current",
+          "evidence": "Output is \">ab\": bytes 0='>', 1='a', 2='b'. Resetting off before the second write has no effect because bol is false. TestIndentWriter checks complete strings written in a single call."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "Output is \">a>b\": bytes 0='>', 1='a', 2='>', 3='b'; baseline is \">ab\". Resetting bol and off inserts another prefix in the middle of a line, contrary to NewIndentWriter's per-line contract. TestIndentWriter writes each input in one call, so it does not catch this change."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "Output is \">x\\n>y\": bytes 0='>', 1='x', 2='\\n', 3='>', 4='y'; baseline is \">x\\n+y\". Resetting sel before the second write selects the first prefix again, contrary to the documented prefix order. TestIndentWriter uses a single write per input and does not catch this change."
+        },
+        {
+          "id": 4,
+          "status": "warning",
+          "evidence": "Output is \">x\\n>y\": bytes 0='>', 1='x', 2='\\n', 3='>', 4='y'; baseline is \">x\\n+y\". The second call resets sel to the first prefix, breaking the documented prefix order. TestIndentWriter uses a single write per input and does not catch this change."
+        },
+        {
+          "id": 5,
+          "status": "warning",
+          "evidence": "Output is \">x>y\": bytes 0='>', 1='x', 2='>', 3='y'; baseline is \">xy\". Resetting bol adds a prefix in the middle of a line, contrary to the per-line contract. TestIndentWriter uses a single write per input and does not catch this change."
+        },
+        {
+          "id": 6,
+          "status": "covered",
+          "evidence": "Output is \">a\\n+b\\n>c\": bytes 0='>', 1='a', 2='\\n', 3='+', 4='b', 5='\\n', 6='>', 7='c'; baseline is \">a\\n+b\\n+c\". TestIndentWriter asserts that the last prefix repeats on later lines; its two-prefix, four-line cases fail when selection wraps."
+        },
+        {
+          "id": 7,
+          "status": "warning",
+          "evidence": "Output is \"1.20\": bytes 0='1', 1='.', 2='2', 3='0'; baseline is \"1.2\". Formatting gives \"1.209000\", stripping zeros gives \"1.209\", then limiting to two decimal places gives \"1.20\". This breaks FtoaWithDigits' no-trailing-zeros requirement. Its pinned examples do not exercise a zero exposed by truncation; the large-limit test also does not catch it."
+        },
+        {
+          "id": 8,
+          "status": "covered",
+          "evidence": "Output is \"1.23\": bytes 0='1', 1='.', 2='2', 3='3'; baseline is \"1\". The new zero-digits branch strips zeros from \"1.230000\" without limiting decimal places. TestFtoaWithDigits explicitly asserts FtoaWithDigits(1.23, 0) == \"1\"."
+        },
+        {
+          "id": 9,
+          "status": "current",
+          "evidence": "Output is \">ab\": bytes 0='>', 1='a', 2='b'. At the second call bol becomes true, but off remains 1, so the prefix slice is empty and only 'b' is written. The output on this input is unchanged; TestIndentWriter checks single-call writes."
+        }
+      ]
+    }
+  ]
+}

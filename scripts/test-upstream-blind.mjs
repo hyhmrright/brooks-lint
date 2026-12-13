@@ -11,7 +11,7 @@ import { parseReport } from './report-parse.mjs';
 import { session } from './run-codex-evals.mjs';
 
 const root = fileURLToPath(new URL('../evals/codex/', import.meta.url));
-function panel(go) {
+export function panel(go) {
   const raw = readFileSync(join(root, go ? 'test-upstream-go.json' : 'test-upstream-blind.json'), 'utf8');
   const pin = digest(raw);
   assert.equal(pin, go ? '206d9b78ea49af68e92b226e01c4468a698dc1bb478786868b21a25e28401f9f'

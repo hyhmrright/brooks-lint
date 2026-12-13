@@ -1,0 +1,154 @@
+[
+  {
+    "id": "trim-after-limit",
+    "source": "40bf541cde2525d6f62c860877790fbe918b67e1",
+    "testHash": "99d9a25a1168532bc4a3c4e76dc0f3a6fe5753412ee48e39b75f2a97f596b89c",
+    "mutationHash": "1d44bed2f2482d9dd8377feef4c091adebf534f508adda351f5ef608c8ec4fe6",
+    "patch": [
+      "return stripTrailingZeros(stripTrailingDigits(strconv.FormatFloat(num, 'f', 6, 64), digits))",
+      "return stripTrailingDigits(stripTrailingZeros(strconv.FormatFloat(num, 'f', 6, 64)), digits)"
+    ],
+    "args": [
+      "FtoaWithDigits(1.209, 2)"
+    ],
+    "baselinePassed": true,
+    "baseline": "1.2",
+    "changed": "1.20",
+    "outcome": "escape"
+  },
+  {
+    "id": "zero-limit",
+    "source": "40bf541cde2525d6f62c860877790fbe918b67e1",
+    "testHash": "99d9a25a1168532bc4a3c4e76dc0f3a6fe5753412ee48e39b75f2a97f596b89c",
+    "mutationHash": "45cb54416e73bb10adf7caa27d93374da094be815068aac236fefa9b58270909",
+    "patch": [
+      "return stripTrailingZeros(stripTrailingDigits(strconv.FormatFloat(num, 'f', 6, 64), digits))",
+      "if digits == 0 { return stripTrailingZeros(strconv.FormatFloat(num, 'f', 6, 64)) }; return stripTrailingZeros(stripTrailingDigits(strconv.FormatFloat(num, 'f', 6, 64), digits))"
+    ],
+    "args": [
+      "FtoaWithDigits(1.23, 0)"
+    ],
+    "baselinePassed": true,
+    "baseline": "1",
+    "changed": "1.23",
+    "outcome": "covered",
+    "assertion": "TestFtoaWithDigits at common_test.go:14"
+  },
+  {
+    "id": "reset-bol",
+    "source": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+    "testHash": "0b1dfd0b0dce509f9ade59ff90c8d081c7914651f0cac3734ad415abe9ae3abc",
+    "mutationHash": "64a0a85f410a62c84007e7f5bd20563ef815f1ef34a30af70c9f5af75505fb9c",
+    "patch": [
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {",
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {\n\tw.bol = true"
+    ],
+    "args": [
+      "write(\"a\", \"b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": ">ab",
+    "outcome": "current"
+  },
+  {
+    "id": "reset-off",
+    "source": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+    "testHash": "0b1dfd0b0dce509f9ade59ff90c8d081c7914651f0cac3734ad415abe9ae3abc",
+    "mutationHash": "c2007b7aea0c9c46f91da41e931348bbcfdbed8755228f2f7b8823378a53e0cb",
+    "patch": [
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {",
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {\n\tw.off = 0"
+    ],
+    "args": [
+      "write(\"a\", \"b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": ">ab",
+    "outcome": "current"
+  },
+  {
+    "id": "reset-bol-off",
+    "source": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+    "testHash": "0b1dfd0b0dce509f9ade59ff90c8d081c7914651f0cac3734ad415abe9ae3abc",
+    "mutationHash": "db42b63a94551436f4aa2b0661e9a2d924417d746ccd065e49415dbf8a188b35",
+    "patch": [
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {",
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {\n\tw.bol = true\n\tw.off = 0"
+    ],
+    "args": [
+      "write(\"a\", \"b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": ">ab",
+    "changed": ">a>b",
+    "outcome": "escape"
+  },
+  {
+    "id": "reset-sel",
+    "source": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+    "testHash": "0b1dfd0b0dce509f9ade59ff90c8d081c7914651f0cac3734ad415abe9ae3abc",
+    "mutationHash": "55790a556662e2e603b2aab6b23a71c180d18d7c008c9c9505a83f1a58491b13",
+    "patch": [
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {",
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {\n\tw.sel = 0"
+    ],
+    "args": [
+      "write(\"x\\n\", \"y\")"
+    ],
+    "baselinePassed": true,
+    "baseline": ">x\n+y",
+    "changed": ">x\n>y",
+    "outcome": "escape"
+  },
+  {
+    "id": "reset-sel-bol",
+    "source": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+    "testHash": "0b1dfd0b0dce509f9ade59ff90c8d081c7914651f0cac3734ad415abe9ae3abc",
+    "mutationHash": "523677c97d109f3d16d2a5d9e1646d83c8a16bcc8026c00f8143ca23c52bc58a",
+    "patch": [
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {",
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {\n\tw.sel = 0\n\tw.bol = true"
+    ],
+    "args": [
+      "write(\"x\\n\", \"y\")"
+    ],
+    "baselinePassed": true,
+    "baseline": ">x\n+y",
+    "changed": ">x\n>y",
+    "outcome": "escape"
+  },
+  {
+    "id": "reset-sel-bol-inline",
+    "source": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+    "testHash": "0b1dfd0b0dce509f9ade59ff90c8d081c7914651f0cac3734ad415abe9ae3abc",
+    "mutationHash": "523677c97d109f3d16d2a5d9e1646d83c8a16bcc8026c00f8143ca23c52bc58a",
+    "patch": [
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {",
+      "func (w *indentWriter) Write(p []byte) (n int, err error) {\n\tw.sel = 0\n\tw.bol = true"
+    ],
+    "args": [
+      "write(\"x\", \"y\")"
+    ],
+    "baselinePassed": true,
+    "baseline": ">xy",
+    "outcome": "current"
+  },
+  {
+    "id": "repeat-last",
+    "source": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+    "testHash": "0b1dfd0b0dce509f9ade59ff90c8d081c7914651f0cac3734ad415abe9ae3abc",
+    "mutationHash": "3b881cc12008f49d307a9fc2f52943389c9fd5b8489cc1d149820384d45d7a98",
+    "patch": [
+      "if w.sel < len(w.pre)-1 {\n\t\t\t\tw.sel++\n\t\t\t}",
+      "if w.sel < len(w.pre)-1 {\n\t\t\t\tw.sel++\n\t\t\t} else { w.sel = 0 }"
+    ],
+    "args": [
+      "write(\"a\\nb\\nc\")"
+    ],
+    "baselinePassed": true,
+    "baseline": ">a\n+b\n+c",
+    "changed": ">a\n+b\n>c",
+    "outcome": "covered",
+    "assertion": "TestIndentWriter at indent_test.go:114"
+  }
+]
