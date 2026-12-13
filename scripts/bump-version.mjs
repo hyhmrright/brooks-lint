@@ -18,6 +18,7 @@ const version = readJson("package.json").version;
 console.log(`Bumping all manifests to ${version}…`);
 
 const manifests = [
+  { rel: "package-lock.json", update: (o) => { o.version = o.packages[""].version = version; } },
   { rel: ".claude-plugin/plugin.json",      update: (o) => { o.version = version; } },
   { rel: ".claude-plugin/marketplace.json", update: (o) => { o.plugins[0].version = version; } },
   { rel: ".codex-plugin/plugin.json",       update: (o) => { o.version = version; } },

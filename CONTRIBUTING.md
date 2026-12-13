@@ -20,7 +20,7 @@ explanation of why it matters.
 
 ### 2. Improve a guide file (no code required)
 
-The guide files define how Claude analyzes each scenario:
+The guide files define how agents analyze each scenario:
 
 | File | What it controls |
 |------|-----------------|
@@ -94,28 +94,29 @@ spelled out — a hardcoded `[RT][1-6]` range used to drop new codes silently.
 
 ## Local Testing
 
-```bash
-npm run validate     # version sync across manifests/docs, hook JSON, risk-code consistency
-npm test             # unit tests for the validator helpers
-npm run evals        # eval structural validation
-npm run benchmark    # parser fidelity against the frozen corpus
-
-bash hooks/session-start                        # local branch
-CLAUDE_PLUGIN_ROOT=1 bash hooks/session-start   # Claude Code platform install path
-```
-
-The hook should print a JSON object with an `additionalContext` or `hookSpecificOutput` key.
-
-To test the skill itself, copy the *contents* of `skills/` — `cp -r skills/ <dest>` would nest a
-second `skills/` inside an existing destination and `../_shared/` would stop resolving:
+Use Node 22 (`nvm use`), Git, Bash, tar and Python 3.11 or later. The
+offline gate needs no API key or package installation. Use `npm ci --ignore-scripts`
+only when working with the optional historical API runner.
 
 ```bash
-mkdir -p ~/.claude/skills/brooks-lint
-cp -r skills/* ~/.claude/skills/brooks-lint/
+npm run doctor
+npm run check
 ```
 
-Then run any of `/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`,
-`/brooks-health`, `/brooks-sweep` (or their `/brooks-lint:`-prefixed full forms).
+The doctor checks the local tools and Codex skill links. For kernel tests,
+put the Lean version from `docs/research/logic-lens-009/lean-toolchain` on PATH
+and run `npm run doctor -- --require-lean`. The Node 22 CI job requires it.
+Without Lean, local tests can skip proof checks. The offline gate runs
+validation, unit tests, structural evals, the parser benchmark and Codex
+fixture validation. CI also runs the upstream acceptance replays.
+
+Add Node tests as `scripts/*.test.mjs` or `evals/skill-value/*.test.mjs`
+and Python tests as `scripts/*_test.py`. The runner limits discovery to those
+directories to keep frozen research and temporary checkouts out of the suite.
+
+Codex reads this checkout through `.agents/skills`. Edit `skills/` directly.
+Run a scoped review with `$brooks-review` or a test assessment with
+`$brooks-test`. See [Codex setup](docs/codex-setup.md) for external projects.
 
 ## PR Conventions
 

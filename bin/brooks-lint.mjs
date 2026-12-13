@@ -1,19 +1,22 @@
 #!/usr/bin/env node
-import { copyFile, cp, lstat, mkdir, readFile, readdir, realpath } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isStrictness } from '../skills/brooks-health/scripts/score-dashboard.mjs';
 import { destination, readPlatforms } from '../scripts/npm-platforms.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = path.join(root, 'skills');
 const help = `Usage: brooks-lint install <platform> [--project] [--dir PATH] [--skills-only]
        brooks-lint install --dir PATH
+       brooks-lint init [--strictness strict|balanced|legacy-friendly]
        brooks-lint list | --list
        brooks-lint --version
 
 Install the bundled skills into your coding agent's skills folder.
+init       Create .brooks-lint.yaml here without replacing an existing file
 --project  Use the current project's skills folder
 --dir PATH Use an explicit destination folder
 --skills-only  Skip Codex review guidance. By default a standard Codex install
@@ -59,11 +62,23 @@ async function main() {
   if (args.length === 1 && ['--version', '-v'].includes(args[0])) {
     console.log(JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8')).version); return;
   }
+  if (args[0] === 'init') {
+    const preset = args.length === 1 ? 'balanced' : args[2];
+    if ((args.length !== 1 && (args.length !== 3 || args[1] !== '--strictness')) || !isStrictness(preset)) {
+      throw new Error('Usage: brooks-lint init [--strictness strict|balanced|legacy-friendly]');
+    }
+    const template = await readFile(path.join(root, '.brooks-lint.example.yaml'), 'utf8');
+    const config = template.replace(/^# strictness: legacy-friendly$/m, 'strictness: ' + preset);
+    if (config === template) throw new Error('Missing strictness option in template');
+    await writeFile('.brooks-lint.yaml', config, { flag: 'wx' });
+    console.log('Created .brooks-lint.yaml with ' + preset + ' scoring.');
+    return;
+  }
   const { names, mappings } = await readPlatforms(path.join(root, 'scripts/install.sh'));
   if (args.length === 1 && ['list', '--list'].includes(args[0])) {
     console.log(`Supported platforms: ${names.join(' ')}`); return;
   }
-  if (args.shift() !== 'install') throw new Error('Expected install, list, --help or --version');
+  if (args.shift() !== 'install') throw new Error('Expected install, init, list, --help or --version');
   let platform, explicit, project = false, skillsOnly = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
