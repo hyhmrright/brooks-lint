@@ -118,3 +118,6 @@ booleanize panel. Decouple stayed at 2/12. All three score ranges narrowed
 to five points, but the same hit count can represent different changes.
 The explicit focused prompt remained more effective. The supplemental
 sweep is opt-in maintenance tooling and does not run during ordinary reviews.
+
+The [cross-language alias panel](alias-panel.md) retests Decouple and
+checks both rejection directions in Go and TypeScript.

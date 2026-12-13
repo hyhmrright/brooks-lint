@@ -100,6 +100,15 @@ and discard cases already covered or allowed by the contract. For example,
 a parser that intentionally trims spaces need not reject a padded token.
 Only report an independently supported gap with a concrete surviving change.
 
+Challenge the rejection path independently for each accepted outcome.
+For a closed vocabulary, try an unlisted synonym from another convention
+for each side. Check whether a more permissive parser could silently
+convert it instead of returning the required error or fallback. Compare
+prefix, suffix and fragment acceptance separately. An example rejected
+by both versions proves nothing. Group alternate spellings that need
+the same fix. For a factory, trace the actual runtime input through the
+returned action, including the value in a dataset or wrapper.
+
 When a result depends on text length or position, identify the promised
 unit. At an exact boundary, compare counting bytes, Unicode code points
 and UTF-16 code units. Choose a character that separates each plausible
