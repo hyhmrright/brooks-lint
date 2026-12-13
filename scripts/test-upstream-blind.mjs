@@ -9,6 +9,7 @@ import { analyzeTrace, digest } from './codex-eval.mjs';
 import { summarizeStability } from './compare-test-diagnoses.mjs';
 import { parseReport } from './report-parse.mjs';
 import { guardedProjects, transfer } from './go-transfer.mjs';
+import { distanceTests, fidelity } from './go-fidelity.mjs';
 import { session } from './run-codex-evals.mjs';
 
 const root = fileURLToPath(new URL('../evals/codex/', import.meta.url));
@@ -25,6 +26,14 @@ export function panel(go) {
     + 'Keep both effects observable on a valid input. Try mistakenly using the default for the second option on just that branch. '
     + 'Check every assertion against the proposed change, including indirect checks. '
     + 'Report only concrete surviving regressions and group by the lost obligation.';
+  if (go === 'fidelity') {
+    const format = ' In each scored Consequence include one single-line JSON object prefixed Witness: '
+      + 'with keys call (a string containing one exact Go call with literal arguments), before and after '
+      + '(the exact original and regressed outputs as JSON strings or integers). Describe the change in prose. '
+      + 'Use a separate Witness line for each additional change. Do not put the JSON in a code fence.';
+    return { pin: digest(JSON.stringify([pin, fidelity])), projects: fidelity,
+      prompt: prompt + format, interactionPrompt: interactionPrompt + format };
+  }
   if (go === 'guarded') {
     const guarded = guardedProjects().map((project, i) => ({
       ...project, target: project.control, control: transfer[i].control,
@@ -47,7 +56,7 @@ export function snapshot(directory, project) {
   const files = Object.entries(project.files).map(([path, hash]) => {
     const content = execFileSync('git', ['show', project.commit + ':' + path], { cwd, encoding: 'utf8' });
     assert.equal(digest(content), hash, path);
-    return { path, content };
+    return { path, content: path === 'levenshtein_test.go' ? distanceTests(content) : content };
   });
   if (project.extraTest) files.push(project.extraTest);
   return files;
@@ -118,6 +127,7 @@ export function replayUpstream(data, directory, go = false) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const modes = new Map([
+    ['--fidelity', ['fidelity', 'go-fidelity-reports.json']],
     ['--go', [true, 'test-upstream-go-reports.json']],
     ['--transfer', ['transfer', 'go-transfer-reports.json']],
     ['--guarded', ['guarded', 'go-guarded-reports.json']],
@@ -130,7 +140,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else {
     const file = mode === '--archive' ? args.splice(0, 2)[1] : join(root, archive);
     if (!file || (args.length && (args[0] !== '--traces' || args.length !== 2))) {
-      throw new Error('Expected [--go|--transfer|--guarded] --live <checkout-parent> <model> [--interactions] or [--archive <file>] [--traces <directory>]');
+      throw new Error('Expected [--go|--transfer|--guarded|--fidelity] --live <checkout-parent> <model> [--interactions] or [--archive <file>] [--traces <directory>]');
     }
     console.log(JSON.stringify(replayUpstream(JSON.parse(readFileSync(file)), args[1], go), null, 2));
   }

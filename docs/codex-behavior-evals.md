@@ -1442,3 +1442,66 @@ diff -u evals/codex/go-guarded-measurements.json guarded.json
 node scripts/test-upstream-blind.mjs --transfer --live <checkout-parent> <model> --interactions
 node scripts/test-upstream-blind.mjs --guarded --live <checkout-parent> <model> --interactions
 ```
+
+### Checking the predicted output separately from discovery
+
+We froze two new targets and two caught controls in `scripts/go-fidelity.mjs`
+before collecting six static Codex reviews with the #69 skill, three per
+project (gpt-6.1-terra, low effort). We kept the interaction prompt and asked
+for one single-line JSON witness per change in the Consequence field. No
+patches, target names, controls or measured outputs went to the reviewer.
+The additional tracing guidance in this change follows the experiment.
+We have not measured its effect on fresh model predictions.
+
+| Scope | Target hits | Control alarms | Scores |
+| --- | --- | --- | --- |
+| iancoleman/strcase, lower camel after digits | 3/3 | 0/3 upper camel after digits | 95, 85, 90 |
+| agnivade/levenshtein, rune count with an empty left argument | 3/3 | 0/3 distance above 65535 | 90, 95, 95 |
+
+The first scope includes camel conversion, acronym configuration and
+`camel_test.go`. The second includes the implementation and three deterministic
+tests through TestUnicode. To run offline we removed the benchmarks, fuzz
+functions and external imports, and called the same package directly. Both
+experiments used the same scoped files for review and execution. These are
+targeted examples. Across six within-project pairs, none reproduced the full
+diagnosis. The results cannot establish general recall or precision.
+
+**Output check.** After collection we manually labeled scored findings and
+bound each witness to a reviewed change or to an unresolved entry. The
+runner compiles only reviewed fixtures in source control. Report text never
+becomes executable input. Offline comparison requires the pinned revision,
+change ID and exact call. It checks the original and changed outputs, including
+type, case and whitespace. A match establishes observed output and survival
+in the scoped tests. Contract interpretation and severity require separate
+review. Repeated calls count as predictions, not independent changes.
+
+Of 16 predictions, 12 matched both values. Three predicted the wrong casing
+after moving acronym lookup before trimming. The configured PostgreSQL example
+actually yields `PostgreSql` or `postgreSql` because the first capital after
+the lowercase run survives. The changes still escaped the tests. One
+normalization claim has no reviewed operator because the report did not
+specify a normalization form. It remains unresolved. The two historical
+heredoc discrepancies above are replayed separately. Where only line two
+was predicted, the comparison uses just that line of the changed output.
+
+Offline replay verifies the frozen artifacts without Go or model access.
+
+```sh
+node scripts/test-upstream-blind.mjs --fidelity
+node scripts/check-witnesses.mjs
+```
+
+For opt-in reproduction, put strcase, levenshtein and the earlier heredoc
+checkout in one parent. Review the pinned files and operators first. Both
+probe commands run upstream Go code in temporary directories without module
+downloads or an OS sandbox. The final command starts six live sessions using
+the current checkout. Use the #69 skill files for the original condition.
+New responses require separate labels and reviewed bindings.
+
+```sh
+node scripts/probe-go.mjs --fidelity <checkout-parent> > fidelity.json
+diff -u evals/codex/go-fidelity-measurements.json fidelity.json
+node scripts/probe-go.mjs --witnesses <checkout-parent> > witnesses.json
+diff -u evals/codex/go-witnesses.json witnesses.json
+node scripts/test-upstream-blind.mjs --fidelity --live <checkout-parent> <model> --interactions
+```

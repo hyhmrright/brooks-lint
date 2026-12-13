@@ -1,0 +1,141 @@
+[
+  {
+    "id": "lower-digit",
+    "source": "531aaa44de12ec166ceb71d9bdad7c8295e4235f",
+    "testHash": "385bcdccf58bacd0bfeee10a5d4076ec9279372b615838d76b96833cd0fd8c92",
+    "mutationHash": "2f63444a627391e1b5e77c39b76dd2e860cc79b921b4528bc65f49a32884f510",
+    "patch": [
+      "capNext = true",
+      "capNext = initCase"
+    ],
+    "args": [
+      "ToLowerCamel(\"a2b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "a2B",
+    "changed": "a2b",
+    "outcome": "escape"
+  },
+  {
+    "id": "trim-lookup",
+    "source": "531aaa44de12ec166ceb71d9bdad7c8295e4235f",
+    "testHash": "385bcdccf58bacd0bfeee10a5d4076ec9279372b615838d76b96833cd0fd8c92",
+    "mutationHash": "e6b7c15c2847d95e8f57b95b42084df90382c0070c48a074cdef5ccbcec77d15",
+    "patch": [
+      "s = strings.TrimSpace(s)\n\tif s == \"\" {\n\t\treturn s\n\t}\n\ta, hasAcronym := uppercaseAcronym.Load(s)",
+      "a, hasAcronym := uppercaseAcronym.Load(s)\n\ts = strings.TrimSpace(s)\n\tif s == \"\" { return s }"
+    ],
+    "setup": "ConfigureAcronym(\"PostgreSQL\", \"PostgreSQL\")",
+    "args": [
+      "ToCamel(\" PostgreSQL \")"
+    ],
+    "baselinePassed": true,
+    "baseline": "PostgreSQL",
+    "changed": "PostgreSql",
+    "outcome": "escape"
+  },
+  {
+    "id": "trim-lookup",
+    "source": "531aaa44de12ec166ceb71d9bdad7c8295e4235f",
+    "testHash": "385bcdccf58bacd0bfeee10a5d4076ec9279372b615838d76b96833cd0fd8c92",
+    "mutationHash": "e6b7c15c2847d95e8f57b95b42084df90382c0070c48a074cdef5ccbcec77d15",
+    "patch": [
+      "s = strings.TrimSpace(s)\n\tif s == \"\" {\n\t\treturn s\n\t}\n\ta, hasAcronym := uppercaseAcronym.Load(s)",
+      "a, hasAcronym := uppercaseAcronym.Load(s)\n\ts = strings.TrimSpace(s)\n\tif s == \"\" { return s }"
+    ],
+    "setup": "ConfigureAcronym(\"PostgreSQL\", \"PostgreSQL\")",
+    "args": [
+      "ToLowerCamel(\" PostgreSQL \")"
+    ],
+    "baselinePassed": true,
+    "baseline": "postgreSQL",
+    "changed": "postgreSql",
+    "outcome": "escape"
+  },
+  {
+    "id": "first-value",
+    "source": "531aaa44de12ec166ceb71d9bdad7c8295e4235f",
+    "testHash": "385bcdccf58bacd0bfeee10a5d4076ec9279372b615838d76b96833cd0fd8c92",
+    "mutationHash": "b63bbab2a2142ce0a3b37a7f6c7d5a301acd369ad3413acc8ba937a399122476",
+    "patch": [
+      "uppercaseAcronym.Store(key, val)",
+      "uppercaseAcronym.LoadOrStore(key, val)"
+    ],
+    "setup": "ConfigureAcronym(\"API\", \"api\"); ConfigureAcronym(\"API\", \"xyz\")",
+    "args": [
+      "ToCamel(\"API\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "Xyz",
+    "changed": "Api",
+    "outcome": "escape"
+  },
+  {
+    "id": "empty-right-runes",
+    "source": "c4a79bf73cac5f1534ba2bd5730d70ee6243ee9a",
+    "testHash": "75894e86e6843ef947546f3856d4ccf766e68a9c836e2ee2b0d7d44a6648ce4d",
+    "mutationHash": "e5f2a0ef861d94c3c8ceb31c44e724c7c5850d015e8c185aa4d64c8e209aabc4",
+    "patch": [
+      "return utf8.RuneCountInString(a)",
+      "return len(a)"
+    ],
+    "args": [
+      "ComputeDistance(\"é\", \"\")"
+    ],
+    "baselinePassed": true,
+    "baseline": 1,
+    "changed": 2,
+    "outcome": "escape"
+  },
+  {
+    "id": "utf16",
+    "source": "c4a79bf73cac5f1534ba2bd5730d70ee6243ee9a",
+    "testHash": "75894e86e6843ef947546f3856d4ccf766e68a9c836e2ee2b0d7d44a6648ce4d",
+    "mutationHash": "8db8e1bc3cd8d25b78e1ba137893e958dc398222b7d2296049ecfa249501c645",
+    "patch": [
+      "s1 := []rune(a)\n\ts2 := []rune(b)",
+      "units := func(s string) []rune {\n  var out []rune\n  for _, r := range s {\n    if r < 0x10000 {\n      out = append(out, r)\n    } else {\n      r -= 0x10000\n      out = append(out, 0xd800 + (r >> 10), 0xdc00 + (r & 1023))\n    }\n  }\n  return out\n}\ns1, s2 := units(a), units(b)"
+    ],
+    "args": [
+      "ComputeDistance(\"😀\", \"a\")"
+    ],
+    "baselinePassed": true,
+    "baseline": 1,
+    "changed": 2,
+    "outcome": "escape"
+  },
+  {
+    "id": "retain-min",
+    "source": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+    "testHash": "b63bfde2b258a5b8203803133d59f2bc8815238cc83edd3017c943994ccadd49",
+    "mutationHash": "b0f97c9271cf132983059b9eb3555a615a7b38163dfd304d94d47e9e5e49ff1a",
+    "patch": [
+      "} else if indentSize < minIndentSize {",
+      "} else if minIndentSize == maxInt {"
+    ],
+    "args": [
+      "Doc(\"\\n\\t\\tA\\n\\tB\\n\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "\tA\nB\n",
+    "changed": "A\n\n",
+    "outcome": "escape"
+  },
+  {
+    "id": "retain-min",
+    "source": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+    "testHash": "b63bfde2b258a5b8203803133d59f2bc8815238cc83edd3017c943994ccadd49",
+    "mutationHash": "b0f97c9271cf132983059b9eb3555a615a7b38163dfd304d94d47e9e5e49ff1a",
+    "patch": [
+      "} else if indentSize < minIndentSize {",
+      "} else if minIndentSize == maxInt {"
+    ],
+    "args": [
+      "Doc(\"\\n\\t\\ta\\n\\tb\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "\ta\nb",
+    "changed": "a\n",
+    "outcome": "escape"
+  }
+]

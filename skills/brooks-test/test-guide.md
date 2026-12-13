@@ -132,6 +132,13 @@ changed version. A missing combination or arbitrary hardcoding to fit examples
 alone proves no gap. Distinguish a current production defect from missing
 protection against a future regression.
 
+Before quoting an exact result, replay the witness from its stated setup.
+For stateful transformations, trace the state entering each step and what
+that step emits. Check equality at slice boundaries and distinguish the
+original input from already transformed data. Preserve case, empty strings,
+trailing separators and the result type. If the exact output is uncertain,
+state the observable difference you can establish and mark the rest unresolved.
+
 **Independent verification (only when requested).** Freeze scope and discovery
 candidates. Make each independent failure understandable in any order with a
 concrete witness input and the exact change when available. Withhold prior
@@ -152,7 +159,10 @@ change. A crash, timeout, missing test or indistinguishable output leaves
 the check unresolved.
 
 At reconciliation, prefer matching observations and scoped assertion evidence
-over even unanimous predictions. Discard caught claims and regrade surviving
+over even unanimous predictions. Compare both outputs exactly for each
+input, setup and change. If the predicted output was wrong but a real
+difference survives, correct the example and reassess the obligation using
+the measured values. Discard caught claims and regrade surviving
 gaps against the contract. Record disagreements and new leads separately.
 Count each supported gap once. Explain unresolved checks and omit the score
 when verification is incomplete.

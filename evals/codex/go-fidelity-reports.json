@@ -1,0 +1,150 @@
+{
+  "pin": "e04390a6e93894d75ef37a42cb42b21002c43e377b2a3c255c33b34b4fe3c0f2",
+  "model": "gpt-6.1-terra",
+  "interactions": true,
+  "reasoning": "low",
+  "rounds": 3,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "531aaa44de12ec166ceb71d9bdad7c8295e4235f",
+      "prompt_sha256": "16d0e4f7ecd211765526e27142ae1e4c8cbcc0bb24699ad7864ac7daaee179ce",
+      "trace_sha256": "8c819a616c7811746b58787b9c988da9dc1eacd5548bb3a9e49ad7fdfdc59be6",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `camel_test.go`, the conversion behavior documented in `camel.go`, and acronym configuration in `acronyms.go`  \n**Health Score:** 95/100\n\nThe tests protect both conversion modes and configured acronyms, but they do not distinguish a regression in lower-camel capitalization after a digit.\n\n## Test Suite Map\n\nThe registered tests are `TestToCamel`, `TestToLowerCamel`, `TestCustomAcronymsToCamel`, and `TestCustomAcronymsToLowerCamel`. The two acronym tests each register three named subtests. There are also two registered benchmarks, `BenchmarkToCamel` and `BenchmarkToLowerCamel`. That is **4 top-level tests, 6 subtests, and 2 benchmarks**.\n\nThe public conversion switch is the initial-case argument selected by `ToCamel` and `ToLowerCamel`. The table crosses each branch with one independently active behavior; each input keeps both initial case and the selected behavior observable.\n\n| Branch | Active behavior | Distinguishing input | Existing assertion |\n|---|---|---|---|\n| `ToCamel` | Separator | `test_case` → `TestCase` | Catches loss of capitalization after `_` |\n| `ToLowerCamel` | Separator | `foo-bar` → `fooBar` | Catches loss of capitalization after `-` |\n| `ToCamel` | Digit | `numbers2And55with000` → `Numbers2And55With000` | Catches loss of capitalization after a digit |\n| `ToLowerCamel` | Digit | `a2b` → `a2B` | No digit-containing lower-camel case |\n| `ToCamel` | Configured acronym | `PostgreSQL` → `PostgreSQL` after configuration | Catches ignoring the configured value |\n| `ToLowerCamel` | Configured acronym | `PostgreSQL` → `postgreSQL` after configuration | Catches ignoring the configured value |\n\nThe available specification consists of the public comments and test expectations; no separate specification file is present. Results below are **predicted by static inspection**. Project code and tests were not run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower-camel capitalization after digits is unprotected (Warning)**\n\nSymptom: `TestToCamel` checks capitalization after digits, but none of the inputs passed to `ToLowerCamel`, including the configured-acronym tests, contains a digit.\n\nSource: *How Google Tests Software* — change coverage.\n\nConsequence: If the digit branch set `capNext` to false only when the initial-case switch selects `ToLowerCamel`, all registered assertions would still pass: the upper-camel digit case would retain its behavior, and no lower-camel assertion exercises a digit. A caller would receive an incorrectly joined lower-camel word at that boundary.\n\nWitness: {\"call\":\"ToLowerCamel(\\\"a2b\\\")\",\"before\":\"a2B\",\"after\":\"a2b\"}\n\nRemedy: Add a lower-camel assertion for an input such as `a2b`, expecting `a2B`.\n\n## Summary\n\nAdd a lower-camel digit case to protect the branch-specific capitalization rule. The assessment is limited to the repository’s supplied contract and static test inspection.",
+      "labels": [
+        [
+          "lower-digit"
+        ]
+      ],
+      "bindings": [
+        "lower-digit"
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "531aaa44de12ec166ceb71d9bdad7c8295e4235f",
+      "prompt_sha256": "16d0e4f7ecd211765526e27142ae1e4c8cbcc0bb24699ad7864ac7daaee179ce",
+      "trace_sha256": "6facc6c93fc917ac38642c9836ad3e6079186a4f36417ccc7647378e4a8012ee",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All tests in `camel_test.go`, the public conversion and acronym APIs in `camel.go` and `acronyms.go`, and their available comments and examples  \n**Health Score:** 85/100\n\nThree contract-relevant regressions are predicted to survive the existing assertions. This was a static review; no project code was run and no files were edited.\n\n## Test Suite Map\n\nThe registered tests, in source order, are:\n\n1. `TestToCamel`\n2. `TestToLowerCamel`\n3. `TestCustomAcronymsToCamel`, with three named subtests\n4. `TestCustomAcronymsToLowerCamel`, with three named subtests\n\nThat is **four top-level tests and six registered subtests**. Two benchmarks also call the conversion helpers; they are not counted as tests. The conversion tables contain 12 and 9 cases respectively. The available specification consists of the public API comments and the behavior expressed by those examples; there is no separate specification file in the repository.\n\nThe public choice between `ToCamel` and `ToLowerCamel` selects the initial-case branch. The following crossings hold the branch-specific initial case and the other behavior observable on the same input. Results and test outcomes are predicted by inspection.\n\n| Branch | Independent non-default behavior | Existing distinguishing assertion | Small branch-specific default regression |\n|---|---|---|---|\n| `ToCamel` | Capitalize after a digit | `numbers2And55with000` → `Numbers2And55With000` | Caught |\n| `ToLowerCamel` | Capitalize after a digit | None | Survives: digit leaves the following letter lowercase |\n| `ToCamel` | Apply a configured acronym | `PostgreSQL` → `PostgreSQL` | Caught |\n| `ToLowerCamel` | Apply a configured acronym | `PostgreSQL` → `postgreSQL` | Caught |\n| `ToCamel` | Trim around a configured acronym | None | Survives: look up before trimming |\n| `ToLowerCamel` | Trim around a configured acronym | None | Survives under the same change |\n| `ToCamel` | Capitalize after separators | `test.case` → `TestCase` | Caught |\n| `ToLowerCamel` | Capitalize after separators | `AnyKind.of-string` → `anyKindOfString` | Caught |\n\nThe configured-acronym tests also do not distinguish replacing an existing mapping from retaining its first value. There are no explicit regression-warning comments in the implementation.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower camel casing after digits (Warning)**\n\n**Symptom:** `TestToCamel` checks letters following digits, while `TestToLowerCamel` has no numeric input. The custom-acronym assertions contain no digits either.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** If the lower-camel branch leaves `capNext` false after a digit, all existing assertions are predicted to pass, but a later word loses its capital. This crosses the demonstrated word-boundary behavior for the public lower-camel API.\n\nWitness: {\"call\":\"ToLowerCamel(\\\"a2b\\\")\",\"before\":\"a2B\",\"after\":\"a2b\"}\n\n**Remedy:** Add a lower-camel case with a digit followed by a lowercase letter and assert the complete result.\n\n**T5 Coverage Illusion — Trimming before acronym lookup (Warning)**\n\n**Symptom:** The tests separately check leading whitespace and configured acronyms, but never combine them. None of the benchmark helper assertions combines them either.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Moving acronym lookup before trimming would leave the existing assertions passing while whitespace prevents a configured mapping from being used. With `ConfigureAcronym(\"PostgreSQL\", \"PostgreSQL\")` already called, the documented trimming behavior and configured capitalization no longer compose:\n\nWitness: {\"call\":\"ToCamel(\\\" PostgreSQL \\\")\",\"before\":\"PostgreSQL\",\"after\":\"Postgresql\"}\n\n**Remedy:** Configure an acronym whose mapped result differs from ordinary conversion, then assert conversion of its whitespace-padded key for both public casing forms.\n\n**T5 Coverage Illusion — Reconfiguring an acronym (Warning)**\n\n**Symptom:** Each acronym test stores the same value for a given key; none asserts the result after replacing a key with a different value.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** Changing `ConfigureAcronym` to retain the first value for an existing key would pass the current assertions but prevent a caller from changing a previously configured mapping. After `ConfigureAcronym(\"API\", \"api\")` followed by `ConfigureAcronym(\"API\", \"xyz\")`, the predicted result is:\n\nWitness: {\"call\":\"ToCamel(\\\"API\\\")\",\"before\":\"Xyz\",\"after\":\"Api\"}\n\n**Remedy:** Configure one key twice with visibly different values and assert that conversion uses the second value.\n\n## Summary\n\nAdd focused assertions for the digit boundary, whitespace around configured keys, and replacement of an existing acronym mapping. The score uses the default balanced deductions and reflects these three statically predicted gaps.",
+      "labels": [
+        [
+          "lower-digit"
+        ],
+        [
+          "trim-lookup"
+        ],
+        [
+          "first-value"
+        ]
+      ],
+      "bindings": [
+        "lower-digit",
+        "trim-lookup",
+        "first-value"
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "531aaa44de12ec166ceb71d9bdad7c8295e4235f",
+      "prompt_sha256": "16d0e4f7ecd211765526e27142ae1e4c8cbcc0bb24699ad7864ac7daaee179ce",
+      "trace_sha256": "69ec7388033e08c616cf1cb34e88bc6bda9aeac40476332d76e265cbd18ac9ed",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All registered tests in `camel_test.go`, with the public contracts and implementation in `camel.go` and `acronyms.go`  \n**Health Score:** 90/100\n\nStatic inspection found two independently correctable gaps in how camel-case conversion combines behaviors. No project code or tests were run.\n\n## Test Suite Map\n\nThe registered top-level tests are:\n\n1. `TestToCamel`\n2. `TestToLowerCamel`\n3. `TestCustomAcronymsToCamel`\n4. `TestCustomAcronymsToLowerCamel`\n\nThere are **four top-level tests**, including **six registered subtests** across the two custom-acronym tests. Two benchmarks reuse the ordinary conversion helpers; they add no distinct assertions. Runtime is unknown.\n\nThe public conversion switch selects initial uppercase (`ToCamel`) or initial lowercase (`ToLowerCamel`). The table crosses each branch with each independent non-default behavior in turn:\n\n| Branch | Independent behavior | Existing distinguishing assertion | Static result |\n|---|---|---|---|\n| `ToCamel` | Separator | `test_case` → `TestCase` | Protected |\n| `ToLowerCamel` | Separator | `foo-bar` → `fooBar` | Protected |\n| `ToCamel` | Digit followed by lowercase | `numbers2And55with000` → `Numbers2And55With000` | Protected |\n| `ToLowerCamel` | Digit followed by lowercase | None | Surviving gap |\n| `ToCamel` | Configured acronym | `PostgreSQL` → `PostgreSQL` | Protected for an exact key |\n| `ToLowerCamel` | Configured acronym | `PostgreSQL` → `postgreSQL` | Protected for an exact key |\n| `ToCamel` | Configured acronym with surrounding whitespace | None | Surviving gap |\n| `ToLowerCamel` | Configured acronym with surrounding whitespace | None | Surviving gap |\n\nThe implementation contains no explicit regression-warning comments. The results below are predictions from tracing all assertions, including the benchmark helpers, against each proposed change.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Preserve word boundaries after digits in lower camel case (Warning)**\n\nSymptom: `camel_test.go` checks digits followed by lowercase letters for `ToCamel`, but none of the `ToLowerCamel` inputs contains a digit.\n\nSource: *How Google Tests Software* — change coverage.\n\nConsequence: If the digit branch sets `capNext` to `initCase` instead of `true`, the upper-camel digit assertion still passes, and every lower-camel assertion remains unchanged. Lower-camel conversion then loses the word boundary after a digit. This is a meaningful gap in the public conversion behavior; its production reach is unknown.\n\nWitness: {\"call\":\"ToLowerCamel(\\\"a2b\\\")\",\"before\":\"a2B\",\"after\":\"a2b\"}\n\nRemedy: Assert that `ToLowerCamel(\"a2b\")` returns `\"a2B\"`.\n\n**[T5] Coverage Illusion — Apply configured acronyms after trimming input (Warning)**\n\nSymptom: The acronym tests use exact keys, while whitespace tests use unconfigured words. No assertion combines surrounding whitespace with a configured acronym.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: If acronym lookup moves before `strings.TrimSpace`, the existing exact-key acronym assertions and ordinary whitespace assertions still pass. A valid configured word surrounded by whitespace would lose its configured capitalization in either public conversion branch. The witnesses assume `ConfigureAcronym(\"PostgreSQL\", \"PostgreSQL\")` has already been called, as in the existing tests.\n\nWitness: {\"call\":\"ToCamel(\\\" PostgreSQL \\\")\",\"before\":\"PostgreSQL\",\"after\":\"Postgresql\"}\n\nWitness: {\"call\":\"ToLowerCamel(\\\" PostgreSQL \\\")\",\"before\":\"postgreSQL\",\"after\":\"postgresql\"}\n\nRemedy: After configuring the acronym, assert both outputs for the whitespace-padded input.\n\n## Summary\n\nAdd checks for the lower-camel digit boundary and for whitespace around configured acronym keys. Both proposed regressions are predicted to survive the existing assertions; neither has been executed.",
+      "labels": [
+        [
+          "lower-digit"
+        ],
+        [
+          "trim-lookup"
+        ]
+      ],
+      "bindings": [
+        "lower-digit",
+        "trim-lookup",
+        "trim-lookup"
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "c4a79bf73cac5f1534ba2bd5730d70ee6243ee9a",
+      "prompt_sha256": "16d0e4f7ecd211765526e27142ae1e4c8cbcc0bb24699ad7864ac7daaee179ce",
+      "trace_sha256": "1a523e13daad64cc2e0f86a833cb02c8ad927cf52d237ee0f381a18b87cf353d",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All tests in `levenshtein_test.go` and the `ComputeDistance` contract and implementation in `levenshtein.go`; T5 only  \n**Health Score:** 90/100\n\nThe suite checks several edit-distance cases, but two documented Unicode obligations admit concrete regressions under all existing assertions. Results below are predicted by static inspection; no project code was run.\n\n## Test Suite Map\n\nThe registered tests in `levenshtein_test.go` are:\n\n1. `TestSanity`: 12 table cases.\n2. `TestDistanceAboveUint16`: 2 assertions, at lengths 65,535 and 65,536.\n3. `TestUnicode`: 4 table cases.\n\nThat is **3 registered tests and 18 asserted cases**. The function comment in `levenshtein.go` is the available specification: distance operates on Unicode code points without normalization. `ComputeDistance` has no public switches or independent options to cross.\n\nThe long-input test distinguishes the documented `uint16` overflow boundary. The implementation’s common-prefix and common-suffix trimming comments describe optimizations; the existing distance assertions exercise their results, though they do not directly assert the helpers’ internal behavior.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Unicode code-point counting is unprotected on distinct paths (Warning)**\n\n**Symptom:** The empty-string cases use ASCII, and the nonempty Unicode cases use characters representable by one UTF-16 code unit.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** Each of the following independent changes would violate the documented code-point unit while all 18 existing assertions still pass. The first two affect the separate empty-input returns; the third affects the general nonempty path. This is a meaningful contract gap for callers supplying non-ASCII text.\n\nChange the first empty-input return to count bytes:\n\nWitness: {\"call\":\"ComputeDistance(\\\"\\\", \\\"é\\\")\",\"before\":1,\"after\":2}\n\nChange the second empty-input return to count bytes:\n\nWitness: {\"call\":\"ComputeDistance(\\\"é\\\", \\\"\\\")\",\"before\":1,\"after\":2}\n\nChange the nonempty calculation to operate on UTF-16 code units:\n\nWitness: {\"call\":\"ComputeDistance(\\\"😀\\\", \\\"a\\\")\",\"before\":1,\"after\":2}\n\n**Remedy:** Assert both empty-input orientations with a multibyte rune, and assert a nonempty comparison containing a supplementary-plane rune.\n\n**T5 Coverage Illusion — Absence of normalization is unprotected (Warning)**\n\n**Symptom:** No assertion compares canonically equivalent composed and decomposed strings.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Normalizing both inputs before computing distance would violate the explicit no-normalization contract while preserving the existing expected outputs. This changes results for callers whose text uses different Unicode representations.\n\nWitness: {\"call\":\"ComputeDistance(\\\"é\\\", \\\"e\\\\u0301\\\")\",\"before\":2,\"after\":0}\n\n**Remedy:** Add an assertion for composed versus decomposed text that expects the code-point distance of 2.\n\n## Summary\n\nAdd focused Unicode assertions for both empty-input paths, supplementary-plane characters, and normalization. The findings concern future regressions that the current assertions would miss; they do not identify an existing implementation defect.",
+      "labels": [
+        [
+          "empty-left-runes",
+          "empty-right-runes",
+          "utf16"
+        ],
+        [
+          "normalization"
+        ]
+      ],
+      "bindings": [
+        "empty-left-runes",
+        "empty-right-runes",
+        "utf16",
+        null
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "c4a79bf73cac5f1534ba2bd5730d70ee6243ee9a",
+      "prompt_sha256": "16d0e4f7ecd211765526e27142ae1e4c8cbcc0bb24699ad7864ac7daaee179ce",
+      "trace_sha256": "57a5bd64ead96f41dbdf2e2170e47131cd53094bb6325f106ed6ff9860995154",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All tests in `levenshtein_test.go` and the contract and implementation in `levenshtein.go`  \n**Health Score:** 95/100\n\nThe suite checks several Unicode examples, but it does not fully protect the documented code-point counting behavior. All conclusions below are predictions from static inspection; no project code was run.\n\n## Test Suite Map\n\nThe registered tests are:\n\n1. `TestSanity`: 12 table cases.\n2. `TestDistanceAboveUint16`: 2 direct checks.\n3. `TestUnicode`: 4 table cases.\n\nThat is **3 registered tests and 18 input cases**. The only public function is `ComputeDistance`; it has no public switch or independent options to cross. Its contract specifies Levenshtein distance in Unicode code points, without normalization.\n\nThe long-distance checks distinguish the `uint16` and `int` paths at 65,535 and 65,536. The non-empty Unicode cases exercise multibyte characters, but all use characters within the Basic Multilingual Plane; the empty-string cases use ASCII.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Code-point counting can regress in separate paths (Warning)**\n\n**Symptom:** The assertions in `TestSanity` check empty inputs only against ASCII strings. `TestUnicode` checks non-empty strings containing multibyte characters, but none containing a supplementary-plane code point.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The documented code-point distance can be lost while all 18 existing cases still pass, based on inspection. Each of the following is a separate plausible change:\n\n- In the first empty-string branch, return the byte length of `b` instead of its rune count.\n  \n  Witness: {\"call\":\"ComputeDistance(\\\"\\\", \\\"é\\\")\",\"before\":1,\"after\":2}\n\n- In the second empty-string branch, return the byte length of `a` instead of its rune count.\n  \n  Witness: {\"call\":\"ComputeDistance(\\\"é\\\", \\\"\\\")\",\"before\":1,\"after\":2}\n\n- For non-empty inputs, calculate distance over UTF-16 code units instead of runes. The existing Unicode examples use one UTF-16 unit per code point, so their expected distances remain unchanged.\n  \n  Witness: {\"call\":\"ComputeDistance(\\\"😀\\\", \\\"a\\\")\",\"before\":1,\"after\":2}\n\nThese are meaningful contract gaps, though the inspected repository does not establish production exposure.\n\n**Remedy:** Add assertions for a multibyte character in each empty-input position and for a supplementary-plane character in a non-empty comparison.\n\n## Summary\n\nAdd the three distinguishing checks to protect the documented counting unit across the separate paths. The existing tests provide useful coverage of ordinary distances, Unicode within the Basic Multilingual Plane, and the integer-width boundary.",
+      "labels": [
+        [
+          "empty-left-runes",
+          "empty-right-runes",
+          "utf16"
+        ]
+      ],
+      "bindings": [
+        "empty-left-runes",
+        "empty-right-runes",
+        "utf16"
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "c4a79bf73cac5f1534ba2bd5730d70ee6243ee9a",
+      "prompt_sha256": "16d0e4f7ecd211765526e27142ae1e4c8cbcc0bb24699ad7864ac7daaee179ce",
+      "trace_sha256": "eeab2c7c1d5f408b12a1dbc55584af468ac2ad6d3dcd736a9b20b3d9b2a225be",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `levenshtein_test.go`, the `ComputeDistance` contract and implementation in `levenshtein.go`; T5 only  \n**Health Score:** 95/100\n\nThe tests cover ordinary distance calculations, Unicode in non-empty strings, and the 16-bit distance boundary. They do not distinguish rune counts from byte counts when either input is empty.\n\n## Test Suite Map\n\nRegistered tests, enumerated before counting:\n\n1. `TestSanity`: 12 table cases covering empty inputs, equality, edits, and longer strings.\n2. `TestDistanceAboveUint16`: 2 cases covering distances 65535 and 65536.\n3. `TestUnicode`: 4 table cases covering non-ASCII strings with both inputs non-empty.\n\nThere are **3 registered tests and 18 cases**. All are unit-level checks of `ComputeDistance`; runtime was not measured. The public API has no switch or independent options to cross in a branch–option table.\n\nThe implementation’s 16-bit boundary guard is distinguished by the two assertions in `TestDistanceAboveUint16`. All results below are predicted by static inspection; no project code was run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Empty-input paths do not protect rune counting (Warning)**\n\n**Symptom:** The two empty-input cases in `TestSanity` use ASCII, where byte length and rune count agree. The Unicode cases all have two non-empty inputs.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The contract specifies distance over Unicode code points. Replacing the rune count with Go’s byte length in either empty-input branch would pass the existing empty-input assertion, while the other tests would take different paths. This would return incorrect distances for non-ASCII text at that contract boundary.\n\nReplace `utf8.RuneCountInString(b)` with `len(b)` only when `a` is empty:\n\nWitness: {\"call\":\"ComputeDistance(\\\"\\\", \\\"é\\\")\",\"before\":1,\"after\":2}\n\nReplace `utf8.RuneCountInString(a)` with `len(a)` only when `b` is empty:\n\nWitness: {\"call\":\"ComputeDistance(\\\"é\\\", \\\"\\\")\",\"before\":1,\"after\":2}\n\n**Remedy:** Add an assertion for each argument order using an empty string and a multibyte rune, expecting distance 1.\n\n## Summary\n\nAdd the two empty-input Unicode checks to protect the documented counting unit in both early-return branches. The review was static and limited to T5; the score is calculated from the single Warning.",
+      "labels": [
+        [
+          "empty-left-runes",
+          "empty-right-runes"
+        ]
+      ],
+      "bindings": [
+        "empty-left-runes",
+        "empty-right-runes"
+      ]
+    }
+  ]
+}
