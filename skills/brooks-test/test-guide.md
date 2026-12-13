@@ -86,6 +86,20 @@ that distinguishes the forms.
 Verify every clue against the contract and implementation before testing it
 against the assertions below. A comment alone establishes no gap.
 
+When the implementation accumulates a result across inputs, list the
+updates that can change the final answer. Reverse two unequal inputs. Try
+keeping the first value when a later one should replace it. Check for a
+test where that update actually changes the expected result. Reaching a
+comparison alone does not protect both directions.
+
+When a result depends on text length or position, identify the promised
+unit. At an exact boundary, compare counting bytes, Unicode code points
+and UTF-16 code units. Choose a character that separates each plausible
+pair. A multibyte example can still occupy one UTF-16 unit. Check each
+relevant counter separately. Preserve the original input except for the
+distinguishing character and trace the visible result. Discard unsupported
+unit assumptions and changes that leave the result identical.
+
 For operations on every occurrence, trace one input with two matches of the
 same kind and another with two different kinds. Compare processing only the
 first match overall, the first of each kind and every match. A mixed input

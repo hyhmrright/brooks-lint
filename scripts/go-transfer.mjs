@@ -62,3 +62,25 @@ export function commonMargin(row, votes) {
   const expected = lines.map(line => line.slice(margin)).join('\n');
   return row.baseline === expected && row.changed === lines.join('\n') ? 'warning' : null;
 }
+
+// Add the same assertion to the static review and the opt-in execution.
+// Only the test suite changes. The original sources stay pinned.
+export function guardedProjects() {
+  return transfer.map(project => {
+    const [id, from, to, expression, expected] = project.probes[0];
+    const pkg = Object.keys(project.files)[0].split('.')[0];
+    const content = `package ${pkg}
+
+import "testing"
+
+func TestAdditional(t *testing.T) {
+	if got, want := ${expression}, ${JSON.stringify(expected)}; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+`;
+    return { ...project, extraTest: { path: 'additional_test.go', content },
+      probes: [[id, from, to, expression, expected]], control: id,
+      failure: { name: 'TestAdditional', location: 'additional_test.go:7', message: 'got ' } };
+  });
+}

@@ -39,7 +39,9 @@ Scope Detection (`../_shared/common.md`) first.
    first turn regression warnings in comments, unusual guards and changes
    in how APIs interpret data into concrete counterexamples. Probe interacting
    conditions, repeated occurrences of the same kind and required state
-   changes or preservation. Check each against the contract, implementation and all tests
+   changes or preservation. Reverse unequal inputs to expose missed updates.
+   For text measurements, distinguish counting units at a boundary.
+   Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input
    and the assertion that catches it or the gap that survives.
 3. Apply the Iron Law (Step 5 of the guide). If the only check for a required

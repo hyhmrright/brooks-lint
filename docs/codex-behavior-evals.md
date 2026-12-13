@@ -1384,3 +1384,61 @@ diff -u evals/codex/go-transfer-measurements.json transfer.json
 node scripts/go-consensus.mjs --transfer --live <checkout-parent> <model>
 node scripts/test-upstream-blind.mjs --transfer --live <checkout-parent> <model> --interactions
 ```
+
+### Testing autonomous boundary discovery
+
+The previous transfer panel exposed two misses. The updated test skill
+reverses unequal inputs to check whether later values can replace earlier
+ones. At a text boundary it distinguishes byte, code point and UTF-16 unit
+counts. We reused the interaction prompt, scope, model and reasoning effort
+from the previous panel. No candidate list or expected verdict went to
+the reviewer. These projects informed the change, so the results measure
+recovery on known examples. They cannot establish generalization.
+
+We also repeated discovery after adding one ordinary Go assertion per
+project in a temporary copy. Each new assertion passed on the original
+and failed on the same previously escaping mutation at
+`additional_test.go:7`. We counted only a scored claim that the protected
+obligation still escapes as a repeat alarm. A different branch can remain
+unprotected. For example, the added Doc assertion starts with LF. A change
+that ignores spaces only when input begins with content can still survive.
+
+| Target obligation | Prior hits | Updated hits | Repeat alarms after adding the test |
+| --- | --- | --- | --- |
+| dedent, reduce a later margin | 1/3 | 3/3 | 0/3 |
+| heredoc, recognize ASCII spaces | 3/3 | 3/3 | 0/3 |
+| go-wordwrap, count a supplementary character once | 0/3 | 3/3 | 0/3 |
+
+There were also zero alarms on the three original covered controls across
+nine reviews per condition. The full set of diagnoses matched in 4/9 pairs
+on the updated original suites, up from 1/9. All nine pairs tied on score.
+Five of those ties masked different behaviors. On the strengthened suites
+none of nine pairs matched all diagnoses.
+
+The labels are manual and capture the obligation. They do not certify every
+output prediction or establish overall precision. Spot checks exposed an
+error in an additional heredoc finding in rounds two and three. When a
+change retains the initial two-tab minimum, the second line `"\tB"` is
+exactly two bytes long. The implementation slices it to the empty string.
+The altered implementation passed the suite and returned `"A\n\n"` for
+`"\n\t\tA\n\tB\n"`. Both reports incorrectly predicted a retained second
+line. The original answers remain in the archive.
+
+Offline comparison checks the original and strengthened mutation evidence,
+prompt and project identities, model settings, distinct traces and scores.
+
+```sh
+node scripts/compare-go-discovery.mjs
+```
+
+Optional reproduction uses the same reviewed checkouts as the transfer
+experiment. The first command executes upstream tests with the local Go
+toolchain. The two live commands collect new reviews. Label the scored
+findings separately before comparing new archives.
+
+```sh
+node scripts/probe-go.mjs --guarded <checkout-parent> > guarded.json
+diff -u evals/codex/go-guarded-measurements.json guarded.json
+node scripts/test-upstream-blind.mjs --transfer --live <checkout-parent> <model> --interactions
+node scripts/test-upstream-blind.mjs --guarded --live <checkout-parent> <model> --interactions
+```

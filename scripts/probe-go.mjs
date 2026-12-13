@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { digest } from './codex-eval.mjs';
-import { transfer } from './go-transfer.mjs';
+import { guardedProjects, transfer } from './go-transfer.mjs';
 import { panel, snapshot } from './test-upstream-blind.mjs';
 
 function unique(source, pattern) {
@@ -84,6 +84,8 @@ function measure(parent, project) {
   const [source, ...tests] = snapshot(parent, project);
   const human = source.path === 'ftoa.go';
   const names = tests.flatMap(t => [...t.content.matchAll(/^func ((?:Test|Example)\w+)\(/gm)].map(m => m[1]));
+  // Go runs examples after the tests across all named files.
+  names.sort((a, b) => Number(a.startsWith('Example')) - Number(b.startsWith('Example')));
   const control = project.failure ?? (human
     ? { name: 'TestFtoaWithDigits', location: 'common_test.go:14', message: "On 1.23, 0, expected '1', but got '1.23'" }
     : { name: 'TestIndentWriter', location: 'indent_test.go:114', message: 'mismatch ' });
@@ -137,7 +139,9 @@ func TestWitness(t *testing.T) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert.ok(process.argv.length === 4 && ['--execute', '--transfer'].includes(process.argv[2]), 'Expected --execute|--transfer <checkout-parent>');
-  const projects = process.argv[2] === '--transfer' ? transfer : panel(true).projects;
+  assert.ok(process.argv.length === 4 && ['--execute', '--transfer', '--guarded'].includes(process.argv[2]),
+    'Expected --execute|--transfer|--guarded <checkout-parent>');
+  const projects = process.argv[2] === '--guarded' ? guardedProjects()
+    : process.argv[2] === '--transfer' ? transfer : panel(true).projects;
   console.log(JSON.stringify(projects.flatMap(p => measure(process.argv[3], p)), null, 2));
 }
