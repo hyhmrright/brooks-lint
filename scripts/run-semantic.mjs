@@ -11,7 +11,7 @@ import { cases } from './semantic-design.mjs';
 import { extract, fingerprint } from '../skills/brooks-test/scripts/portable-obligations.mjs';
 
 const [parent, toolsDir, python, mode] = process.argv.slice(2);
-assert.ok(!mode || mode === '--followup');
+assert.ok(!mode || ['--followup', '--effects'].includes(mode));
 assert.ok(parent && toolsDir && python, 'Expected clone parent, trusted tool directory and Python with pytest');
 const manifest = readFileSync(new URL('../evals/codex/semantic-projects.json', import.meta.url));
 assert.equal(hash(manifest), 'f051b96e0417f92ce9c907b4aba69c1efe366f08b90248e450e56337c863fbb1');
@@ -113,7 +113,7 @@ function observe(files, source, domain, kind) {
 function evaluate(project) {
   const files = snapshot(parent, project);
   const [{ path, content }, test] = files;
-  const plan = generate(path, content, project.entry, join(modules, 'typescript'), true);
+  const plan = generate(path, content, project.entry, join(modules, 'typescript'), mode === '--effects' ? 'effects' : true);
   const rows = cases(project.entry);
   const domain = rows.map(row => row.args);
   const expected = rows.map(row => row.expected);

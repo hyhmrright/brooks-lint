@@ -111,3 +111,6 @@ For one run use the challenge CLI in
 held SHA-256 of its compact JSON. Inputs may be finite numbers, strings,
 booleans or null. Outputs are finite numbers, strings or booleans. A pin
 protects against later edits only when its source is trusted.
+
+The [entry-level replay](entry-replay.md) checks whether the three targeted
+changes can be generated automatically and rotates the withheld signatures.

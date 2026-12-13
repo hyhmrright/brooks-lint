@@ -1,5 +1,6 @@
 """Extract operator byte spans without importing the target."""
 import ast
+from bisect import bisect_left
 import io
 import json
 import sys
@@ -26,6 +27,9 @@ if len(nodes) != 1:
     raise ValueError("Expected one top-level function")
 
 sites = []
+commas = [pos for pos, token in tokens if token == ","]
+
+
 def span(node):
     return [starts[node.lineno - 1] + node.col_offset,
             starts[node.end_lineno - 1] + node.end_col_offset]
@@ -33,6 +37,24 @@ def span(node):
 
 def collect(node):
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        return
+    if sys.argv[2:] == ["effects"]:
+        if isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if keyword.arg:
+                    lo, hi = span(keyword)
+                    # Skip commas inside the keyword value. Prefer its following
+                    # separator, falling back to the preceding one for a final keyword.
+                    following = bisect_left(commas, hi)
+                    if following < len(commas) and commas[following] < span(node)[1]:
+                        hi = commas[following] + 1
+                    elif len(node.keywords) > 1 or node.args:
+                        previous = bisect_left(commas, lo) - 1
+                        if previous >= 0 and commas[previous] > span(node.func)[1]:
+                            lo = commas[previous]
+                    sites.append(dict(kind="drop", span=[lo, hi], parts=[]))
+        for child in ast.iter_child_nodes(node):
+            collect(child)
         return
     if isinstance(node, (ast.If, ast.IfExp)):
         sites.append(dict(kind="branch", span=span(node.test), parts=[]))
@@ -47,7 +69,7 @@ def collect(node):
         collect(child)
 
 
-if sys.argv[2:] == ["semantic"]:
+if sys.argv[2:] in (["semantic"], ["effects"]):
     for statement in nodes[0].body:
         collect(statement)
     print(json.dumps(sites))
