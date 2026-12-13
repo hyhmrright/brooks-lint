@@ -890,3 +890,108 @@ As an end-to-end check, two isolated mappers linked the first humanize report
 to the generated fixed-prefix change in opposite catalogue orders. The original
 tests missed the lost item, retaining the provisional score of 99. This single
 mapping check does not establish accuracy across the remaining findings.
+
+### Fixed T5 checklist and repeated scoring
+
+This follow-up reuses the six snapshots above. It measures verification of
+known changes separately from discovery in the original blind reports.
+
+```sh
+# Offline, no upstream checkouts or model calls
+node scripts/test-consensus.mjs
+node scripts/test-consensus.mjs evals/codex/test-consensus-calibrated.json
+
+# Optional trusted pytest reproduction, using the same pins as --unseen
+node scripts/run-test-mutations.mjs --generated /path/to/checkouts /path/to/venv/bin/python > generated.json
+cmp generated.json evals/codex/test-generated-measurements.json
+
+# Optional live calls. Each command runs 18 isolated Codex sessions.
+node scripts/test-consensus.mjs --live /path/to/checkouts <model>
+node scripts/test-consensus.mjs --live /path/to/checkouts <model> --calibrated
+```
+
+The three function-specific input generators use the AST operator set.
+They vary argument order and types, list lengths from zero through five,
+and empty or populated names with absent, empty or populated defaults.
+They do not consume the handwritten inputs or target labels. The first
+distinguishing example is retained for each edit. Two executions produced
+identical [measurements](../evals/codex/test-generated-measurements.json).
+All 14 snapshot edits had witnesses, up from 12. Nine triggered assertions
+and five survived. The two additional witnesses use `${}` to distinguish
+an empty name from None in both snapshots. Whether callers can rely on
+that behavior remains a contract question.
+
+Live verification sends the pinned source and selected test file to Codex
+with test IDs, literal changes, inputs and both outputs. It reads the stored
+measurements and hides suite verdicts, assertion locations and target labels.
+The isolated judge has no shell or installed skills. Each snapshot runs in
+forward, reverse and rotated order (forward again for two candidates).
+Replay checks the prompt inventory, complete IDs, distinct trace hashes
+and nonempty evidence. These checks cannot authenticate a trace or establish
+the truth of its explanation. Keep raw traces local under `evals/codex/runs/`.
+
+Each of the seven edits represents a separate obligation on this panel.
+Review that grouping again before changing the pinned measurements.
+A score is withheld on any unresolved row, disagreement with pytest, or
+grade disagreement, even when two judges agree. Scores cover only these
+obligations. A score of 100 means the selected tests caught every listed edit.
+
+| Snapshot | [Initial grades](../evals/codex/test-consensus.json) | [Contract evidence requested](../evals/codex/test-consensus-calibrated.json) |
+| --- | --- | --- |
+| cachetools | 99, 95, 99 | 99, 99, 99 |
+| cachetools + assertion | 100, 100, 100 | 100, 100, 100 |
+| humanize | 95, 95, 95 | 95, 95, 95 |
+| humanize + assertion | 100, 100, 100 | 100, 100, 100 |
+| python-dotenv | 98, 90, 98 | 98, 98, 98 |
+| python-dotenv + assertion | 99, 99, 99 | 99, 99, 99 |
+
+Both samples used Codex CLI 0.176.0 with gpt-6.1-terra at low reasoning.
+In each, 42/42 coverage judgments matched execution. Three grade disputes
+withheld two initial scores. The second prompt asked for a stated requirement
+or necessary data loss on supported inputs before assigning Warning. All
+six snapshots then had unanimous grades. This exploratory change followed
+inspection of the first sample. It needs independent replication before
+generalizing to new projects, unconstrained reviews or other models.
+
+### Independent replication with the same calibrated prompt
+
+The [holdout panel](../evals/codex/test-holdout-panel.json) freezes three new
+Python projects, three hand-selected changes per function and one extra
+assertion per project. Each change exercises a separate obligation. The
+[measurements](../evals/codex/test-holdout-measurements.json) cover only the
+selected pytest IDs. The harness exposes humps.camelize directly from main
+to avoid importing distribution metadata. The other projects use the pinned
+files as supplied. Run only after reviewing those files and changes in an
+isolated environment. The measurement command executes upstream code.
+
+| Function | Selected tests before → after | Extra assertion | Balanced scores before → after |
+| --- | ---: | --- | ---: |
+| python-stringcase capitalcase | 1 → 2 | Capitalize a single letter | 95 → 100 |
+| humps camelize | 19 → 20 | Preserve a zero value in a list of dictionaries | 90 → 95 |
+| python-slugify smart_truncate | 2 → 3 | Preserve negative slicing | 90 → 95 |
+
+All three orders produced the scores shown. Pytest caught 11 of 18 changes
+across the paired snapshots. Each extra assertion caught exactly its target.
+The [18 isolated reviews](../evals/codex/test-holdout-consensus.json) used
+the same model, reasoning setting, CLI and calibrated instructions as above.
+All 54 coverage predictions matched execution. All seven surviving changes
+received Warning in every order. That agreement leaves the boundary between
+Warning and Suggestion untested here. Execution establishes coverage only.
+These reviews were given the changes and outputs, so they cannot establish
+unaided discovery, overall project quality or the effect of calibration alone.
+
+Use checkout directories named after each repository under the same parent.
+Use pytest 9.2.0 (measured with Python 3.15.3). The first command works offline
+without upstream checkouts. The last command sends the pinned files to Codex.
+
+```sh
+node scripts/test-consensus.mjs evals/codex/test-holdout-consensus.json
+node scripts/run-test-mutations.mjs --holdout <parent> <python> > measured.json
+cmp measured.json evals/codex/test-holdout-measurements.json
+node scripts/test-consensus.mjs --live <parent> gpt-6.1-terra --holdout
+```
+
+Live collection now compares each archived response with the completed
+event stream and answer file. To repeat this check locally, append
+`--traces <run-directory>` to the offline replay command. Keep the raw files
+private. Matching records establish internal consistency only.

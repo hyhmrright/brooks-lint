@@ -1,0 +1,140 @@
+[
+  {
+    "repo": "okunishinishi/python-stringcase",
+    "commit": "57aae96649f5cf7fc98e50b1d62479456d492715",
+    "files": {
+      "stringcase.py": "227026f2583455ee69ef6ea59e2afaee45061b94033a671b7bf8603c03fe5f1b",
+      "stringcase_test.py": "fdd38297b3c96d5fee3bec7e3096d5736926970769f8adf25ae26e4b1bb5a268"
+    },
+    "init": null,
+    "selector": "test_capitalcase",
+    "extra": "\n\ndef test_added_control():\n    assert stringcase.capitalcase(\"a\") == \"A\"\n",
+    "probes": [
+      {
+        "patch": [
+          "if not string:\n        return string\n    return uppercase(string[0])",
+          "if len(string) <= 1:\n        return string\n    return uppercase(string[0])"
+        ],
+        "args": [
+          "a"
+        ]
+      },
+      {
+        "patch": [
+          "uppercase(string[0]) + string[1:]",
+          "uppercase(string[0]) + string[1:-1]"
+        ],
+        "args": [
+          "abc"
+        ]
+      },
+      {
+        "patch": [
+          "uppercase(string[0]) + string[1:]",
+          "uppercase(string[0]) + string[1:].lower()"
+        ],
+        "args": [
+          "aBC"
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "nficano/humps",
+    "commit": "a0f712b8ffb4d2473ce2f50669f9aae5b99b7f51",
+    "files": {
+      "humps/main.py": "13ded0f01154df4bd76aa809a12da4c25cc639cb459d99c22360fc91b54a628c",
+      "tests/test_camelize.py": "4ecfe16c769d5fe7bccd67e136fe62d802518d8e5cf2004f4a72975749feb734"
+    },
+    "init": "from .main import camelize\n",
+    "selector": "test_camelize",
+    "extra": "\n\ndef test_added_control():\n    assert humps.camelize([{\"my_key\": 0}]) == [{\"myKey\": 0}]\n",
+    "probes": [
+      {
+        "patch": [
+          "_process_keys(v, fn) for k, v",
+          "_process_keys(v, fn) or None for k, v"
+        ],
+        "args": [
+          [
+            {
+              "my_key": 0
+            }
+          ]
+        ]
+      },
+      {
+        "patch": [
+          "s = s[0].lower() + s[1:]",
+          "s = s[0] + s[1:]"
+        ],
+        "args": [
+          "HelloWorld"
+        ]
+      },
+      {
+        "patch": [
+          "for k in str_or_iter]",
+          "for k in str_or_iter[:1]]"
+        ],
+        "args": [
+          [
+            {
+              "one": 1
+            },
+            {
+              "two": 2
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "repo": "un33k/python-slugify",
+    "commit": "1993bc32d58d5ef1d4dcd3aaf740369c9671cdb2",
+    "files": {
+      "slugify/_legacy.py": "1f127aed818d03eb6f4b75bee5ea4b6c8c1fb0c59bd63ae7b296c6d7ba341ddf",
+      "tests/test_legacy.py": "f10f27fa48230d93c34826c7e3c03336ea9fa5103c5a0706174c586470403eda",
+      "slugify/__init__.py": "43ef5b28242ff3db9fddb26bff21f130f84159737c602ce5c50c0afe476979f2",
+      "slugify/__main__.py": "998f2f2d2c76e0d91dc9879163e282ec802ba386c38d3700b4ff24cff45c27ec",
+      "slugify/__version__.py": "e2bd1bfb45546552a2a15b1c2f694a016ff31caaf583d09988b73df80e241c1f",
+      "slugify/slugify.py": "d2a6bc5b457e3d7485c1947c5e3b68cb57137e89db1f7d8972468d543d2dafc1",
+      "slugify/special.py": "167edef5987b4c9b63d6a5f5864d34aff1adcbcbfd896809c05b5549f3f07856"
+    },
+    "init": null,
+    "selector": "test_smart_truncate",
+    "extra": "\n\ndef test_added_control():\n    assert smart_truncate(\"abcd\", -1) == \"abc\"\n",
+    "probes": [
+      {
+        "patch": [
+          "if not max_length:",
+          "if max_length <= 0:"
+        ],
+        "args": [
+          "abcd",
+          -1
+        ]
+      },
+      {
+        "patch": [
+          "string = string.strip(separator)",
+          "string = string.rstrip(separator)"
+        ],
+        "args": [
+          " abc"
+        ]
+      },
+      {
+        "patch": [
+          "if len(string) < max_length:\n        return string",
+          "if len(string) < max_length:\n        return string[:1]"
+        ],
+        "args": [
+          "abc",
+          5
+        ]
+      }
+    ]
+  }
+]

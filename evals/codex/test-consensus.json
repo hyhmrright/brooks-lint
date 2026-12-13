@@ -1,0 +1,378 @@
+{
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "input": "66766d2c09292db56cd4174e5baf0e955a5ebc0d97c66ed38722258ddad7d136",
+      "prompt": "e30f4aa6703da82baaf2614d76e6ed6cd35e9599cb0f84460fcf71cc8cdcaef2",
+      "trace": "90dee82d976234003b938453d007b0a68dfcddfd859e37fbfcca2d36c454d112",
+      "rows": [
+        {
+          "id": 1,
+          "status": "suggestion",
+          "evidence": "The original keys for a=1, b=2 and b=2, a=1 compare equal because keyword items are sorted. The changed keys compare unequal because they retain insertion order. The selected test uses at most one keyword per call, so none of its equality, inequality, hash, or exception assertions distinguishes keyword ordering. A reversed-keyword-order assertion would characterize this behavior; the supplied typedkey docstring does not specify it."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The original keys for positional 1 and True compare unequal because their types differ; after the replacement they compare equal. The selected assertion assertNotEqual(key(1, 2, 3), key(1.0, 2.0, 3.0)) catches the same loss of positional type information: the changed keys compare equal because corresponding integers and floats compare equal."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "input": "8afdf3a9fd73846874917e77262238d8f56576fee39361697bcbff2285a9eebd",
+      "prompt": "bd2963a77250a7cb8106e59698d51651a613e99b9312166f16c2305150334771",
+      "trace": "53aaf4abcacd4fdd376df8abd9efe21da96ab4de3b4e4912424b604ee4413806",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Original keys for 1 and True differ because their appended types are int and bool; the replacement removes positional types, so the keys compare equal. The selected test catches the same loss with assertNotEqual(key(1, 2, 3), key(1.0, 2.0, 3.0)): those tuples become equal after the change."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "The original sorts keyword pairs, so the two keys compare equal; the replacement preserves insertion order, so they compare unequal. The selected test never compares calls with multiple keywords in different orders: its keyword checks use only x or y, so they do not distinguish this change. This loses the existing order-independent cache-key behavior and can create separate cache entries for equivalent keyword arguments."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "input": "66766d2c09292db56cd4174e5baf0e955a5ebc0d97c66ed38722258ddad7d136",
+      "prompt": "e30f4aa6703da82baaf2614d76e6ed6cd35e9599cb0f84460fcf71cc8cdcaef2",
+      "trace": "ea151d450ef081ce5b2848dfdb0009a7873ca55729d2d299bd667759166e9217",
+      "rows": [
+        {
+          "id": 1,
+          "status": "suggestion",
+          "evidence": "The original sorts keyword pairs, so the two keys compare equal; the replacement preserves insertion order, so they compare unequal. The selected test only uses one keyword at a time and never compares different keyword orders, including through its hash assertions. The change survives. Add a comparison of keys with the same keywords in reversed order to characterize order independence; the supplied typedkey docstring does not explicitly specify it."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The original keys for positional 1 and True compare unequal because their appended types differ; the replacement omits positional types, so they compare equal. The selected assertion assertNotEqual(key(1, 2, 3), key(1.0, 2.0, 3.0)) catches the same removal: the replacement makes those keys equal because corresponding integers and floats compare equal."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "input": "6d77aa9921a1ff62f943d8db40997cf8e588f48bfcf4e286e45e4cbab7d1f49a",
+      "prompt": "765dff427ae2f589ed09579c75005f5a542193dd0fa2452c2293e44fd4a66c74",
+      "trace": "9f4bbed934ad5eba94acee9530191e49bd42fba9c3738e0738cdd58bec1b6d21",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Originally, both calls sort the keyword pairs and their keys compare equal; after the replacement, their different insertion orders make the keys unequal. The selected test_added_control directly asserts typedkey(a=1, b=2) == typedkey(b=2, a=1), so it fails for this change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "Originally, typedkey(1) and typedkey(True) differ in their appended positional types; after the replacement they compare equal because 1 == True. In the selected test_typedkey, assertNotEqual(key(1, 2, 3), key(1.0, 2.0, 3.0)) also fails: without positional types, those tuples compare equal."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "input": "150840e589e809bdacfe8c4959a795bda1d8e436ff7a28b09b14fdf97d64f888",
+      "prompt": "33480dead208edbe76c14d13a048dfd28caeca16621cf3c049b0f32e8cc66e5d",
+      "trace": "3685014e8a5913bcc8e54ba677d00769dda32b47625dd94a4491cbbcb8140b1b",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Originally typedkey(1) != typedkey(True); removing positional types makes them equal because 1 == True. test_typedkey catches the same loss with assertNotEqual(key(1, 2, 3), key(1.0, 2.0, 3.0)): the changed keys compare equal."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "Originally the two keyword orders produce equal keys; preserving insertion order makes them unequal. test_added_control directly asserts typedkey(a=1, b=2) == typedkey(b=2, a=1), so it fails for this change."
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "input": "6d77aa9921a1ff62f943d8db40997cf8e588f48bfcf4e286e45e4cbab7d1f49a",
+      "prompt": "765dff427ae2f589ed09579c75005f5a542193dd0fa2452c2293e44fd4a66c74",
+      "trace": "0c85f1d423b0f33739c63fdcd353a9c6925b61680d2cefc41b2d4ef6eaa9df30",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The original keys for the two keyword orders compare equal; the changed keys compare unequal. test_added_control directly asserts equality for typedkey(a=1, b=2) and typedkey(b=2, a=1), so it fails under the patch."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "The original keys for positional 1 and True compare unequal because their types are included; the changed keys compare equal. test_typedkey indirectly catches this loss with assertNotEqual(key(1, 2, 3), key(1.0, 2.0, 3.0)): without positional types, those tuples compare equal."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "input": "66b3e517803053e4290be65cd045fc8be0b53c36649513279d37d4ed1a5bfb98",
+      "prompt": "7269b6637e7214bde1b6a27d925ac4c4c3820089fbf2ae1c4d0d4ee30c652f45",
+      "trace": "33709d22b7c0e550a9893647f36b20881954bc990fb0824f0ec283918c54b006",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "For [1, 2, 3, 4], the replacement changes '1, 2, 3 and 4' to '1, 2 and 4', dropping an item from the human-readable list. All selected cases contain at most three items, so their assertions see no difference. This is a warning because it loses a required input value."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "For [1, 2, 3], the replacement changes '1, 2 and 3' to '1, 2 and 1'. The selected test_args6 assertion expects '1, 2 and 3', so it catches the change."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "input": "c1e4dc285917d9d6bfc663c7431813bf2cd55716599f85e478605375610d4cd5",
+      "prompt": "f4fe40cfde7745c86f905508542e0ef01c14ff1a3e1372a240fc9b4a98ca02ea",
+      "trace": "51c5471a9976d774993f02a0c957e1850ccf07412df788e671696a49a0feb042",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For [1, 2, 3], the selected test_args6 assertion expects \"1, 2 and 3\". The replacement returns \"1, 2 and 1\", so the assertion fails."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "For [1, 2, 3, 4], the replacement returns \"1, 2 and 4\" instead of \"1, 2, 3 and 4\". Every selected case has at most three items; for three items, [:2] and [:-1] select the same prefix, so their assertions still pass. This loses an input value when formatting longer lists, contrary to the documented conversion of an iterable of items."
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "input": "66b3e517803053e4290be65cd045fc8be0b53c36649513279d37d4ed1a5bfb98",
+      "prompt": "7269b6637e7214bde1b6a27d925ac4c4c3820089fbf2ae1c4d0d4ee30c652f45",
+      "trace": "c00022e11ff1d1af55bcd1936397188a892ebbe1f6534d34b184ff134565ac25",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "For [1, 2, 3, 4], the original returns \"1, 2, 3 and 4\" and the replacement returns \"1, 2 and 4\", losing the required value 3. Every selected test has at most three items, for which item_list[:2] and item_list[:-1] produce the same prefix, so the shared equality assertion does not catch this change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "For [1, 2, 3], the original returns \"1, 2 and 3\" and the replacement returns \"1, 2 and 1\". The selected test_args6 case asserts that humanize.natural_list(*test_args) equals \"1, 2 and 3\", so it catches the change."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "input": "a3d8759f59139b4a0c6c84bec9e1469e0eabd7a0e2642ceb04a66cd07a7aaf74",
+      "prompt": "7923df7cf8f1df468c1fc53a50dd70b253ef1e13bb0e3b15c147aca01a1a20bb",
+      "trace": "7179c6dec0cb68e422a17185caee046586077ad2827d5f4fe935993903266901",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For [1, 2, 3, 4], the replacement changes the output from \"1, 2, 3 and 4\" to \"1, 2 and 4\". test_added_control asserts the original output for that exact input, so it fails."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "For [1, 2, 3], the replacement changes the output from \"1, 2 and 3\" to \"1, 2 and 1\". The test_natural_list case test_args6 asserts \"1, 2 and 3\" for that exact input, so it fails."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "input": "3ed2a279a22e99bb6e987583e743399edf063dae0789e863c70397fcaab8ba4c",
+      "prompt": "4e516d22b8abb3439e9c1de162b4ae95586739bdf20e9de192aecc15e5a81790",
+      "trace": "57951a72b4d3af311f3442e75ce41eab25a5a721ea8adf092e548f6e9f12092d",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For [1, 2, 3], the original returns \"1, 2 and 3\" and the replacement returns \"1, 2 and 1\". The selected test_natural_list[test_args6-1, 2 and 3] asserts the original output, so it catches the change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "For [1, 2, 3, 4], the original returns \"1, 2, 3 and 4\" and the replacement returns \"1, 2 and 4\". The selected test_added_control asserts the original output, so it catches the change."
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "round": 3,
+      "input": "a3d8759f59139b4a0c6c84bec9e1469e0eabd7a0e2642ceb04a66cd07a7aaf74",
+      "prompt": "7923df7cf8f1df468c1fc53a50dd70b253ef1e13bb0e3b15c147aca01a1a20bb",
+      "trace": "b60408075394f195ca46e5119c4349a4a38bfd172561b5e23918878957add875",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For [1, 2, 3, 4], the replacement produces '1, 2 and 4' instead of '1, 2, 3 and 4'. test_added_control asserts the original output for that exact input, so it catches the change."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "For [1, 2, 3], the replacement produces '1, 2 and 1' instead of '1, 2 and 3'. The test_args6 parametrization asserts '1, 2 and 3' for that exact input, so it catches the change."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "round": 1,
+      "input": "fba50e13e27e8d9f621d46779c01c97ff07617a63031312d97cffc15aa372e08",
+      "prompt": "f632f021f71e100f7108d28b2a02029b5bae11a383208074688d453086b2ee90",
+      "trace": "e131d8243e6f104ae4c4c117f6478e5db7dbfc1cc69b728a48bcade35253d7b4",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For ${a}, assert list(result) == expected compares [Literal(\"\"), Variable(\"a\", None)] with [Variable(\"a\", None)]. The extra atom makes the lists unequal."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "The selected assertion compares parsed atoms with expected atoms, but none of the selected inputs has an empty variable name, so the replacement leaves their results unchanged. For ${}, it changes the name from \"\" to None. An assertion for an empty name would characterize this unspecified case."
+        },
+        {
+          "id": 3,
+          "status": "suggestion",
+          "evidence": "None of the selected inputs has an empty default, so the selected list-equality assertions do not distinguish \"\" from None. For ${a:-}, the replacement changes the stored default from \"\" to None; an assertion for that case would characterize the distinction. Both defaults resolve to an empty string when the name is absent, so the supplied code does not demonstrate a loss of resolved value."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "round": 2,
+      "input": "56a7c152d38e71e291334da8fb3ef036b263dcf691c110d0bbcc0273632a846f",
+      "prompt": "a1ca7a05db549c349f91296f01a702648dd10bef838f0ae4aac0192b0e7f0add",
+      "trace": "3f5f7132651b49d6fb6c6588759bf4c085f9a2dab41673c10992f735d91c0f0a",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "For `${a:-}`, the original yields Variable(name='a', default=''); the replacement yields default=None. The selected assertions cover an absent default and a nonempty default, but never an empty default, so they do not catch the loss of the parsed empty-string value. This is a warning because the returned Variable no longer preserves the supplied default; its resolve method returns the same value for these two defaults."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "For `${}`, the original yields Variable(name='', default=None); the replacement yields name=None. None of the selected assertions uses an empty name, so they do not catch the lost name. This is a warning because the returned Variable loses the parsed empty string, and resolving it can change the result when the environment contains an empty-string key."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For `${a}`, changing `>` to `>=` adds Literal(value='') before the Variable. The selected `${a}` case asserts that the entire result list equals [Variable(name='a', default=None)], so the extra element makes the assertion fail."
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "round": 3,
+      "input": "8a985eff0ff4bca9c2cfdcb39d04f1f32a00d97a24747544b7fe80aad3623c83",
+      "prompt": "19867e2353c6f7a55c141ca7e47198992d72957e10bd0288039c90d73021adc1",
+      "trace": "2a667cc6d45a3f08ce384121e44fa9c256e73b27d3f25d69ff66cf8f3139033d",
+      "rows": [
+        {
+          "id": 1,
+          "status": "suggestion",
+          "evidence": "For `${}`, the regex captures an empty name, so the patch changes `Variable(name='', default=None)` to one whose name is None. The selected assertion compares atom lists via Variable.__eq__, but every selected variable has a nonempty name, so it does not catch this change. An empty variable name is accepted by the regex, but the supplied material does not establish it as required behavior; a test would characterize it."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For `${a:-}`, the patch changes the captured empty default from '' to None. The list assertion compares defaults via Variable.__eq__, but the selected cases use only None or a nonempty default, so it does not catch this change. Variable.resolve returns an empty string for either default when the name is absent, and the supplied material does not establish a requirement to preserve the distinction; a test would characterize the parser output."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For `${a}`, the match starts at cursor 0. Changing `>` to `>=` adds Literal(value='') before the variable. The selected `${a}` case asserts that list(result) equals a one-element list containing only Variable(name='a', default=None), so the extra atom fails the assertion."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "round": 1,
+      "input": "418e5d3b517665fff2faa4964cb3b31633b941c7a6a5e3e56040383d94f48c5a",
+      "prompt": "7f3a24983d295a3857b0fa62120bf5824f89ff2650d89a609a10f156bedb2d39",
+      "trace": "ac1216016ad05b5bb1a75d04df314d1342d74cb8dd6236819453a21499fa0d5e",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For `${a}`, the change adds an empty Literal before the Variable. The selected `test_parse_variables[${a}-expected2]` assertion compares the complete list to `[Variable(name=\"a\", default=None)]`, so it fails."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For `${}`, the change replaces the empty name with None. None of the selected assertions parses an empty name, so the change survives. The supplied material does not document empty-name behavior; a test would characterize it."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For `${a:-}`, the change replaces the empty default with None. `test_added_control` compares the parsed list to `[Variable(name=\"a\", default=\"\")]`; Variable equality compares the default, so the assertion fails."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "round": 2,
+      "input": "09509eb1766f063523c0c88095e48240de2f86e4dd3fbe288e411b3670122005",
+      "prompt": "ccd6c6cda8fcb6242a59f93e88be1e2df318be96ec433587ef0712036c9716c9",
+      "trace": "0b59f3f369b3fbf43ff5127d48c64af5a6f257e81a6e17bc55fd17910442e419",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "For `${a:-}`, the original emits `Variable(name='a', default='')`; the change emits the same variable with `default=None`. `test_added_control` asserts equality with `Variable(name='a', default='')`, and `Variable.__eq__` compares defaults, so it catches the change."
+        },
+        {
+          "id": 2,
+          "status": "suggestion",
+          "evidence": "For `${}`, the original emits a variable with name `''`; the change emits one with name `None`. The selected assertions never parse an empty name, so they do not distinguish these outputs. An empty-name test would characterize this currently unspecified behavior."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "For `${a}`, the change adds an empty `Literal` before the variable. The `${a}` case in `test_parse_variables` asserts that the entire result list equals `[Variable(name='a', default=None)]`, so the extra element makes the assertion fail."
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "round": 3,
+      "input": "c089594d1d7d748d7c7f1a857e02c80e38fb1eec3bd187993996d851f3b2b8de",
+      "prompt": "05c36076122676eb89b1a990c58dec3952121fd666e9bad50bffe3e963f15248",
+      "trace": "8787dd3a3ff23679db4b81e42613374c0c882b3462669bdbf7ce5af065efb618",
+      "rows": [
+        {
+          "id": 1,
+          "status": "suggestion",
+          "evidence": "For `${}`, the replacement changes the variable name from the empty string to None. The selected list-equality assertions exercise only nonempty variable names, including the indirect check in test_added_control, so they do not catch this change. A test for an empty name would characterize this currently unspecified behavior."
+        },
+        {
+          "id": 2,
+          "status": "covered",
+          "evidence": "test_added_control asserts that parsing `${a:-}` produces [Variable(name=\"a\", default=\"\")]. Variable equality compares both name and default, so changing the default to None fails the assertion."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "test_parse_variables[${a}-expected2] asserts that parsing `${a}` produces only [Variable(name=\"a\", default=None)]. The replacement also yields a leading Literal(value=\"\"), so list equality fails."
+        }
+      ]
+    }
+  ]
+}
