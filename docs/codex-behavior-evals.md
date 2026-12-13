@@ -1882,3 +1882,75 @@ The last two modes use the archived union and measured evidence respectively.
 New discovery requires independent label binding before constructing a new
 union. Go parser tests exercise syntax only. Neither Go blind transfer nor
 the subsequent guide edits were evaluated in this panel.
+
+## Go and TypeScript open discovery and semantic grouping
+
+Run `node scripts/transfer-reviews.mjs` for offline replay. Export inputs to
+the portable grouping CLI by adding `--discoveries google/uuid` and
+`--votes google/uuid` in separate invocations. Four fresh scopes
+cover exponential backoff, nullable UUID conversion, time intervals and index
+swapping. See [pinned files](../evals/codex/transfer-projects.json). Reviewers
+inspected only the supplied files, treated dependencies as opaque and did
+not run project code. These are runtime test reviews across T1–T6.
+
+Each snapshot received three independent Codex discovery passes per arm
+(gpt-6.1-terra, low reasoning, balanced). The baseline used the guide at
+`4e5d4f7`. The experimental copy added [this paragraph](../evals/codex/transfer-experiment.md)
+immediately before “Before scoring, build a working inventory”. The same prompt
+was used for both. No labels or candidate lists entered discovery.
+
+| Scope | Baseline | Experimental | Grouped reference pairs matched after challenge |
+| --- | --- | --- | --- |
+| cenkalti/backoff | 59, 63, 54 | 74, 68, 59 | 102/117 |
+| google/uuid | 25, 30, 49 | 50, 30, 54 | 84/104 |
+| date-fns/date-fns | 80, 85, 93 | 75, 80, 85 | 24/48 |
+| remeda/remeda | 65, 65, 75 | 70, 75, 60 | 19/55 |
+
+The parser recovered all 189 findings. Eight stated scores differed from the
+severity ledger. The table uses recomputed scores. Across 12 within-scope
+pairs per arm the mean absolute gap grew from 9.33 to 10.67. Mean finding
+set overlap fell from 62.5% to 59.6%. Neither arm reproduced an entire set
+with matching risk and grade in any pair. The experimental paragraph was
+therefore kept out of the shipped guide.
+
+### Grouping tradeoffs
+
+Three separate tool-free sessions per scope grouped shuffled evidence without
+grades, round identity or reference labels. A fourth session per scope later
+challenged the causal equivalence of proposed changes using a stricter prompt
+and fresh order. It received the evidence alone. The challenge was designed
+after examining disagreements. These are exploratory results on this sample.
+
+The reference is a manual mapping of report findings to obligations. Bundled
+claims have their own labels. One remeda label was corrected on checking its
+actual negative-index witness after inspecting disagreements. The two reports
+both normalize every negative index to the last position. The reference is
+fallible and tests equivalence only. It does not certify the diagnosis.
+
+- Requiring identical groups from three partitions matched 247 of 324
+  reference pairs and linked two additional pairs. Passing a zero factor
+  and skipping a randomization call were conflated.
+- Requiring identical whole groups from all four matched 188 of 324 with
+  no extra pairs. Keeping the intersection of the four partitions for
+  provisional review recovered 229 of 324 (70.7%) with no extra pairs.
+  All 76 findings with uncertain or disputed boundaries remain flagged.
+  Every project still has unresolved grouping. No final score follows
+  from the automatic matches.
+
+A separate exploratory calculation pools both discovery arms. Compare
+every disjoint pair of equally sized subsets within each project using
+the manually labeled union for each subset. Mean Jaccard overlap was 59.2%,
+62.7% and 66.1% for one, two and three reports per side. These comparisons
+reuse reports, mix guides and do not measure recall or causal improvement.
+Backoff overlap decreased with pooling. Retain singletons for review.
+
+### Reproduction
+
+`--verify BASE_DIR NEW_DIR PARTITION_DIR CHALLENGE_DIR` checks all 40 private
+session traces including prompt bindings, final answers and observed guide
+reads. Raw runs stay local. For opt-in live discovery use
+`--collect PARENT MODEL` with clones by basename at the pinned commits and
+the desired guide in the checkout. `--partition MODEL` and `--challenge MODEL`
+use the archived discovery arms. New reports need fresh reference labels.
+See [open reviews](../skills/brooks-test/open-reviews.md) for the portable
+workflow, the pending queue and reporting deductions past the score floor.

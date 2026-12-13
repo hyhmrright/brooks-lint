@@ -170,7 +170,11 @@ For requested repeated reviews, collect each discovery pass independently.
 See [open reviews](open-reviews.md) for optional Python and Go AST maps,
 the T1–T6 review ledger and evidence-based partial rechecks. Use source
 sites as navigation aids only. Preserve the raw score spread and compare
-per-issue deductions even when every score hits zero.
+per-issue deductions even when every score hits zero. Report the actual
+deduction and points beyond the floor. For independent reports without
+labels, use the optional semantic grouping workflow in open reviews.
+Keep uncertain groups unscored. Check which obligations appeared only
+once before deciding whether discovery has stabilized.
 Keep a union of the proposed changes, including those found only once.
 Cross-check that same list in different orders without exposing vote counts.
 Report open discovery and prompted verification separately. An agreement
