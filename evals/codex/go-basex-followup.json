@@ -1,0 +1,172 @@
+[
+  {
+    "id": "encode-order",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "4ae3cf1b1772c09e17e44578eb4e52ec68744ef4522d0d0fde1727f8f2f3e726",
+    "patch": [
+      "return &Encoding{",
+      "ordered := append([]rune(nil), runes...)\nfor i := range ordered {\n  for j := i; j > 0 && ordered[j] < ordered[j-1]; j-- {\n    ordered[j], ordered[j-1] = ordered[j-1], ordered[j]\n  }\n}; runes = ordered; return &Encoding{"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"10\"); return e.Encode([]byte{1}) }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "0",
+    "changed": "1",
+    "outcome": "escape"
+  },
+  {
+    "id": "decode-order",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "cdae305dd57f5c2b9498b5fb73e88ab41f3dc62164b9d7f4dc4031062f8ab265",
+    "patch": [
+      "return &Encoding{",
+      "ordered := append([]rune(nil), runes...)\nfor i := range ordered {\n  for j := i; j > 0 && ordered[j] < ordered[j-1]; j-- {\n    ordered[j], ordered[j-1] = ordered[j-1], ordered[j]\n  }\n}; for i, r := range ordered { runeMap[r] = i }; return &Encoding{"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"10\"); b, _ := e.Decode(\"0\"); return string(b) }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "\u0001",
+    "changed": "\u0000",
+    "outcome": "escape"
+  },
+  {
+    "id": "digit",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "5293d3de2e0a7a76b80f2527173ed9b61488dd16fa847f2fdda997033296c593",
+    "patch": [
+      "res.WriteRune(e.alphabet[digits[q]])",
+      "res.WriteRune(rune(byte(e.alphabet[digits[q]])))"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"0😀\"); return e.Encode([]byte{1}) }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "😀",
+    "changed": "\u0000",
+    "outcome": "escape"
+  },
+  {
+    "id": "digit",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "5293d3de2e0a7a76b80f2527173ed9b61488dd16fa847f2fdda997033296c593",
+    "patch": [
+      "res.WriteRune(e.alphabet[digits[q]])",
+      "res.WriteRune(rune(byte(e.alphabet[digits[q]])))"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"a😀\"); return e.Encode([]byte{1}) }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "😀",
+    "changed": "\u0000",
+    "outcome": "escape"
+  },
+  {
+    "id": "decode-bytes",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "dbce49a1887006c1f16b83b75c46826d486b0e563d9d7e4f8e7962cef77b52f4",
+    "patch": [
+      "runes := []rune(source)",
+      "runes := make([]rune, len(source)); for i := range runes { runes[i] = rune(source[i]) }"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"0😀\"); b, err := e.Decode(\"😀\"); if err != nil { return err.Error() }; return string(b) }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "\u0001",
+    "changed": "Non Base Character",
+    "outcome": "escape"
+  },
+  {
+    "id": "decode-bytes",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "dbce49a1887006c1f16b83b75c46826d486b0e563d9d7e4f8e7962cef77b52f4",
+    "patch": [
+      "runes := []rune(source)",
+      "runes := make([]rune, len(source)); for i := range runes { runes[i] = rune(source[i]) }"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"a😀\"); _, err := e.Decode(\"😀\"); if err != nil { return err.Error() }; return \"ok\" }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "ok",
+    "changed": "Non Base Character",
+    "outcome": "escape"
+  },
+  {
+    "id": "unicode-duplicate",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "7af84bdc706bf35094ab91c15a72674b51ab2713292740dae2caf95e973656ff",
+    "patch": [
+      "; ok {",
+      "; ok && runes[i] < 128 {"
+    ],
+    "args": [
+      "func() string { _, err := NewEncoding(\"a😀😀\"); if err != nil { return err.Error() }; return \"accepted\" }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "Ambiguous alphabet.",
+    "changed": "accepted",
+    "outcome": "escape"
+  },
+  {
+    "id": "encode-bytes",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "9766e5612691ab7116d49c89d4a1b731f57643d3ba9927c15aced41bc1fad666",
+    "patch": [
+      "res.WriteRune(e.alphabet[digits[q]])",
+      "res.WriteRune(rune(string(e.alphabet)[digits[q]]))"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"aé\"); return e.Encode([]byte{1}) }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "é",
+    "changed": "Ã",
+    "outcome": "escape"
+  },
+  {
+    "id": "lookup-bytes",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "29245cbccdb16db9b602867b790b8b30e191af493a46d5bed8e03921382c16bf",
+    "patch": [
+      "return &Encoding{",
+      "runeMap = make(map[rune]int); for i := 0; i < len(alphabet); i++ { runeMap[rune(alphabet[i])] = i }; return &Encoding{"
+    ],
+    "args": [
+      "func() string { e, _ := NewEncoding(\"aé\"); b, _ := e.Decode(\"é\"); return h.EncodeToString(b) }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "01",
+    "changed": "",
+    "outcome": "escape"
+  },
+  {
+    "id": "unicode-duplicate",
+    "source": "c851e9fb0acb284cea175fa4f49447ed4c5c222c",
+    "testHash": "f4db424a4bb8095aef1a111221aa4bb6604418f20146ba7214989dbad0b3124e",
+    "mutationHash": "7af84bdc706bf35094ab91c15a72674b51ab2713292740dae2caf95e973656ff",
+    "patch": [
+      "; ok {",
+      "; ok && runes[i] < 128 {"
+    ],
+    "args": [
+      "func() string { _, err := NewEncoding(\"aéé\"); if err != nil { return err.Error() }; return \"\" }()"
+    ],
+    "baselinePassed": true,
+    "baseline": "Ambiguous alphabet.",
+    "changed": "",
+    "outcome": "escape"
+  }
+]

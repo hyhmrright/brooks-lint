@@ -188,6 +188,20 @@ Critical. Source: Meszaros, *xUnit Test Patterns*, Slow Tests.
 
 ### Step 5: Apply Iron Law, Output Report
 
+Before scoring, build a working inventory from the reviewed paths. For each
+independently changeable decision record the required behavior, setup, call,
+original and changed result, and the assertion that would catch the change
+(or why none does in scope). Include covered and unchanged controls. Reconcile
+the inventory against the suite map so a second path cannot disappear when
+examples are grouped.
+
+Split a combined diagnosis when either decision can fail while the other
+still holds, even for symmetric inputs with identical outputs. Conversely,
+when one change breaks several calls, check that the same corrective test
+protects the same obligation before counting it once. Keep each supporting
+witness with its finding. Resolve conflicting grades from impact evidence
+or leave the disputed grouping unscored.
+
 Group examples of the same failed obligation with a shared cause and remedy
 into one finding. Keep independently correctable failures separate even when
 they share a risk code. Justify severity in the Consequence with the affected

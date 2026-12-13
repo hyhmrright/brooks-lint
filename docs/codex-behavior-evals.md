@@ -1581,3 +1581,70 @@ node scripts/probe-go.mjs --followup <checkout-parent>
 node scripts/guide-pair.mjs --live <checkout-parent> <model>
 node scripts/test-upstream-blind.mjs --fidelity --live <checkout-parent> <model> --interactions
 ```
+
+### Generate a behavior inventory and reconcile T5 diagnoses
+
+Run `node scripts/behavior-inventory.mjs` offline for the two historical
+panels followed by the new repeat and blind panels. To process an unlabelled
+report from one of the pinned scopes, run
+`node scripts/behavior-inventory.mjs --report <pinned-commit> <report.md>`.
+Supply a complete Test Quality Review with a separate single-line
+`Witness: {"call":"...","before":1,"after":2}` in the Consequence for
+each claimed change. The caller supplies the reviewed revision and must use
+the exact test scope in the corresponding panel. No report text is executed.
+
+The inventory is generated from measured cases. The reviewed operator ID
+identifies the obligation. The source revision, test digest, mutation digest
+and obligation must all agree to share an issue. Setup, call, outcome,
+assertion and observed outputs remain available per example. One finding can
+split across independently editable paths. Multiple findings can contribute
+to one deduction for a verified shared change with one grade. The references
+retain the original finding and witness positions. Covered, unchanged,
+unmatched, disputed and incorrect predictions withhold the projected score.
+Empty evidence also withholds it. Only complete sets of issue keys and grades
+count toward pair agreement. Withheld pairs stay in the denominator.
+
+This is an experimental projection using the balanced preset. It leaves the
+original reports and dashboard intact. Operators and the interpretation of
+their obligations still require review. Matching uses literal calls, setup
+and narrow prose hints. An exact output match establishes the measured
+example only. It cannot prove the prose describes precisely the same edit,
+that a suggested remedy is sufficient or that discovery was exhaustive.
+
+Three low-reasoning Codex rounds per project used the revised test guide.
+The independent basex panel froze the target and control before collection.
+The other two projects repeat the earlier snapshots. Manual labels measure
+raw agreement and target hits separately from automatic grouping.
+
+| Panel | Target hits | Covered alarms | Frozen matches | Exact after follow-up | Raw identical pairs | Grouped identical pairs | Withheld pairs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| strcase and levenshtein | 6/6 | 0/6 | 10/25 | 25/25 | 0/6 | 1/6 | 0/6 |
+| eknkc/basex | 2/3 | 0/3 | 0/10 | 9/10 | 0/3 | 0/3 | 2/3 |
+
+The first and third strcase runs scored 70 and 85 before grouping. Four
+separate configured branch changes appeared together in the third report.
+Both project to 70. The second run still scores 95 because it found only
+one of the six obligations. In basex the third run predicted hex 02 for a
+byte-indexed lookup. The actual lookup failed and the witness ignored the
+error, producing an empty string. That run stays unscored. The independent
+target was digit truncation, so indexing the UTF-8 bytes of the alphabet
+counts as a different edit. The small sample gives no general accuracy rate.
+
+The supplemental NFC probe reduced the distance between composed and
+decomposed é from 2 to 0 while the selected tests still passed. Including
+it also verifies the previously unmatched call in each historical panel.
+The original matcher retains its historical evidence cutoff.
+
+For optional reproduction, use the pinned checkouts named in
+`scripts/go-inventory.mjs` and `scripts/go-fidelity.mjs`. The probe commands
+run reviewed Go code in temporary directories without an OS sandbox. The
+normalization probe checks the vendored Go 1.27.5 x/text source digest before
+use. The final command starts three live Codex sessions.
+
+```sh
+node scripts/probe-go.mjs --inventory <checkout-parent>
+node scripts/probe-go.mjs --inventory-followup <checkout-parent>
+node scripts/probe-go.mjs --basex-followup <checkout-parent>
+node scripts/probe-go.mjs --normalization <checkout-parent>
+node scripts/test-upstream-blind.mjs --inventory --live <checkout-parent> <model> --interactions
+```
