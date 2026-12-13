@@ -83,6 +83,27 @@ test('help, list and version do not install anything', async t => {
   assert.equal(f.run('--version').stdout.trim(), pkg.version);
   assert.deepEqual(await readdir(f.home), []); assert.deepEqual(await readdir(f.cwd), []);
 });
+test('init validates the preset and never replaces files or follows existing links', async t => {
+  for (const preset of ['balanced', 'strict', 'legacy-friendly']) {
+    const f = await fixture(t);
+    const file = path.join(f.cwd, '.brooks-lint.yaml');
+    for (const args of [['--strictness', 'unknown'], ['--strictness'], ['--project'], ['--strictness', preset, '--force']]) {
+      assert.notEqual(f.run('init', ...args).status, 0);
+    }
+    assert.deepEqual(await readdir(f.cwd), []);
+    const result = preset === 'balanced' ? f.run('init') : f.run('init', '--strictness', preset);
+    assert.equal(result.status, 0, result.stderr);
+    const config = await readFile(file, 'utf8');
+    assert.deepEqual(config.split('\n').filter(line => line && !line.startsWith('#')), ['version: 1', 'strictness: ' + preset]);
+    await writeFile(file, 'local settings');
+    assert.notEqual(f.run('init').status, 0);
+    assert.equal(await readFile(file, 'utf8'), 'local settings');
+    await rm(file);
+    await symlink(path.join(f.home, 'missing'), file);
+    assert.notEqual(f.run('init').status, 0);
+    assert.deepEqual(await readdir(f.home), []);
+  }
+});
 test('invalid arguments fail before writing', async t => {
   const f = await fixture(t); const dest = path.join(f.dir, 'must-not-exist');
   for (const args of [['install'], ['install', 'bogus'], ['install', '--dir'], ['install', '--dir', '--project'], ['install', 'cursor', 'codex'], ['install', 'cursor', '--unknown'], ['install', '--dir', dest, '--bad'], ['install', 'bogus', '--dir', dest], ['list', '--project'], ['install', 'cursor', '--project', '--project']]) {
@@ -104,6 +125,8 @@ test('npm packed artifact can install without repository files or network', asyn
   const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--cache', path.join(f.dir, 'npm-cache'), '--pack-destination', f.dir], { cwd: root, encoding: 'utf8' }));
   const unpack = path.join(f.dir, 'unpack'); await mkdir(unpack);
   execFileSync('tar', ['-xzf', path.join(f.dir, packed[0].filename), '-C', unpack]);
+  execFileSync(process.execPath, [path.join(unpack, 'package/bin/brooks-lint.mjs'), 'init'], { cwd: f.cwd, env: f.env });
+  assert.match(await readFile(path.join(f.cwd, '.brooks-lint.yaml'), 'utf8'), /^strictness: balanced$/m);
   const result = spawnSync(process.execPath, [path.join(unpack, 'package/bin/brooks-lint.mjs'), 'install', 'agents'], { cwd: f.cwd, env: f.env, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr); await verifySkills(path.join(f.home, '.agents/skills'));
   const codex = spawnSync(process.execPath, [path.join(unpack, 'package/bin/brooks-lint.mjs'), 'install', 'codex'], { cwd: f.cwd, env: f.env, encoding: 'utf8' });

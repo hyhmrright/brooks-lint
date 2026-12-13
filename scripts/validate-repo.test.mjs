@@ -1400,7 +1400,11 @@ function withStagedRelease({ version, section, subject, tagIt = false }, check) 
       git("commit", "-q", "-m", subject);
     }
 
-    const pkg = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+    // Match the current working tree even before the lockfile is committed.
+    const lock = JSON.parse(readFileSync(path.join(__dirname, "../package-lock.json"), "utf8"));
+    lock.version = lock.packages[""].version = version;
+    writeFileSync(path.join(dir, "package-lock.json"), JSON.stringify(lock));
+    const pkg = JSON.parse(readFileSync(path.join(__dirname, "../package.json"), "utf8"));
     pkg.version = version;
     writeFileSync(path.join(dir, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`);
 

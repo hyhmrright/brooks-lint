@@ -19,6 +19,12 @@ npx brooks-lint@latest install codex --project
 npx brooks-lint@latest install --list
 ```
 
+From the project root, run `node /path/to/brooks-lint/bin/brooks-lint.mjs init`
+to create a commented `.brooks-lint.yaml` with balanced scoring. Append
+`--strictness strict` or `--strictness legacy-friendly` to select another preset.
+This source-only command refuses to overwrite existing configuration. Skill
+installation remains independent of project settings.
+
 The source Codex installers also create review guidance in `~/.codex/AGENTS.md`
 or the current project's `AGENTS.md` if that scope has no existing instructions.
 Pass `--skills-only` to skip this step. See [Codex setup](codex-setup.md) for

@@ -27,6 +27,7 @@ jobs:
           # release's commit range from the last tag, and silently skips the
           # audit on the default shallow clone.
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -41,6 +42,9 @@ jobs:
           export ELAN_TOOLCHAIN="$(cat docs/research/logic-lens-009/lean-toolchain)"
           elan toolchain install "$ELAN_TOOLCHAIN"
           dirname "$(elan which lean)" >> "$GITHUB_PATH"
+      - name: Check the maintainer environment and required proof kernel
+        if: matrix.node-version == 22
+        run: npm run doctor -- --require-lean
       - name: Replay public npm 2.1.0 shipping acceptance
         if: matrix.node-version == 22
         run: python3 -I docs/research/npm-2.1.0/replay.py

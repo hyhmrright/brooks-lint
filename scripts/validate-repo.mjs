@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -51,6 +52,13 @@ function check(condition, message) {
 
 const packageJson = readJson("package.json");
 const version = packageJson.version;
+const lock = readJson("package-lock.json");
+check(lock.version === version && lock.packages[""].version === version,
+  "package-lock.json version drifted. Run npm run bump.");
+for (const key of ["engines", "bin", "dependencies", "devDependencies"]) {
+  check(isDeepStrictEqual(lock.packages[""][key], packageJson[key]),
+    "package-lock.json " + key + " drifted. Refresh with npm install --package-lock-only --ignore-scripts.");
+}
 
 const sourceCoverage = readText("skills/_shared/source-coverage.md");
 const books = parseFrontmatterBooks(sourceCoverage);

@@ -146,7 +146,9 @@ validation step. The historical Anthropic runner remains separate.
 npm run bump              # Propagate the package.json version to all manifests + every version-bearing text file (NOT changelog)
 npm run validate          # Repo consistency: manifests, version refs, changelog, source inventory, skills structure
 npm run changelog:audit   # Release-time: account for every commit since the last tag (see Release Process)
-npm test                  # Unit tests for validate-repo helpers
+npm run doctor            # Check tool versions and local Codex skill links
+npm run check             # Offline gate including tests, evals and benchmark
+npm test                  # Discover Node and Python suites in maintained directories
 npm run evals             # Eval structural validation (IDs, fields, risk-code refs)
 npm run evals:live        # Historical Anthropic evals (requires ANTHROPIC_API_KEY)
 npm run evals:codex:validate # Offline real-Codex fixture validation
