@@ -1,3 +1,4 @@
+import { verifyMappedReport, mappingPrompts } from './verify-mapped-report.mjs';
 import { checkPytest, classifySuite, mutate } from './run-test-mutations.mjs';
 import { reconcileProbes, scoreVerifiedGroups, verifyClaims } from './reconcile-test-probes.mjs';
 import { compareDiagnoses } from './compare-test-diagnoses.mjs';
@@ -677,6 +678,7 @@ test('three-run severity archive preserves fixed criteria, complete attempts, an
   for (const [field, file] of [['runner_sha256', 'scripts/run-codex-evals.mjs'], ['evaluator_sha256', 'scripts/codex-eval.mjs']]) {
     assert.equal(archive[field], prior[field], 'Judging, metrics and runner isolation must remain fixed');
     let source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    if (field === 'runner_sha256') source = source.replace('options.judgeSchema ?? SCHEMA', 'SCHEMA');
     if (field === 'evaluator_sha256') {
       source = beforeCalibration(source);
       const instruction = /^Evidence copying:.*\n/gm;
@@ -957,7 +959,7 @@ test('routing comparison keeps both rounds, controls and first-read order', () =
   const instructions = readFileSync(new URL('../docs/codex-review-routing.md', import.meta.url));
   checkRouting(archive, routingSource, routingCases, instructions);
   const runner = readFileSync(new URL('./run-codex-evals.mjs', import.meta.url), 'utf8');
-  assert.equal(digest(runner.replace('project_doc_max_bytes=0', 'project_doc_max_bytes=8192')), archive.runner_sha256);
+  assert.equal(digest(runner.replace('options.judgeSchema ?? SCHEMA', 'SCHEMA').replace('project_doc_max_bytes=0', 'project_doc_max_bytes=8192')), archive.runner_sha256);
 });
 
 test('fresh Codex installations preserve the same paired routing controls', async t => {
@@ -1575,4 +1577,98 @@ test('Blind discovery replay separates incomplete reports and ambiguous mutation
   }
   assert.deepEqual(completed, { d: 7, e: 12 });
   assert.deepEqual([findings, retained], [33, 32]);
+});
+
+// Independent mappings of historical Test findings.
+const read = name => JSON.parse(readFileSync(new URL('../evals/codex/test-' + name + '.json', import.meta.url)));
+const plans = read('mappings');
+const reports = new Map([...read('cross-project').checks, ...read('blind-discovery').runs]
+  .filter(r => r.answer).map(({ answer }) => [digest(answer), answer]));
+const verify = plan => verifyMappedReport(reports.get(plan.hash), plan, plan.observations);
+const copy = n => structuredClone(plans.find(p => p.n === n));
+
+test('Frozen T5 mappings preserve shared warnings and remove only disproved findings', () => {
+  assert.deepEqual(plans.map(p => p.n), [0, 1, 2, 3, 6, 7]);
+  for (const plan of plans) assert.ok(reports.has(plan.hash));
+  for (const [n, original, revised] of [[0, 95, 95], [1, 94, 99], [2, 95, 95], [6, 90, 90], [7, 94, 94]]) {
+    const { before, provisional, decisions } = verify(copy(n));
+    assert.deepEqual([before, provisional], [original, revised]);
+    if (n === 1) assert.deepEqual(decisions.map(d => d.status), ['drop', 'retain']);
+    else assert.ok(decisions.every(d => d.status === 'retain'));
+  }
+});
+
+test('Conflicting interpretations block scoring even if the mappings agree', () => {
+  const plan = copy(3);
+  assert.throws(() => verify(plan), /agree/);
+  plan.checks[1].rows = structuredClone(plan.checks[0].rows);
+  assert.throws(() => verify(plan), /Ambiguous change/);
+});
+
+test('Two inputs exercising one mutation cost one deduction and cannot support separate deductions', () => {
+  const plan = copy(6);
+  const { decisions, provisional } = verify(plan);
+  assert.equal(decisions[0].claims.length, 2);
+  assert.equal(new Set(decisions[0].claims.map(c => c.mutationHash)).size, 1);
+  assert.equal(provisional, 90);
+  for (const { rows } of plan.checks) {
+    rows[0].ids = ['p3'];
+    rows[1].ids = ['p5'];
+  }
+  assert.throws(() => verify(plan), /Duplicate mutation/);
+});
+
+test('Stale, repeated or incomplete mappings cannot produce a provisional score', () => {
+  for (const change of [
+    p => { p.testHash = digest('other tests'); },
+    p => { p.catalog[0].args = ['other input']; },
+    p => { p.catalog[1].id = p.catalog[0].id; },
+    p => { p.checks[0].prompt = digest('other prompt'); },
+    p => { p.checks[1].trace = p.checks[0].trace; },
+    p => { p.checks[1].reverse = false; },
+    p => { p.checks[1].rows = []; },
+    p => { p.checks[0].rows[0].complete = false; },
+    p => { p.checks[0].rows[0].ids = ['p1', 'p1']; },
+    p => { p.observations[0].baselinePassed = false; },
+  ]) {
+    const plan = copy(0);
+    change(plan);
+    assert.throws(() => verify(plan));
+  }
+});
+
+test('Mapping prompts keep suite outcomes out of both candidate orders', () => {
+  const plan = copy(0);
+  const answer = reports.get(plan.hash);
+  const prompts = mappingPrompts(answer, plan);
+  assert.deepEqual(prompts.map(p => digest(p.prompt)), plan.checks.map(c => c.prompt));
+  plan.catalog[0].outcome = 'covered';
+  assert.throws(() => mappingPrompts(answer, plan), /suite outcomes/);
+});
+
+test('Repeated-operation retests preserve paired prompts, target labels and score spread', () => {
+  const original = read('blind-discovery');
+  const { variants } = read('occurrences');
+  assert.deepEqual(variants.map(v => v.arm), ['first', 'refined']);
+  const seen = new Set(original.runs.map(r => r.trace_sha256));
+  for (const { arm, runs } of variants) {
+    assert.equal(runs.length, 12);
+    const scores = runs.map((run, i) => {
+      assert.deepEqual([run.index, run.round], [Math.floor(i / 2), i % 2 + 1]);
+      assert.equal(run.prompt_sha256, digest(original.prompts.e[Math.floor(i / 4)]));
+      assert.deepEqual(run.reads, ['brooks-test']);
+      assert.match(run.trace_sha256, /^[a-f0-9]{64}$/);
+      assert.ok(!seen.has(run.trace_sha256));
+      seen.add(run.trace_sha256);
+      const result = parseReport(run.answer, { mode: 'test' });
+      assert.ok(result.valid);
+      assert.equal(scoreFindings(result.findings).score, result.score);
+      // Target presence was reviewed manually, including proposed assertions.
+      assert.equal(run.target, run.index % 2 ? null : 'warning');
+      if (run.target) assert.ok(result.findings.some(f => f.riskCode === 'T5' && f.severity === run.target));
+      return result.score;
+    });
+    const gaps = scores.filter((_, i) => i % 2 === 0).map((score, i) => Math.abs(score - scores[i * 2 + 1]));
+    assert.deepEqual(gaps, arm === 'first' ? [5, 0, 0, 5, 5, 0] : [5, 5, 0, 0, 0, 1]);
+  }
 });

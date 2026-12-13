@@ -83,6 +83,7 @@ export function scoreVerifiedGroups(groups, strictness = 'balanced') {
   for (const { claims, severity } of groups) {
     if (!Array.isArray(claims) || !claims.length) throw new Error('Missing claims');
     let survives = false;
+    const witnesses = new Map();
     for (const row of claims) {
       validateObservation(row);
       if (row.outcome === 'current' || (row.outcome === 'escape' && row.assertion != null)
@@ -90,7 +91,20 @@ export function scoreVerifiedGroups(groups, strictness = 'balanced') {
         h => typeof h === 'string' && /^[a-f0-9]{64}$/.test(h))) throw new Error('Expected scoped mutation evidence');
       const key = JSON.stringify([row.source, row.testHash]);
       scope ??= key;
-      if (key !== scope || seen.has(row.mutationHash)) throw new Error('Mixed scope or duplicate mutation');
+      if (key !== scope) throw new Error('Mixed scope');
+      // Two distinct inputs can demonstrate the same literal mutation in
+      // one obligation. Never let that mutation count in another group.
+      const prior = witnesses.get(row.mutationHash);
+      if (prior) {
+        if (!Array.isArray(row.args) || !Array.isArray(row.patch) ||
+            JSON.stringify(row.patch) !== JSON.stringify(prior.patch) ||
+            row.outcome !== prior.outcome || row.assertion !== prior.assertion ||
+            prior.inputs.has(JSON.stringify(row.args))) throw new Error('Duplicate or inconsistent mutation');
+        prior.inputs.add(JSON.stringify(row.args));
+        continue;
+      }
+      if (seen.has(row.mutationHash)) throw new Error('Duplicate mutation');
+      witnesses.set(row.mutationHash, { ...row, inputs: new Set([JSON.stringify(row.args)]) });
       seen.add(row.mutationHash);
       survives ||= row.outcome === 'escape';
     }

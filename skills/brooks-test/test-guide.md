@@ -86,6 +86,19 @@ that distinguishes the forms.
 Verify every clue against the contract and implementation before testing it
 against the assertions below. A comment alone establishes no gap.
 
+For operations on every occurrence, trace one input with two matches of the
+same kind and another with two different kinds. Compare processing only the
+first match overall, the first of each kind and every match. A mixed input
+can catch the first shortcut while missing the second. Check which matches
+share a single operation and which use separate passes. Trace actual match
+order, including any initial or anchored match. Verify both versions' outputs
+on the witness and the strongest existing assertion.
+
+Check each required postcondition independently. Seed fields and metadata
+with nondefault values so that reset and retention differ. Compare the
+returned result and the original object's state after the call. Trace what
+comparisons actually observe, including fields they ignore.
+
 Then probe predicates, defaults and parsing rules. Hold one condition fixed
 while crossing another's boundary, including conditions exercised separately
 but never together.
@@ -158,6 +171,13 @@ behavior and evidence of its reach. For T5, explain which contract boundary a
 regression can cross undetected (normally Warning), or what protection remains
 and why the added check has limited impact (Suggestion). Apply the shared
 Critical threshold and project overrides.
+
+Grade by the impact of the violated obligation. A small example can expose
+a missing guarantee. Loss of a required reset, retained field or unchanged
+input normally warrants Warning when it escapes. Check whether the
+contract guarantees the result's subtype. An unspecified subtype convention
+needs a concrete, limited protection benefit for Suggestion.
+Leave unsupported expectations unscored.
 
 Use the standard Report Template with `**Mode:** Test Quality Review` and a
 `**Scope:**` line naming the reviewed tests and obligations. Put the Test Suite

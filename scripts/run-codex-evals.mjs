@@ -87,7 +87,7 @@ export async function session({ c, arm, prompt, judge = false, options, destinat
     writeFileSync(path.join(destination, 'prompt-input.json'), snapshot.stdout);
     const last = path.join(temp, 'answer.txt');
     const args = [...base, 'exec', '--json', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last];
-    if (judge) args.push('--output-schema', SCHEMA);
+    if (judge) args.push('--output-schema', options.judgeSchema ?? SCHEMA);
     args.push('-');
     const execution = await runProcess(options.codex, args, { env, cwd: repo, input: prompt, timeout: options.timeout, signal: options.signal });
     writeFileSync(path.join(destination, 'events.jsonl'), execution.stdout);
