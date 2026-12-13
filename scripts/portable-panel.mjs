@@ -59,7 +59,7 @@ export function blind(dir) {
   return analyzeBlind(projects, data, dir);
 }
 
-export function analyzeBlind(projects, data, dir, request = prompt) {
+export function analyzeBlind(projects, data, dir, request = prompt, { retainIncomplete = false } = {}) {
   assert.equal(data.guided, false);
   assert.equal(data.rounds, design.replicates);
   const traces = new Set();
@@ -72,13 +72,16 @@ export function analyzeBlind(projects, data, dir, request = prompt) {
       traces.add(r.trace_sha256);
       if (dir) verifyTrace(r, dir, true, false);
       const report = parseReport(r.answer, { mode: 'test' });
+      if (retainIncomplete && !report.valid) {
+        return { reported: report.score, computed: null, count: report.findings.length, errors: report.errors };
+      }
       assert.ok(report.valid && report.findings.every(f => /^T[1-6]$/.test(f.riskCode)));
       return { reported: report.score, computed: scoreFindings(report.findings).score, count: report.findings.length };
     });
     const values = scores.map(s => s.computed);
-    const spread = Math.max(...values) - Math.min(...values);
+    const spread = values.includes(null) ? null : Math.max(...values) - Math.min(...values);
     return { repo: p.repo, entry: p.entry, scores, spread,
-      arithmeticErrors: scores.filter(s => s.reported !== s.computed).length };
+      arithmeticErrors: scores.filter(s => s.computed !== null && s.reported !== s.computed).length };
   });
 }
 

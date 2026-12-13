@@ -18,10 +18,11 @@ export function drift(reports, size) {
       const b = inventories[j];
       const mappedChange = JSON.stringify(a.counts) !== JSON.stringify(b.counts);
       const textChange = JSON.stringify(a.witnesses) !== JSON.stringify(b.witnesses);
-      const incomplete = !!(a.unmapped || b.unmapped);
-      const tied = reports[i].score === reports[j].score;
+      const scored = Number.isFinite(reports[i].score) && Number.isFinite(reports[j].score);
+      const incomplete = !scored || !!(a.unmapped || b.unmapped);
+      const tied = scored && reports[i].score === reports[j].score;
       pairs.push({ rounds: [i + 1, j + 1], tied, mappedChange, textChange, incomplete,
-        review: tied && (mappedChange || textChange || incomplete) });
+        review: !scored || (tied && (mappedChange || textChange || incomplete)) });
     }
   }
   return { inventories: inventories.map(({ counts, unmapped }) => ({ counts, unmapped })), pairs };
