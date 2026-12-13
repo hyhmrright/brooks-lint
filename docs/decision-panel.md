@@ -70,3 +70,5 @@ and Vitest 3.2.4 under node_modules. Run
 Compare stdout with decision-effects.json and decision-strengthened.json
 respectively. For the optional AST unit test set BROOKS_TEST_TYPESCRIPT to
 the absolute TypeScript package directory.
+
+See [automatic source grouping](source-panel.md) for the three-language follow-up.

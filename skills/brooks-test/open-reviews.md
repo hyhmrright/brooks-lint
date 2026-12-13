@@ -310,3 +310,19 @@ decision once, regardless of how many variants were detected. An unresolved
 or rejected change, or no fully caught decision, withholds the rate and
 returns exit 1. Compare results only with the same decisions and probes.
 Keep the ordinary Health Score and raw discovery reports alongside them.
+
+### Automatic source grouping experiment
+
+From this skill directory run `node scripts/source-obligations.mjs --plan FILE ENTRY`
+with the parser requirements above. For a separate boundary experiment use
+`--boundaries` in place of `--plan`. Freeze the resulting plan before running
+tests. The planner groups forced outcomes and strict comparison changes by
+the enclosing guard. Each TypeScript Math.min or Math.max site gets its own
+group. Check for shadowed names, nested scopes and independently failing
+promises within one guard. These are candidate obligations only.
+
+Use the same portable evidence format with that exact plan. Check the
+recorded edits against the frozen plan before trusting a run. With an
+independently held run fingerprint, use
+`node scripts/source-obligations.mjs --score RUN.json PIN`. The automatic
+partition takes no labels or model output. The same withholding rules apply.
