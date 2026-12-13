@@ -421,3 +421,19 @@ inputs before attributing a cause. No unique input means the current domain
 cannot isolate it with one assertion. Never infer a contractual defect from
 output differences alone. Keep observed detection separate from the Health
 Score. See the maintenance checkout's `docs/grid-panel.md` for the format.
+
+## Reconciling executable claims across independent rounds
+
+For a reviewed adapter, use `literalClaim` and `compareRounds` in
+`scripts/replay-rounds.mjs` with a trusted, complete observation matrix.
+Only pass supported literal inputs as data. Never run report-provided edits.
+Use `mergeRounds` on one scope and revision at a time. Keep the round and
+finding coordinates, review the union including singletons, and revisit
+missed policies. A unique matching output identifies a candidate within
+the panel. Check its actual mechanism and remedy before merging diagnoses.
+Keep ambiguous, unsupported and unmatched findings available for review.
+
+Use `pairedProtection` only for the same policies and assertions across
+both variant sets. Keep experimental protection separate from Health Score.
+A partial report cannot establish convergence. See the repository's
+`docs/replay-panel.md` for the pinned maintenance experiment.

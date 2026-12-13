@@ -128,3 +128,6 @@ adapter. The go-strcase matrices use zero-based positions with four entries
 per string in snake, upper snake, kebab and upper kebab order. Each assertion
 comparison measures the fraction of reviewed changes it would catch with
 exact baseline outputs. No changes are made to production scoring.
+
+The [cross-language replay](replay-panel.md) applies the same round merge
+to these compact Go traces and two new projects.
