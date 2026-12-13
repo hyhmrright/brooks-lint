@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { digest } from './codex-eval.mjs';
 import { guardedProjects, transfer } from './go-transfer.mjs';
+import { witnesses } from './go-witnesses.mjs';
+import { fidelity } from './go-fidelity.mjs';
 import { panel, snapshot } from './test-upstream-blind.mjs';
 
 function unique(source, pattern) {
@@ -81,9 +83,20 @@ export function suiteResult(result, names, expectedFailure) {
 }
 
 function measure(parent, project) {
-  const [source, ...tests] = snapshot(parent, project);
+  const files = snapshot(parent, project);
+  const source = project.mutate ? files.find(f => f.path === project.mutate) : files[0];
+  const rest = files.filter(f => f !== source);
+  const tests = rest.filter(f => f.path.endsWith('_test.go'));
+  const helpers = rest.filter(f => !tests.includes(f));
   const human = source.path === 'ftoa.go';
   const names = tests.flatMap(t => [...t.content.matchAll(/^func ((?:Test|Example)\w+)\(/gm)].map(m => m[1]));
+  if (files[0].path === 'camel.go') {
+    const cases = [...tests[0].content.matchAll(/name:\s+"([^"]+)"/g)].map(m => m[1].replaceAll(' ', '_'));
+    assert.equal(cases.length, 6);
+    for (const [i, name] of names.slice(2).entries()) {
+      names.splice(names.indexOf(name), 0, ...cases.slice(i * 3, i * 3 + 3).map(c => name + '/' + c));
+    }
+  }
   // Go runs examples after the tests across all named files.
   names.sort((a, b) => Number(a.startsWith('Example')) - Number(b.startsWith('Example')));
   const control = project.failure ?? (human
@@ -92,18 +105,19 @@ function measure(parent, project) {
   const cwd = mkdtempSync(join(tmpdir(), 'brooks-go-'));
   try {
     const put = (name, body) => writeFileSync(join(cwd, name), body);
-    for (const f of [source, ...tests]) put(f.path, f.content);
-    const run = files => spawnSync('go', ['test', '-json', '-count=1', source.path, ...files], {
+    for (const f of [source, ...rest]) put(f.path, f.content);
+    const run = files => spawnSync('go', ['test', '-json', '-count=1', source.path, ...helpers.map(f => f.path), ...files], {
       cwd, encoding: 'utf8', timeout: 120000,
       env: { PATH: process.env.PATH, HOME: cwd, GOENV: 'off', GOWORK: 'off', GOPROXY: 'off',
         GOTOOLCHAIN: 'local', CGO_ENABLED: '0', GOTELEMETRY: 'off' },
     });
     const suite = failure => suiteResult(run(tests.map(t => t.path)), names, failure);
-    function witness(expression) {
+    function witness(expression, setup = '') {
       put('probe_test.go', `package ${source.content.match(/^package (\w+)/m)[1]}
-import ("testing"; "encoding/json"; "fmt")
+import ("testing"; "encoding/json"; "fmt"${expression.includes('strings.Repeat(') ? '; "strings"' : ''})
 ${source.path === 'indent.go' ? writer : ''}
 func TestWitness(t *testing.T) {
+  ${setup}
   data, err := json.Marshal(${expression})
   if err != nil { t.Fatal(err) }
   fmt.Println("VALUE", string(data))
@@ -114,18 +128,18 @@ func TestWitness(t *testing.T) {
       return JSON.parse(values[0].Output.slice(6));
     }
     suite();
-    return (project.probes ?? generate(source.content, source.path)).map(([id, from, to, expression, expected]) => {
+    return (project.probes ?? generate(source.content, source.path)).map(([id, from, to, expression, expected, setup]) => {
       put(source.path, source.content);
-      const baseline = witness(expression);
+      const baseline = witness(expression, setup);
       assert.equal(baseline, expected);
       assert.equal(source.content.split(from).length, 2);
       const mutant = source.content.replace(from, () => to);
       put(source.path, mutant);
-      const changed = witness(expression);
+      const changed = witness(expression, setup);
       const failure = id === project.control ? control : undefined;
       suite(failure);
       const row = { id, source: project.commit, testHash: digest(JSON.stringify(tests)), mutationHash: digest(mutant),
-        patch: [from, to], args: [expression], baselinePassed: true, baseline };
+        patch: [from, to], ...(setup && { setup }), args: [expression], baselinePassed: true, baseline };
       if (changed === baseline) {
         assert.ok(!failure);
         return { ...row, outcome: 'current' };
@@ -139,9 +153,11 @@ func TestWitness(t *testing.T) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert.ok(process.argv.length === 4 && ['--execute', '--transfer', '--guarded'].includes(process.argv[2]),
-    'Expected --execute|--transfer|--guarded <checkout-parent>');
-  const projects = process.argv[2] === '--guarded' ? guardedProjects()
-    : process.argv[2] === '--transfer' ? transfer : panel(true).projects;
+  const modes = new Map([
+    ['--execute', panel(true).projects], ['--transfer', transfer], ['--guarded', guardedProjects()],
+    ['--fidelity', fidelity], ['--witnesses', witnesses],
+  ]);
+  const projects = modes.get(process.argv[2]);
+  assert.ok(process.argv.length === 4 && projects, 'Expected a probe mode and checkout parent');
   console.log(JSON.stringify(projects.flatMap(p => measure(process.argv[3], p)), null, 2));
 }
