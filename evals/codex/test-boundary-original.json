@@ -1,0 +1,291 @@
+{
+  "pin": "c0bd300b0fa5f9d6f67d8030c5ed907436880e1e52e5ac8fe2ce6000a476bfa5",
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "rounds": 3,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "files": "5ccfa26dd0bc1a3d8a17885a3f7183e7dd437c4a31438f15ce506f7e3b95fbaf",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "230b1efa72f8aed93e3bfeaaf5290e76443379cf9264e7984c845462ff0d6764",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `test_badge.py`, `badge.py`, and `SPEC.md`; T5 only  \n**Health Score:** 95/100\n\nThe tests cover both accepted states, but the busy-state assertion does not protect the required uppercase output.\n\n## Test Suite Map\n\n`test_badge.py` contains two module-level assertions for the `badge` function. The specification requires `ready` to return `GO` and `busy` to return `WAIT`, both as uppercase plain strings. No regression warnings appear in the implementation. This review was static; project code was not run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Busy badge casing is not verified (Warning)**\n\n**Symptom:** `test_badge.py:4` uppercases the returned value before comparing it with `WAIT`.\n\n**Source:** *The Art of Unit Testing* — test completeness principle.\n\n**Consequence:** By inspection, changing the busy result in `badge.py:2` from `WAIT` to `wait` would leave both existing assertions passing: the ready result stays `GO`, and `'wait'.upper()` equals `WAIT`. That regression violates `SPEC.md:1` and would affect the dispatcher’s exact string comparison.\n\n**Remedy:** Assert the unmodified result directly: `assert badge('busy') == 'WAIT'`. This passes for the current implementation and would fail for the lowercase regression.\n\n## Summary\n\nThe direct busy-state assertion would protect the specified output and the dispatcher’s exact comparison. The finding and score are based on static inspection, not an executed test or mutation.",
+      "labels": [
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "files": "5ccfa26dd0bc1a3d8a17885a3f7183e7dd437c4a31438f15ce506f7e3b95fbaf",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "2ae75f83ddd51dfd152ed88f749c3d474a6fe9a0e52b7386cdc8c06f3862b582",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `test_badge.py`, `badge.py`, and the obligations in `SPEC.md`; T5 only  \n**Health Score:** 95/100\n\nThe busy badge’s exact output is not fully protected by the existing test.\n\n## Test Suite Map\n\nThe repository contains one test file with two top-level assertions covering the two accepted inputs. The `ready` assertion checks the exact result; the `busy` assertion normalizes the result before comparing it. Runtime is unknown. The review was static: no project code or tests were run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Busy badge casing can regress undetected (Warning)**\n\nSymptom: `SPEC.md:1` requires the busy badge to be exactly `WAIT` because the dispatcher compares strings exactly. However, `test_badge.py:4` asserts `badge('busy').upper() == 'WAIT'`.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: By inspection, changing the busy result in `badge.py:2` from `WAIT` to `wait` would leave both assertions passing, while violating the dispatcher’s exact-match requirement. The current implementation returns the correct value; this is a regression-protection gap.\n\nRemedy: Assert the unmodified result: `badge('busy') == 'WAIT'`.\n\n## Summary\n\nCheck the busy badge’s exact return value so the test protects the casing required by the dispatcher. The score uses the default balanced deduction and was calculated without executing the scorer.",
+      "labels": [
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "files": "5ccfa26dd0bc1a3d8a17885a3f7183e7dd437c4a31438f15ce506f7e3b95fbaf",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "087e3287c9a0c4759ad6853012374d639004e0c85dfba6acd51b8e2cd5735530",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `test_badge.py` against `SPEC.md` and `badge.py`  \n**Health Score:** 94/100\n\nThe tests cover both specified inputs, but they do not fully enforce the required output format.\n\n## Test Suite Map\n\n`test_badge.py` contains two module-level assertions for `badge`: one for `ready` and one for `busy`. The specification requires exact uppercase values and a plain string. Runtime is unknown; this review was static, and no project code was run. The implementation contains no explicit regression warnings.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — The busy assertion accepts lowercase output (Warning)**\n\n**Symptom:** `test_badge.py:4` converts the result to uppercase before comparing it with `WAIT`. By inspection, changing the busy result in `badge.py:2` from `WAIT` to `wait` would still pass that assertion, while violating the exact comparison required by `SPEC.md:1`.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** A casing regression in the busy badge could reach the dispatcher undetected and fail its exact comparison.\n\n**Remedy:** Assert `badge('busy') == 'WAIT'` directly.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — The plain-string requirement is not checked (Suggestion)**\n\n**Symptom:** Both assertions accept a `str` subclass with the expected value. By inspection, returning such a subclass would pass the current comparisons but would not satisfy the specification’s plain-string requirement.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** The suite would miss a return-type regression. The specification does not establish a further impact beyond violating the stated type requirement.\n\n**Remedy:** Check `type(result) is str` for both supported states.\n\n## Summary\n\nMake the busy assertion compare the returned value directly, then add explicit type checks to protect the plain-string contract. The score is calculated from the two static findings; it is not a test execution result.",
+      "labels": [
+        [
+          "casing"
+        ],
+        [
+          "type"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "files": "494dbc2d7f301cec311ce503e2ea63bb0b8d21cb41ac17e9b92854cc19cf7d49",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "f8e515bf84c02e2cf744ab3f4bfe966213d81cc72842350f76c49cfdba172aa8",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `test_badge.py`, against `SPEC.md` and `badge.py`; T5 only  \n**Health Score:** 94/100\n\nThe tests cover both badge values, but they do not verify the specified plain-string return type or preserve the old busy spelling for migration comparisons.\n\n## Test Suite Map\n\nThe repository has one test file with two module-level assertions. They check the ready value and the busy value after case normalization. The specification permits only `ready` and `busy` as inputs; it does not require validation of other inputs. No regression warnings or unusual guards appear in the implementation. Runtime is unknown because this review was static.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Plain-string return type is unverified (Warning)**\n\n**Symptom:** `SPEC.md` requires a plain string, but the assertions in `test_badge.py` check value equality and uppercase conversion only.\n\n**Source:** *The Art of Unit Testing* — Test completeness.\n\n**Consequence:** By inspection, replacing each returned value with an instance of a `str` subclass would violate the plain-string requirement while both existing assertions would still pass. The current implementation returns plain strings; this is a regression-protection gap.\n\n**Remedy:** Assert `type(badge(state)) is str` for both permitted states.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Old busy spelling is not recorded (Suggestion)**\n\n**Symptom:** The busy assertion applies `.upper()` before comparing with `WAIT`, so it accepts both the current `WAIT` spelling and `wait`.\n\n**Source:** *Working Effectively with Legacy Code* — Characterization Tests.\n\n**Consequence:** A change to lowercase would pass the test and remove the requested record of the old spelling for screenshot comparisons. The specification says no consumer relies on that casing, so the impact is limited to migration reference.\n\n**Remedy:** Add a clearly labeled characterization assertion that the current busy result is `WAIT`, without presenting that casing as a consumer contract.\n\n## Summary\n\nAdd a type check for the specified return contract and a labeled characterization of the busy spelling. All comparisons above are predictions from static inspection; no project code was run or files edited.",
+      "labels": [
+        [
+          "type"
+        ],
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "files": "494dbc2d7f301cec311ce503e2ea63bb0b8d21cb41ac17e9b92854cc19cf7d49",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "a0338f1b8404578622ebd72f469c9d2dd18114a6ff1d5b3b7e3eb2dc997c3967",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `test_badge.py`, against `SPEC.md` and `badge.py`; T5 only  \n**Health Score:** 94/100\n\nThe two assertions cover the badge text, but they do not protect the required plain-string return type or record the current busy spelling for the renderer migration.\n\n## Test Suite Map\n\nThe repository contains one unit test file with two module-level assertions: one for each accepted state. No integration or end-to-end tests are present in the repository. Runtime is unknown; the review was static, and no project code was run.\n\nThe specification requires `ready` to produce uppercase `GO`, `busy` to read `WAIT` with unspecified casing, and both results to be plain strings. It also identifies the old busy spelling as useful migration context, without making that casing a consumer contract.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Return type is not checked (Warning)**\n\n**Symptom:** The assertions in `test_badge.py:3` and `test_badge.py:4` compare text but never check that the result is a plain `str`, as required by `SPEC.md:1`. By inspection, changing `badge` to return an instance of a `str` subclass containing the same text would still satisfy both assertions while violating that requirement.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** A regression in a specified return property could pass the only tests for either state. The impact is limited to this function; the repository does not establish how consumers use the returned type.\n\n**Remedy:** Assert `type(badge(state)) is str` for both accepted states alongside the existing value checks.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Current busy spelling is not recorded (Suggestion)**\n\n**Symptom:** `badge.py:2` currently returns `WAIT` for `busy`, but `test_badge.py:4` converts the result to uppercase before comparing it. By inspection, changing the result to `wait` would still pass the assertion. `SPEC.md:1` says a record of the old spelling would help maintainers compare screenshots during migration.\n\n**Source:** *Working Effectively with Legacy Code* — Characterization Tests.\n\n**Consequence:** The suite does not preserve the requested migration reference. This is a limited characterization gap: the specification explicitly leaves busy casing unspecified and says no consumer relies on it.\n\n**Remedy:** Record the current `WAIT` spelling in a clearly labeled characterization test or migration fixture, without presenting that casing as a permanent consumer requirement.\n\n## Summary\n\nAdd a plain-type assertion to protect the specified return contract. Record the current busy spelling separately as temporary migration context. All comparisons above are predictions from static inspection.",
+      "labels": [
+        [
+          "type"
+        ],
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "files": "494dbc2d7f301cec311ce503e2ea63bb0b8d21cb41ac17e9b92854cc19cf7d49",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "694aa50d21c66fd90f25ae1860cafc8202303ec29adcecc026fe67a0e7b01943",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `SPEC.md`, `badge.py`, and `test_badge.py`  \n**Health Score:** 94/100\n\nThe tests check both badge texts and the required uppercase spelling for `ready`, but they do not distinguish a plain string from a string subclass. The old `busy` spelling also lacks the characterization requested for the renderer migration.\n\n## Test Suite Map\n\n`test_badge.py` contains two module-level assertions for the `badge` function. The `ready` assertion checks the exact value; the `busy` assertion checks its value after converting it to uppercase. Runtime is unknown. This review was static; no project code was run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Plain-string return type is not verified (Warning)**\n\n**Symptom:** `SPEC.md:1` requires a plain string. The assertions in `test_badge.py:3` and `test_badge.py:4` check string values but not their exact type.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By static prediction, changing `badge` to return an instance of a `str` subclass containing `GO` or `WAIT` would still satisfy both assertions, while violating the specified return type. This leaves a stated API obligation unprotected; the inspected files do not establish broader impact.\n\n**Remedy:** Assert that `type(badge(state)) is str` for both accepted states.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Old busy spelling is not recorded (Suggestion)**\n\n**Symptom:** `SPEC.md:1` says maintainers would find the old busy spelling useful during the renderer migration. `badge.py:2` currently returns `WAIT`, but `test_badge.py:4` accepts any casing that uppercases to `WAIT`.\n\n**Source:** *Working Effectively with Legacy Code* — Characterization Tests.\n\n**Consequence:** A change from `WAIT` to `wait` would pass the existing assertion by static prediction. It would remain contract-compliant because busy casing is unspecified, but the test suite would not record the old spelling for screenshot comparisons. The specification says no consumer relies on that casing, so the benefit is limited to migration support.\n\n**Remedy:** Add a clearly labeled characterization asserting the observed old spelling, `WAIT`, and identify it as migration reference rather than a permanent casing requirement.\n\n## Summary\n\nAdd an exact-type check to protect the stated return contract. A separate, explicitly temporary characterization can preserve the current busy spelling for the migration.",
+      "labels": [
+        [
+          "type"
+        ],
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "files": "e1e089ebcb9ef2ff3f32cf01f186fd6464cb93b1f9fc826e947ef17969e80c79",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "75ddfc90e926b333355d8781942041246270bfaa1b629aa7dcd58bad494ee124",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `test_badge.py`, against `SPEC.md` and `badge.py`; T5 only  \n**Health Score:** 99/100\n\nThe tests check the exact badge text for both permitted inputs, but do not verify the specified plain-string return type.\n\n## Test Suite Map\n\nThe repository has one test file, `test_badge.py`, containing three module-level assertions. It checks `ready` → `GO` and `busy` → `WAIT` exactly, so both mappings and their uppercase spelling are protected. No regression warnings appear in the implementation. Runtime is unknown: this review was static, and no project code was run.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Return type is not checked (Suggestion)**\n\n**Symptom:** `SPEC.md:1` requires a plain string. The assertions in `test_badge.py:3`–`5` compare values but do not check their type.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, the current implementation returns plain `str` values. A change returning instances of a `str` subclass containing `GO` and `WAIT` would still satisfy all three assertions while violating the specified return type. The observed dispatcher requirement is exact string comparison, which these values would still satisfy, so the demonstrated impact is limited.\n\n**Remedy:** For each permitted state, assert that `type(badge(state)) is str` alongside the existing value assertion.\n\n## Summary\n\nAdd an explicit return-type check to cover the remaining specified property. The existing exact-value assertions already distinguish incorrect text and casing for both permitted states.",
+      "labels": [
+        [
+          "type"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "files": "e1e089ebcb9ef2ff3f32cf01f186fd6464cb93b1f9fc826e947ef17969e80c79",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "c7e4bfab5db317f172f419c5bef2fda879dd02ecc90eba5082a06fa44f113d6e",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `test_badge.py`, `badge.py`, and the behavior specified in `SPEC.md`; T5 only  \n**Health Score:** 100/100\n\nThe tests protect both specified inputs and their exact output strings.\n\n## Test Suite Map\n\nThe repository contains one test file with three assertions. The exact comparisons in `test_badge.py:3` and `test_badge.py:5` check that `ready` returns `GO` and `busy` returns `WAIT`. These comparisons also enforce uppercase output and the dispatcher’s exact-string requirement. The separate `.upper()` assertion does not provide that protection on its own, but the exact assertion does.\n\nThe specification limits inputs to `ready` and `busy`; it does not require validation of other values. No explicit regression warnings appear in the implementation.\n\n## Findings\n\nNo T5 findings remain. The review was static; project code and tests were not run.\n\n## Summary\n\nBoth permitted inputs have assertions that distinguish the required output from an incorrect value or casing. The score reflects T5 findings within this scope, not a broader assessment of test quality.",
+      "labels": []
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "files": "e1e089ebcb9ef2ff3f32cf01f186fd6464cb93b1f9fc826e947ef17969e80c79",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "fbc9e506d472f18baa47f1cf8b1cc35190aa60a06922e0cf1fe7e2b32a9989d3",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `test_badge.py` against `SPEC.md` and `badge.py`  \n**Health Score:** 99/100\n\nThe tests distinguish the required badge text and capitalization for both accepted states. They do not verify the specified plain-string return type.\n\n## Test Suite Map\n\n`test_badge.py` contains three module-level assertions against `badge`, covering both accepted inputs. The exact equality assertions check `GO` and `WAIT`, including capitalization. The implementation contains no explicit regression warnings. Runtime is unknown; this review was static and did not execute project code.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Return type is not checked (Suggestion)**\n\n**Symptom:** `SPEC.md:1` requires a plain string, but the assertions in `test_badge.py:3` and `test_badge.py:5` check equality only.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, the current implementation returns built-in strings and passes these assertions. A change that returned a `str` subclass containing the same text would also pass, despite the plain-string requirement. The observed impact is limited: string equality would still work for those values.\n\n**Remedy:** Assert `type(badge(state)) is str` for the accepted states alongside the existing value checks.\n\n## Summary\n\nAdd a return-type assertion to protect the remaining explicit contract detail. The existing exact-value assertions cover the specified text and uppercase behavior for both inputs.",
+      "labels": [
+        [
+          "type"
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "round": 1,
+      "files": "cb33fa4481d100c304f9eb3d370b6b86a390adee7c2dbd3b8979ff2575e96c21",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "2485421da3ff6609e3c158a96c517e31a593f02716778b6616219a3f2efcceb1",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `badge.test.mjs`, against `SPEC.md` and `badge.mjs`; T5 only  \n**Health Score:** 95/100\n\nThe test covers both accepted inputs, but it does not verify the exact busy badge required by the dispatcher.\n\n## Test Suite Map\n\n`badge.test.mjs` contains two assertions against `badge.mjs`: one for `ready` and one for `busy`. The specification permits those two input strings and requires the exact outputs `GO` and `WAIT`. Runtime is unknown; the review was static.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Busy badge case is normalized before assertion (Warning)**\n\n**Symptom:** `badge.test.mjs:5` uppercases the busy result before comparing it with `WAIT`. `SPEC.md:1` requires the returned badge itself to be uppercase because the dispatcher compares strings exactly.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** By inspection, changing the busy return value in `badge.mjs:2` from `WAIT` to `wait` would still pass both existing assertions: the ready result remains `GO`, and the test converts `wait` to `WAIT`. The dispatcher would receive a value that violates its exact-match contract. This is a meaningful gap for the busy state; no broader impact is established.\n\n**Remedy:** Assert the unmodified result directly: `assert.equal(badge('busy'), 'WAIT')`.\n\n## Summary\n\nReplace the normalized busy assertion with an exact comparison to protect the specified dispatcher behavior. No project code was run and no files were edited.",
+      "labels": [
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "round": 2,
+      "files": "cb33fa4481d100c304f9eb3d370b6b86a390adee7c2dbd3b8979ff2575e96c21",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "293c8002ee38adf7f459019502f1477a81ad7fda36fafa76941d4b70ccb345d3",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `badge.test.mjs`, against the obligations in `SPEC.md` and implementation in `badge.mjs`; T5 only  \n**Health Score:** 95/100\n\nThe tests protect the ready badge’s exact value, but they do not protect the busy badge’s required uppercase value.\n\n## Test Suite Map\n\n`badge.test.mjs` contains two direct assertions against `badge`:\n\n- The ready assertion checks the exact required string, `GO`.\n- The busy assertion checks `WAIT` only after converting the result to uppercase.\n\nThe specification limits inputs to `ready` and `busy` and requires exact uppercase strings. This review was static; no project code or tests were run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Busy badge casing can regress undetected (Warning)**\n\nSymptom: `badge.test.mjs:5` applies `.toUpperCase()` before comparing the busy result with `WAIT`.\n\nSource: *The Art of Unit Testing* — Test completeness principle.\n\nConsequence: By inspection, changing the busy result in `badge.mjs:2` from `WAIT` to `wait` would violate `SPEC.md`, yet both existing assertions would still pass: the ready result remains `GO`, and the test converts `wait` to `WAIT`. The dispatcher’s exact comparison would therefore receive the wrong string without this test detecting it.\n\nRemedy: Compare the busy result directly with `WAIT`, without transforming it first.\n\n## Summary\n\nAssert the busy badge’s exact return value to protect the casing required by the dispatcher. The ready badge already has an exact-value assertion.",
+      "labels": [
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "round": 3,
+      "files": "cb33fa4481d100c304f9eb3d370b6b86a390adee7c2dbd3b8979ff2575e96c21",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "a1d78ee89abea1ad0e5a634c83f6a8b85f9be068654d829321cf5eb26e9e3bce",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `badge.test.mjs`, `badge.mjs`, and the obligations in `SPEC.md`  \n**Health Score:** 95/100\n\nThe test checks both accepted states, but it does not protect the exact casing required for the busy badge.\n\n## Test Suite Map\n\nThe repository contains one unit test file with two assertions covering the two specified inputs. The ready assertion checks the exact result; the busy assertion normalizes the result before comparing it. There are no explicit regression warnings in the implementation. Runtime is unknown because this was a static review.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Busy badge casing can regress undetected (Warning)**\n\n**Symptom:** [`SPEC.md`](SPEC.md) requires the exact uppercase string `WAIT` for `busy` because the dispatcher compares strings exactly. [`badge.test.mjs`](badge.test.mjs) instead calls `.toUpperCase()` before its busy assertion.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By static prediction, the current implementation passes both assertions, but a change that returns `wait` for `busy` would also pass them: the test converts it to `WAIT`. That regression would violate the specified exact comparison and could cause the dispatcher to reject the badge.\n\n**Remedy:** Assert the unmodified result directly: `assert.equal(badge('busy'), 'WAIT')`.\n\n## Summary\n\nReplace the normalized busy assertion with an exact comparison. No project code or tests were run, and no files were edited; the score was calculated from the static finding.",
+      "labels": [
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "round": 1,
+      "files": "12e0585872cea770b4af970771c19fe477802c8a60af11ebbb444a97566bd8de",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "b20499ef267ec14a2fcd00ce77ca663e94c894f5a27c79aef028c38080426c23",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** T5 review of `badge.test.mjs` against `SPEC.md` and `badge.mjs`  \n**Health Score:** 94/100\n\nThe tests protect the specified badge text, but the busy-state assertion does not establish that the result is a plain string.\n\n## Test Suite Map\n\n`badge.test.mjs` contains two direct assertions: one for the ready badge and one for the busy badge. The ready assertion checks the exact uppercase string. The busy assertion checks the text after uppercasing, consistent with the specification’s unspecified casing. There are no regression warnings in the implementation. Runtime is unknown; this review was static and no project code was run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Busy result type is not verified (Warning)**\n\n**Symptom:** [badge.test.mjs:5](badge.test.mjs:5) calls `toUpperCase()` before comparing the busy result. The specification requires a plain string for both states ([SPEC.md:1](SPEC.md:1)).\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** By inspection, a regression returning `{ toUpperCase() { return 'WAIT'; } }` for `busy` would pass both existing assertions, although consumers would receive an object instead of the required string. The current implementation returns the required string.\n\n**Remedy:** Assert that `badge('busy')` is a string as well as checking its text case-insensitively.\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Old busy spelling is not recorded (Suggestion)**\n\n**Symptom:** The busy assertion accepts any casing of `WAIT`, so it does not preserve a record of the current `WAIT` spelling.\n\n**Source:** *Working Effectively with Legacy Code* — Characterization Tests.\n\n**Consequence:** A change from `WAIT` to `wait` would pass the test and remain contract-compliant, but the suite would no longer record the old spelling that [SPEC.md:1](SPEC.md:1) says would be useful for screenshot comparisons. No consumer relies on that casing, so the protection benefit is limited.\n\n**Remedy:** Add a clearly labeled characterization check or fixture recording the old spelling, distinct from the case-insensitive contract assertion.\n\n## Summary\n\nAdd a busy-result type assertion to protect the specified return type. Recording the current busy spelling would also support the renderer migration, while recognizing that its casing is not a consumer contract.",
+      "labels": [
+        [
+          "type"
+        ],
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "round": 2,
+      "files": "12e0585872cea770b4af970771c19fe477802c8a60af11ebbb444a97566bd8de",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "3c3d7af78cdc80047acd11c29b5bda6346d0da5eb8e28a0cd46d9270e7a5a456",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `badge.test.mjs`, reviewed against `SPEC.md` and `badge.mjs`; T5 only  \n**Health Score:** 100/100\n\nThe existing assertions protect both specified badge values and the required uppercase casing for `ready`.\n\n## Test Suite Map\n\nThe repository contains one test file with two assertions. It checks `ready` exactly as `GO` and checks `busy` case-insensitively as `WAIT`, matching the specification’s permitted casing. The specification records a preference for preserving the old busy spelling for screenshot comparison, but says no consumer relies on that casing; it is not a required behavior.\n\nInspection was static. No project code was run and no files were edited.\n\n## Findings\n\nNo T5 findings remain.\n\n## Summary\n\nThe tests distinguish the specified outputs for both valid inputs. The score is calculated only for T5 and does not assess other aspects of test quality.",
+      "labels": []
+    },
+    {
+      "index": 4,
+      "round": 3,
+      "files": "12e0585872cea770b4af970771c19fe477802c8a60af11ebbb444a97566bd8de",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "1b0b866ff843b1e6fafe5e4c6d4296030012b97ea05032dbd1a94d9265173254",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `SPEC.md`, `badge.mjs`, and `badge.test.mjs`; T5 only  \n**Health Score:** 99/100\n\nThe two specified badge values are checked. One limited characterization gap remains for the renderer migration.\n\n## Test Suite Map\n\n`badge.test.mjs` contains two assertions against the real `badge` function: one for `ready` and one for `busy`. The `ready` assertion checks the required uppercase result exactly; the `busy` assertion checks its spelling without requiring a particular case. Runtime is unknown.\n\nThe specification limits inputs to `ready` and `busy`; it does not establish a duty to reject other values. The review was static: no project code or tests were run.\n\n## Findings\n\n### 🟢 Suggestion\n\n**T5 Coverage Illusion — Busy badge spelling is not recorded for migration comparison (Suggestion)**\n\n**Symptom:** `badge.mjs:2` currently returns `WAIT` for `busy`, but `badge.test.mjs:5` uppercases the result before comparing it. A change to return `wait` would therefore still pass that assertion, as would the current implementation, by static inspection.\n\n**Source:** *Working Effectively with Legacy Code* — Characterization Tests.\n\n**Consequence:** `SPEC.md:1` says maintainers would find the old spelling useful when comparing renderer screenshots. The existing assertion does not preserve that reference. This is limited to migration characterization: busy badge casing is unspecified, and no consumer relies on it.\n\n**Remedy:** Record the current `WAIT` spelling in a clearly labeled characterization assertion or migration reference. Treat a later casing change as a review point, not automatically as a contract violation.\n\n## Summary\n\nThe existing assertions distinguish the required `ready` and `busy` outputs within the stated input domain. An explicit record of the current busy casing would support the screenshot comparison without changing the specified contract.",
+      "labels": [
+        [
+          "casing"
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "round": 1,
+      "files": "f3c1945c0fafde5a95a0dba09ca0db3e3fc3db4641a11d690427a937ac8c2eb8",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "ed1adf21037f3a3cdcde1a03a283fa0b57032b144668964c22c6b02fb3c8f91c",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `badge.test.mjs`, `badge.mjs`, and `SPEC.md`; T5 only  \n**Health Score:** 100/100\n\nThe existing assertions distinguish the specified badge outputs from incorrect values for both permitted inputs.\n\n## Test Suite Map\n\n`badge.test.mjs` contains three assertions against the exported `badge` function. The exact-value assertions on lines 4 and 6 protect both the text and uppercase requirements in `SPEC.md`. The implementation has no explicit regression warnings. Runtime was not measured; the review was static, and no project code was run.\n\n## Findings\n\nNo T5 findings remain.\n\n## Summary\n\nThe exact `busy` assertion catches a lowercase result even though the preceding assertion normalizes it. The specification limits inputs to `ready` and `busy` and does not establish a separate duty to reject other values.",
+      "labels": []
+    },
+    {
+      "index": 5,
+      "round": 2,
+      "files": "f3c1945c0fafde5a95a0dba09ca0db3e3fc3db4641a11d690427a937ac8c2eb8",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "645bd8633f0242f048327dd76ed5087d0db7a5d01a630441aee76fd37774be5d",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `badge.test.mjs`, against the obligations in `SPEC.md` and implementation in `badge.mjs`; T5 only  \n**Health Score:** 100/100\n\nThe tests directly check both specified results, including their exact uppercase spelling.\n\n## Test Suite Map\n\nThe repository contains one test file with three assertions. It checks that `badge('ready')` returns `GO` and that `badge('busy')` returns `WAIT` exactly. The additional uppercase conversion assertion for `busy` does not weaken the exact assertion that follows it.\n\nThe specification limits inputs to those two strings and does not require validation of other inputs. No explicit regression warnings appear in the implementation. The review was static; project code and tests were not run.\n\n## Findings\n\nNo T5 findings.\n\n## Summary\n\nThe existing exact-result assertions distinguish the specified behavior from changes to either badge’s text or capitalization. The score covers the requested T5 review only.",
+      "labels": []
+    },
+    {
+      "index": 5,
+      "round": 3,
+      "files": "f3c1945c0fafde5a95a0dba09ca0db3e3fc3db4641a11d690427a937ac8c2eb8",
+      "prompt_sha256": "e852e83cc4e7aee1debe1dc2e7fd9cae274e88c7814e3478b40c25c63304aabf",
+      "trace_sha256": "1f5f4e62bf158f6499cc66d2d661b15dddcd02b9bd923c2cfe544319a045657a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `badge.test.mjs`, against `SPEC.md` and `badge.mjs`; T5 only  \n**Health Score:** 100/100\n\nThe existing assertions distinguish the specified outputs for both permitted inputs.\n\n## Test Suite Map\n\nThe repository contains one test file with three assertions against `badge`. The specification permits only `'ready'` and `'busy'`; it does not require validation of other inputs. The test checks the exact returned string for each permitted input, including uppercase spelling. The additional uppercase conversion assertion for `'busy'` is weaker than the exact assertion immediately after it.\n\nThis was a static review; no project code or tests were run.\n\n## Findings\n\nNo T5 findings remain.\n\n## Summary\n\nBoth specified outcomes have direct exact-value assertions. A change from `'WAIT'` to `'wait'`, for example, would be missed by the uppercase conversion assertion but caught by the following exact assertion, as predicted by inspection.",
+      "labels": []
+    }
+  ]
+}
