@@ -72,3 +72,14 @@ test('Go transfer reuses the interaction prompt and keeps all four divergent tie
   assert.equal(data.runs[0].prompt_sha256, JSON.parse(readFileSync(
     new URL('../evals/codex/test-upstream-interactions.json', import.meta.url))).runs[0].prompt_sha256);
 });
+
+test('Fresh discovery distinguishes margin shrinkage, space indentation and supplementary width', () => {
+  const data = JSON.parse(readFileSync(new URL('../evals/codex/go-transfer-reports.json', import.meta.url)));
+  const result = replayUpstream(data, undefined, 'transfer');
+  assert.deepEqual(result.rows.map(row => row.target.filter(Boolean).length), [1, 3, 0]);
+  assert.deepEqual(result.rows.flatMap(row => row.control), Array(9).fill(null));
+  assert.equal(result.sameDiagnoses, 1);
+  assert.equal(result.ties, 7);
+  assert.equal(result.differentTies, 6);
+  assert.throws(() => replayUpstream(data, undefined, true));
+});

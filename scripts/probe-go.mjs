@@ -1,4 +1,4 @@
-/** Local experiment on two reviewed snapshots. Never load patches from a report. */
+/** Local experiment on reviewed snapshots. Never load patches from a report. */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { digest } from './codex-eval.mjs';
+import { transfer } from './go-transfer.mjs';
 import { panel, snapshot } from './test-upstream-blind.mjs';
 
 function unique(source, pattern) {
@@ -70,8 +71,11 @@ export function suiteResult(result, names, expectedFailure) {
   assert.doesNotMatch(stdout, /panic:|fatal error:/);
   if (expectedFailure) {
     const { name, location, message } = expectedFailure;
-    assert.ok(names.includes(name) && events.some(e => e.Test === name && e.Action === 'output'
-      && e.Output.trimStart().startsWith(location + ': ' + message)), stdout);
+    const lines = events.filter(e => e.Test === name && e.Action === 'output').map(e => e.Output.trimStart());
+    // Dedent starts its assertion message with a newline, split by go test.
+    assert.ok(names.includes(name) && lines.some((line, i) => message
+      ? line.startsWith(location + ': ' + message)
+      : line.trimEnd() === location + ':' && lines[i + 1]?.startsWith('expected ')), stdout);
   }
   return events;
 }
@@ -79,10 +83,10 @@ export function suiteResult(result, names, expectedFailure) {
 function measure(parent, project) {
   const [source, ...tests] = snapshot(parent, project);
   const human = source.path === 'ftoa.go';
-  const names = tests.flatMap(t => [...t.content.matchAll(/^func (Test\w+)\(/gm)].map(m => m[1]));
-  const control = human
+  const names = tests.flatMap(t => [...t.content.matchAll(/^func ((?:Test|Example)\w+)\(/gm)].map(m => m[1]));
+  const control = project.failure ?? (human
     ? { name: 'TestFtoaWithDigits', location: 'common_test.go:14', message: "On 1.23, 0, expected '1', but got '1.23'" }
-    : { name: 'TestIndentWriter', location: 'indent_test.go:114', message: 'mismatch ' };
+    : { name: 'TestIndentWriter', location: 'indent_test.go:114', message: 'mismatch ' });
   const cwd = mkdtempSync(join(tmpdir(), 'brooks-go-'));
   try {
     const put = (name, body) => writeFileSync(join(cwd, name), body);
@@ -94,9 +98,9 @@ function measure(parent, project) {
     });
     const suite = failure => suiteResult(run(tests.map(t => t.path)), names, failure);
     function witness(expression) {
-      put('probe_test.go', `package ${human ? 'humanize' : 'text'}
+      put('probe_test.go', `package ${source.content.match(/^package (\w+)/m)[1]}
 import ("testing"; "encoding/json"; "fmt")
-${human ? '' : writer}
+${source.path === 'indent.go' ? writer : ''}
 func TestWitness(t *testing.T) {
   data, err := json.Marshal(${expression})
   if err != nil { t.Fatal(err) }
@@ -108,10 +112,11 @@ func TestWitness(t *testing.T) {
       return JSON.parse(values[0].Output.slice(6));
     }
     suite();
-    return generate(source.content, source.path).map(([id, from, to, expression, expected]) => {
+    return (project.probes ?? generate(source.content, source.path)).map(([id, from, to, expression, expected]) => {
       put(source.path, source.content);
       const baseline = witness(expression);
       assert.equal(baseline, expected);
+      assert.equal(source.content.split(from).length, 2);
       const mutant = source.content.replace(from, () => to);
       put(source.path, mutant);
       const changed = witness(expression);
@@ -132,6 +137,7 @@ func TestWitness(t *testing.T) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert.ok(process.argv.length === 4 && process.argv[2] === '--execute', 'Expected --execute <checkout-parent>');
-  console.log(JSON.stringify(panel(true).projects.flatMap(p => measure(process.argv[3], p)), null, 2));
+  assert.ok(process.argv.length === 4 && ['--execute', '--transfer'].includes(process.argv[2]), 'Expected --execute|--transfer <checkout-parent>');
+  const projects = process.argv[2] === '--transfer' ? transfer : panel(true).projects;
+  console.log(JSON.stringify(projects.flatMap(p => measure(process.argv[3], p)), null, 2));
 }

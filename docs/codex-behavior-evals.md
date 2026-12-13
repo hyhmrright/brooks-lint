@@ -1304,3 +1304,83 @@ diff -u evals/codex/go-measurements.json go-results.json
 node scripts/go-consensus.mjs --live <checkout-parent> <model>
 node scripts/go-consensus.mjs --traces <original-run-directory>
 ```
+
+### Blind transfer to three more Go projects
+
+We selected new snapshots of lithammer/dedent, MakeNowJust/heredoc and
+mitchellh/go-wordwrap. Each scope contains the implementation and its
+same-package test file. Dedent includes its executable example. Heredoc
+excludes the external package examples in `example_test.go`. All results
+are limited to these files. The probes, expected assertion sites and
+contract adapters in `scripts/go-transfer.mjs` were fixed before collecting
+model responses. The candidates were hand-selected after inspecting the
+files, so these are targeted challenges with no population accuracy estimate.
+
+Each project has one escaping change, a second input that leaves output
+unchanged under that same change, and a separate caught control. We replayed
+the pinned tests and checked the exact outputs twice with Go 1.27.5. The
+records matched byte for byte.
+
+| Project | Escaping change | Unchanged input | Caught control |
+| --- | --- | --- | --- |
+| dedent | Ignore later reductions of the common margin | Increasing indentation | Keep the first margin when spaces conflict with tabs |
+| heredoc | Recognize only tabs for indentation | Tabs only | Include the same-line first line in the minimum |
+| go-wordwrap | Count a supplementary character twice | ASCII only | Break at a nonbreaking space |
+
+**Fixed candidates.** Three independent tool-free sessions saw the same
+nine replacements in different orders, the six files, inputs and original
+outputs. The prompts omitted changed outputs, controls and suite outcomes.
+All 27 disposition predictions matched execution. This metric ignores
+severity and does not check the free-text evidence. The first two projects
+received unanimous Warning votes and fixed-catalog scores of 95 each.
+For wordwrap the votes were Suggestion, Warning, Warning. The panel withheld
+the score because the common-margin rule cannot settle a character-width
+dispute.
+
+The original JavaScript rule is tied to its source revision. Here we test
+the same approach with a new shared contract for two Go APIs. For nonempty
+ASCII lines indented with spaces, independently compute the minimum margin
+and compare both outputs. Account for Doc consuming an initial LF. The rule
+only handles a complete loss of margin removal and a Warning/Suggestion
+split. No in-scope disagreement arose naturally. Injected disagreements in
+unit tests exercise both adapters separately from the observed votes.
+The evidence demonstrates abstention outside the contract. Correct resolution
+of naturally occurring in-scope disagreements remains unverified.
+
+**Open discovery.** In a separate experiment each session saw only one pair
+of files and the previous interaction prompt. All nine sessions read
+`brooks-test`. Both experiments used gpt-6.1-terra at low reasoning effort.
+We assigned behavior labels to scored findings after collection.
+
+| Scope | Target hits | Control alarms | Balanced scores |
+| --- | --- | --- | --- |
+| dedent | 1/3 | 0/3 | 95, 95, 95 |
+| heredoc | 3/3 | 0/3 | 90, 85, 85 |
+| go-wordwrap | 0/3 | 0/3 | 95, 95, 95 |
+
+Hits refer to the lost obligation. The dedent hit proposed keeping the
+first margin, while the measured change clears it. Both miss a later
+reduction. Stripping a first line after computing the margin differs from
+including it in the minimum. Counting multibyte spaces differs from counting
+supplementary word characters. Six of seven tied pairs differed in behaviors.
+Only one of nine pairs matched all diagnoses. Other findings remain unverified.
+The fixed panel supplies candidates, so its agreement cannot measure recall.
+
+Offline replay uses the archived measurements and reports.
+
+```sh
+node scripts/go-consensus.mjs --transfer
+node scripts/test-upstream-blind.mjs --transfer
+```
+
+Optional reproduction requires the pinned Git checkouts under their repository
+basenames. Review the six files before running the first command, which runs
+upstream code with the same local Go precautions described above. The last two
+commands start live sessions and write new traces under the ignored runs folder.
+
+```sh
+node scripts/probe-go.mjs --transfer <checkout-parent> > transfer.json
+diff -u evals/codex/go-transfer-measurements.json transfer.json
+node scripts/go-consensus.mjs --transfer --live <checkout-parent> <model>
+node scripts/test-upstream-blind.mjs --transfer --live <checkout-parent> <model> --interactions
+```

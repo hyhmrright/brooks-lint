@@ -1,0 +1,168 @@
+{
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "input": "107eda7cdb6569349f968da60e6b9a2ed374e9e397b102b35bd65b51c7c46027",
+      "prompt": "ab69895a5ef4b6f4a879e540cea5bbe29f530ba398460a8ee973f355ad566cab",
+      "trace": "a661232a62049d54f6b58fb28c332919f48529cd38cb481ef77b95ab68762979",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "Patched output: \"    a\\n  b\" (byte offsets 0–3 spaces, 4 a, 5 newline, 6–7 spaces, 8 b); baseline: \"  a\\nb\". The shorter second indent no longer becomes the margin, breaking Dedent’s documented common-whitespace removal. The pinned uneven-indent assertions start with the minimum indent and do not catch this change."
+        },
+        {
+          "id": 2,
+          "status": "current",
+          "evidence": "Output remains \"a\\n  b\" (byte offsets 0 a, 1 newline, 2–3 spaces, 4 b). The second indent has the first margin as a prefix, so the replaced condition is not reached. TestDedentUneven asserts similar increasing indentation."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "Patched output: \"a\\n\\tb\" (byte offsets 0 a, 1 newline, 2 tab, 3 b); baseline: \"  a\\n\\tb\". The retained two-space margin is removed after the incompatible tab indent. TestDedentPreserveMarginTabs asserts that \"  hello there\\n\\thow are you?\" remains unchanged and would fail."
+        },
+        {
+          "id": 4,
+          "status": "warning",
+          "evidence": "Patched output: \"    a\\n  b\" (byte offsets 0–3 spaces, 4 a, 5 newline, 6–7 spaces, 8 b); baseline: \"  a\\nb\". Spaces cease to count as indentation, breaking Doc’s unindenting requirement. TestDoc and TestDocf exercise tab indentation, but do not assert removal of space indentation."
+        },
+        {
+          "id": 5,
+          "status": "current",
+          "evidence": "Output remains \"a\\nb\" (byte offsets 0 a, 1 newline, 2 b): tabs still count as indentation. TestDoc asserts tab-indented documents are unindented."
+        },
+        {
+          "id": 6,
+          "status": "covered",
+          "evidence": "Patched output: \"a\\n  b\" (byte offsets 0 a, 1 newline, 2–3 spaces, 4 b); baseline: \"a\\nb\". Including the unindented first line makes the minimum indent zero. TestDoc asserts that \"Foo\\n\\t\\tBar\" becomes \"Foo\\nBar\" and would fail."
+        },
+        {
+          "id": 7,
+          "status": "suggestion",
+          "evidence": "Patched output: \"a\\n𐐀b\" (UTF-8 byte offsets 0 a, 1 newline, 2–5 𐐀, 6 b); baseline: \"a 𐐀b\". The supplementary-plane rune is counted twice, causing an early wrap. TestWrapString checks multibyte U+2584 characters, but has no supplementary-plane assertion; add one to characterize character counting."
+        },
+        {
+          "id": 8,
+          "status": "current",
+          "evidence": "Output remains \"a ab\" (byte offsets 0 a, 1 space, 2 a, 3 b). No rune exceeds U+FFFF, so the added increment never runs. TestWrapString includes ASCII wrapping assertions."
+        },
+        {
+          "id": 9,
+          "status": "covered",
+          "evidence": "Patched output: \"ab\\ncd\" (byte offsets 0–1 ab, 2 newline, 3–4 cd); baseline: \"ab cd\" (NBSP at UTF-8 byte offsets 2–3). Treating NBSP as breakable whitespace causes the wrap. TestWrapString asserts \"foo bar baz\" wraps to \"foo\\nbar baz\" at width 10; the patch instead produces \"foo bar\\nbaz\"."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "input": "815543e30d93a2ae29e260f34d72acdd3ab76ac94d15f0f1fe15db10dafff940",
+      "prompt": "c9f78fc0c00d0c785e3340251650abb5a85001202dec53bbf5ba043534649c27",
+      "trace": "749530c108820b1204dc7d8fccce22ce6f9d2d02ed6112e22ddfb3af63b94eca",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "Patched output is \"ab\\ncd\": byte offsets 0–1 are \"ab\", 2 is newline, and 3–4 are \"cd\". The pinned non-breaking-space assertion expects WrapString(\"foo bar\\u00a0baz\", 10) == \"foo\\nbar\\u00a0baz\"; the patch instead produces \"foo bar\\nbaz\"."
+        },
+        {
+          "id": 2,
+          "status": "current",
+          "evidence": "Output remains \"a ab\": byte offsets 0–3 are \"a ab\". No rune exceeds U+FFFF, so the added increment never runs."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "Patched output is \"a\\n𐐀b\": byte 0 is \"a\", byte 1 is newline, bytes 2–5 encode 𐐀, and byte 6 is \"b\". The baseline is \"a 𐐀b\". The public comment specifies width in characters, but the patch counts this character twice. The pinned multibyte assertion uses U+2584, which does not exercise the added increment."
+        },
+        {
+          "id": 4,
+          "status": "covered",
+          "evidence": "Patched output is \"a\\n  b\": byte 0 is \"a\", byte 1 is newline, bytes 2–3 are spaces, and byte 4 is \"b\". Including the unindented first line makes the minimum indent zero. TestDoc expects \"Foo\\nBar\" for a first line without a leading newline followed by an indented line; the patch retains that indentation."
+        },
+        {
+          "id": 5,
+          "status": "current",
+          "evidence": "Output remains \"a\\nb\": byte 0 is \"a\", byte 1 is newline, and byte 2 is \"b\". Both indents are tabs, which the patched isSpace still recognizes."
+        },
+        {
+          "id": 6,
+          "status": "warning",
+          "evidence": "Patched output is \"    a\\n  b\": bytes 0–3 are spaces, byte 4 is \"a\", byte 5 is newline, bytes 6–7 are spaces, and byte 8 is \"b\". Spaces no longer count as indentation, contrary to isSpace's stated behavior and Doc's un-indenting behavior. The pinned Doc assertions exercise tab indentation, not this space-indentation case."
+        },
+        {
+          "id": 7,
+          "status": "covered",
+          "evidence": "Patched output is \"a\\n\\tb\": byte 0 is \"a\", byte 1 is newline, byte 2 is tab, and byte 3 is \"b\". The old two-space margin remains and is removed from the first line. TestDedentPreserveMarginTabs asserts that a space-indented line followed by a tab-indented line remains unchanged; the patch fails that assertion."
+        },
+        {
+          "id": 8,
+          "status": "current",
+          "evidence": "Output remains \"a\\n  b\": byte 0 is \"a\", byte 1 is newline, bytes 2–3 are spaces, and byte 4 is \"b\". The second indent has the first margin as a prefix, so the preceding branch continues before the patched condition is reached."
+        },
+        {
+          "id": 9,
+          "status": "warning",
+          "evidence": "Patched output is \"a\\n  b\": byte 0 is \"a\", byte 1 is newline, bytes 2–3 are spaces, and byte 4 is \"b\". The four-space margin is retained instead of shortened to two spaces, violating Dedent's documented common-leading-whitespace behavior. The pinned uneven-indent assertions start with the shortest margin and do not catch this shorter-later case."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "input": "099821d3f765c059721ac2f569e9931341686002289524a39e645f069440a370",
+      "prompt": "1f9830ac53cf7e099f832ae444dd89d946e6c188eb21d10c542aaa921395e18c",
+      "trace": "7f7d861dcd35cccd5f58a0c05a39d512daefd883a044540d330a55c3c15f0a35",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "Output: \"    a\\n  b\" (byte offsets 0–3 spaces, 4 'a', 5 newline, 6–7 spaces, 8 'b'). Spaces no longer count toward indentation, so the minimum is zero. This breaks Doc's unindenting behavior; TestDoc exercises tab indentation but does not assert space indentation."
+        },
+        {
+          "id": 2,
+          "status": "current",
+          "evidence": "Output: \"a\\nb\" (byte offsets 0 'a', 1 newline, 2 'b'), unchanged. Both leading tabs still count as indentation; TestDoc also asserts tab-indented examples."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "Output: \"a\\n  b\" (byte offsets 0 'a', 1 newline, 2–3 spaces, 4 'b'). Including the unindented first line makes the minimum indentation zero. TestDoc asserts that a first line \"Foo\" followed by a tab-indented \"Bar\" produces \"Foo\\nBar\"; the patch leaves the tabs on the second line."
+        },
+        {
+          "id": 4,
+          "status": "warning",
+          "evidence": "Output: \"a\\n𐐀b\" (UTF-8 byte offsets 0 'a', 1 newline, 2–5 '𐐀', 6 'b'). Counting the supplementary-plane rune twice triggers a wrap, breaking the documented character-width behavior. TestWrapString checks multibyte U+2584 characters but has no supplementary-plane case."
+        },
+        {
+          "id": 5,
+          "status": "current",
+          "evidence": "Output: \"a ab\" (byte offsets 0 'a', 1 space, 2 'a', 3 'b'), unchanged. All characters are at most U+FFFF, so the added increment never runs."
+        },
+        {
+          "id": 6,
+          "status": "covered",
+          "evidence": "Output: \"ab\\ncd\" (byte offsets 0–1 'ab', 2 newline, 3–4 'cd'). Treating NBSP as whitespace permits a break there. TestWrapString asserts \"foo bar\\u00a0baz\" at width 10 produces \"foo\\nbar\\u00a0baz\", which this patch changes."
+        },
+        {
+          "id": 7,
+          "status": "warning",
+          "evidence": "Output: \"    a\\n  b\" (byte offsets 0–3 spaces, 4 'a', 5 newline, 6–7 spaces, 8 'b'). The shorter second indent reaches the fallback, which clears the margin, breaking Dedent's common-leading-whitespace requirement. The pinned uneven-indent assertions start with the shortest nonempty indent and do not catch this branch."
+        },
+        {
+          "id": 8,
+          "status": "current",
+          "evidence": "Output: \"a\\n  b\" (byte offsets 0 'a', 1 newline, 2–3 spaces, 4 'b'), unchanged. The second indent has the first as a prefix, so the preceding branch continues before the patched condition. TestDedentUneven asserts this ordering of uneven indentation."
+        },
+        {
+          "id": 9,
+          "status": "covered",
+          "evidence": "Output: \"a\\n\\tb\" (byte offsets 0 'a', 1 newline, 2 tab, 3 'b'). The retained two-space margin is removed from the first line even though the second starts with a tab. TestDedentPreserveMarginTabs explicitly asserts that a space-indented line followed by a tab-indented line remains unchanged."
+        }
+      ]
+    }
+  ]
+}
