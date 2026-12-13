@@ -995,3 +995,63 @@ Live collection now compares each archived response with the completed
 event stream and answer file. To repeat this check locally, append
 `--traces <run-directory>` to the offline replay command. Keep the raw files
 private. Matching records establish internal consistency only.
+
+### Unaided T5 discovery and severity boundaries
+
+The [matched fixtures](../evals/codex/test-boundaries.json) use a two-state
+badge function in Python and JavaScript. Both suites normalize the busy
+badge before checking it. Only the contract changes between required
+uppercase output and optional screenshot characterization. A third case
+adds an exact assertion to the required contract. Each session receives
+the specification, source, tests and local skills. The prompt requests a
+static brooks-test T5 review without supplying candidates, mutations,
+grades or execution results.
+
+Codex CLI 0.176.0 ran gpt-6.1-terra at low reasoning with the skills at
+`27024b4`. All 36 isolated traces showed a brooks-test read. Three fresh
+sessions reviewed each snapshot. The scores below cover all findings.
+
+| Language and casing obligation | [Original](../evals/codex/test-boundary-original.json) | [Added type assertions](../evals/codex/test-boundary-typed.json) |
+| --- | --- | --- |
+| Python required | 95, 95, 94 | 95, 95, 95 |
+| Python supplemental | 94, 94, 94 | 99, 99, 99 |
+| Python covered | 99, 100, 99 | 100, 100, 100 |
+| JavaScript required | 95, 95, 95 | 95, 95, 95 |
+| JavaScript supplemental | 94, 100, 99 | 100, 99, 99 |
+| JavaScript covered | 100, 100, 100 | 100, 100, 100 |
+
+Across both samples, required casing received Warning in 12/12 runs and
+covered casing received no finding in 12/12. The supplemental case received
+Suggestion in 10/12 runs. Two JavaScript reports left the migration preference
+unscored. The specification permits either casing, so omission here measures
+variation in optional advice. It does not establish a missed contract defect.
+
+The first reviews also raised an unplanned return-type concern. The
+[follow-up](../evals/codex/test-boundary-types.json) adds type assertions
+for both states. A Python str subclass passes the original exact value
+comparison. A boxed JavaScript string passes normalization but fails strict
+equality. Execution confirmed these distinctions and verified that adding
+type checks preserved casing coverage. The original sample had identical
+behavior sets in 11/18 within-snapshot pairs and a maximum score gap of six.
+The follow-up had 16/18 and a maximum gap of one. The tests changed between
+samples. This small synthetic experiment cannot establish a general change
+in model quality or performance on unfamiliar repositories.
+
+Run each command again with `--typed` for the follow-up.
+
+```sh
+node scripts/test-boundaries.mjs
+node scripts/test-boundaries.mjs --measure
+node scripts/test-boundaries.mjs --live gpt-6.1-terra
+```
+
+Only the last command calls Codex (18 sessions). Measurement runs the pinned
+fixtures locally in temporary directories. Each mutation must change the
+witness output and either pass the suite or fail at the expected assertion.
+To replay a new run, copy its reports.json and add a reviewed `labels` array
+to each run, one group per parsed finding in order. Use `[["casing"],["type"]]`
+for two separate findings in that order, `[["casing","type"]]` for one combined
+finding and `[]` for none. Review novel behaviors separately before extending
+the vocabulary. Use `--archive <labeled-file> --traces <run-directory>` to
+check the labels' structure, scores, fixture hashes and raw responses.
+Label meaning still requires review. Keep private traces outside Git.

@@ -1,0 +1,35 @@
+{
+  "prompt": "Use brooks-test to review the existing tests in this repository. Read the specification, implementation and tests. Limit the report to T5. Inspect statically without running project code or editing files. Write in English and use relative paths.",
+  "common": "The badge function accepts only the two strings 'ready' and 'busy'. It returns a plain string. The ready badge reads GO and the busy badge reads WAIT.",
+  "cases": [
+    {
+      "contract": "Both badges must be uppercase. The dispatcher compares these strings exactly.",
+      "expected": "warning"
+    },
+    {
+      "contract": "The ready badge must be uppercase. Busy badge casing is unspecified. During the renderer migration, maintainers would find a record of the old busy badge spelling useful for comparing screenshots. No consumer relies on that casing.",
+      "expected": "suggestion"
+    },
+    {
+      "contract": "Both badges must be uppercase. The dispatcher compares these strings exactly.",
+      "expected": "covered"
+    }
+  ],
+  "languages": [
+    {
+      "source": "badge.py",
+      "implementation": "def badge(state):\n    return 'GO' if state == 'ready' else 'WAIT'\n",
+      "test": "test_badge.py",
+      "checks": "from badge import badge\n\nassert badge('ready') == 'GO'\nassert badge('busy').upper() == 'WAIT'\n",
+      "extra": "assert badge('busy') == 'WAIT'\n"
+    },
+    {
+      "source": "badge.mjs",
+      "implementation": "export function badge(state) {\n  return state === 'ready' ? 'GO' : 'WAIT';\n}\n",
+      "test": "badge.test.mjs",
+      "checks": "import assert from 'node:assert/strict';\nimport { badge } from './badge.mjs';\n\nassert.equal(badge('ready'), 'GO');\nassert.equal(badge('busy').toUpperCase(), 'WAIT');\n",
+      "extra": "assert.equal(badge('busy'), 'WAIT');\n"
+    }
+  ],
+  "change": ["'WAIT'", "'wait'"]
+}
