@@ -27,9 +27,15 @@ function typescript(source, entry, compiler, semantic) {
       const add = (kind, n, parts = []) => sites.push({ kind, span: span(n), parts: parts.map(span) });
       if (semantic === 'effects') {
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
-          node.expression.name.text === 'join' && node.arguments.length === 1 &&
-          ts.isStringLiteral(node.arguments[0]) && node.arguments[0].text) {
-          add('delimiter', node.arguments[0]);
+          node.expression.name.text === 'join' && node.arguments.length === 1) {
+          const [arg] = node.arguments;
+          if (ts.isStringLiteral(arg) && arg.text) add('delimiter', arg);
+          if (ts.isBinaryExpression(arg) && arg.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken &&
+            ts.isStringLiteral(arg.right)) {
+            add('omit', arg, [arg.left, arg.right]);
+            // Empty strings only distinguish these operators with a nonempty fallback.
+            if (arg.right.text) add('falsy', arg.operatorToken);
+          }
         }
         if (ts.isExpressionStatement(node) && ts.isBlock(node.parent) &&
           ts.isBinaryExpression(node.expression) && node.expression.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
@@ -134,6 +140,7 @@ function semanticEdits(bytes, language, sites) {
       emit(a, read(b));
       emit(b, read(a));
     } else if (kind === 'delimiter') emit(span, '""');
+    else if (kind === 'falsy') emit(span, '||');
     else if (kind === 'skip') emit(span, ';');
     else if (kind === 'drop') emit(span, '');
     else if (kind === 'branch') {

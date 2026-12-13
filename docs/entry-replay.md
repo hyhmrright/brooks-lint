@@ -86,3 +86,6 @@ The original suite and domain must match before the new evidence is combined.
 Use `node scripts/entry-replay.mjs --discover PARENT MODEL` for new authenticated
 Codex sessions. Use `--verify TRACE_DIRECTORY` against the private traces of
 the archived run. These two commands serve different runs.
+
+The [TypeScript follow-up](decision-panel.md) repeats the URL review and
+compares detected edits with reviewed decisions on a fresh scope.

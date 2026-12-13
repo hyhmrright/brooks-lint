@@ -286,3 +286,27 @@ separate source lines and output vectors in `evidence` before deciding whether
 findings have the same cause. Neither matching outputs nor an identical
 source location establishes that by itself. Keep these measurements separate
 from report deductions.
+
+### Reviewing several changes to one decision
+
+For TypeScript, `--effects` also probes a direct `.join(value ?? "fallback")`.
+It tries either operand alone and, for a nonempty string fallback, substitutes
+`||` for `??`. Verify the receiver, allowed values and side effects first.
+For repeated reviews ask which single faulty decision explains the examples
+and which existing assertion would refute it. Keep independently failing
+promises separate even when the same expression implements both.
+
+For a bounded experiment, review the partition before examining test results.
+Use a JSON object with `scope` equal to the run fingerprint and `decisions`
+mapping each promise and decision label to zero-based indices in `plan.edits`.
+Assign every accepted edit once. If assignments remain ambiguous, stop for
+review. Hold the SHA-256 of UTF-8 `JSON.stringify([run, mapping])` independently.
+Run `node scripts/decision-coverage.mjs RUN.json MAPPING.json PIN` from this
+skill directory. The pin binds a reviewed mapping to a specific run. It
+cannot validate the labels or prevent a biased partition chosen in advance.
+
+An escaping edit defeats protection for its whole decision. Count a caught
+decision once, regardless of how many variants were detected. An unresolved
+or rejected change, or no fully caught decision, withholds the rate and
+returns exit 1. Compare results only with the same decisions and probes.
+Keep the ordinary Health Score and raw discovery reports alongside them.
