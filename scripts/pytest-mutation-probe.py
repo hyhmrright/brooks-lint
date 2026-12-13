@@ -9,16 +9,36 @@ root = Path.cwd()
 sys.path.insert(0, str(root / "src" if (root / "src").exists() else root))
 
 
-def witness(project, value):
+def witness(project, value, mode="default"):
     if project == "inflection":
         from inflection import camelize
         return camelize(value, False)
     if project == "markupsafe":
         from markupsafe import escape
+        if mode in ("Proxy", "ReferenceStr"):
+            sys.path.insert(0, str(root))
+            from tests.test_escape import Proxy, ReferenceStr
+            value = (Proxy if mode == "Proxy" else ReferenceStr)(value)
+        if mode == "html":
+            text = value
+            class Safe:
+                def __html__(self):
+                    return "<b>safe</b>"
+                def __str__(self):
+                    return text
+            value = Safe()
+        if mode == "type":
+            return type(escape(value)).__name__
         return str(escape(value))
     if project == "python-semver":
         from semver import Version
-        return str(Version.parse(value).bump_minor())
+        if mode == "subclass":
+            sys.path.insert(0, str(root / "tests"))
+            from semverwithvprefix import SemVerWithVPrefix
+            return str(SemVerWithVPrefix.parse(value).bump_minor())
+        original = Version.parse(value)
+        result = original.bump_minor()
+        return str(original if mode == "original" else result)
     raise ValueError(project)
 
 

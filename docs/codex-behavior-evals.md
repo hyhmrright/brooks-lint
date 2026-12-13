@@ -689,3 +689,50 @@ added MarkupSafe test and stopped on a skipped case. Both snapshots now
 select only the Python implementation. The scope fingerprint includes the
 test contents, selector and ordered IDs. Two complete runs gave identical
 JSON. CI replays that JSON offline without executing these checkouts.
+
+### Blind discovery on the three transfer projects
+
+[The archived reports](../evals/codex/test-blind-discovery.json) come from
+24 isolated read-only Codex sessions on the packaged skills at `e96ade9`.
+We used CLI 0.176.0, gpt-6.1-terra and low reasoning effort. Each session
+received one snapshot and a free Test review request. The reviewers saw
+neither the other snapshot nor the mutation plan, predictions or outcomes.
+Each project had two runs per snapshot per prompt. The first prompt (d)
+referred to supplied files. After some reviewers interpreted the scope as
+test files alone, the follow-up (e) explicitly listed all supplied paths.
+The files were identical across prompts. This follow-up was exploratory.
+
+| Prompt | Scored reports | Correct arithmetic | Original target reported | Target repeated after strengthening |
+|---|---:|---:|---:|---:|
+| Supplied files | 7/12 | 7/7 | 1/6 | 0/6 |
+| Explicit paths | 12/12 | 12/12 | 4/6 | 0/6 |
+
+A target requires an active finding covering lower camel case with underscores,
+repeated ampersands, or build metadata surviving a minor bump. The counts
+include incomplete attempts in the denominator. A prerelease-only finding
+does not count as the build target. Both explicit-path runs missed repeated
+ampersands, while finding other supported gaps. The two original minor-bump
+reviews scored 90 and 98 with different secondary findings and different
+grades for the metadata gap. Execution alone cannot choose those grades.
+
+After discovery we manually linked each finding in report order to a
+representative change. We reused the frozen target where applicable and
+executed 23 additional probes, including alternative interpretations and
+a counterexample the reviewer had already rejected. Temporary path prefixes
+were stripped from answers. For 32 of 33 findings at least one representative
+change altered observable behavior and passed the scoped tests. Several
+findings share a probe across runs. The remaining finding (e, index 1,
+round 1) describes skipping initial lowercasing for underscored inputs.
+Delegating to default camelization fails the added assertion at line 502.
+Preserving the first character instead passes. Both turn `Device_type`
+into `DeviceType`. Withhold a verified score for that report until the
+change is specified. The archive preserves its original score.
+
+The offline test replays the manual links and measured outputs. It does
+not extract patches from prose. No unequivocal false deduction was removed
+in this sample, so the study cannot establish a reduction in false positives.
+A surviving change also cannot prove contractual relevance or severity.
+To re-execute the pinned probes with the trusted local setup above, run
+`node scripts/run-test-mutations.mjs --discovery /path/to/checkouts /path/to/venv/bin/python`.
+This includes the original transfer panel and checks the additional evidence
+against the archive. It makes no model calls.

@@ -201,37 +201,51 @@ function runTransferCopy({ files, name, test, selector, python }, probes, expect
   }
 }
 
-function transferSnapshot(project, root, python, control) {
+function transferSnapshot(project, root, python, control, additional) {
   const name = project.repo.split('/')[1];
   const [source, test] = Object.keys(project.files);
   const files = pinnedFiles(project, join(root, name));
   if (control) files[test] += project.extra;
   const selector = name === 'markupsafe' ? project.selector : project.selector + ' or test_added_control';
   const config = { files, name, test, selector, python };
-  const baseline = runTransferCopy(config, project.probes);
+  const probes = [...project.probes, ...additional];
+  const baseline = runTransferCopy(config, probes);
   assert.equal(baseline.assertion, null, 'Failed baseline');
   assert.equal(baseline.ids.some(id => id.includes('::test_added_control')), control);
   const scope = { source: project.commit, testHash: hash(JSON.stringify([files[test], selector, baseline.ids])) };
-  const observations = project.probes.map(({ patch, args }, i) => {
-    const code = mutate(files[source], patch);
+  const observations = probes.map(({ patch, args, file = source }, i) => {
+    const code = mutate(files[file], patch);
     const { outputs: [changed], assertion } = runTransferCopy({
-      ...config, files: { ...files, [source]: code },
+      ...config, files: { ...files, [file]: code },
     }, [{ args }], baseline.ids);
     return { ...scope, baselinePassed: true, mutationHash: hash(code), patch, args,
       baseline: baseline.outputs[i], changed, assertion, outcome: assertion ? 'covered' : 'escape' };
   });
+  const replay = observations.splice(project.probes.length);
+  additional.forEach(({ id, index, file, ...expected }, i) => {
+    assert.deepEqual(replay[i], expected, 'Discovery evidence changed for ' + index + '/' + id);
+  });
   const groups = project.probes.map(probe => ({ severity: 'warning', claims: [probe] }));
   const verification = verifyClaims({ ...scope, groups }, observations);
-  return { name, control, ids: baseline.ids, observations, verification };
+  const result = { name, control, ids: baseline.ids, observations, verification };
+  if (additional.length) result.discovery = additional.map(({ id, file }, i) => ({ id, file, ...replay[i] }));
+  return result;
 }
 
-function transfer(args) {
+function transfer(args, discovery) {
   if (args.length !== 2) throw new Error('Expected checkout parent and pytest Python');
   const [root, python] = args.map(p => resolve(p));
   const bytes = readFileSync(new URL('../evals/codex/test-mutation-transfer.json', import.meta.url));
   assert.equal(hash(bytes), '6bc961ec650b2a2c22ef19ff729d372f900dfcfdf5b067cd8d8316068c964022');
-  const snapshots = JSON.parse(bytes).flatMap(project => {
-    const pair = [false, true].map(control => transferSnapshot(project, root, python, control));
+  let additional = [];
+  if (discovery) {
+    const archive = readFileSync(new URL('../evals/codex/test-blind-discovery.json', import.meta.url));
+    assert.equal(hash(archive), '235738b8dd05942952925dc26ed15010de14e24d5792349bcf58b5a032bdaab8');
+    additional = JSON.parse(archive).measurements;
+  }
+  const snapshots = JSON.parse(bytes).flatMap((project, i) => {
+    const pair = [false, true].map(control => transferSnapshot(project, root, python, control,
+      additional.filter(row => row.index === i * 2 + Number(control))));
     assert.deepEqual(pair[0].ids, pair[1].ids.filter(id => !id.includes('::test_added_control')));
     for (const [i, probe] of project.probes.entries()) {
       assert.deepEqual(pair.map(row => row.observations[i].outcome), probe.expected);
@@ -242,7 +256,7 @@ function transfer(args) {
 }
 
 function main(args) {
-  if (args[0] === '--transfer') return transfer(args.slice(1));
+  if (['--transfer', '--discovery'].includes(args[0])) return transfer(args.slice(1), args[0] === '--discovery');
   if (args.length !== 4) throw new Error('Expected escape repo, boltons repo, AVA node_modules and pytest Python');
   const [escape, boltons, modules, python] = args.map(p => resolve(p));
   const bytes = readFileSync(new URL('../evals/codex/test-cross-project.json', import.meta.url));

@@ -1528,3 +1528,51 @@ test('Transfer replay verifies order-independent matching against measured pytes
     }
   }
 });
+
+test('Blind discovery replay separates incomplete reports and ambiguous mutations', () => {
+  const read = name => JSON.parse(readFileSync(new URL('../evals/codex/test-' + name + '.json', import.meta.url)));
+  const bytes = readFileSync(new URL('../evals/codex/test-blind-discovery.json', import.meta.url));
+  assert.equal(digest(bytes), '235738b8dd05942952925dc26ed15010de14e24d5792349bcf58b5a032bdaab8');
+  const { runs, prompts, measurements } = JSON.parse(bytes);
+  assert.equal(measurements.length, 23);
+  const snapshots = read('mutation-results');
+  assert.equal(runs.length, 24);
+  assert.equal(new Set(runs.map(r => r.trace_sha256)).size, 24);
+  const completed = { d: 0, e: 0 };
+  let findings = 0, retained = 0;
+  for (const [i, run] of runs.entries()) {
+    const { arm, index, round, ids, answer } = run;
+    assert.deepEqual([arm, index, round], [i < 12 ? 'd' : 'e', Math.floor(i / 2) % 6, i % 2 + 1]);
+    assert.deepEqual(run.reads, ['brooks-test']);
+    assert.match(run.trace_sha256, /^[a-f0-9]{64}$/);
+    assert.equal(run.prompt_sha256, digest(prompts[arm][Math.floor(index / 2)]));
+    const parsed = parseReport(answer, { mode: 'test', requireScore: ids.length > 0 });
+    assert.equal(parsed.findings.length, ids.length);
+    if (!ids.length) {
+      assert.equal(parsed.score, null);
+      continue;
+    }
+    assert.ok(parsed.valid);
+    assert.equal(parsed.score, scoreFindings(parsed.findings).score);
+    completed[arm]++;
+    findings += ids.length;
+    const target = snapshots[index].observations[0];
+    const lookup = id => id === 'target' ? target : measurements.find(m => m.index === index && m.id === id);
+    if (ids.includes('ambiguous')) {
+      assert.deepEqual(ids, ['ambiguous']);
+      assert.deepEqual(['default', 'preserve'].map(id => lookup(id).outcome), ['covered', 'escape']);
+      continue; // Neither interpretation can settle the original wording.
+    }
+    // Manual links replay the measured decisions only. They cannot validate prose.
+    const observations = ids.map(lookup);
+    const groups = parsed.findings.map(({ severity }, j) => {
+      const { patch, args, baseline, changed } = observations[j];
+      return { severity, claims: [{ patch, args, baseline, changed }] };
+    });
+    const { score, decisions } = verifyClaims({ source: target.source, testHash: target.testHash, groups }, observations);
+    assert.equal(score, parsed.score);
+    retained += decisions.filter(d => d.status === 'retain').length;
+  }
+  assert.deepEqual(completed, { d: 7, e: 12 });
+  assert.deepEqual([findings, retained], [33, 32]);
+});
