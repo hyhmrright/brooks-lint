@@ -52,15 +52,14 @@ changing the live evaluation provider requires a separate implementation change.
 ## Codex Maintenance Workflow
 
 Use `$brooks-harness` for changes to this repository's skills, framework, evals,
-maintenance tooling, or releases. Repository maintenance skills live in
-`.agents/skills/`; custom Codex agents live in `.codex/agents/`. Agents inherit
-the current session's model and permissions. Do not request Claude's `opus` model
-or use Claude-only `Agent` / `Skill` tools. Read the selected SKILL.md and use the
-available Codex collaboration tools.
+maintenance tooling, or releases. The only local maintenance entry point is
+`.agents/skills/brooks-harness/SKILL.md`. Routine work stays in the current
+session. Optional independent reviewers in `.codex/agents/` inherit the session
+model and permissions. Use them only when delegation is authorized.
 
-- Run `npm run validate`, `npm test`, and `npm run evals` before handing off changes.
-  Codex does not use `.claude/settings.local.json`; the Claude PostToolUse hook
-  is not a substitute for this explicit verification gate.
+- Run `npm run check` on the final changes. This includes doctor, validate,
+  unit tests, structural evals, the parser benchmark and offline Codex fixture
+  validation. Report any skipped Lean checks. Claude hooks do not run in Codex.
 - Use the repository's `skills/` as the source for local analysis. Each analysis
   skill is symlinked into `.agents/skills/` so edits are available without copying
   into a plugin cache. `_shared` is linked alongside them for relative references.
@@ -79,11 +78,9 @@ for Codex use the repository skills and explicit verification gate above.
 
 ## Maintainer Reference (Migrated from Claude Code)
 
-- **Skill sync after edit:** Codex loads this checkout through `.agents/skills/` symlinks. Update `skills/` directly; do not copy into an installed cache. If a newly added skill is not visible, start a new Codex session.
-- **`_shared/` is not a skill:** It holds shared framework files (Iron Law, Report Template, decay-risk definitions). Skills must explicitly read these with available file tools — they are NOT auto-loaded. The `_shared` symlink preserves their relative paths.
-- **SKILL.md Process vs guide steps:** Convention — `SKILL.md` Process provides a high-level skeleton (3–6 items) that cites the guide's step ranges inline, e.g. `Scan decay risks (Steps 1–7 of the guide)`. The guide owns the detailed numbered steps. The two do NOT need to match 1:1 — the skeleton is for orientation, the guide for execution. `npm run validate` enforces guide step continuity (no gaps, no duplicates; sub-steps like `Step 2a`, `Step 6b` are allowed) and SKILL.md Process-section presence. When renaming or renumbering guide steps, update any Step range citations in the SKILL.md Process.
-- **SKILL.md trigger descriptions:** Every `description:` field MUST include a "Do NOT trigger for:" clause. Without it, false triggering occurs (e.g. `brooks-debt` firing on HTTP `/health` questions).
-- **OpenCode slash opt-in:** Every `skills/*/SKILL.md` frontmatter must carry `metadata:` › `opencode/slash: "true"`. OpenCode v2 reads it in `packages/core/src/config/plugin/skill-file.ts` (`metadataBoolean(frontmatter.metadata, "opencode/slash")`) and only then lists the skill in the `/` menu; 1.x ignores the key harmlessly. No other platform reads it, so a seventh skill would ship with a silently missing `/brooks-*` on OpenCode — `checkOpencodeSlashFlag()` in `validate-repo.mjs` is the only thing that catches it. Do **not** ship `commands/opencode/*.md` wrappers instead (PR #34): on v2 a command that shares a skill's name *shadows* the skill — the `/` popup skips skills already registered as commands (`autocomplete.tsx:526`) and submit checks `isCommand` before `isSkill` (`index.tsx:1292`).
+- Start a new Codex session if a new skill is missing from discovery. Read the
+  relevant shared files explicitly. Keep Process step references aligned with guides.
+- **OpenCode slash opt-in:** Every `skills/*/SKILL.md` frontmatter must carry `metadata:` › `opencode/slash: "true"`. OpenCode v2 reads it in `packages/core/src/config/plugin/skill-file.ts` (`metadataBoolean(frontmatter.metadata, "opencode/slash")`) and only then lists the skill in the `/` menu; 1.x ignores the key harmlessly. No other platform reads it, so a new skill would ship with a silently missing `/brooks-*` on OpenCode — `checkOpencodeSlashFlag()` in `validate-repo.mjs` is the only thing that catches it. Do **not** ship `commands/opencode/*.md` wrappers instead (PR #34): on v2 a command that shares a skill's name *shadows* the skill — the `/` popup skips skills already registered as commands (`autocomplete.tsx:526`) and submit checks `isCommand` before `isSkill` (`index.tsx:1292`).
 - **Book count is derived, never hardcoded:** `validate-repo.mjs` reads `source-coverage.md` frontmatter and derives `sourceCount` from it. Adding a book = update the frontmatter list + add the corresponding section; the validator auto-adapts.
 - **`package.json` is ESM:** `"type": "module"` enables ESM for everything in `scripts/`. Skills are plain markdown — no bundling.
 - **Slash commands:** Plugin skills register as `/brooks-lint:brooks-review`. Short forms (`/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`, `/brooks-sweep`) are auto-installed to `~/.claude/commands/` by the session-start hook — they are thin wrappers, not separate definitions. Each wrapper body must **`Read` its skill's `SKILL.md` directly**, NOT "use the Skill tool to invoke …" — a purely self-referential body loops forever when the skill is model-invoked (upstream re-injects the body without the `<command-name>` tag; issue #21 / `anthropics/claude-code#54535`). The hook substitutes `${CLAUDE_PLUGIN_ROOT}` → the absolute plugin path when installing short forms, because that variable does not expand in user commands. `commands/*.md` is shared: the Gemini extension (`gemini-extension.json`) consumes it as-is; Codex loads `skills/` only.
@@ -163,20 +160,26 @@ CLAUDE_PLUGIN_ROOT=1 bash hooks/session-start   # plugin platform branch
 
 ## Release Process
 
-Before publication, synchronize all README translations, CHANGELOG, plugin manifests,
-version-bearing website and Action examples, installation guides, and GitHub About,
-topics, and managed issue labels. `npm run bump` propagates versions;
-`npm run github:metadata -- --apply` applies `.github/repository-metadata.json`, and
-`npm run github:metadata -- --check` verifies it without changing unrelated labels.
-Commit and push, then wait for the exact commit's `Validate` workflow to pass on
-all matrix jobs. Run `npm run release:ci`; local checks alone never permit publication.
-Honor any explicit publication hold: a green CI is not approval to publish.
-Withdrawn npm package versions cannot be reused, even if GitHub tags are removed.
+Honor publication holds. Only an explicit release request authorizes a tag or
+publication. Check the current remote, tag and registry state before resuming an
+interrupted release. Withdrawn npm versions cannot be reused.
 
-
-Set the new version in `package.json` (e.g. `npm version <v> --no-git-tag-version`), then `npm run bump` (propagates the version to all manifests plus every version-bearing text file listed by `scripts/version-refs.mjs` — all six README badges and action `uses:` pins, the docs landing-page JSON-LD, and `docs/github-action-example.yml`) → add the new `CHANGELOG.md` section by hand → **audit the commit range** (below) → `npm run validate` → commit, push, tag GitHub release.
-
-**Check the version number against the backlog first.** The bump is decided by what is *unreleased*, not by the size of the change in front of you. `npm run changelog:audit` prints the range before you choose the number — a "small doc fix" on top of an unreleased new platform is a minor, not a patch. v1.5.1 was cut, then deleted and re-cut as v1.6.0 for exactly this reason.
+1. Run `npm run changelog:audit` before selecting the version. Consider the entire
+   unreleased range. Resolve any conflict with the requested version before bumping.
+2. Set `npm version <version> --no-git-tag-version`, then run `npm run bump`.
+   Add the `## [<version>] - YYYY-MM-DD` section to CHANGELOG.md by hand.
+   Re-run `npm run changelog:audit` and walk every entry as detailed below.
+3. Synchronize all README translations, manifests, website, Action examples and
+   installation guides. Run `npm run check`, commit the release changes and push.
+   Follow branch protection and verify the resulting release commit on main.
+4. Synchronize About, topics and managed labels from `.github/repository-metadata.json`
+   with `npm run github:metadata -- --apply` followed by `npm run github:metadata -- --check`.
+   Preserve unrelated labels.
+5. Wait for every Validate matrix job on that exact main commit to succeed.
+   Run `npm run release:ci` from that revision. If the revision changes, repeat
+   verification. Local checks alone never permit publication.
+6. Only after those gates, publish the requested release against the verified SHA
+   using the corresponding changelog section. Verify the resulting tag and URL.
 
 **Audit the commit range against the changelog — every commit, no sampling.** `npm run changelog:audit` (`scripts/changelog-audit.mjs`) derives the range from the last release tag (`v[0-9]*`) and prints it as a checklist to walk, with three exemptions applied for you: the release bump itself, a merge commit (its branch commits are listed separately), and the weekly star-history refresh — a `[bot]` author's commit touching only the files `gen-star-history.mjs` exports as `STAR_HISTORY_FILES`. That last one is judged by what the commit *changed*, not by its subject: `[bot]` plus `chore:` was wide enough to exempt a `dependabot[bot]` `chore(deps): bump …`, and a dependency bump is a change this changelog records. **Nothing else is exempt** — internal hardening with no user-visible behavior change (a new validator check, a test-only guard) earns an entry, and so does a maintainer-facing doc fix from an outside contributor, who gets credited by `@handle` like any other.
 
