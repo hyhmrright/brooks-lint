@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { candidates } from './alias-transfer.mjs';
 
+const rules = ['up', 'down', 'towardZero', 'awayFromZero', 'toNearestOrEven', 'toNearestOrAwayFromZero'];
+const prototypes = ['plain', 'null', 'rooted', 'class', 'foreign'];
+const placements = proto => ['rooted', 'class'].includes(proto) ? ['own', 'inherited'] : ['own'];
+const numeric = v => v === '-0' || (Number.isFinite(v) && !Object.is(v, -0));
+
 // These domains are independent of the reports and never enter discovery.
 export function sweep(entry, tables, expanded = false) {
   if (entry === 'ForAttempt') {
@@ -28,6 +33,20 @@ export function sweep(entry, tables, expanded = false) {
     return ['plain', 'null', 'class'].flatMap(proto => [true, false].flatMap(iterator =>
       [null, '', 'Module', 'module', 'MODULE', 'Object'].map(tag => [proto, iterator, tag])));
   }
+  if (entry === 'symbolObject') {
+    return prototypes.flatMap(proto => placements(proto).flatMap(place =>
+      [null, true, false].flatMap(iterator => [null, '', 'Object', 'Module', 'module', 'ModuleX']
+        .map(tag => [proto, iterator, tag, place]))));
+  }
+  if (entry === 'ApproxEqual') {
+    const pairs = [[1, 0], [3, -1], [0, 0], [0, 1], [-1e-15, 1], [1e-15, 1],
+      ...[1, 1.5, 2, 3].map(x => [0, x * 1e-15])];
+    return pairs.flatMap(a => pairs.map(b => [...a, ...b]));
+  }
+  if (entry === 'roundTo') {
+    return rules.flatMap(rule => [-2, -1, 0, 1, 2].flatMap(p =>
+      ['-0', -155, -2.5, -1.005, -0.01, 0, 0.25, 1.25, 2.5, 15, 250].map(n => [n, p, rule])));
+  }
   const values = candidates(tables.flat());
   return [...new Set([...values, ' True ', ' true', 'true ', 'tRue', 'FALSE', 'nO', 'No', ' YES ',
     'enable', 'disable', 'ok', 'nope', 'active', 'inactive'])];
@@ -46,6 +65,19 @@ function literal(entry, span) {
   if (!Array.isArray(row) || row.length !== 3) return null;
   const [args, a, b] = row;
   if (!Array.isArray(args) || JSON.stringify(a) === JSON.stringify(b)) return null;
+  if (entry === 'symbolObject') {
+    const [proto, iterator, tag, place] = args;
+    return args.length === 4 && prototypes.includes(proto) && placements(proto).includes(place) &&
+      (iterator === null || typeof iterator === 'boolean') && (tag === null || text(tag)) &&
+      [a, b].every(v => typeof v === 'boolean') ? row : null;
+  }
+  if (entry === 'ApproxEqual') {
+    return args.length === 4 && args.every(Number.isFinite) && [a, b].every(v => typeof v === 'boolean') ? row : null;
+  }
+  if (entry === 'roundTo') {
+    return args.length === 3 && numeric(args[0]) && Math.abs(args[0]) <= Number.MAX_SAFE_INTEGER &&
+      Number.isInteger(args[1]) && Math.abs(args[1]) <= 6 && rules.includes(args[2]) && numeric(a) && numeric(b) ? row : null;
+  }
   if (entry === 'ForAttempt') {
     if (args.length !== 4 || !args.every(Number.isFinite) ||
         ![args[0], args[1], a, b].every(Number.isSafeInteger)) return null;
@@ -115,7 +147,8 @@ export function evidence(project, reports, tables, matrix, expanded = false) {
   const open = [], unresolved = [], swept = [];
   const valid = v => project.entry === 'ForAttempt' ? typeof v === 'string' && /^-?\d+$/.test(v) :
     project.entry === 'capacityPool' ? poolResult(v) :
-    project.entry === 'isPlainObject' ? typeof v === 'boolean' :
+    project.entry === 'roundTo' ? numeric(v) :
+    ['symbolObject', 'ApproxEqual', 'isPlainObject'].includes(project.entry) ? typeof v === 'boolean' :
     project.entry === 'splitByCase' ? Array.isArray(v) && v.every(x => typeof x === 'string') :
       typeof v === 'boolean' || v === 'invalid';
   assert.ok(baseline.every(valid));

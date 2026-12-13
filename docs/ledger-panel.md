@@ -100,3 +100,5 @@ For an opt-in fresh collection run
 printed trace directory to the execution command to analyze the new reports.
 The frozen replay uses the archived platform's outputs. Duration conversion
 at overflow can vary with architecture.
+
+The [retention panel](retention-panel.md) replays historical witnesses and evaluates the same scoring rules on two new projects and Defu.
