@@ -168,7 +168,9 @@ the check unresolved.
 
 For requested repeated reviews, collect each discovery pass independently.
 See [open reviews](open-reviews.md) for optional Python and Go AST maps,
-the T1–T6 review ledger and evidence-based partial rechecks. Use source
+the T1–T6 review ledger and evidence-based partial rechecks. For an explicit
+source-inventory experiment, freeze the implementation questions first and
+retain missing or disputed dispositions for follow-up. Use source
 sites as navigation aids only. Preserve the raw score spread and compare
 per-issue deductions even when every score hits zero. Report the actual
 deduction and points beyond the floor. For independent reports without

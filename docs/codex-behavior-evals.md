@@ -1954,3 +1954,88 @@ the desired guide in the checkout. `--partition MODEL` and `--challenge MODEL`
 use the archived discovery arms. New reports need fresh reference labels.
 See [open reviews](../skills/brooks-test/open-reviews.md) for the portable
 workflow, the pending queue and reporting deductions past the score floor.
+
+## Frozen source inventories on new Go and Python scopes
+
+Run `node scripts/behavior-panel.mjs` offline to replay the recorded comparison.
+Use `--queue fatih/camelcase` to inspect the unresolved source rows and the
+evidence behind each disposition. The four [snapshots](../evals/codex/behavior-projects.json)
+cover HTTP path handling, error aggregation, word splitting and encoding.
+The discovery guide was the version from #76. The later usage note in
+the guide was added after collection.
+
+Three independent complete T1–T6 reviews per arm and scope used Codex
+gpt-6.1-terra with low reasoning and the balanced preset. Both arms read
+the same files. The second added deterministic source questions and required
+a disposition for each row. Neither received expected findings. This tests
+both changes together. Reviewers could add findings outside the inventory.
+See [the workflow](../skills/brooks-test/open-reviews.md) for field meanings.
+
+| Repository | Baseline scores | Inventory scores | Rows agreed in all passes | Matched reference pairs |
+| --- | --- | --- | --- | --- |
+| hashicorp/go-cleanhttp | 75, 75, 75 | 70, 70, 70 | 13/16 | 64/64 |
+| hashicorp/go-multierror | 60, 55, 55 | 55, 65, 60 | 15/27 | 68/86 |
+| fatih/camelcase | 85, 80, 75 | 70, 85, 80 | 23/47 | 15/32 |
+| pallets/itsdangerous | 49, 65, 70 | 60, 58, 58 | 13/25 | 60/92 |
+
+All 345 dispositions were recorded, including eight unknowns. Only 64 of
+115 rows received the same determinate status in all three passes. For
+example, the malformed-input guard was marked protected once and missed
+twice. A shared status cannot establish agreement on the actual defect.
+
+Across 12 within-scope pairs per arm, mean Jaccard overlap of independently
+labeled findings rose from 48.8% to 57.5%. Mean absolute score difference
+fell from 6 to 4.5. Exact matches including risk and severity fell from two
+to one. The two middle scopes had wider score ranges with the inventory.
+The encoding scope accounts for the net improvement in score spread.
+All reported scores matched the severity ledger. Keep this workflow opt-in.
+
+### Grouping transfer
+
+The [reference](../evals/codex/behavior-reference.json) was labeled from the
+reports and frozen before any grouping sessions. Each label describes an
+independently correctable obligation. For example, dropping valid errors
+after a nil and retaining a nil entry are distinct. Bundled claims keep
+separate labels. These judgments are fallible and do not validate truth.
+
+The same three shuffled partitions and fourth challenge as #76 were applied
+without tuning to these projects. Across 160 findings, 207 of 274 reference
+pairs were recovered (75.5%) with no extra links against this reference.
+There were 56 findings with unsettled group boundaries. The comparison
+measures agreement on pairing, not the false positive rate of diagnoses.
+No scope reached a settled final score. Pair counts reuse findings.
+
+### Experimental normalization
+
+For each discovery report let D be the full deduction before flooring, W
+the preset warning weight and N the number of frozen implementation sites.
+Compute the comparison index as `100 / (1 + D / (W * N))`. This choice puts
+one warning-equivalent per site at 50. It preserves differences past the
+canonical floor. Both arms use the same source inventory for this calculation.
+The control reviewers did not see it. No production score or gate uses the index.
+
+Mean absolute differences were 2.56 and 1.77 index points respectively.
+The scale compresses differences by construction. Adding unrelated source
+can increase the index for identical findings. Overlapping sites are not
+independent contractual obligations. No real report in this panel reached
+zero. Floor behavior was tested separately with synthetic findings under
+all three presets. Avoid cross-project rankings or a stability claim based
+on the smaller numbers.
+
+### Reproduction
+
+With clones at the pinned revisions under PARENT by repository basename,
+use `node scripts/behavior-panel.mjs --plans PARENT` to regenerate the plans
+with local Go and Python. Compare with `evals/codex/behavior-plans.json`.
+For the private traces add `--verify BASE_DIR INVENTORY_DIR PARTITION_DIR CHALLENGE_DIR`
+to the offline command. Live modes are explicit. Use `--base PARENT MODEL`
+and `--inventory PARENT MODEL` for fresh discovery. The `--partition MODEL`
+and `--challenge MODEL` modes use the archived reports only.
+
+Separately, `node scripts/probe-behavior.mjs PARENT` executes the reviewed
+hash-pinned camelcase files in temporary directories with local Go.
+Compare output with `evals/codex/behavior-probes.json`. Changing the invalid
+UTF-8 guard, lowercase classification and digit classification independently
+changed the respective witness outputs while ExampleSplit passed. Disabling
+the guard failed the example as expected. These targeted checks happened
+after collection and do not certify the other findings.

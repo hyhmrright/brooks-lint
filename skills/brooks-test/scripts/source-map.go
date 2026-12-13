@@ -69,6 +69,9 @@ func extract(path string, data []byte) (sourceMap, error) {
 			case *ast.RangeStmt:
 				emit("iterate", v.X)
 			case *ast.CaseClause:
+				if v.List == nil {
+					emit("default", v)
+				}
 				for _, c := range v.List {
 					emit("case", c)
 				}
