@@ -11,17 +11,25 @@ import { parseReport } from './report-parse.mjs';
 import { session } from './run-codex-evals.mjs';
 
 const root = fileURLToPath(new URL('../evals/codex/', import.meta.url));
-const raw = readFileSync(join(root, 'test-upstream-blind.json'), 'utf8');
-const pin = digest(raw);
-assert.equal(pin, '82e47d850ce0d062a3b51a57b787639cc62c883e7cce7f0fbac93b5ad386697b');
-const { prompt, projects } = JSON.parse(raw);
+function panel(go) {
+  const raw = readFileSync(join(root, go ? 'test-upstream-go.json' : 'test-upstream-blind.json'), 'utf8');
+  const pin = digest(raw);
+  assert.equal(pin, go ? '206d9b78ea49af68e92b226e01c4468a698dc1bb478786868b21a25e28401f9f'
+    : '82e47d850ce0d062a3b51a57b787639cc62c883e7cce7f0fbac93b5ad386697b');
+  const { prompt, projects } = JSON.parse(raw);
 
-const interactionPrompt = prompt
-  + ' Enumerate registered tests before counting them. '
-  + 'For every public switch, make a small table crossing each branch with each independent non-default option in turn. '
-  + 'Keep both effects observable on a valid input. Try mistakenly using the default for the second option on just that branch. '
-  + 'Check every assertion against the proposed change, including indirect checks. '
-  + 'Report only concrete surviving regressions and group by the lost obligation.';
+  const interactionPrompt = prompt
+    + ' Enumerate registered tests before counting them. '
+    + 'For every public switch, make a small table crossing each branch with each independent non-default option in turn. '
+    + 'Keep both effects observable on a valid input. Try mistakenly using the default for the second option on just that branch. '
+    + 'Check every assertion against the proposed change, including indirect checks. '
+    + 'Report only concrete surviving regressions and group by the lost obligation.';
+  return { pin, prompt, projects, interactionPrompt };
+}
+
+export function indentProject() {
+  return panel(false).projects[1];
+}
 
 export function snapshot(directory, project) {
   const cwd = join(directory, basename(project.repo));
@@ -32,7 +40,8 @@ export function snapshot(directory, project) {
   });
 }
 
-async function collect(directory, model, interactions) {
+async function collect(directory, model, interactions, go) {
+  const { pin, prompt, projects, interactionPrompt } = panel(go);
   const options = { codex: 'codex', model, reasoning: 'low', timeout: 240000,
     auth: join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'auth.json') };
   const out = join(root, 'runs', 'upstream-' + Date.now());
@@ -59,7 +68,8 @@ async function collect(directory, model, interactions) {
 
 // Labels are assigned per finding after collection. A mention in the suite
 // map or in an unscored note does not count as a scored diagnosis.
-export function replayUpstream(data, directory) {
+export function replayUpstream(data, directory, go = false) {
+  const { pin, prompt, projects, interactionPrompt } = panel(go);
   assert.equal(data.pin, pin);
   assert.ok(data.interactions === undefined || typeof data.interactions === 'boolean');
   assert.equal(data.rounds, 3);
@@ -94,14 +104,16 @@ export function replayUpstream(data, directory) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
+  const go = args[0] === '--go';
+  if (go) args.shift();
   const [mode, value, model] = args;
   if (mode === '--live' && (args.length === 3 || (args.length === 4 && args[3] === '--interactions')) && model && !model.startsWith('-')) {
-    await collect(value, model, args.length === 4);
+    await collect(value, model, args.length === 4, go);
   } else {
-    const file = mode === '--archive' ? args.splice(0, 2)[1] : join(root, 'test-upstream-blind-reports.json');
+    const file = mode === '--archive' ? args.splice(0, 2)[1] : join(root, go ? 'test-upstream-go-reports.json' : 'test-upstream-blind-reports.json');
     if (!file || (args.length && (args[0] !== '--traces' || args.length !== 2))) {
-      throw new Error('Expected --live <checkout-parent> <model> [--interactions] or [--archive <file>] [--traces <directory>]');
+      throw new Error('Expected [--go] --live <checkout-parent> <model> [--interactions] or [--archive <file>] [--traces <directory>]');
     }
-    console.log(JSON.stringify(replayUpstream(JSON.parse(readFileSync(file)), args[1]), null, 2));
+    console.log(JSON.stringify(replayUpstream(JSON.parse(readFileSync(file)), args[1], go), null, 2));
   }
 }

@@ -1175,3 +1175,70 @@ were unresolved. Both received support on rerun with the inputs included.
 Sampling also changed, so the difference cannot be attributed solely to
 the extractor. The four remaining unresolved claims concern whitespace
 or replacement semantics. None of these rates estimates overall precision.
+
+### Go transfer and measured JavaScript regressions
+
+We froze two new Go file sets, one target and one covered control per project
+in `evals/codex/test-upstream-go.json` before collecting three static reviews
+per project. Only the pinned files and the previous interaction prompt went
+to the reviewer. The targets and controls stayed hidden. We assigned behavior
+labels to scored findings after collection. A split within one line and a
+prefix selection across lines are separate obligations. An extra prefix on
+a split line counts even when the finding also discusses prefix selection.
+
+| Scoped files | Target hits | Control alarms | Balanced scores |
+| --- | --- | --- | --- |
+| dustin/go-humanize, Ftoa | 2/3 trim after limiting | 0/3 zero limit | 90, 90, 90 |
+| kr/text, Indent | 3/3 split write | 0/3 repeat last prefix | 85, 85, 80 |
+
+All four tied pairs had different behavior sets. None of six pairs reproduced
+the same set. These are static checks on selected files. Other findings remain
+unverified. Six reviews on two projects cannot establish general accuracy.
+
+For the earlier indent-string panel, we translated six proposed failures and
+one CRLF control into reviewed literal changes. Each changed its witness output.
+All six passed the same 15 runtime tests. The control failed the assertion at
+`test.js:110`. This verifies the exact changes in `indent-measurements.json`.
+It leaves contract interpretation and severity open.
+
+Three independent Codex sessions per condition saw the same seven changes
+in forward, reverse and rotated order. Both conditions received witness outputs.
+The first predicted suite coverage. The second received measured outcomes
+and a more explicit grading rule for published behavior. Both used
+`gpt-6.1-terra` at low reasoning effort, as did the Go reviews.
+
+| Condition | Raw balanced scores | Obligations held |
+| --- | --- | --- |
+| Static | 83, 70, 70 | whitespace with option enabled, replacement prefix, default tab |
+| Measured with grading guidance | 74, 70, 70 | whitespace with option enabled |
+
+One static check incorrectly predicted that the suite catches the whitespace
+change. After measurement the remaining dispute concerned whether the public
+promise covers a space-only line without an adjacent empty line. We withhold
+the panel score whenever any grade differs or contradicts execution. The two
+interventions changed together, so their individual effects remain unknown.
+These experiments leave shipped prompts and score weights unchanged.
+
+Offline replay uses only committed evidence.
+
+```sh
+node scripts/test-upstream-blind.mjs --go
+node scripts/indent-consensus.mjs
+node scripts/indent-consensus.mjs --measured
+```
+
+For optional reproduction, put Git checkouts containing the pinned commits
+under their repository basenames in a common parent. Only the first command
+below runs upstream code. It uses Node 26.15.0, a temporary copy, an empty
+child environment and read permission restricted to that directory. Run only
+after reviewing the pinned sources. It installs nothing and excludes type tests.
+The other commands use live Codex sessions and write ignored traces under
+`evals/codex/runs/`. Add `--traces <directory>` to offline replay before
+`--measured` when checking the original trace files.
+
+```sh
+node scripts/probe-indent.mjs --execute <parent>
+node scripts/test-upstream-blind.mjs --go --live <parent> <model> --interactions
+node scripts/indent-consensus.mjs --live <parent> <model>
+node scripts/indent-consensus.mjs --live <parent> <model> --measured
+```

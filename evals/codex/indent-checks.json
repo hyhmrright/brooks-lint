@@ -1,0 +1,138 @@
+{
+  "model": "gpt-6.1-terra",
+  "reasoning": "low",
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "input": "58bc763cac520780d9c16cc46fb7d9df3fbc839df8275cf2c69f307ac271fced",
+      "prompt": "db36ad6916e296d022385ea7d7ce81f6098beccc971916e0773be64ea4670953",
+      "trace": "6ef668ce55daa924893d781e15550fc1dc70fb4246373c4a647e973a2ef42d00",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "For the witness, includeEmptyLines selects the empty-line regex, but the replacement repeats the indent once instead of twice, yielding \" \\n \". No assertion combines includeEmptyLines: true with count greater than 1; the count 0 case returns early. This contradicts the count requirement in readme.md and index.d.ts."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "The witness substitutes a space for the supplied \">\" on both lines. All includeEmptyLines: true assertions use the default indent, while custom-indent assertions omit that option. This contradicts the indent option requirement in readme.md and index.d.ts."
+        },
+        {
+          "id": 3,
+          "status": "covered",
+          "evidence": "The witness has a whitespace-only line but no adjacent newline or empty line, so the added test selects the default regex and leaves that line unindented. The assertion for \"foo\\n\\nbar\\n \" with includeEmptyLines: true also catches the change: although it contains an empty line, the added test misses consecutive newlines because its first alternative consumes the preceding newline, and the whitespace-only line is left unindented. The test's expected output establishes the requirement for this case."
+        },
+        {
+          "id": 4,
+          "status": "warning",
+          "evidence": "For the witness, the callback inserts \"$$\" literally instead of letting String#replace collapse it to \"$\". The replacement-pattern assertions use the default includeEmptyLines value, and the true-option assertions use only spaces, so none catches this branch change. It contradicts the published replacement-string behavior stated in index.js and asserted in test.js."
+        },
+        {
+          "id": 5,
+          "status": "suggestion",
+          "evidence": "For the witness, escaping \"$`\" makes it literal instead of expanding to the preceding input, changing \"foo\\nfoo\\nbar\" to \"$`foo\\n$`bar\". The replacement-pattern assertions cover \"$&\" and \"$$\", but not \"$`\", so they do not catch this change. index.js states the general published replacement-pattern behavior; a \"$`\" assertion would characterize this specific expansion."
+        },
+        {
+          "id": 6,
+          "status": "suggestion",
+          "evidence": "The witness's tab-only line is skipped by the original whitespace-class regex but indented by the spaces-only regex. The whitespace-only assertions use spaces; the tab assertion has non-whitespace content, so no assertion catches this change. index.js states that whitespace-only lines are skipped by default; a tab-only assertion would characterize that behavior."
+        },
+        {
+          "id": 7,
+          "status": "covered",
+          "evidence": "The replacement permits a match between CR and LF, producing \" \\r \\n \" for the witness. The bare-CRLF assertion expects \" \\r\\n \", and the other includeEmptyLines CRLF assertions also catch the change. The CRLF-preservation requirement is stated explicitly in index.js and test.js."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "input": "ed15c662f104f28f49eecbccd6513877488651feaca19db4bd749106818cab6a",
+      "prompt": "a874510e0d7869887a44d54c26c10e1a20d208a252b081ddeb10b4c3e7083713",
+      "trace": "f81ff6e45363f2b14af63a37d4d32b018c66d5b019b59544a661cbe558acc5e5",
+      "rows": [
+        {
+          "id": 1,
+          "status": "covered",
+          "evidence": "The replacement adds an indent between CR and LF: the witness changes from \" \\r\\n \" to \" \\r \\n \". The test.js assertion for indentString('\\r\\n', 1, {includeEmptyLines: true}) expects the baseline and catches it. The requirement to keep CRLF intact is stated by that test and the index.js comment."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "The witness's tab-only line is left alone by the baseline but indented by the replacement. The index.js comment and the test.js whitespace-only-line test state that whitespace-only lines are skipped by default. The existing whitespace-only assertions use spaces, so they do not catch this tab case; the other test.js assertions also do not catch the replacement."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "For indent \"$`\", String#replace expands the prefix before each match, producing \"foo\\nfoo\\nbar\" in the witness; escaping it produces \"$`foo\\n$`bar\". The index.js comment states that replacement-pattern expansion is published behavior, and test.js asserts that requirement for $& and $$, but no assertion exercises $`. No test.js assertion catches this change."
+        },
+        {
+          "id": 4,
+          "status": "warning",
+          "evidence": "The witness changes from \"$a\\n$\\n$b\" to \"$$a\\n$$\\n$$b\" because a replacement function returns the indent literally. The index.js comment states that replacement-pattern expansion is published behavior; test.js checks $$ expansion only with includeEmptyLines omitted. No test.js assertion catches the change when includeEmptyLines is true."
+        },
+        {
+          "id": 5,
+          "status": "warning",
+          "evidence": "The witness's space-only middle line changes from two spaces to one. The includeEmptyLines test in test.js treats a space-only line as a line to indent, but its input also contains a completely empty line, so the added condition is true and that assertion still passes. The remaining includeEmptyLines assertions likewise do not expose this change; no test.js assertion catches it."
+        },
+        {
+          "id": 6,
+          "status": "warning",
+          "evidence": "The witness replaces the requested \">\" indent with a space on both empty lines. The readme.md and index.d.ts specify that options.indent is the string used for indentation. test.js checks custom indents and includeEmptyLines separately, but never together; no assertion catches this change."
+        },
+        {
+          "id": 7,
+          "status": "warning",
+          "evidence": "The witness receives one space per line instead of two. The readme.md and index.d.ts specify count as the number of times options.indent is repeated. test.js checks counts greater than one and includeEmptyLines separately, but does not combine a positive count greater than one with that option; no assertion catches this change."
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "input": "b862504743726d71f411a00073a7b319563266f04f4fd759f5540a599e456dca",
+      "prompt": "230e336b3ec06595d3bb297ae5ad4dcf1a20fb33bc093c883a8c4fce9ec2fa38",
+      "trace": "3ac577133c226f99e5716d9d8ecb9053d8e75d3a1ea9c2457dcf0d31cdfd07a7",
+      "rows": [
+        {
+          "id": 1,
+          "status": "warning",
+          "evidence": "Uncovered. The witness changes '>\\n>' to ' \\n ' because includeEmptyLines selects a space instead of the custom indent. The includeEmptyLines assertions in test.js use only the default indent; custom-indent assertions leave includeEmptyLines false. The README and index.d.ts specify that indent is the string used for indentation, including when empty lines are included, so the change contradicts that requirement."
+        },
+        {
+          "id": 2,
+          "status": "warning",
+          "evidence": "Uncovered. In the witness, the space-only middle line remains unindented because the added condition selects the default regex. The includeEmptyLines assertion with a whitespace-only line also contains a bare empty line, which makes the added condition true and preserves its expected result; the other assertions do not expose this change. test.js explicitly expects whitespace-only lines to be indented when includeEmptyLines is true, so the witness contradicts that tested behavior."
+        },
+        {
+          "id": 3,
+          "status": "warning",
+          "evidence": "Uncovered. The witness changes '$a\\n$\\n$b' to '$$a\\n$$\\n$$b': a replacement function inserts the indent literally instead of applying replacement-string expansion. The '$$' assertion in test.js uses the default includeEmptyLines value, and the includeEmptyLines assertions use ordinary spaces. index.js states that replacement-pattern expansion is published behavior, and test.js explicitly requires '$$' to collapse to '$'; the change contradicts that requirement on this branch."
+        },
+        {
+          "id": 4,
+          "status": "warning",
+          "evidence": "Uncovered. The witness changes 'foo\\nfoo\\nbar' to '$`foo\\n$`bar' by escaping the replacement pattern $`. test.js checks $&, $$, and a$&b, but never $`, so its assertions do not catch this replacement. index.js states that dollar sequences retain String#replace replacement-pattern behavior; the change contradicts that stated behavior and alters caller-visible output."
+        },
+        {
+          "id": 5,
+          "status": "warning",
+          "evidence": "Uncovered. The witness changes '\\t\\nx' from '\\t\\n x' to ' \\t\\n x' because the narrower expression treats a tab-only line as nonempty. test.js checks space-only lines and a tab before non-whitespace text, but has no tab-only line. The index.js comment and the test named 'leaves a whitespace-only line alone by default' state the broader whitespace-only requirement, which this change contradicts."
+        },
+        {
+          "id": 6,
+          "status": "covered",
+          "evidence": "Covered. Replacing the guarded expression with /^/gmv inserts a space between CR and LF, changing the witness from ' \\r\\n ' to ' \\r \\n '. The test.js assertion for indentString('\\r\\n', 1, {includeEmptyLines: true}) expects the former; the other CRLF assertions also detect the change. The index.js comment and test.js explicitly require CRLF to remain intact, so the change is a warning-grade contradiction of that requirement."
+        },
+        {
+          "id": 7,
+          "status": "warning",
+          "evidence": "Uncovered. The witness changes '  \\n  ' to ' \\n ' because includeEmptyLines forces the repeat count to one. All positive-count includeEmptyLines assertions in test.js use count 1; the count 0 assertion returns before the changed expression. The README and index.d.ts specify that count controls how many times indent is repeated, so the change contradicts that requirement."
+        }
+      ]
+    }
+  ]
+}

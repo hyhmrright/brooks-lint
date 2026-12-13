@@ -58,3 +58,17 @@ test('Interaction prompt recovers both targets while three ties still conceal dr
   data.interactions = false;
   assert.throws(() => replayUpstream(data));
 });
+
+test('Go transfer reuses the interaction prompt and keeps all four divergent ties', () => {
+  const data = JSON.parse(readFileSync(new URL('../evals/codex/test-upstream-go-reports.json', import.meta.url)));
+  assert.throws(() => replayUpstream(data));
+  const result = replayUpstream(data, undefined, true);
+  assert.deepEqual(result.rows[0].target, ['warning', null, 'warning']);
+  assert.deepEqual(result.rows[1].target, Array(3).fill('warning'));
+  assert.deepEqual(result.rows.flatMap(r => r.control), Array(6).fill(null));
+  assert.deepEqual(result.snapshots.map(s => s.scores), [[90, 90, 90], [85, 85, 80]]);
+  assert.equal(result.differentTies, 4);
+  assert.equal(result.sameBehaviors, 0);
+  assert.equal(data.runs[0].prompt_sha256, JSON.parse(readFileSync(
+    new URL('../evals/codex/test-upstream-interactions.json', import.meta.url))).runs[0].prompt_sha256);
+});

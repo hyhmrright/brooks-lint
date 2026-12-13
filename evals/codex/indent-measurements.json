@@ -1,0 +1,148 @@
+[
+  {
+    "id": "count-empty",
+    "patch": [
+      "indent.repeat(count)",
+      "indent.repeat(includeEmptyLines ? 1 : count)"
+    ],
+    "args": [
+      "\n",
+      2,
+      {
+        "includeEmptyLines": true
+      }
+    ],
+    "baseline": "  \n  ",
+    "changed": " \n ",
+    "source": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "testHash": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901",
+    "mutationHash": "1c5a30928f5890e71ab640c219c99dd98c485767ceef676fc449d90c7030b213",
+    "baselinePassed": true,
+    "outcome": "escape"
+  },
+  {
+    "id": "custom-empty",
+    "patch": [
+      "indent.repeat(count)",
+      "(includeEmptyLines ? ' ' : indent).repeat(count)"
+    ],
+    "args": [
+      "\n",
+      1,
+      {
+        "includeEmptyLines": true,
+        "indent": ">"
+      }
+    ],
+    "baseline": ">\n>",
+    "changed": " \n ",
+    "source": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "testHash": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901",
+    "mutationHash": "af0f638d7f349a4b0926e5024601bee9f84e71d67e4e9c68f4a0453a3daba585",
+    "baselinePassed": true,
+    "outcome": "escape"
+  },
+  {
+    "id": "true-whitespace",
+    "patch": [
+      "includeEmptyLines ? /",
+      "includeEmptyLines && /(^|\\n)\\r?($|\\n)/.test(string) ? /"
+    ],
+    "args": [
+      "a\n \nb",
+      1,
+      {
+        "includeEmptyLines": true
+      }
+    ],
+    "baseline": " a\n  \n b",
+    "changed": " a\n \n b",
+    "source": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "testHash": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901",
+    "mutationHash": "8b4ce2176afa20f6736cd3e669e101835d69ba47463d6971c19dd0663c4e4dee",
+    "baselinePassed": true,
+    "outcome": "escape"
+  },
+  {
+    "id": "true-dollar",
+    "patch": [
+      "indent.repeat(count)",
+      "includeEmptyLines ? () => indent.repeat(count) : indent.repeat(count)"
+    ],
+    "args": [
+      "a\n\nb",
+      1,
+      {
+        "includeEmptyLines": true,
+        "indent": "$$"
+      }
+    ],
+    "baseline": "$a\n$\n$b",
+    "changed": "$$a\n$$\n$$b",
+    "source": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "testHash": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901",
+    "mutationHash": "a7e7d7180587f5534f6908b7920f7c7c8b26ba3637f7391da44ad63a97c344ea",
+    "baselinePassed": true,
+    "outcome": "escape"
+  },
+  {
+    "id": "replacement-prefix",
+    "patch": [
+      "indent.repeat(count)",
+      "indent.repeat(count).replaceAll('$`', () => '$$`')"
+    ],
+    "args": [
+      "foo\nbar",
+      1,
+      {
+        "indent": "$`"
+      }
+    ],
+    "baseline": "foo\nfoo\nbar",
+    "changed": "$`foo\n$`bar",
+    "source": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "testHash": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901",
+    "mutationHash": "521cbdda57efa8610feb9e801a8543eaa135aa253f6e500989118ab632f32fad",
+    "baselinePassed": true,
+    "outcome": "escape"
+  },
+  {
+    "id": "default-tab",
+    "patch": [
+      "/^(?![\\s--[\\n\\r\\u{2028}\\u{2029}]]*$)/gmv",
+      "/^(?! *$)/gmv"
+    ],
+    "args": [
+      "\t\nx"
+    ],
+    "baseline": "\t\n x",
+    "changed": " \t\n x",
+    "source": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "testHash": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901",
+    "mutationHash": "1c4138efd09273dbcbfb3b024c3895a590ac798f3250551e34e3ad5cdec435df",
+    "baselinePassed": true,
+    "outcome": "escape"
+  },
+  {
+    "id": "crlf",
+    "patch": [
+      "/^(?!(?<=\\r)\\n)/gmv",
+      "/^/gmv"
+    ],
+    "args": [
+      "\r\n",
+      1,
+      {
+        "includeEmptyLines": true
+      }
+    ],
+    "baseline": " \r\n ",
+    "changed": " \r \n ",
+    "source": "4d37be9198352c1ff458e377d60a88797f0cd666",
+    "testHash": "2bbf7712467754e67646d2c293785a82312df105357ebcf42b3533226084c901",
+    "mutationHash": "a52dc2ce556f4bc6af36cbcb063590a09e8b7e7be204b498c63b331318f17c16",
+    "baselinePassed": true,
+    "outcome": "covered",
+    "assertion": "keeps CRLF intact when `includeEmptyLines` is true at test.js:110"
+  }
+]
