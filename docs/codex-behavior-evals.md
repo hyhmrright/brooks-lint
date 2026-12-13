@@ -1505,3 +1505,79 @@ node scripts/probe-go.mjs --witnesses <checkout-parent> > witnesses.json
 diff -u evals/codex/go-witnesses.json witnesses.json
 node scripts/test-upstream-blind.mjs --fidelity --live <checkout-parent> <model> --interactions
 ```
+
+### Independent guide comparison and automatic witness matching
+
+We compared the test guides at `1cb3c5d` and `e0a6127` on a previously
+unused project, huandu/xstrings at `4228add`. The review covered formatting,
+its supporting files and the formatting tests listed in
+`scripts/go-independent.mjs`. Six tool-free sessions received the full guide
+text, the same scoped files, a literal change and a call for each case.
+They saw neither the expected values nor the suite verdicts. Each guide ran
+with the original, reversed and rotated orders. All sessions used
+gpt-6.1-terra at low reasoning effort. Local Go execution established three
+escapes, two unchanged outputs and one caught change per order.
+
+| Guide | Exact before and after | Correct disposition |
+| --- | --- | --- |
+| #69 | 17/18 | 18/18 |
+| #70 | 18/18 | 18/18 |
+
+The earlier guide missed two spaces in the changed result for the carriage
+return case in round three. Both versions correctly classified it as caught.
+One difference on six repeated examples is weak evidence about general
+improvement. This experiment isolates the guide on supplied candidates.
+It does not measure skill discovery or independent risk identification.
+
+**Open discovery.** We repeated the earlier strcase and levenshtein reviews
+with the #70 checkout, keeping the model settings, files and prompt fixed.
+All six runs read the skill. They found the six targets with no alarms on
+the six specific controls. The mean absolute score difference within pairs
+fell from 5 to 3.33. Full diagnoses matched in 0/6 pairs in both panels.
+One new pair agreed on behavior but grouped findings differently.
+
+**Automatic matching.** The offline matcher reads structured witnesses in
+scored Consequences. It requires a pinned source and test scope, a unique
+call and setup, and wording compatible with a reviewed operation. An inline
+configuration expression can match a fixed template by string equality.
+The matcher never evaluates expressions. It removes the witness lines before
+checking prose and compares the predicted outputs only after selection.
+The patterns cover these fixtures and cannot establish semantic equivalence
+for arbitrary prose. Unknown or ambiguous cases stay unresolved.
+
+The matcher reproduced the previous 15 bindings and one abstention. On the
+new reports the **original catalog** matched 11/19 predictions. After reading
+the reports we reviewed and ran seven additional examples. With those added,
+18/19 matched, all with exact outputs. The remaining NFC normalization
+proposal has no executed operator. This is a retrospective coverage figure.
+Creating new operators and assigning the discovery labels still require
+review. The old and new open reviews proposed different examples.
+
+To separate recurring obligations from score ties, the replay lists support
+by project and reviewed operation. Multiple examples in a round count once.
+An obligation is consistent only if it appears in all three rounds, has a
+single severity and every matched witness verifies. The repeat had four such
+obligations across both projects, compared with three previously. The replay
+retains all other leads and raw results without replacing the reports' scores.
+
+Offline replay needs neither a model nor an upstream checkout.
+
+```sh
+node scripts/guide-pair.mjs
+node scripts/match-witnesses.mjs
+```
+
+For optional reproduction, review the pinned snapshots and operators first.
+The first two commands below execute Go in temporary directories with module
+downloads disabled and no OS sandbox. Compare their output to
+`go-independent-measurements.json` and `go-followup-measurements.json` under
+`evals/codex/`. The last two commands start live sessions. The paired run
+requires both historical commits in Git. The discovery run uses the current
+skills and needs strcase and levenshtein under the checkout parent.
+
+```sh
+node scripts/probe-go.mjs --independent <checkout-parent>
+node scripts/probe-go.mjs --followup <checkout-parent>
+node scripts/guide-pair.mjs --live <checkout-parent> <model>
+node scripts/test-upstream-blind.mjs --fidelity --live <checkout-parent> <model> --interactions
+```
