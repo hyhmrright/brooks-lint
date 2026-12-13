@@ -1,0 +1,137 @@
+/** Local experiment on two reviewed snapshots. Never load patches from a report. */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { digest } from './codex-eval.mjs';
+import { panel, snapshot } from './test-upstream-blind.mjs';
+
+function unique(source, pattern) {
+  const matches = [...source.matchAll(pattern)];
+  assert.equal(matches.length, 1, String(pattern));
+  return matches[0];
+}
+
+// Deliberately narrow operators for the pinned grammar. Generate every
+// nonempty subset of the two fields that track progress within one line.
+export function generate(source, file) {
+  if (file === 'ftoa.go') {
+    const [before, outer, inner, arg, limit] = unique(source,
+      /return (stripTrailingZeros)\((stripTrailingDigits)\((strconv\.FormatFloat\([^)]*\)), (\w+)\)\)/g);
+    return [
+      ['trim-after-limit', before, `return ${inner}(${outer}(${arg}), ${limit})`, 'FtoaWithDigits(1.209, 2)', '1.2'],
+      ['zero-limit', before, `if ${limit} == 0 { return ${outer}(${arg}) }; ${before}`, 'FtoaWithDigits(1.23, 0)', '1'],
+    ];
+  }
+  assert.equal(file, 'indent.go');
+  const [entry, receiver] = unique(source, /func \((\w+) \*indentWriter\) Write\(.*\) \{/g);
+  const [advance, selector] = unique(source, /if (\w+\.sel) < .* \{\s*\1\+\+\s*\}/g);
+  const resets = ['bol = true', 'off = 0'];
+  const changes = [];
+  for (let mask = 1; mask < 1 << resets.length; mask++) {
+    const fields = resets.filter((_, i) => mask & (1 << i));
+    const id = fields.map(f => f.split(' ')[0]).join('-');
+    changes.push(['reset-' + id, entry, entry + fields.map(f => '\n\t' + receiver + '.' + f).join(''),
+      'write("a", "b")', '>ab']);
+  }
+  for (const extra of ['', '\n\t' + receiver + '.bol = true']) {
+    const replacement = entry + '\n\t' + selector + ' = 0' + extra;
+    changes.push([extra ? 'reset-sel-bol' : 'reset-sel', entry, replacement, 'write("x\\n", "y")', '>x\n+y']);
+    if (extra) changes.push(['reset-sel-bol-inline', entry, replacement, 'write("x", "y")', '>xy']);
+  }
+  changes.push(['repeat-last', advance, advance + ' else { ' + selector + ' = 0 }',
+    'write("a\\nb\\nc")', '>a\n+b\n+c']);
+  return changes;
+}
+
+const writer = `import "bytes"
+func write(parts ...string) string {
+  var b bytes.Buffer
+  w := NewIndentWriter(&b, []byte(">"), []byte("+"))
+  for _, p := range parts {
+    if n, err := w.Write([]byte(p)); err != nil || n != len(p) { panic("write failed") }
+  }
+  return b.String()
+}`;
+
+export function suiteResult(result, names, expectedFailure) {
+  const { error, signal, stderr, status, stdout } = result;
+  assert.ifError(error);
+  assert.ok(!signal && !stderr, stderr || signal);
+  assert.equal(status, expectedFailure ? 1 : 0, stdout);
+  const events = stdout.trim().split('\n').map(line => JSON.parse(line));
+  const terminals = events.filter(e => e.Action !== 'output' && e.Action !== 'start' && e.Action !== 'run');
+  assert.deepEqual(terminals.map(e => [e.Test, e.Action]), [
+    ...names.map(name => [name, expectedFailure?.name === name ? 'fail' : 'pass']),
+    [undefined, expectedFailure ? 'fail' : 'pass'],
+  ]);
+  assert.doesNotMatch(stdout, /panic:|fatal error:/);
+  if (expectedFailure) {
+    const { name, location, message } = expectedFailure;
+    assert.ok(names.includes(name) && events.some(e => e.Test === name && e.Action === 'output'
+      && e.Output.trimStart().startsWith(location + ': ' + message)), stdout);
+  }
+  return events;
+}
+
+function measure(parent, project) {
+  const [source, ...tests] = snapshot(parent, project);
+  const human = source.path === 'ftoa.go';
+  const names = tests.flatMap(t => [...t.content.matchAll(/^func (Test\w+)\(/gm)].map(m => m[1]));
+  const control = human
+    ? { name: 'TestFtoaWithDigits', location: 'common_test.go:14', message: "On 1.23, 0, expected '1', but got '1.23'" }
+    : { name: 'TestIndentWriter', location: 'indent_test.go:114', message: 'mismatch ' };
+  const cwd = mkdtempSync(join(tmpdir(), 'brooks-go-'));
+  try {
+    const put = (name, body) => writeFileSync(join(cwd, name), body);
+    for (const f of [source, ...tests]) put(f.path, f.content);
+    const run = files => spawnSync('go', ['test', '-json', '-count=1', source.path, ...files], {
+      cwd, encoding: 'utf8', timeout: 120000,
+      env: { PATH: process.env.PATH, HOME: cwd, GOENV: 'off', GOWORK: 'off', GOPROXY: 'off',
+        GOTOOLCHAIN: 'local', CGO_ENABLED: '0', GOTELEMETRY: 'off' },
+    });
+    const suite = failure => suiteResult(run(tests.map(t => t.path)), names, failure);
+    function witness(expression) {
+      put('probe_test.go', `package ${human ? 'humanize' : 'text'}
+import ("testing"; "encoding/json"; "fmt")
+${human ? '' : writer}
+func TestWitness(t *testing.T) {
+  data, err := json.Marshal(${expression})
+  if err != nil { t.Fatal(err) }
+  fmt.Println("VALUE", string(data))
+}`);
+      const events = suiteResult(run(['probe_test.go']), ['TestWitness']);
+      const values = events.filter(e => e.Test === 'TestWitness' && e.Output?.startsWith('VALUE '));
+      assert.equal(values.length, 1);
+      return JSON.parse(values[0].Output.slice(6));
+    }
+    suite();
+    return generate(source.content, source.path).map(([id, from, to, expression, expected]) => {
+      put(source.path, source.content);
+      const baseline = witness(expression);
+      assert.equal(baseline, expected);
+      const mutant = source.content.replace(from, () => to);
+      put(source.path, mutant);
+      const changed = witness(expression);
+      const failure = id === project.control ? control : undefined;
+      suite(failure);
+      const row = { id, source: project.commit, testHash: digest(JSON.stringify(tests)), mutationHash: digest(mutant),
+        patch: [from, to], args: [expression], baselinePassed: true, baseline };
+      if (changed === baseline) {
+        assert.ok(!failure);
+        return { ...row, outcome: 'current' };
+      }
+      return { ...row, changed, ...(failure ? { outcome: 'covered', assertion: failure.name + ' at ' + failure.location }
+        : { outcome: 'escape' }) };
+    });
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  assert.ok(process.argv.length === 4 && process.argv[2] === '--execute', 'Expected --execute <checkout-parent>');
+  console.log(JSON.stringify(panel(true).projects.flatMap(p => measure(process.argv[3], p)), null, 2));
+}

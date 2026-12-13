@@ -1242,3 +1242,65 @@ node scripts/test-upstream-blind.mjs --go --live <parent> <model> --interactions
 node scripts/indent-consensus.mjs --live <parent> <model>
 node scripts/indent-consensus.mjs --live <parent> <model> --measured
 ```
+
+### Checking the exact Go witnesses and settling narrow disputes
+
+**Correction to the frozen Go discovery target.** The 3/3 result above counts
+mentions of the split-write risk. The original example in
+`test-upstream-go.json` incorrectly predicts an extra prefix from resetting
+`bol` alone. After writing `a`, the prefix offset already equals the prefix
+length. For a buffer, the next prefix slice is empty. Resetting both `bol` and
+`off` produces `>a>b` instead of `>ab` and escapes the pinned tests. The two
+cases remain separate in the replay. Resetting `sel` and `bol` changes the
+result across a newline but leaves the same-line witness unchanged.
+
+The opt-in generator matches unique source sites in the two pinned snapshots.
+It swaps nested calls, bypasses a zero limit, enumerates line-state resets
+and changes prefix selection. Operators and inputs were designed after
+discovery. Each input runs separately against the original and modified
+implementation. The original tests run without the witness test. Both controls
+must fail at their expected assertion. Unexpected failures abort collection.
+With Go 1.27.5 the nine witnesses produced four escapes, two caught changes
+and three unchanged outputs. Unchanged applies only to that input. The Go
+property test uses random samples, so a pass describes the observed run.
+
+Three tool-free Codex sessions (gpt-6.1-terra, low effort) saw the files,
+patches, inputs and baseline outputs in different orders. They predicted
+26/27 dispositions correctly. Round three incorrectly predicted an extra
+inline prefix for the combined selector and line-start reset. Execution
+excludes that witness. Two escaping changes violate the same prefix-order
+requirement, so the reviewed grouping deducts once. All escape grades agreed.
+The fixed catalog scores are 95 for go-humanize and 90 for text. An escape
+with inconsistent grades withholds its project's score. This small replay
+does not measure open-ended discovery or whole-project health.
+
+The optional indent-string ruling applies a reviewed interpretation of
+`index.d.ts:10,18` and `index.js:36`. With empty lines included, each line
+gets the prefix. The exception for whitespace applies with the option off.
+For simple LF inputs with default indentation and count one, the rule checks
+both outputs independently against that interpretation. It resolves only
+Warning/Suggestion disputes about dropping the prefix on space-only lines.
+The measured votes remain 74, 70, 70. The optional ruling gives 70.
+The interpretation was chosen after seeing the dispute and needs independent
+validation. Default replay still withholds the score.
+
+Offline replay reads the committed data and runs no upstream code.
+
+```sh
+node scripts/go-consensus.mjs
+node scripts/indent-consensus.mjs --measured --adjudicate
+```
+
+For opt-in reproduction, review the six pinned Go files first. The first
+command runs local Go tests in temporary directories with module downloads
+disabled. It requires a trusted local toolchain and provides no OS sandbox.
+The second starts three live Codex sessions without executing upstream code.
+It verifies its own traces and prints a fresh summary. The last command checks
+the committed archive against the original run directory.
+
+```sh
+node scripts/probe-go.mjs --execute <checkout-parent> > go-results.json
+diff -u evals/codex/go-measurements.json go-results.json
+node scripts/go-consensus.mjs --live <checkout-parent> <model>
+node scripts/go-consensus.mjs --traces <original-run-directory>
+```

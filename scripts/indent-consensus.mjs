@@ -8,7 +8,8 @@ import { digest } from './codex-eval.mjs';
 import { session } from './run-codex-evals.mjs';
 import { snapshot, indentProject } from './test-upstream-blind.mjs';
 import { verifyTraces } from './test-consensus.mjs';
-import { reconcileProbes, scoreVerifiedGroups } from './reconcile-test-probes.mjs';
+import { comparePanel } from './probe-panel.mjs';
+import { scoreVerifiedGroups } from './reconcile-test-probes.mjs';
 
 const root = fileURLToPath(new URL('../evals/codex/', import.meta.url));
 const raw = readFileSync(join(root, 'indent-measurements.json'), 'utf8');
@@ -67,34 +68,45 @@ async function collect(parent, model, measured) {
 
 // Reviewed catalog with one distinct obligation per change. Preserve raw
 // round scores even when a disagreement prevents a final panel score.
-export function settleIndent({ runs, measured = false }) {
+// Reviewed interpretation of index.d.ts:10,18 and index.js:36 at the
+// pinned revision. With the option enabled, every LF-delimited line gets
+// the default prefix. Restrict this oracle to simple space-only witnesses.
+export function lineContract({ args, baseline, changed, outcome, source }, votes) {
+  if (source !== project.commit || outcome !== 'escape' || args.length !== 3
+      || new Set(votes).size !== 2 || votes.length !== 3
+      || !votes.every(v => ['warning', 'suggestion'].includes(v))) return null;
+  const [input, count, options] = args;
+  if (count !== 1 || options?.includeEmptyLines !== true || Object.keys(options).length !== 1
+      || typeof input !== 'string' || /[^a-zA-Z \n]/.test(input)) return null;
+  const lines = input.split('\n');
+  const expected = lines.map(line => ' ' + line).join('\n');
+  const skipped = lines.map(line => /^ +$/.test(line) ? line : ' ' + line).join('\n');
+  if (expected === skipped || baseline !== expected || changed !== skipped) return null;
+  return 'warning';
+}
+
+export function settleIndent({ runs, measured = false }, adjudicate = false) {
   assert.equal(typeof measured, 'boolean');
-  assert.deepEqual(runs.map(r => [r.index, r.round]), [[0, 1], [0, 2], [0, 3]]);
-  assert.equal(digest(JSON.stringify(runs.map(r => r.prompt))),
-    measured ? '5ad8a9c384643476cc86c9220b3ab2116cb2d91540e691254c8579c0f0059fb0'
-      : '9f7cae6ab7464a575ece8cf280c45c0dbde22261de21b94968e8adf38b39518a');
-  assert.equal(new Set(runs.map(r => r.trace)).size, 3);
   // Preserve whitespace-only output as a nonempty serialized observation.
   const encoded = observations.map(row => ({ ...row,
     baseline: JSON.stringify(row.baseline), changed: JSON.stringify(row.changed) }));
-  const candidates = observations.map(o => o.id);
-  const checks = runs.map(({ round, trace, input, rows }) => {
-    assert.match(trace, /^[a-f0-9]{64}$/);
-    assert.equal(input, digest(checklist(round, measured)));
-    const sequence = order(round);
-    return { reversed: false, rows: rows.map(row => {
-      assert.ok(Number.isInteger(row.id) && sequence[row.id - 1]);
-      return { ...row, id: observations.indexOf(sequence[row.id - 1]) + 1 };
-    }) };
-  });
-  const pairs = checks.slice(1).map(second => reconcileProbes({ candidates, first: checks[0], second, observations: encoded }));
-  const decisions = observations.map(({ id, outcome }, i) => {
-    const votes = [pairs[0][i].first, ...pairs.map(p => p[i].second)];
-    const hold = pairs.some(p => p[i].conflict || p[i].reason);
-    return { id, outcome, votes, hold };
-  });
+  const { checks, decisions } = comparePanel({ runs, observations: encoded, order,
+    checklist: round => checklist(round, measured),
+    promptHash: measured ? '5ad8a9c384643476cc86c9220b3ab2116cb2d91540e691254c8579c0f0059fb0'
+      : '9f7cae6ab7464a575ece8cf280c45c0dbde22261de21b94968e8adf38b39518a' });
+  if (adjudicate) {
+    assert.ok(measured, 'Contract arbitration requires the measured panel');
+    for (const [i, decision] of decisions.entries()) {
+      if (!decision.hold) continue;
+      const grade = lineContract(observations[i], decision.votes);
+      if (grade) {
+        decision.ruling = { grade, evidence: 'index.d.ts:10,18 and index.js:36' };
+        decision.hold = false;
+      }
+    }
+  }
   const groups = encoded.flatMap((row, i) => decisions[i].hold ? [] :
-    [{ claims: [row], severity: decisions[i].votes[0] }]);
+    [{ claims: [row], severity: decisions[i].ruling?.grade ?? decisions[i].votes[0] }]);
   const held = decisions.filter(d => d.hold).map(d => d.id);
 
   const rawScores = checks.map(({ rows }) => rows.some(r => r.status === 'unresolved') ? null :
@@ -104,17 +116,20 @@ export function settleIndent({ runs, measured = false }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
+  const adjudicate = args.at(-1) === '--adjudicate';
+  if (adjudicate) args.pop();
   const measured = args.at(-1) === '--measured';
   if (measured) args.pop();
   const [mode, parent, model] = args;
   if (mode === '--live' && parent && model && args.length === 3) {
+    assert.ok(!adjudicate);
     await collect(parent, model, measured);
   } else {
     assert.ok(!args.length || (mode === '--traces' && parent && args.length === 2));
     const file = measured ? 'indent-measured-checks.json' : 'indent-checks.json';
     const archive = JSON.parse(readFileSync(join(root, file)));
     assert.equal(archive.measured ?? false, measured);
-    const summary = settleIndent(archive);
+    const summary = settleIndent(archive, adjudicate);
     if (parent) verifyTraces(archive, parent);
     console.log(JSON.stringify(summary, null, 2));
   }
