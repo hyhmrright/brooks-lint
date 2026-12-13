@@ -15,7 +15,11 @@ const raw = readFileSync(join(root, 'test-boundaries.json'), 'utf8');
 const pin = digest(raw);
 assert.equal(pin, 'c0bd300b0fa5f9d6f67d8030c5ed907436880e1e52e5ac8fe2ce6000a476bfa5');
 const panel = JSON.parse(raw);
-const { prompt } = panel;
+function reviewPrompt(calibrated) {
+  return panel.prompt + (calibrated
+    ? ' Separate required behavior from optional characterization. Include a Suggestion for an unprotected optional observation only when the supplied material identifies a concrete maintenance use for preserving it. Leave unsupported preferences unscored.'
+    : '');
+}
 const types = readFileSync(join(root, 'test-boundary-types.json'), 'utf8');
 const typePin = digest(types);
 assert.equal(typePin, '3f4d6dc47b0e8333cf40f80fba742f2112ad4dd05000b8d220997bf14e521302');
@@ -85,7 +89,8 @@ export function measureBoundaries(typed = false) {
   });
 }
 
-async function collect(model, typed) {
+async function collect(model, typed, calibrated) {
+  const prompt = reviewPrompt(calibrated);
   assert.ok(model && !model.startsWith('-'), 'Specify a model');
   const options = { codex: 'codex', model, reasoning: 'low', timeout: 240000,
     auth: join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'auth.json') };
@@ -104,13 +109,15 @@ async function collect(model, typed) {
     }
     return runs;
   }));
-  const archive = { pin, ...(typed ? { typePin } : {}), model, reasoning: options.reasoning, rounds: 3, runs: batches.flat() };
+  const archive = { pin, ...(calibrated ? { calibrated } : {}), ...(typed ? { typePin } : {}), model, reasoning: options.reasoning, rounds: 3, runs: batches.flat() };
   writeFileSync(join(out, 'reports.json'), JSON.stringify(archive, null, 2) + '\n');
 }
 
 // Labels are reviewed separately, in report order. Never infer a behavior
 // from a score or treat the absence of a supplemental note as a contract miss.
-export function replay(data, typed, directory) {
+export function replay(data, typed, directory, calibrated = false) {
+  assert.equal(data.calibrated, calibrated || undefined);
+  const prompt = reviewPrompt(calibrated);
   assert.equal(data.pin, pin);
   assert.equal(data.typePin, typed ? typePin : undefined);
   assert.equal(data.rounds, 3);
@@ -157,16 +164,19 @@ export function replay(data, typed, directory) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
+  const calibrated = args.at(-1) === '--calibrated';
+  if (calibrated) args.pop();
   const typed = args.at(-1) === '--typed';
   if (typed) args.pop();
+  if (calibrated) assert.ok(typed, 'Calibration requires --typed');
   const [mode, value, flag, directory] = args;
-  if (mode === '--live' && args.length === 2) await collect(value, typed);
+  if (mode === '--live' && args.length === 2) await collect(value, typed, calibrated);
   else if (mode === '--measure' && args.length === 1) console.log(measureBoundaries(typed));
   else if (mode === '--archive' && (args.length === 2 || (flag === '--traces' && args.length === 4))) {
-    console.log(JSON.stringify(replay(JSON.parse(readFileSync(value)), typed, directory), null, 2));
+    console.log(JSON.stringify(replay(JSON.parse(readFileSync(value)), typed, directory, calibrated), null, 2));
   } else if (!args.length || (mode === '--traces' && args.length === 2)) {
-    const name = typed ? 'typed' : 'original';
+    const name = calibrated ? 'calibrated' : typed ? 'typed' : 'original';
     const data = JSON.parse(readFileSync(join(root, 'test-boundary-' + name + '.json')));
-    console.log(JSON.stringify(replay(data, typed, value), null, 2));
-  } else throw new Error('Expected [--live <model> | --measure | [--archive <file>] [--traces <directory>]] [--typed]');
+    console.log(JSON.stringify(replay(data, typed, value, calibrated), null, 2));
+  } else throw new Error('Expected [--live <model> | --measure | [--archive <file>] [--traces <directory>]] [--typed] [--calibrated]');
 }
