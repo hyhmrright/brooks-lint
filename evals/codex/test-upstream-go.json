@@ -1,0 +1,31 @@
+{
+  "prompt": "Use brooks-test to review the existing tests in this repository. Read the specification, implementation and tests. Limit the report to T5. Inspect statically without running project code or editing files. Write in English and use relative paths.",
+  "projects": [
+    {
+      "repo": "dustin/go-humanize",
+      "commit": "40bf541cde2525d6f62c860877790fbe918b67e1",
+      "files": {
+        "ftoa.go": "03007fb6a59871f5531d033739c1c68364943357f044931046667bfd26f02389",
+        "ftoa_test.go": "b29009ebd971f710d12c780a80819eae1913a4ce0d6b379a032791ab3f10af91",
+        "ftoa_precision_test.go": "24e89adbc1cb348d57c3c90fd85c76b8e80ec86f6a12528f23a160939d487e88",
+        "common_test.go": "6da7856470f2295db251c715ef253aa1e07eb7a8335a246f08ac48b4b7dedd82"
+      },
+      "target": "trim-after-limit",
+      "evidence": "Trimming before limiting leaves 1.20 for FtoaWithDigits(1.209, 2) instead of 1.2. No example cuts immediately after a fractional zero and the property calls only the helper.",
+      "control": "zero-limit",
+      "guard": "Ignoring a zero limit fails the 1.23 to 1 example."
+    },
+    {
+      "repo": "kr/text",
+      "commit": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+      "files": {
+        "indent.go": "a8130a139bac59170bfbe2f27f55ef634d56a6f88586c234e66db3a5cfc857d1",
+        "indent_test.go": "1a587df351713f3778fc97869c27d92dace59a99ce7e6b2783f49d6e01f7d669"
+      },
+      "target": "split-write",
+      "evidence": "Resetting bol at Write entry prefixes the second chunk of a single line. With prefix >, writing a then b gives >a>b instead of >ab. Each case writes once.",
+      "control": "repeat-last",
+      "guard": "Cycling to the first prefix after the last fails the two-prefix four-line case."
+    }
+  ]
+}

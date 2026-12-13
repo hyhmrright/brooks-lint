@@ -1,0 +1,138 @@
+{
+  "pin": "206d9b78ea49af68e92b226e01c4468a698dc1bb478786868b21a25e28401f9f",
+  "model": "gpt-6.1-terra",
+  "interactions": true,
+  "reasoning": "low",
+  "rounds": 3,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "40bf541cde2525d6f62c860877790fbe918b67e1",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "664e77367a8ac5ca65d1cdef0b523aa3bae7ea07871b547bd2500656d979f1c7",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All repository tests and the formatting obligations in `ftoa.go`; T5 only  \n**Health Score:** 90/100\n\nTwo regressions in the interaction between the digit limit and formatting would pass the existing assertions by static inspection.\n\n## Test Suite Map\n\nThe registered tests are:\n\n1. `TestFtoa` — six direct output examples.\n2. `TestFtoaWithDigits` — five direct output examples.\n3. `TestStripTrailingDigits` — a property check for prefixes, unchanged integer parts, and strings without a decimal point.\n4. `TestFtoaWithDigitsLargeLimit` — compares the two public functions for four large limits and three numbers.\n\nThat is **four tests**. The four `Benchmark…` functions are benchmarks, not tests. The review was static; no project code was run.\n\nThe public digit-limit option crosses the following input branches. There is no separate public format switch or second independent option.\n\n| Input branch | Limit removes fractional digits | Limit retains all formatted digits |\n|---|---|---|\n| Positive fractional number | Directly asserted for limits 0 and 1 | Directly asserted for limits 2 and 3; also compared with `Ftoa` for large limits |\n| Negative fractional number | No assertion; using the default six-digit formatting on this branch survives | Compared with `Ftoa` for large limits |\n| Integer | Directly asserted at limit 0, where the limit has no visible effect | No separate assertion needed for the regressions below |\n\nThe table describes the registered assertions, including the indirect equality check in [ftoa_precision_test.go](ftoa_precision_test.go:5). The surviving examples below use inputs where the relevant effects are both visible.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Digit limits can be lost for negative numbers (Warning)**\n\n**Symptom:** [ftoa.go](ftoa.go:45) promises to limit decimal places for a float, but the direct limit assertions in [ftoa_test.go](ftoa_test.go:25) use nonnegative inputs. The negative examples in the large-limit test use limits of at least six, for which the default six-place formatting already satisfies the limit.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** A branch that returns `Ftoa(num)` whenever `num < 0` would pass the existing tests by inspection while losing the requested limit for negative values. For example, `FtoaWithDigits(-1.25, 1)` currently returns `\"-1.2\"`; the changed branch would return `\"-1.25\"`. This is a meaningful gap in the public formatting contract, so it warrants Warning.\n\n**Remedy:** Add an assertion for `FtoaWithDigits(-1.25, 1) == \"-1.2\"`.\n\n**T5 Coverage Illusion — Truncation can leave trailing zeros (Warning)**\n\n**Symptom:** The implementation in [ftoa.go](ftoa.go:48) removes trailing zeros *after* applying the limit. Existing direct examples do not require removal of a zero that becomes trailing specifically because of truncation.\n\n**Source:** *How Google Tests Software* — Change coverage.\n\n**Consequence:** Swapping the two helper calls would pass the direct examples and the large-limit comparisons by inspection; the property test calls `stripTrailingDigits` independently, so it would also remain unchanged. Yet `FtoaWithDigits(1.201, 2)` would change from `\"1.2\"` to `\"1.20\"`, violating the public no-trailing-zeros obligation. The lost formatting guarantee warrants Warning.\n\n**Remedy:** Add an assertion for `FtoaWithDigits(1.201, 2) == \"1.2\"`.\n\n## Summary\n\nAdd the two distinguishing assertions to protect the digit limit for negative inputs and zero removal after truncation. Both findings describe predicted surviving regressions, not defects established in the current implementation.",
+      "labels": [
+        [
+          "negative-limit"
+        ],
+        [
+          "trim-after-limit"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "40bf541cde2525d6f62c860877790fbe918b67e1",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "70de9a0a029becb55244c4b70ac957cc387bfd5097fd78ded4aa2e043dd44ad4",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All repository tests, `ftoa.go`, and its public API comments; T5 only  \n**Health Score:** 90/100\n\nTwo concrete regressions can pass the existing assertions: loss of a negative sign and failure to honor some decimal-place limits.\n\n## Test Suite Map\n\nThe registered tests are `TestFtoa`, `TestFtoaWithDigits`, `TestStripTrailingDigits`, and `TestFtoaWithDigitsLargeLimit`: **four tests**. The four `Benchmark*` functions are benchmarks, not tests. The tests exercise both public functions and the digit-stripping helper; the large-limit test compares the two public functions with each other.\n\nThe API has no public switch with independent options to cross in the requested branch-by-option tables. `digits` is the sole public option. The comparisons below are static predictions; no project code was run.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Preserve the sign of negative values (Warning)**\n\nSymptom: The only negative inputs appear in [ftoa_precision_test.go](ftoa_precision_test.go:8), where `FtoaWithDigits` is compared with `Ftoa`. A shared regression can change both results identically.\n\nSource: *How Google Tests Software* — change coverage.\n\nConsequence: If `stripTrailingZeros` in [ftoa.go](ftoa.go:8) also removed a leading minus sign, both functions would return `\"1.25\"` for `-1.25`, instead of `\"-1.25\"`. The positive-value assertions remain unchanged, the large-limit equality still holds, and the property test checks a different helper. A sign loss would therefore escape the suite.\n\nRemedy: Assert an absolute expected value for a negative input through each public function, such as `FtoaWithDigits(-1.25, 2) == \"-1.25\"`.\n\n**T5 Coverage Illusion — Honor decimal limits beyond three places (Warning)**\n\nSymptom: [ftoa_test.go](ftoa_test.go:25) checks limits from zero through three. The large-limit test uses values with only two fractional digits, while the property test checks prefixes and integer parts rather than the requested limit.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: A change in [ftoa.go](ftoa.go:26) that caps positive limits below six at three places would pass those assertions: the existing small-limit examples are unaffected, and the large-limit examples never need more than two places. On valid input `FtoaWithDigits(1.23456, 4)`, the current implementation returns `\"1.2345\"`; the changed version would return `\"1.234\"`, losing a requested digit.\n\nRemedy: Assert exact results for inputs that require four and five retained decimal places, including at least one where truncation is observable.",
+      "labels": [
+        [
+          "negative-sign"
+        ],
+        [
+          "long-limit"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "40bf541cde2525d6f62c860877790fbe918b67e1",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "767c48b0e4f690c7353d8043ff16227c3e569c652dbb686c00f63fef63362fae",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All registered tests in `ftoa_test.go` and `ftoa_precision_test.go`, against the public contracts and implementation in `ftoa.go`  \n**Health Score:** 90/100\n\nTwo required behaviors can regress in `FtoaWithDigits` while the registered tests still pass, according to static inspection.\n\n## Test Suite Map\n\nThe registered tests are:\n\n1. `TestFtoa` — public formatting examples.\n2. `TestFtoaWithDigits` — limits from zero through three.\n3. `TestStripTrailingDigits` — property checks for prefixes and integer-part preservation.\n4. `TestFtoaWithDigitsLargeLimit` — limits of six and above, including negative numbers, compared with `Ftoa`.\n\nThat is **4 tests**. The four `Benchmark...` functions are benchmarks, not registered tests. No project code was run.\n\nThe public limit selects the branches below. The independent effects crossed with each branch are preservation of a negative sign and removal of fractional trailing zeros. Outcomes and test results are statically predicted.\n\n| Limit branch | Negative sign active | Fractional trailing zeros active |\n|---|---|---|\n| Zero | `FtoaWithDigits(-1.23, 0)` → `\"-1\"`; a positive result would escape. | No fractional part remains, so this effect cannot be observed on this branch. |\n| Positive, below available precision | `FtoaWithDigits(-1.23, 1)` → `\"-1.2\"`; a positive result would escape. | `FtoaWithDigits(1.201, 2)` → `\"1.2\"`; `\"1.20\"` would escape. |\n| At or above available precision | `FtoaWithDigits(-1.25, 6)` → `\"-1.25\"`; the large-limit comparison catches sign loss confined to this branch. | `FtoaWithDigits(1.23, 3)` → `\"1.23\"`; the direct assertion catches retained formatting zeros. |\n\nThere are no explicit regression-warning comments in the implementation. The property test checks that truncation produces a prefix and preserves the part before the decimal point; it does not check either public obligation identified below.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Preserve the sign when limiting decimal places (Warning)**\n\n**Symptom:** A change that drops the sign only when `digits < 6` would turn `FtoaWithDigits(-1.23, 1)` from `\"-1.2\"` into `\"1.2\"`. The direct limit tests use positive numbers; the negative cases in `TestFtoaWithDigitsLargeLimit` use limits of six or more. The property test calls the string helper directly and does not observe the public result.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A meaningful formatting error for negative values with ordinary limits can pass all four tests. The large-limit comparison still protects its own branch.\n\n**Remedy:** Assert `FtoaWithDigits(-1.23, 1) == \"-1.2\"` and include a negative value with a zero limit.\n\n**T5 Coverage Illusion — Remove zeros exposed by truncation (Warning)**\n\n**Symptom:** Moving zero stripping before digit truncation would leave `FtoaWithDigits(1.201, 2)` as `\"1.20\"` instead of the promised `\"1.2\"`. The existing positive-limit examples either do not expose a trailing zero through truncation or retain the whole significant fraction. The large-limit comparison and helper property checks also pass that change.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The public no-trailing-zeros guarantee can fail specifically when limiting exposes a zero, without a registered test detecting it.\n\n**Remedy:** Assert `FtoaWithDigits(1.201, 2) == \"1.2\"`.\n\n## Summary\n\nAdd focused assertions for sign preservation under a short limit and for zeros exposed by truncation. This was a static review; the predicted surviving changes were not executed.",
+      "labels": [
+        [
+          "negative-sign"
+        ],
+        [
+          "trim-after-limit"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "16aa569b7c801d0a4c1f263da15dbf846a8ebb2d71221ba5b92cf27a331db252",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All tests in `indent_test.go`, the public contracts and implementation in `indent.go`; T5 only  \n**Health Score:** 85/100\n\nThe suite checks complete outputs for several line and prefix patterns, but three writer obligations can regress without failing the registered tests. All results below are predictions from static inspection; project code was not run.\n\n## Test Suite Map\n\nThe registered Go tests are:\n\n1. `TestIndent` — two table cases, checking `Indent` and indirectly `IndentBytes`.\n2. `TestIndentWriter` — four table cases, checking output and absence of errors from one `Write` to a `bytes.Buffer` per case.\n\nThat is **2 registered tests and 6 table cases**. No separate specification file is present; the API comments and Go’s `io.Writer` contract supply the reviewed obligations. Runtime is unknown.\n\nThere are no public switch statements or explicit regression-warning comments. The relevant public choices are the writer’s line state and prefix sequence. The table crosses each line branch with an independent non-default prefix sequence; both the branch and prefix selection affect the output.\n\n| Line branch | Input and prefixes | Required output | If that branch incorrectly uses the first prefix |\n|---|---|---|---|\n| Non-empty line | `\"a\\nb\"`, `A`, `B` | `\"Aa\\nBb\"` | `\"Aa\\nAb\"`; caught by `TestIndentWriter`’s distinct-prefix cases |\n| Empty line | `\"a\\n\\nb\"`, `A`, `B`, `C` | `\"Aa\\nB\\nCb\"` | `\"Aa\\nA\\nCb\"`; survives because the existing empty-line case uses the repeated final prefix |\n\nThe existing empty-line assertion also cannot distinguish advancing the prefix after an empty line from retaining it: its prefixes are `xxa`, `xxx`, and every subsequent selection yields `xxx`.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Prefix selection on empty lines (Warning)**\n\nSymptom: The empty-line case in `indent_test.go` uses only two prefixes, so its assertion cannot distinguish which prefix is selected for the empty line or whether that line advances the selection. The other distinct-prefix cases contain no empty line.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: A change that skips advancing `sel` after an empty line passes all existing output assertions. For `\"a\\n\\nb\"` with `A`, `B`, `C`, the current implementation produces `\"Aa\\nB\\nCb\"`; the changed implementation produces `\"Aa\\nB\\nBb\"`. This loses the documented correspondence between lines and prefixes.\n\nRemedy: Assert that exact output for an input with an empty line and a distinct prefix for the following line.\n\n**T5 Coverage Illusion — State across writes (Warning)**\n\nSymptom: Every writer case makes one `Write` call. The assertions in `indent_test.go` never observe a line continued in a later call.\n\nSource: *How Google Tests Software* — change and boundary coverage.\n\nConsequence: Resetting `bol` to true at the start of every `Write` survives all existing tests. With prefix `A`, writing `\"a\"` and then `\"b\\n\"` currently yields `\"Aab\\n\"`; the changed writer yields `\"AaAb\\n\"`. A write filter must preserve its line state across calls.\n\nRemedy: Write a line in separate calls and assert the combined output; include a subsequent line to check the transition after a newline.\n\n**T5 Coverage Illusion — Write counts and error propagation (Warning)**\n\nSymptom: `TestIndentWriter` discards the returned byte count and uses only `bytes.Buffer`, which does not exercise the underlying-error paths in `indent.go`.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: Returning `0, nil` after a successful write passes every existing assertion, despite violating `io.Writer`’s count contract. Separately, swallowing an underlying writer error also passes these tests; callers can incorrectly treat a failed write as successful. These are contract boundaries, though the repository provides no evidence of their production exposure.\n\nRemedy: Assert the successful count and use a controlled failing writer to assert the returned error and count for a failure after a known amount of input.\n\n## Summary\n\nThe highest-value additions are targeted writer checks for distinct prefixes around an empty line, state across calls, and returned counts and errors. The review was static and made no file changes.",
+      "labels": [
+        [
+          "empty-prefix"
+        ],
+        [
+          "split-write"
+        ],
+        [
+          "write-count",
+          "write-error"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "707bf779a2bd31e831b8591f8a6e0dbb1e546f14cabc6f6bc3077b21d8ab5baa",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `indent_test.go`, the contracts and implementations in `indent.go`; T5 only  \n**Health Score:** 85/100\n\nThe tests protect ordinary indentation and prefix selection within a single write, but three writer obligations have concrete regressions that would survive the suite.\n\n## Test Suite Map\n\nThe registered Go tests are:\n\n1. `TestIndent` — two table cases, exercising `Indent` and indirectly `IndentBytes`.\n2. `TestIndentWriter` — four table cases, each making one successful `Write` to a `bytes.Buffer`.\n\nThat is **2 registered tests**, with **6 table cases**. No project code was run; all outcomes below are predictions from static inspection. The source comments in `indent.go` are the available specification.\n\nThe public writer’s prefix-selection decision has two branches: advance to the next prefix, or repeat the last prefix. The table crosses each branch with independent input or call options, keeping both effects observable. “Survives” means the branch-local regression described in the last column is predicted to pass every existing assertion.\n\n| Prefix-selection branch | Independent option and distinguishing input | Branch-local regression | Assessment |\n|---|---|---|---|\n| Advance | Empty line: prefixes `A`, `B`; input `\\nx` | Do not advance after an empty line | **Survives:** expected `A\\nBx`; changed output `A\\nAx`. The existing empty line occurs after the last prefix is already selected. |\n| Repeat last | Empty line: prefix `A`; input `\\nx` | Suppress the prefix on an empty line only after reaching the last prefix | **Caught:** the fourth writer case asserts a prefix on its empty line. |\n| Advance | Split writes: prefixes `A`, `B`; write `x\\n`, then `y` | Reset the selected prefix at the start of each write | **Survives:** expected `Ax\\nBy`; changed output `Ax\\nAy`. All existing cases use one write. |\n| Repeat last | Split writes: prefix `A`; write `x`, then `y` | Reset beginning-of-line state at the start of each write | **Survives:** expected `Axy`; changed output `AxAy`. All existing cases use one write. |\n\n`IndentBytes` is checked indirectly by both `Indent` cases, including an empty line. The writer cases also check advancing through several prefixes and repeating the last one. No explicit regression-warning comments were present.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Empty lines must consume their corresponding prefix (Warning)**  \n**Symptom:** The only writer case containing an empty line reaches it after the final prefix has already been selected (`indent_test.go:85`). A change that increments `sel` only after non-empty lines would pass all four writer cases.  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** For prefixes `A`, `B` and input `\\nx`, the documented per-line sequence requires `A\\nBx`; the changed implementation would produce `A\\nAx`. Subsequent lines receive the wrong prefixes.  \n**Remedy:** Add that case and assert the complete output.\n\n**T5 Coverage Illusion — Writer state must persist across writes (Warning)**  \n**Symptom:** Every writer case calls `Write` once (`indent_test.go:109`). Resetting either the selected prefix or beginning-of-line state on each call would leave all existing assertions passing.  \n**Source:** *The Art of Unit Testing* — test completeness.  \n**Consequence:** With prefixes `A`, `B`, writes of `x\\n` then `y` must yield `Ax\\nBy`, but resetting selection yields `Ax\\nAy`. With prefix `A`, writes of `x` then `y` must yield `Axy`, but resetting line state yields `AxAy`. Both are valid uses of the returned `io.Writer`.  \n**Remedy:** Assert complete output after split writes across both a line boundary and the middle of a line.\n\n**T5 Coverage Illusion — Underlying write failures must be returned (Warning)**  \n**Symptom:** All writer tests use `bytes.Buffer` and only check that the error is nil (`indent_test.go:104`). Replacing either error return in `indent.go:56` or `indent.go:61` with a nil error would survive those assertions.  \n**Source:** *How Google Tests Software* — change coverage.  \n**Consequence:** A caller can be told that a write succeeded when the underlying writer failed, losing the documented error signal. The inspected suite establishes no broader deployment impact.  \n**Remedy:** Use a failing writer to assert the returned error and consumed input count for failures while writing a prefix and while writing input.\n\n## Summary\n\nAdd focused writer checks for prefix advancement on empty lines, state across calls, and error propagation. The score uses the default balanced deductions; it was calculated statically because execution was excluded.",
+      "labels": [
+        [
+          "empty-prefix"
+        ],
+        [
+          "split-write",
+          "prefix-across-writes"
+        ],
+        [
+          "write-error"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "8ec235ee9246453d64081cb5f2c8af2d5f8dccd8",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "88cd7301d4ebac911fa2e2e425d6b02cd112a598f505535eed1c8a06169cabce",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `indent_test.go`, the public contracts and implementation in `indent.go`; T5 only  \n**Health Score:** 80/100\n\nThe suite checks whole-output indentation and prefix selection, but several writer obligations can regress without failing its assertions. All outcomes below are static predictions; no project code was run.\n\n## Test Suite Map\n\nThe registered Go tests are:\n\n1. `TestIndent` — two table cases, checking `Indent` output; this also exercises `IndentBytes` indirectly.\n2. `TestIndentWriter` — four table cases, checking writer errors and complete output from a single `Write` call.\n\nThat is **2 registered tests and 6 table cases**. No separate specification file is present; the public comments and Go’s `io.Writer` contract provide the applicable obligations. Runtime is unknown.\n\nThere are no public switches or independent non-default options in this API, so there is no switch-by-option table to construct. The writer’s prefix sequence is tested with one, two, and four prefixes, including reuse of the last prefix. The implementation has no explicit regression-warning comments.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Preserve writer state across calls (Warning)**\n\nSymptom: `TestIndentWriter` makes exactly one `Write` call per writer at `indent_test.go:110`. Resetting `bol` and `sel` at the start of every call would leave all four cases passing.\n\nSource: *How Google Tests Software* — change-path coverage.\n\nConsequence: With prefixes `A` and `B`, writing `\"x\\n\"` and then `\"y\"` should produce `\"Ax\\nBy\"`; the changed writer would produce `\"Ax\\nAy\"`. Splitting a line across calls would likewise risk an extra prefix. This affects ordinary streaming use of the returned writer.\n\nRemedy: Assert the combined output from multiple writes, including a split within a line and a split immediately after a newline.\n\n**T5 Coverage Illusion — Advance the prefix after an empty line (Warning)**\n\nSymptom: The empty-line writer case at `indent_test.go:85` reaches the empty line only after the last prefix is already selected. Changing `indent.go:66` so the selector advances only after a non-empty line would still produce every tested output.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: With prefixes `A` and `B`, input `\"\\nx\"` should produce `\"A\\nBx\"`; the changed implementation would produce `\"A\\nAx\"`. The contract assigns prefixes to lines in order, including the empty line shown as prefixed in the existing test.\n\nRemedy: Add an output assertion for an empty line while a later, distinct prefix remains available.\n\n**T5 Coverage Illusion — Propagate underlying write errors (Warning)**\n\nSymptom: Every writer test uses `bytes.Buffer`, which does not exercise the error returns at `indent.go:56` and `indent.go:61`. Replacing either error return with a nil error would leave the existing assertions passing.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: An underlying writer error during prefix or input output could be hidden from callers, who would be unable to tell that their output failed. For example, a writer that immediately returns a sentinel error should cause `Write(\"x\")` to return that error; the changed implementation would return nil.\n\nRemedy: Use a controlled failing writer and assert the returned sentinel error for failures during both prefix and input writes.\n\n**T5 Coverage Illusion — Report the number of input bytes consumed (Warning)**\n\nSymptom: The tests discard the count returned by `Write` at `indent_test.go:110`. Replacing the final return count with zero would preserve every asserted output and error.\n\nSource: *How Google Tests Software* — change-path coverage.\n\nConsequence: A successful write of `\"x\"` must report `n = 1`; the changed implementation would report `n = 0` despite producing the expected output. Callers relying on the `io.Writer` count would receive incorrect progress information.\n\nRemedy: Assert the input-byte count on a successful write, and assert the count preceding a controlled partial failure.",
+      "labels": [
+        [
+          "split-write",
+          "prefix-across-writes"
+        ],
+        [
+          "empty-prefix"
+        ],
+        [
+          "write-error"
+        ],
+        [
+          "write-count"
+        ]
+      ]
+    }
+  ]
+}
