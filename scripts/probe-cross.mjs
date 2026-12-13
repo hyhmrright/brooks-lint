@@ -7,6 +7,8 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { digest } from './codex-eval.mjs';
 import { snapshot } from './test-upstream-blind.mjs';
+import { ruby, go } from './probe-transfer.mjs';
+import { transfer } from './stable-panel.mjs';
 import { projects } from './cross-language.mjs';
 import { change, extract, followup } from './source-decisions.mjs';
 
@@ -52,7 +54,7 @@ except ValidationError as e:
 print(json.dumps(dict(tests=tests, failures=failures, output=output)))
 `;
 
-function observe(files, args) {
+function observe(files, args, cache) {
   const cwd = mkdtempSync(join(tmpdir(), 'brooks-cross-'));
   try {
     for (const file of files) {
@@ -60,6 +62,8 @@ function observe(files, args) {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, file.content);
     }
+    if (files[0].path === 'lib/abbrev.rb') return ruby(cwd, args[0]);
+    if (files[0].path === 'lru/lru.go') return go(cwd, args[0], cache);
     const isJS = files[0].path === 'index.js';
     const command = isJS ? [process.execPath, '-e', js] : ['python3', '-I', '-B', '-c', python];
     const [program, ...params] = command;
@@ -76,16 +80,25 @@ function observe(files, args) {
   }
 }
 
-export function measure(parent, supplemental = false) {
-  return projects.map(project => {
+export function measure(parent, supplemental = false, panel = projects) {
+  const cache = mkdtempSync(join(tmpdir(), 'brooks-cache-'));
+  try {
+    return collectMeasurements(parent, supplemental, panel, cache);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
+  }
+}
+
+function collectMeasurements(parent, supplemental, panel, cache) {
+  return panel.map(project => {
     const files = snapshot(parent, project);
     const [source, ...rest] = files;
     const decisions = (supplemental ? followup : extract)(source.path, source.content);
     return decisions.map(decision => {
-      const before = observe(files, decision.args);
+      const before = observe(files, decision.args, cache);
       assert.deepEqual(before.failures, []);
       const content = change(source.content, decision);
-      const after = observe([{ ...source, content }, ...rest], decision.args);
+      const after = observe([{ ...source, content }, ...rest], decision.args, cache);
       assert.deepEqual(after.tests, before.tests);
       assert.notEqual(after.output, before.output);
       return { ...decision, source: project.commit, testHash: digest(JSON.stringify([project.files, before.tests])),
@@ -96,6 +109,6 @@ export function measure(parent, supplemental = false) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert.ok(process.argv.length === 4 && ['--execute', '--followup'].includes(process.argv[2]));
-  console.log(JSON.stringify(measure(process.argv[3], process.argv[2] === '--followup'), null, 2));
+  assert.ok(process.argv.length === 4 && ['--execute', '--followup', '--transfer'].includes(process.argv[2]));
+  console.log(JSON.stringify(measure(process.argv[3], process.argv[2] === '--followup', process.argv[2] === '--transfer' ? transfer : projects), null, 2));
 }

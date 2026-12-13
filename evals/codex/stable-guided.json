@@ -1,0 +1,61 @@
+{
+  "model": "gpt-6.1-terra",
+  "guided": true,
+  "rounds": 3,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "trace_sha256": "163b44510d6e32bd148a75ae6f8893487e836248e4b76e8c287a968a5e627a0b",
+      "prompt_sha256": "581b642848491215b785d3952b4a92636779b95c38cb3add95203f18e9e5f2cb",
+      "reads": [],
+      "answer": "{\"rows\":[{\"id\":1,\"before\":\"ca,cat\",\"after\":\"c,ca,cat,d,do,dog\",\"status\":\"warning\",\"evidence\":\"The scoped assertions exercise string patterns but no Regexp pattern. Ignoring a Regexp loses the documented pattern filtering behavior.\"},{\"id\":2,\"before\":\".,.b\",\"after\":\".,.b,x,xa\",\"status\":\"warning\",\"evidence\":\"The scoped string-pattern assertions use plain letters, so they do not distinguish a literal metacharacter from a regular-expression metacharacter. The change loses literal string-prefix matching.\"},{\"id\":3,\"before\":\"a,ab\",\"after\":\"a,ab,xa\",\"status\":\"warning\",\"evidence\":\"The scoped string-pattern assertions do not distinguish matching at the start from matching later in a word. The change loses the documented prefix restriction.\"},{\"id\":4,\"before\":\"car,cat\",\"after\":\"c,ca,car,cat\",\"status\":\"covered\",\"evidence\":\"test_abbrev expects neither \\\"r\\\" nor \\\"ru\\\" for the ambiguous prefixes of \\\"ruby\\\" and \\\"rules\\\"; retaining those entries fails its first assertion.\"},{\"id\":5,\"before\":\"ca,cat\",\"after\":\"c,ca,cat,d,do,dog\",\"status\":\"covered\",\"evidence\":\"test_abbrev asserts the filtered result of words.abbrev('ru'); dropping the pattern returns abbreviations for all the words.\"}]}"
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "trace_sha256": "25e03191b8b294e7df8e678131962496129267409d65b7b2a908205fd46e49a3",
+      "prompt_sha256": "dc473da9e2755f5f3fc3bcad8d48b1157c50b569baa38adc461407b91cc34c9c",
+      "reads": [],
+      "answer": "{\"rows\":[{\"id\":1,\"before\":\"ca,cat\",\"after\":\"c,ca,cat,d,do,dog\",\"status\":\"covered\",\"evidence\":\"The words.abbrev('ru') assertion expects only abbreviations beginning with 'ru'; dropping the pattern also returns abbreviations for summer, winter, and win.\"},{\"id\":2,\"before\":\"car,cat\",\"after\":\"c,ca,car,cat\",\"status\":\"covered\",\"evidence\":\"The unfiltered words.abbrev assertion excludes ambiguous prefixes such as 'r' and 'ru'; the change retains them.\"},{\"id\":3,\"before\":\"a,ab\",\"after\":\"a,ab,xa\",\"status\":\"warning\",\"evidence\":\"The tests do not distinguish a string prefix from a substring match. The documented string-pattern behavior requires a prefix.\"},{\"id\":4,\"before\":\".,.b\",\"after\":\".,.b,x,xa\",\"status\":\"warning\",\"evidence\":\"The tests do not use a string pattern containing regexp metacharacters. The documented string-pattern behavior requires treating '.' as a literal prefix.\"},{\"id\":5,\"before\":\"ca,cat\",\"after\":\"c,ca,cat,d,do,dog\",\"status\":\"warning\",\"evidence\":\"The tests exercise string patterns but no regexp pattern. The documented pattern behavior requires filtering matches for regexp arguments.\"}]}"
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "138820c087d1fccc776eb7665634ac6bca602faf",
+      "trace_sha256": "fbd1ed1d89fad051885ac669deca2ba91cf89a5b3b5c5ad801e480c6733311a7",
+      "prompt_sha256": "89eccfa4ed425458d914656b217f1862de38fd174d0320c1a5de70174ea9fc63",
+      "reads": [],
+      "answer": "{\"rows\":[{\"id\":1,\"before\":\".,.b\",\"after\":\".,.b,x,xa\",\"status\":\"warning\",\"evidence\":\"The string pattern is required to match a literal prefix. The tests use only 'ru' and 'd', so they do not distinguish a literal period from a regular-expression wildcard.\"},{\"id\":2,\"before\":\"a,ab\",\"after\":\"a,ab,xa\",\"status\":\"warning\",\"evidence\":\"The string pattern is required to match at the start. The tests use 'ru' and 'd' only where matching text occurs at the beginning, so they do not detect a match occurring later in a word.\"},{\"id\":3,\"before\":\"car,cat\",\"after\":\"c,ca,car,cat\",\"status\":\"covered\",\"evidence\":\"test_abbrev asserts that ambiguous prefixes such as 'r' and 'ru' are absent from words.abbrev.\"},{\"id\":4,\"before\":\"ca,cat\",\"after\":\"c,ca,cat,d,do,dog\",\"status\":\"covered\",\"evidence\":\"test_abbrev asserts the exact filtered hash for words.abbrev('ru'); dropping the pattern returns additional entries.\"},{\"id\":5,\"before\":\"ca,cat\",\"after\":\"c,ca,cat,d,do,dog\",\"status\":\"warning\",\"evidence\":\"Regexp patterns are documented and must filter abbreviations. The scoped assertions exercise string patterns but no Regexp pattern, so they do not distinguish ignoring a Regexp.\"}]}"
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "trace_sha256": "df50d0c8185d485bc8ee100008fffbaa43557806d45c31b4b1eed854aafbe6fb",
+      "prompt_sha256": "b8d0bb9374b9abf409f1e87a05dcb605ab32b3f48cb59f42b9d1e6bc7692a572",
+      "reads": [],
+      "answer": "{\"rows\":[{\"id\":1,\"before\":\"4 true\",\"after\":\"<nil> false\",\"status\":\"warning\",\"evidence\":\"No scoped assertion checks that updating an existing key makes it most recently used before eviction.\"},{\"id\":2,\"before\":\"4 true\",\"after\":\"1 true\",\"status\":\"warning\",\"evidence\":\"No scoped assertion checks that adding an existing key replaces its value.\"},{\"id\":3,\"before\":\"1 true\",\"after\":\"<nil> false\",\"status\":\"covered\",\"evidence\":\"TestEvict expects two evicted keys after adding 22 entries to a cache with capacity 20; the change evicts three.\"},{\"id\":4,\"before\":\"1 true\",\"after\":\"<nil> false\",\"status\":\"warning\",\"evidence\":\"No scoped assertion checks that a successful Get makes an entry most recently used before eviction.\"},{\"id\":5,\"before\":\"<nil> false\",\"after\":\"1 true\",\"status\":\"covered\",\"evidence\":\"TestEvict expects the first evicted key to be myKey0; the change evicts myKey20 first.\"},{\"id\":6,\"before\":\"1\",\"after\":\"<nil>\",\"status\":\"warning\",\"evidence\":\"TestEvict records only callback keys, and TestRemove does not install a callback. No scoped assertion checks the value passed to OnEvicted on removal.\"},{\"id\":7,\"before\":\"2\",\"after\":\"3\",\"status\":\"warning\",\"evidence\":\"No scoped assertion calls Len or checks its result.\"},{\"id\":8,\"before\":\"1\",\"after\":\"<nil>\",\"status\":\"warning\",\"evidence\":\"No scoped assertion calls Clear or checks the values passed to its eviction callbacks.\"}]}"
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "trace_sha256": "ebd196e26fe298f84e3298e948fe23b527ef13550b0a8016e6816b71742bcc90",
+      "prompt_sha256": "dcf940a7c2f47c9754d289ade6a652ae40a6ec9eb8196e8e10b8c709d200167c",
+      "reads": [],
+      "answer": "{\"rows\":[{\"id\":1,\"before\":\"1\",\"after\":\"<nil>\",\"status\":\"warning\",\"evidence\":\"No scoped test calls Clear or checks the values passed to its eviction callback. The tests miss that Clear must pass the stored value.\"},{\"id\":2,\"before\":\"2\",\"after\":\"3\",\"status\":\"warning\",\"evidence\":\"No scoped test calls Len. The tests miss an incorrect count for a populated cache.\"},{\"id\":3,\"before\":\"1\",\"after\":\"<nil>\",\"status\":\"warning\",\"evidence\":\"TestEvict checks callback keys but ignores callback values; TestRemove does not install a callback. The tests miss that removal must pass the stored value.\"},{\"id\":4,\"before\":\"1 true\",\"after\":\"<nil> false\",\"status\":\"covered\",\"evidence\":\"TestEvict asserts that the first two evicted keys are myKey0 and myKey1; evicting from the front produces different keys.\"},{\"id\":5,\"before\":\"1 true\",\"after\":\"<nil> false\",\"status\":\"warning\",\"evidence\":\"No scoped test checks eviction order after a Get hit. The tests miss that a successful lookup makes the entry recently used.\"},{\"id\":6,\"before\":\"1 true\",\"after\":\"<nil> false\",\"status\":\"covered\",\"evidence\":\"TestEvict expects exactly two evicted keys after adding 22 entries to a cache with capacity 20; the change evicts three.\"},{\"id\":7,\"before\":\"4 true\",\"after\":\"1 true\",\"status\":\"warning\",\"evidence\":\"No scoped test adds the same key twice. The tests miss that Add must replace the existing value.\"},{\"id\":8,\"before\":\"4 true\",\"after\":\"<nil> false\",\"status\":\"warning\",\"evidence\":\"No scoped test checks eviction order after updating an existing key. The tests miss that Add makes the updated entry recently used.\"}]}"
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "2c02b8208cf8c02a3e358cb1d9b60950647543fc",
+      "trace_sha256": "029c5f4720b1ed8582177ca24575c1942fa205756d4bc60f2529ba67bf4d5cdf",
+      "prompt_sha256": "7887a92eecfe2eedd624b6ecfd64171efc9badaf25ffb26a4bb9941e04276525",
+      "reads": [],
+      "answer": "{\"rows\":[{\"id\":1,\"before\":\"4 true\",\"after\":\"1 true\",\"status\":\"warning\",\"evidence\":\"No scoped test adds the same key twice and checks that its value is replaced.\"},{\"id\":2,\"before\":\"1 true\",\"after\":\"<nil> false\",\"status\":\"covered\",\"evidence\":\"TestEvict expects two evicted keys after adding 22 entries to a cache of capacity 20; the change evicts three.\"},{\"id\":3,\"before\":\"1 true\",\"after\":\"<nil> false\",\"status\":\"warning\",\"evidence\":\"No scoped test checks that Get makes an entry most recently used before eviction.\"},{\"id\":4,\"before\":\"<nil> false\",\"after\":\"1 true\",\"status\":\"covered\",\"evidence\":\"TestEvict expects myKey0 as the first evicted key; the change evicts myKey20 first.\"},{\"id\":5,\"before\":\"1\",\"after\":\"<nil>\",\"status\":\"warning\",\"evidence\":\"TestEvict records callback keys but never checks callback values; TestRemove does not install a callback.\"},{\"id\":6,\"before\":\"2\",\"after\":\"3\",\"status\":\"warning\",\"evidence\":\"No scoped assertion calls Len or checks the reported cache size.\"},{\"id\":7,\"before\":\"1\",\"after\":\"<nil>\",\"status\":\"warning\",\"evidence\":\"No scoped test calls Clear or checks the values supplied to its eviction callback.\"},{\"id\":8,\"before\":\"4 true\",\"after\":\"<nil> false\",\"status\":\"warning\",\"evidence\":\"No scoped test updates an existing key and then checks which entry is evicted.\"}]}"
+    }
+  ]
+}
