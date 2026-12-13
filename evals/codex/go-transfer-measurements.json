@@ -1,0 +1,155 @@
+[
+  {
+    "id": "shrink",
+    "source": "c4ebb33feb254d83e0d7b879c6fed6f310a24d71",
+    "testHash": "fec55bdfb34bc4ff128ddb7aeca7186dfe6c72e3adb5202ae6f647878b930766",
+    "mutationHash": "55da9c3f499b939bc7c765055d86acf034471c0bc29f629bd45b341479f99e32",
+    "patch": [
+      "strings.HasPrefix(margin, indent[1])",
+      "false"
+    ],
+    "args": [
+      "Dedent(\"    a\\n  b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "  a\nb",
+    "changed": "    a\n  b",
+    "outcome": "escape"
+  },
+  {
+    "id": "ascending",
+    "source": "c4ebb33feb254d83e0d7b879c6fed6f310a24d71",
+    "testHash": "fec55bdfb34bc4ff128ddb7aeca7186dfe6c72e3adb5202ae6f647878b930766",
+    "mutationHash": "55da9c3f499b939bc7c765055d86acf034471c0bc29f629bd45b341479f99e32",
+    "patch": [
+      "strings.HasPrefix(margin, indent[1])",
+      "false"
+    ],
+    "args": [
+      "Dedent(\"  a\\n    b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "a\n  b",
+    "outcome": "current"
+  },
+  {
+    "id": "incompatible",
+    "source": "c4ebb33feb254d83e0d7b879c6fed6f310a24d71",
+    "testHash": "fec55bdfb34bc4ff128ddb7aeca7186dfe6c72e3adb5202ae6f647878b930766",
+    "mutationHash": "7309874dd9ec47a32d03aacd8b1c8c247407c5ed83828af50a2cad20cfbcf512",
+    "patch": [
+      "margin = \"\"\n\t\t\tbreak",
+      "break"
+    ],
+    "args": [
+      "Dedent(\"  a\\n\\tb\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "  a\n\tb",
+    "changed": "a\n\tb",
+    "outcome": "covered",
+    "assertion": "TestDedentPreserveMarginTabs at dedent_test.go:119"
+  },
+  {
+    "id": "spaces",
+    "source": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+    "testHash": "b63bfde2b258a5b8203803133d59f2bc8815238cc83edd3017c943994ccadd49",
+    "mutationHash": "eceeb603af71e08f041105107671a87e9f03f62d6678b13544e81a9fdf887fe3",
+    "patch": [
+      "case ' ', '\\t':",
+      "case '\\t':"
+    ],
+    "args": [
+      "Doc(\"\\n    a\\n  b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "  a\nb",
+    "changed": "    a\n  b",
+    "outcome": "escape"
+  },
+  {
+    "id": "tabs",
+    "source": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+    "testHash": "b63bfde2b258a5b8203803133d59f2bc8815238cc83edd3017c943994ccadd49",
+    "mutationHash": "eceeb603af71e08f041105107671a87e9f03f62d6678b13544e81a9fdf887fe3",
+    "patch": [
+      "case ' ', '\\t':",
+      "case '\\t':"
+    ],
+    "args": [
+      "Doc(\"\\n\\ta\\n\\tb\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "a\nb",
+    "outcome": "current"
+  },
+  {
+    "id": "first-line",
+    "source": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+    "testHash": "b63bfde2b258a5b8203803133d59f2bc8815238cc83edd3017c943994ccadd49",
+    "mutationHash": "51d3fa3db4f5255742d5bbc1b72ebcc0afb395957a897f7e3a27b8518aced1de",
+    "patch": [
+      "skipFirstLine = true",
+      "skipFirstLine = false"
+    ],
+    "args": [
+      "Doc(\"a\\n  b\")"
+    ],
+    "baselinePassed": true,
+    "baseline": "a\nb",
+    "changed": "a\n  b",
+    "outcome": "covered",
+    "assertion": "TestDoc at heredoc_test.go:49"
+  },
+  {
+    "id": "supplementary",
+    "source": "ecf0936a077a4bd73a1cc2ac5c370f2b55618d62",
+    "testHash": "193ac8b96dc19e42e29290a524450a438ef06b035af3515e9f5e7eff31fa18de",
+    "mutationHash": "8cf38ed68af657093c08e0279e153c362800c0ae7e01bc67dc777f11f613bdbe",
+    "patch": [
+      "wordBufLen++",
+      "wordBufLen++; if char > 0xffff { wordBufLen++ }"
+    ],
+    "args": [
+      "WrapString(\"a 𐐀b\", 4)"
+    ],
+    "baselinePassed": true,
+    "baseline": "a 𐐀b",
+    "changed": "a\n𐐀b",
+    "outcome": "escape"
+  },
+  {
+    "id": "bmp",
+    "source": "ecf0936a077a4bd73a1cc2ac5c370f2b55618d62",
+    "testHash": "193ac8b96dc19e42e29290a524450a438ef06b035af3515e9f5e7eff31fa18de",
+    "mutationHash": "8cf38ed68af657093c08e0279e153c362800c0ae7e01bc67dc777f11f613bdbe",
+    "patch": [
+      "wordBufLen++",
+      "wordBufLen++; if char > 0xffff { wordBufLen++ }"
+    ],
+    "args": [
+      "WrapString(\"a ab\", 4)"
+    ],
+    "baselinePassed": true,
+    "baseline": "a ab",
+    "outcome": "current"
+  },
+  {
+    "id": "nbsp",
+    "source": "ecf0936a077a4bd73a1cc2ac5c370f2b55618d62",
+    "testHash": "193ac8b96dc19e42e29290a524450a438ef06b035af3515e9f5e7eff31fa18de",
+    "mutationHash": "aca2e0d20dcc5cc76ace2c0d7bb177ec55ff5d743d62ac2db8b85fad9900c270",
+    "patch": [
+      " && char != nbsp",
+      ""
+    ],
+    "args": [
+      "WrapString(\"ab cd\", 3)"
+    ],
+    "baselinePassed": true,
+    "baseline": "ab cd",
+    "changed": "ab\ncd",
+    "outcome": "covered",
+    "assertion": "TestWrapString at wordwrap_test.go:96"
+  }
+]
