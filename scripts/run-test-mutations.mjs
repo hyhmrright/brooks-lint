@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { generateInputs } from './generate-test-inputs.mjs';
 import { buildCatalog } from './build-test-catalog.mjs';
 import { parseReport } from './report-parse.mjs';
 import { reconcileProbes, verifyClaims } from './reconcile-test-probes.mjs';
@@ -258,7 +259,7 @@ function transfer(args, discovery) {
 
 // Only the pinned panel can execute generated edits. The standalone AST
 // generator reads source as text and never imports or runs the submitted file.
-function unseenSnapshot(project, root, python, control) {
+function unseenSnapshot(project, root, python, control, automated) {
   const name = project.repo.split('/')[1];
   const [source, test] = Object.keys(project.files);
   const files = pinnedFiles(project, join(root, name));
@@ -271,13 +272,15 @@ function unseenSnapshot(project, root, python, control) {
     input: files[source], encoding: 'utf8', timeout: 10000,
   });
   if (generated.error || generated.status !== 0) throw generated.error || new Error(generated.stderr);
-  const probes = project.inputs.map(args => ({ args }));
+  const edits = JSON.parse(generated.stdout);
+  const inputs = automated ? generateInputs(project.function, edits) : project.inputs;
+  const probes = inputs.map(args => ({ args }));
   const baseline = runTransferCopy(config, probes);
   assert.equal(baseline.assertion, null, 'Baseline failed');
   assert.equal(baseline.ids.some(id => id.includes('::test_added_control')), control);
   const testHash = hash(JSON.stringify([files[test], selector, baseline.ids, project.init]));
   const observations = [], indistinguishable = [];
-  for (const { rule, line, patch } of JSON.parse(generated.stdout)) {
+  for (const { rule, line, patch } of edits) {
     const code = mutate(files[source], patch);
     const { outputs, assertion } = runTransferCopy({
       ...config, files: { ...files, [source]: code },
@@ -295,13 +298,13 @@ function unseenSnapshot(project, root, python, control) {
   return { name, control, ids: baseline.ids, observations, indistinguishable, plan: buildCatalog(observations) };
 }
 
-function unseen(args) {
+function unseen(args, automated) {
   if (args.length !== 2) throw new Error('Expected checkout parent and pytest Python');
   const [root, python] = args.map(p => resolve(p));
   const bytes = readFileSync(new URL('../evals/codex/test-unseen-panel.json', import.meta.url));
   assert.equal(hash(bytes), 'c5db20157e2c0b766e9524f17fc8876f6ab80110ffebf9f223b75c0fb8c9e7b1');
   const snapshots = JSON.parse(bytes).flatMap(project => {
-    const pair = [false, true].map(control => unseenSnapshot(project, root, python, control));
+    const pair = [false, true].map(control => unseenSnapshot(project, root, python, control, automated));
     assert.deepEqual(pair[0].ids, pair[1].ids.filter(id => !id.includes('::test_added_control')));
     assert.deepEqual(pair[0].plan.catalog, pair[1].plan.catalog);
     return pair;
@@ -310,7 +313,7 @@ function unseen(args) {
 }
 
 function main(args) {
-  if (args[0] === '--unseen') return unseen(args.slice(1));
+  if (['--unseen', '--generated'].includes(args[0])) return unseen(args.slice(1), args[0] === '--generated');
   if (['--transfer', '--discovery'].includes(args[0])) return transfer(args.slice(1), args[0] === '--discovery');
   if (args.length !== 4) throw new Error('Expected escape repo, boltons repo, AVA node_modules and pytest Python');
   const [escape, boltons, modules, python] = args.map(p => resolve(p));

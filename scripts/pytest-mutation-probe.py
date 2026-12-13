@@ -41,6 +41,10 @@ def witness(project, value, mode="default"):
         return str(original if mode == "original" else result)
     if project == "cachetools":
         from cachetools.keys import typedkey
+        if isinstance(value, dict):
+            def key(args, pairs):
+                return typedkey(*args, **dict(pairs))
+            return key(*value["left"]) == key(*value["right"])
         if value == "keyword-order":
             return typedkey(a=1, b=2) == typedkey(b=2, a=1)
         if value == "positional-types":
