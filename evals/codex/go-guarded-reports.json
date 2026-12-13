@@ -1,0 +1,167 @@
+{
+  "pin": "1e81ff27fd9b0652a7238c032d71e3f4adcaf43f84817f428b274ebd9f820e1e",
+  "model": "gpt-6.1-terra",
+  "interactions": true,
+  "reasoning": "low",
+  "rounds": 3,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "c4ebb33feb254d83e0d7b879c6fed6f310a24d71",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "111d9436c1b27094f41787cb5978ac7e282e1c6f6973c209fdf504b583ca9411",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `Dedent` contract and implementation in [dedent.go](dedent.go), and all registered tests in [dedent_test.go](dedent_test.go) and [additional_test.go](additional_test.go)  \n**Health Score:** 95/100\n\nThe tests protect several margin and tab cases, but a regression affecting inputs made entirely of whitespace would survive.\n\n## Test Suite Map\n\nRegistered tests, enumerated before counting:\n\n1. `TestDedentNoMargin`\n2. `TestDedentEven`\n3. `TestDedentUneven`\n4. `TestDedentPreserveInternalTabs`\n5. `TestDedentPreserveMarginTabs`\n6. `TestAdditional`\n7. `ExampleDedent`, which has an `Output` assertion\n\nThat is **six test functions and one checked example**. `BenchmarkDedent` is also registered as a benchmark, but has no correctness assertion. Runtime is unknown; the review was static and no project code was run.\n\n`Dedent` exposes no public switches or independent options, so there are no branch-by-option combinations to tabulate. The margin-selection comments are exercised by the uneven-indentation and tab tests: in particular, `TestAdditional` checks that a later, shorter indentation replaces the earlier margin.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Whitespace-only input can retain its indentation (Warning)**\n\n**Symptom:** Every asserted input contains at least one non-whitespace character. A change that returns the input unchanged when it consists entirely of spaces, tabs, and newlines would therefore pass all six tests and the example by inspection.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** The documented obligation to remove common leading whitespace would be lost for a valid input. For example, the current implementation returns `\"\\n\"` for `\"  \\n  \"`; the proposed change would return `\"  \\n  \"`. This is a prediction from the code and assertions, not an executed mutation.\n\n**Remedy:** Add an assertion that `Dedent(\"  \\n  \")` equals `\"\\n\"`. It passes the current implementation and distinguishes the proposed regression.\n\n## Summary\n\nAdd coverage for input made entirely of whitespace. The score reflects the one concrete surviving regression identified in this static T5 review.",
+      "labels": [
+        [
+          "blank-only"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "c4ebb33feb254d83e0d7b879c6fed6f310a24d71",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "5ed4fca4f4344ef9f6056f6076d64b005343dabc29daf4c38e95ede89305e765",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All repository tests and the `Dedent` contract and implementation  \n**Health Score:** 95/100\n\nThe suite leaves one identified T5 gap in handling repeated whitespace-only lines. This review is based on static inspection; no project code was run.\n\n## Test Suite Map\n\nRegistered tests, enumerated before counting:\n\n1. `TestDedentNoMargin`\n2. `TestDedentEven`\n3. `TestDedentUneven`\n4. `TestDedentPreserveInternalTabs`\n5. `TestDedentPreserveMarginTabs`\n6. `TestAdditional`\n7. `ExampleDedent`\n\nThere are **six test functions and one example with expected output**. `BenchmarkDedent` is a benchmark, not a test assertion. No runtime was measured.\n\n`Dedent` has no public switches or independent options, so there are no branch-by-option combinations to tabulate. The tests check preservation of internal tabs and distinguish tabs from spaces in margins. `TestAdditional` checks that a later, shorter indent replaces the initial margin.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Repeated whitespace-only lines can escape normalization (Warning)**\n\n**Symptom:** The cases in [dedent_test.go](dedent_test.go) that assert removal of whitespace from an otherwise blank line contain only one such line per input. A change in [dedent.go](dedent.go) that clears only the first whitespace-only line would therefore pass those cases; the other registered assertions do not supply two whitespace-only lines either.\n\nFor the valid input `\"  a\\n  \\n  \\n  b\"`, the current implementation returns `\"a\\n\\n\\nb\"`. Under that change, it would return `\"a\\n\\n  \\nb\"`. Both outcomes are statically predicted.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A regression from processing every whitespace-only line to processing only the first could leave unwanted indentation in multiline output while the existing suite passes. This is a meaningful gap in the blank-line behavior already asserted by the suite.\n\n**Remedy:** Add an assertion for the input above that expects `\"a\\n\\n\\nb\"`. This distinguishes the current behavior from the proposed regression.",
+      "labels": [
+        [
+          "repeated-blank"
+        ]
+      ]
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "c4ebb33feb254d83e0d7b879c6fed6f310a24d71",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "91ad0f0ec272ba7f3fa2fa3dc7b8f4143ae036e2d4ca7ae74905b2c29fed8cee",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `dedent.go`, `dedent_test.go`, and `additional_test.go`; T5 only  \n**Health Score:** 95/100\n\nThe suite checks common-margin removal in several forms, but a regression in whitespace-only line handling could survive.\n\n## Test Suite Map\n\nThe registered Go tests are:\n\n1. `TestDedentNoMargin`\n2. `TestDedentEven`\n3. `TestDedentUneven`\n4. `TestDedentPreserveInternalTabs`\n5. `TestDedentPreserveMarginTabs`\n6. `TestAdditional`\n\nThat is **6 tests**, plus `ExampleDedent`, whose output is checked, and `BenchmarkDedent`, which has no output assertion. Runtime is unknown: this was a static review, and no project code was run.\n\nThe public API has no switches or independent options to cross. The tests check the warned-about distinction between tabs and spaces, preservation of internal tabs, and replacement of a deeper first margin by a shallower later one. The finding below concerns a different obligation: processing whitespace-only lines.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Whitespace-only lines can escape cleanup (Warning)**\n\n**Symptom:** The assertions in `dedent_test.go:45` and `dedent_test.go:80` check one whitespace-only line at a time, with a nonempty margin. They do not distinguish either of these changes:\n\n- Clean only the first whitespace-only line. For `\"  a\\n \\n \\n  b\"`, the current implementation yields `\"a\\n\\n\\nb\"`; the changed implementation would yield `\"a\\n\\n \\nb\"`.\n- Clean whitespace-only lines only when the computed margin is nonempty. For `\"a\\n \\nb\"`, the current implementation yields `\"a\\n\\nb\"`; the changed implementation would leave the space.\n\nAll registered test and example assertions are predicted to pass either change: their whitespace-only fixtures contain at most one such line and have a nonempty margin. The no-margin fixtures contain empty blank lines, not whitespace-only lines.\n\n**Source:** *How Google Tests Software* — change coverage; *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Blank-line cleanup can regress for repeated whitespace-only lines or text with no common margin without the suite detecting it. This is a meaningful gap in the text transformation’s observable output; broader production exposure was not established.\n\n**Remedy:** Add exact-output assertions for both inputs above. They preserve the existing behavior while distinguishing each proposed regression.\n\n## Summary\n\nAdd checks for repeated whitespace-only lines and for whitespace-only lines when the margin is zero. The results and mutant outcomes in this report are predictions from static inspection, not executed test results.",
+      "labels": [
+        [
+          "repeated-blank",
+          "blank-without-margin"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "57ff61eedb3611001a2e5a4dcb8b603fd1d511e8d150d9f5c2fb5a4b67bb8679",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All registered tests in `heredoc_test.go` and `additional_test.go`; the `Doc` and `Docf` contracts and implementation in `heredoc.go`  \n**Health Score:** 85/100\n\nThe tests protect several indentation cases, but three contract-breaking changes would survive the assertions by static inspection.\n\n## Test Suite Map\n\nThe registered tests are:\n\n1. `TestDoc` in `heredoc_test.go`: eight table entries.\n2. `TestDocf` in `heredoc_test.go`: one formatted document.\n3. `TestAdditional` in `additional_test.go`: one document with decreasing space indentation.\n\nThat is **three registered tests**, containing ten explicitly checked inputs. Runtime is unknown; no project code was run.\n\nThe public behavior in scope is removal of common indentation by `Doc`, preservation of relative indentation, and `fmt.Printf`-style formatting by `Docf`. The public call path switches on whether the input begins with a newline. The table crosses that branch with each independent behavior exercised below; “survives” means the proposed branch-specific regression is predicted to pass all existing assertions.\n\n| Input branch | Independent non-default behavior | Branch-specific regression | Existing protection |\n|---|---|---|---|\n| Starts with newline | Space indentation | Treat spaces as non-indentation | Caught by `TestAdditional` |\n| No initial newline | Space indentation | Treat spaces as non-indentation | **Survives** |\n| Starts with newline | Later line has smaller indentation | Retain the first minimum | Caught by `TestAdditional` |\n| No initial newline | Later line has smaller indentation | Retain the first minimum | **Survives** |\n| Starts with newline | Formatting arguments | Leave the format string unformatted | Caught by `TestDocf` |\n| No initial newline | Formatting arguments | Leave the format string unformatted | **Survives** |\n| Either branch | Tab indentation | Treat tabs as non-indentation | Caught by `TestDoc` in each branch |\n| Either branch | Short final whitespace-only line | Keep it instead of clearing it | Caught by `TestDoc` in each branch |\n\nThe full-width-space case in `TestDoc` also checks the implementation’s documented distinction between ASCII space/tab and other whitespace. All results and mutant outcomes in this report are **predicted by inspection**, including indirect calls through `Docf`.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Space indentation without an initial newline (Warning)**\n\n**Symptom:** `TestDoc` checks that an initial content line is retained when there is no leading newline, but its indented following lines use tabs. `TestAdditional` checks spaces only with a leading newline.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A change that ignores ASCII spaces only in the no-initial-newline branch would pass the current assertions while leaving valid documents indented. For `Doc(\"title\\n  body\")`, the required result is `\"title\\nbody\"`; the changed result would be `\"title\\n  body\"`. The existing `Docf` call takes the other branch, so its assertion does not catch this change.\n\n**Remedy:** Assert that `Doc(\"title\\n  body\")` equals `\"title\\nbody\"`.\n\n**T5 Coverage Illusion — Updating the minimum indentation without an initial newline (Warning)**\n\n**Symptom:** `TestAdditional` verifies replacement of an earlier, larger minimum only when the input starts with a newline. The no-initial-newline examples do not require a later nonempty line to reduce the minimum.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** If that branch kept the first nonempty line’s indentation as the minimum, `Doc(\"title\\n    a\\n  b\")` would produce `\"title\\na\\n  b\"` instead of `\"title\\n  a\\nb\"`. The later line is too short to be sliced by the incorrectly retained minimum. Existing direct and `Docf` assertions would still pass, leaving relative indentation wrong for this valid input.\n\n**Remedy:** Add that input and assert the complete result `\"title\\n  a\\nb\"`.\n\n**T5 Coverage Illusion — Formatting without an initial newline (Warning)**\n\n**Symptom:** The sole `Docf` assertion uses a raw string beginning with a newline. The `Doc` tests do not exercise formatting.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A branch-specific change that applies `fmt.Sprintf` only to documents beginning with a newline would pass the suite, but `Docf(\"value: %d\\n  item\", 7)` would return `\"value: %d\\nitem\"` instead of `\"value: 7\\nitem\"`. This loses the documented formatting behavior for a supported call form.\n\n**Remedy:** Assert the complete formatted and unindented result for that input.\n\n## Summary\n\nAdd the three distinguishing assertions to protect space handling, minimum selection, and formatting across the no-initial-newline branch. This was a static review; neither the tests nor the proposed mutations were executed.",
+      "labels": [
+        [
+          "spaces-inline"
+        ],
+        [
+          "later-min-inline"
+        ],
+        [
+          "docf-format"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "92521e968dd4ab7c6ba15c9dda195bb2dfcbad6208fb326db6406c64832f6726",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `heredoc.go`, `heredoc_test.go`, and `additional_test.go`; public `Doc` and `Docf` behavior  \n**Health Score:** 90/100\n\nTwo contract-breaking changes could survive the registered assertions. Both results are predicted by static inspection; no project code was run.\n\n## Test Suite Map\n\nThe registered tests are:\n\n1. `TestDoc` in `heredoc_test.go:45`, which checks eight table cases.\n2. `TestDocf` in `heredoc_test.go:54`, which checks one formatted document.\n3. `TestAdditional` in `additional_test.go:5`, which checks decreasing indentation.\n\nThere are **three registered tests**, containing ten input cases. Runtime is unknown. The source comments in `heredoc.go` provide the available specification; no separate specification file was present.\n\nNeither public function exposes a switch with independent non-default options, so there is no switch-option matrix to construct. The relevant call forms are `Doc` and `Docf`; `Docf` indirectly calls `Doc`.\n\nThe explicit whitespace warning at `heredoc.go:60` distinguishes ASCII spaces and tabs from other whitespace. The U+3000 case at `heredoc_test.go:42` catches treating that character as indentation. The decreasing-indent case in `additional_test.go:6` catches retaining the first indentation when a later content line has less.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Literal percent signs on the first-line path (Warning)**\n\nSymptom: No assertion passes a percent directive as literal data to `Doc` when the input starts with content. `TestDocf` uses formatting directives, but its input starts with a newline.\n\nSource: *How Google Tests Software* — change coverage.\n\nConsequence: A branch-specific change that applies `fmt.Sprintf` with no arguments inside `Doc` only when the input has no leading newline would pass the existing `Doc` cases, none of which contain `%`. It would also leave the sole `Docf` case unchanged. For valid input `Doc(\"value %s\\n  next\")`, the current implementation returns `\"value %s\\nnext\"`; the changed implementation would instead corrupt `%s` into a missing-argument formatting diagnostic. This loses literal document content on that public call path.\n\nRemedy: Assert that `Doc(\"value %s\\n  next\")` returns `\"value %s\\nnext\"`.\n\n**T5 Coverage Illusion — Whitespace-only interior lines must not set indentation (Warning)**\n\nSymptom: The tests cover a whitespace-only interior line longer than the content indentation, and a shorter final line, but no shorter whitespace-only interior line.\n\nSource: *The Art of Unit Testing* — test completeness.\n\nConsequence: A change to `getMinIndent` that includes non-final whitespace-only lines in the minimum would pass the existing assertions: the tested interior blank line is longer than the minimum, and the shorter blank-line case is final. For `Doc(\"\\n  a\\n \\n  b\")`, the current result is `\"a\\n \\nb\"`; the changed result would be `\" a\\n\\n b\"`. Content remains indented and the blank line loses its space, contrary to the minimum calculation’s stated exclusion of empty lines.\n\nRemedy: Assert the current result for that input, so the shorter interior blank line cannot determine the content indentation.",
+      "labels": [
+        [
+          "percent-inline"
+        ],
+        [
+          "interior-blank"
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "096500dcd94b7b79e08cc414a3a1e50ccabbf424",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "6ed0fdd9651e9a9ba3ed5c2d043a77b2183de5a6a5d58f3921d8c7b1378649d7",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All registered tests in `heredoc_test.go` and `additional_test.go`, against the package specification and implementation in `heredoc.go`; T5 only  \n**Health Score:** 90/100\n\nTwo required behaviors can regress without any registered test detecting them. All comparisons below are predictions from static inspection; project code was not run.\n\n## Test Suite Map\n\nThe registered top-level tests are:\n\n1. `TestDoc` in `heredoc_test.go`, which checks eight table entries.\n2. `TestDocf` in `heredoc_test.go`, which checks one formatted document.\n3. `TestAdditional` in `additional_test.go`, which checks one space-indented document.\n\nThat is **3 registered tests and 10 checked cases**. Runtime is unknown. The package comments and exported function comments in `heredoc.go` are the available specification.\n\nThe public behavior switches examined were the initial-newline branch in `Doc`, crossed with each supported indentation character, and formatting through `Docf` crossed with that same branch:\n\n| Public path | Independent behavior kept active | Existing assertion |\n|---|---|---|\n| `Doc`, initial newline present | Tab indentation | `TestDoc`, including its first multiline case |\n| `Doc`, initial newline present | Space indentation | `TestAdditional` |\n| `Doc`, no initial newline | Tab indentation | `TestDoc`, case beginning `Foo` and continuing with `Bar` |\n| `Doc`, no initial newline | Space indentation | No distinguishing assertion |\n| `Docf`, initial newline present | Formatting and indentation removal | `TestDocf` |\n| `Docf`, no initial newline | Formatting and indentation removal | No distinguishing assertion |\n\nThe unusual trailing-blank-line guard is protected by the `TestDoc` case at `heredoc_test.go:37`: retaining its shorter final indentation would change the expected trailing newline. The U+3000 case at `heredoc_test.go:42` also checks that this character is not treated as indentation.\n\n## Findings\n\n### Warning\n\n**T5 Coverage Illusion — Space indentation without an initial newline (Warning)**\n\n**Symptom:** `TestAdditional` checks spaces only when the input starts with a newline. The no-initial-newline cases in `TestDoc` use tabs or have no indentation.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** A change that treats spaces as ordinary characters only on the no-initial-newline path would pass the existing assertions. For `Doc(\"head\\n  a\\n  b\")`, the current implementation returns `\"head\\na\\nb\"`; that changed path would return `\"head\\n  a\\n  b\"`. The gap affects the documented un-indenting behavior for space-indented documents in this call form.\n\n**Remedy:** Add an assertion for that input and expected output, keeping both the branch and space indentation observable.\n\n**T5 Coverage Illusion — Formatting must retain un-indenting without an initial newline (Warning)**\n\n**Symptom:** `TestDocf` checks formatting and un-indenting together only for an input with an initial newline. The `Doc` assertions do not call `Docf`.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A change to `Docf` that uses `fmt.Sprintf(raw, args...)` on the no-initial-newline branch, while retaining the current `fmt.Sprintf(Doc(raw), args...)` behavior on the tested branch, would pass every registered test. For `Docf(\"head\\n  %s\", \"value\")`, the current result is `\"head\\nvalue\"`; the changed result would be `\"head\\n  value\"`. Formatting still works, but the promised un-indenting is lost.\n\n**Remedy:** Assert that `Docf(\"head\\n  %s\", \"value\")` returns `\"head\\nvalue\"`.\n\n## Summary\n\nAdd the two branch-crossing assertions to protect the distinct `Doc` and `Docf` obligations. The score uses the default balanced deductions for two warnings; no tests or scoring script were executed.",
+      "labels": [
+        [
+          "spaces-inline"
+        ],
+        [
+          "docf-unindent"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "commit": "ecf0936a077a4bd73a1cc2ac5c370f2b55618d62",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "80adc71ba22ee0d4952cb163dbbcc2c1ed241e180adc17347fb8c5ae0554c723",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `wordwrap_test.go` and `additional_test.go`, against the `WrapString` contract and implementation in `wordwrap.go`  \n**Health Score:** 95/100\n\nThe suite checks several wrapping boundaries, but a regression in tab-separated wrapping would survive its assertions.\n\n## Test Suite Map\n\nThe Go test runner registers these top-level tests:\n\n1. `TestWrapString` — 12 table cases, each compared with its expected output.\n2. `TestAdditional` — one direct output comparison.\n\nThat is **2 registered tests covering 13 inputs**. The review was static; no project code was run. The API has no public switches or independent configuration options, so there is no switch-and-option crossing table to construct. The width argument was considered alongside the whitespace branches.\n\nThe tests protect the documented long-word exception, non-breaking spaces, explicit newlines, and character counting with both multibyte and supplementary characters. Their tab examples preserve tabs on lines that fit; they do not require a tab to serve as the wrap point.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Tab whitespace can stop being a wrap point (Warning)**\n\n**Symptom:** In `wordwrap.go:47`, change the whitespace branch to exclude `'\\t'` as well as the non-breaking space. On the valid input `WrapString(\"a\\tb\", 2)`, the current implementation returns `\"a\\nb\"`; the changed implementation returns `\"a\\tb\"`, treating the entire input as one long word.\n\nThe existing tab assertions in `wordwrap_test.go:55` and `wordwrap_test.go:80` still pass under this change: their tabs occur on lines where no wrap at the tab is required. The remaining assertions do not use tabs. These outcomes are statically predicted.\n\n**Source:** *How Google Tests Software* — change coverage.\n\n**Consequence:** A change that violates the documented whitespace-wrapping behavior can pass the suite. This is a meaningful contract boundary, though the inspected repository does not establish broader production exposure.\n\n**Remedy:** Add an assertion that `WrapString(\"a\\tb\", 2)` returns `\"a\\nb\"`.",
+      "labels": [
+        [
+          "tab-break"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "commit": "ecf0936a077a4bd73a1cc2ac5c370f2b55618d62",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "03dccfe6d64c9729febc41df672c3b08f9b1746075c1de0d89c7623e500a7173",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `wordwrap.go`, `wordwrap_test.go`, and `additional_test.go`; wrapping, whitespace, and character-width obligations  \n**Health Score:** 95/100\n\nThe existing tests leave Unicode whitespace handling open to regressions. All results below are predicted by static inspection; no project code was run.\n\n## Test Suite Map\n\nRegistered tests, enumerated before counting:\n\n1. `TestWrapString` in `wordwrap_test.go`: 12 table cases, each comparing the complete returned string.\n2. `TestAdditional` in `additional_test.go`: one case comparing the complete returned string.\n\nThat is **2 registered tests and 13 input cases**. The tests exercise only `WrapString`; runtime is unknown. Its public inputs are the string and width limit. It has no public switch or independent non-default options, so there is no switch-by-option table to construct.\n\nThe explicit warning against breaking long words is checked by the overlong-word cases. The non-breaking-space case checks that U+00A0 is not treated as a break opportunity. The multibyte and supplementary-character cases check character counting within words, but neither exercises a multibyte breakable whitespace character.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Unicode whitespace recognition and width are unprotected (Warning)**\n\n**Symptom:** `wordwrap.go` recognizes breakable whitespace with `unicode.IsSpace` and counts each such character once. The assertions in both test files use ASCII spaces or tabs for breakable whitespace; their non-ASCII characters occur in words or are the explicitly excluded non-breaking space.\n\n**Source:** *The Art of Unit Testing* — test completeness.\n\n**Consequence:** Two independently correctable changes would cross the whitespace and character-width contract while all 13 existing cases still pass, by inspection:\n\n| Proposed change | Distinguishing input | Current result | Changed result |\n|---|---|---|---|\n| Recognize only ASCII space and tab as breakable whitespace | `WrapString(\"a\\u2003b\", 2)` | `\"a\\nb\"` | `\"a\\u2003b\"` |\n| Count breakable whitespace by UTF-8 bytes instead of characters | `WrapString(\"a\\u2003b\", 3)` | `\"a\\u2003b\"` | `\"a\\nb\"` |\n\nU+2003 is a breakable Unicode space and occupies three UTF-8 bytes. Neither mutation changes the breakable whitespace used by the registered cases, and the tests’ indirect checks through full-string comparisons therefore do not distinguish these changes. This is a meaningful gap in the public wrapping behavior; the review establishes no broader production exposure.\n\n**Remedy:** Add both examples as full-output assertions: the first protects recognition of Unicode whitespace, and the second protects counting it as one character.\n\n## Summary\n\nAdd the two Unicode-whitespace checks to protect both break selection and width measurement. The findings concern possible future regressions; the comparisons were derived statically and were not executed.",
+      "labels": [
+        [
+          "unicode-break",
+          "space-width"
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "commit": "ecf0936a077a4bd73a1cc2ac5c370f2b55618d62",
+      "prompt_sha256": "cc2219cce1e2a274acb3fd6dd773ce60e80605b05a67a1ddbefd92e99c097968",
+      "trace_sha256": "4f49e8bdc55db9b29e9a4e410cfb59d24c6235b2288d4c5d33cb1cfa629acfcc",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** All registered tests in `wordwrap_test.go` and `additional_test.go`, against the `WrapString` contract and implementation in `wordwrap.go`  \n**Health Score:** 95/100\n\nThe tests protect several wrapping boundaries, but a regression that stops recognizing some whitespace characters would survive.\n\n## Test Suite Map\n\nRegistered tests, enumerated before counting:\n\n1. `TestWrapString` — 12 table cases, each comparing the complete returned string.\n2. `TestAdditional` — one complete-string comparison involving a supplementary Unicode character.\n\nThat is **2 registered tests covering 13 cases**. The review was static; no project code or tests were run.\n\nThe public API has no switch with branches and independent non-default options, so there is no applicable switch-option cross table. Its `lim` argument is a width, rather than an option selecting a branch.\n\nThe implementation’s explicit non-breaking-space guard is distinguished by `TestWrapString` case 5: treating the non-breaking space as a wrapping point changes the asserted result. The tests also check explicit newlines, trailing whitespace, tabs, long words, and character counting with multibyte and supplementary characters.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Other whitespace can cease to be a wrapping point (Warning)**\n\n**Symptom:** All tested breakable whitespace is an ordinary space or tab. In `wordwrap.go`, replacing `unicode.IsSpace(char) && char != nbsp` with `(char == ' ' || char == '\\t')` would preserve every tested input’s classification and therefore all existing assertions, including the complete-output checks.\n\n**Source:** *The Art of Unit Testing* — Test completeness principle.\n\n**Consequence:** The documented whitespace-wrapping behavior could regress for other Unicode whitespace without a test failure. For valid input `\"a\\vb\"` with limit `2`, the current implementation returns `\"a\\nb\"`; the changed implementation returns `\"a\\vb\"`, treating the entire input as an unbreakable word. These outcomes are statically predicted.\n\n**Remedy:** Add a complete-output assertion for `WrapString(\"a\\vb\", 2) == \"a\\nb\"`.\n\n## Summary\n\nAdd a case for a breakable whitespace character beyond space and tab. The existing non-breaking-space assertion separately protects the exception to whitespace wrapping.",
+      "labels": [
+        [
+          "vertical-tab-break"
+        ]
+      ]
+    }
+  ]
+}

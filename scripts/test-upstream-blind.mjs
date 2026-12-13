@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { analyzeTrace, digest } from './codex-eval.mjs';
 import { summarizeStability } from './compare-test-diagnoses.mjs';
 import { parseReport } from './report-parse.mjs';
-import { transfer } from './go-transfer.mjs';
+import { guardedProjects, transfer } from './go-transfer.mjs';
 import { session } from './run-codex-evals.mjs';
 
 const root = fileURLToPath(new URL('../evals/codex/', import.meta.url));
@@ -25,6 +25,12 @@ export function panel(go) {
     + 'Keep both effects observable on a valid input. Try mistakenly using the default for the second option on just that branch. '
     + 'Check every assertion against the proposed change, including indirect checks. '
     + 'Report only concrete surviving regressions and group by the lost obligation.';
+  if (go === 'guarded') {
+    const guarded = guardedProjects().map((project, i) => ({
+      ...project, target: project.control, control: transfer[i].control,
+    }));
+    return { pin: digest(JSON.stringify([pin, guarded])), prompt, projects: guarded, interactionPrompt };
+  }
   if (go === 'transfer') {
     const targets = transfer.map(project => ({ ...project, target: project.probes[0][0] }));
     return { pin: digest(JSON.stringify([pin, targets])), prompt, projects: targets, interactionPrompt };
@@ -38,11 +44,13 @@ export function indentProject() {
 
 export function snapshot(directory, project) {
   const cwd = join(directory, basename(project.repo));
-  return Object.entries(project.files).map(([path, hash]) => {
+  const files = Object.entries(project.files).map(([path, hash]) => {
     const content = execFileSync('git', ['show', project.commit + ':' + path], { cwd, encoding: 'utf8' });
     assert.equal(digest(content), hash, path);
     return { path, content };
   });
+  if (project.extraTest) files.push(project.extraTest);
+  return files;
 }
 
 async function collect(directory, model, interactions, go) {
@@ -109,16 +117,20 @@ export function replayUpstream(data, directory, go = false) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const go = args[0] === '--transfer' ? 'transfer' : args[0] === '--go';
+  const modes = new Map([
+    ['--go', [true, 'test-upstream-go-reports.json']],
+    ['--transfer', ['transfer', 'go-transfer-reports.json']],
+    ['--guarded', ['guarded', 'go-guarded-reports.json']],
+  ]);
+  const [go, archive] = modes.get(args[0]) ?? [false, 'test-upstream-blind-reports.json'];
   if (go) args.shift();
   const [mode, value, model] = args;
   if (mode === '--live' && (args.length === 3 || (args.length === 4 && args[3] === '--interactions')) && model && !model.startsWith('-')) {
     await collect(value, model, args.length === 4, go);
   } else {
-    const file = mode === '--archive' ? args.splice(0, 2)[1] : join(root, go === 'transfer' ? 'go-transfer-reports.json'
-      : go ? 'test-upstream-go-reports.json' : 'test-upstream-blind-reports.json');
+    const file = mode === '--archive' ? args.splice(0, 2)[1] : join(root, archive);
     if (!file || (args.length && (args[0] !== '--traces' || args.length !== 2))) {
-      throw new Error('Expected [--go|--transfer] --live <checkout-parent> <model> [--interactions] or [--archive <file>] [--traces <directory>]');
+      throw new Error('Expected [--go|--transfer|--guarded] --live <checkout-parent> <model> [--interactions] or [--archive <file>] [--traces <directory>]');
     }
     console.log(JSON.stringify(replayUpstream(JSON.parse(readFileSync(file)), args[1], go), null, 2));
   }
