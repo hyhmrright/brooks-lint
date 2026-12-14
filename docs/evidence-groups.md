@@ -71,3 +71,5 @@ cmp replay.json evals/codex/groups101-observations.json
 Use `--verify "$dir"` with the original six private traces or opt in
 to new sessions with `--discover "$parent" "$model"`. Fresh sessions
 produce separate evidence and different hashes.
+
+See the [frozen string panel](duty-panel.md) for independent runs and retrospective adjudication.
