@@ -112,3 +112,5 @@ The optional live commands are `--discover "$parent" "$model"` and
 write separate local traces. The command `--verify "$root"` checks the
 original archived sessions against their private trace directories
 `$root/blind` and `$root/systematic`. Fresh sessions have different hashes.
+
+See the [source checklist comparison](inventory-panel.md) for a third arm and contract checks.
