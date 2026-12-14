@@ -98,3 +98,5 @@ and Node 26.15 (11 POSIX equality assertions through an AVA adapter).
 Windows execution, unrelated tests and broad language support remain
 outside this experiment. No default scoring weights or shipped guides
 changed.
+
+See the [AST checklist comparison](ast-consensus.md) for cross-domain transfer and scoring sensitivity.
