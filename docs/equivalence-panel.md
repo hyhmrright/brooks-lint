@@ -78,3 +78,7 @@ node scripts/equivalence-panel.mjs --verify "$originalTraceDirectory"
 Raw traces are private. A separate opt-in collection uses
 `--discover "$parent" "$model"`. Supply that run directory as the final
 argument to `--execute "$parent"` to verify and execute a fresh panel.
+
+The [follow-up experiment](grammar-panel.md) checks additional edits,
+tests proposed groups with shared assertions and tracks missed duties
+across rounds.
