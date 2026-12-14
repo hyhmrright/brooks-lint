@@ -57,9 +57,9 @@ writeFileSync('outputs.json', JSON.stringify(outputs));
 '''
 
 
-def run_node(root):
+def run_node(root, count=11):
     proc = alias_runner.checked_run(['node', '--test', '--test-reporter=tap', 'test.js'], root, {})
-    if not re.search(r'^# tests 11$', proc.stdout, re.M) or not re.search(r'^# skipped 0$', proc.stdout, re.M):
+    if not re.search(rf'^# tests {count}$', proc.stdout, re.M) or not re.search(r'^# skipped 0$', proc.stdout, re.M):
         raise ValueError(proc.stdout[-500:])
     failures = len(re.findall(r'^not ok ', proc.stdout, re.M))
     if bool(failures) != bool(proc.returncode):
