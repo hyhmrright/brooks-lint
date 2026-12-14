@@ -144,21 +144,27 @@ export function reconcile(previous, current) {
   };
 }
 
-export async function panel({ parent, dir, data, characterize = false } = {}) {
-  const projects = characterize ? scopes.slice(0, 1) : scopes;
-  if (data) assert.ok(parent && dir);
-  data ??= characterize ? load('discovery96-character', 'bcc7cfffdf75778f0291dae67fcc386292a4166350de9be9aa435e555945499f') : load('discovery96-reports', 'a3844ab8f10cbe097290eb677d7ff8f0ad6159b9f4c137a4126c97137e5049d7');
-  const summaries = analyzeBlind(projects, data, dir, characterize ? preservation : request, { retainIncomplete: true });
+export async function evaluateRuns(projects, data, dir, ask, parent, archived) {
+  const summaries = analyzeBlind(projects, data, dir, ask, { retainIncomplete: true });
   const batches = projects.map((p, i) => observations(p, data.runs.filter(r => r.index === i), parsers[i]));
   const matrices = parent ? await Promise.all(projects.map((p, i) =>
     execute(parent, p, i, dedup([...design[i].selected, ...batches[i].args])))) :
-    characterize ? load('discovery96-preserved', 'c141626ce681fda5b5f205f1b2916a82899d16700f898cf1cea33e40d0d31700') : load('discovery96-observations', '688fd31189803c37d3023205472f73a2d453186f7cbd452b1fa0e2ec18270270');
+    archived();
   const results = summaries.map((summary, i) => analyze(summary, design[i], matrices[i], batches[i]));
   const identity = ({ delta, ...row }) => row;
   for (const [i, old] of history().slice(0, projects.length).entries()) {
     assert.deepEqual(matrices[i].rows.map(identity), old.rows.map(identity));
     assert.equal(unique(old.rows.map(row => row.change)).length, old.rows.length);
   }
+  return { results, matrices };
+}
+
+export async function panel({ parent, dir, data, characterize = false } = {}) {
+  const projects = characterize ? scopes.slice(0, 1) : scopes;
+  if (data) assert.ok(parent && dir);
+  data ??= characterize ? load('discovery96-character', 'bcc7cfffdf75778f0291dae67fcc386292a4166350de9be9aa435e555945499f') : load('discovery96-reports', 'a3844ab8f10cbe097290eb677d7ff8f0ad6159b9f4c137a4126c97137e5049d7');
+  const { results, matrices } = await evaluateRuns(projects, data, dir, characterize ? preservation : request,
+    parent, () => characterize ? load('discovery96-preserved', 'c141626ce681fda5b5f205f1b2916a82899d16700f898cf1cea33e40d0d31700') : load('discovery96-observations', '688fd31189803c37d3023205472f73a2d453186f7cbd452b1fa0e2ec18270270'));
   const prior = [(await fresh()).results[0], (await fresh({ paired: true })).results[0], retrospective()[0]];
   for (const [i, result] of results.entries()) result.history = reconcile(prior[i], result);
   return { results, matrices };

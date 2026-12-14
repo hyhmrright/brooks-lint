@@ -126,3 +126,6 @@ The grid command also replays the prior matrices. Original traces stay
 private. For a separate opt-in collection use
 `--discover "$parent" "$model"`, then
 `--execute "$parent" "$newTraces"` for that run's results.
+
+The [entry-first follow-up](entry-panel.md) compares independent passes,
+checks repeated diagnoses and measures transfer to five archived scopes.

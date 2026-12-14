@@ -88,8 +88,8 @@ export function grid(entry, source) {
 }
 
 // A candidate identifies an edit only through its site and complete result.
-export function bind(rows, inventory) {
-  return candidates(rows).flatMap(({ line, replacement }) => {
+export function bind(rows, inventory, generate = candidates) {
+  return generate(rows).flatMap(({ line, replacement }) => {
     const hits = inventory.filter(row => row.line === line && row.replacement === replacement);
     return hits.length === 1 ? hits : [];
   });
