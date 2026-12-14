@@ -85,3 +85,12 @@ export function request(p) {
     'Use one-based source line, array of one string, exact output strings and a unique literal substring and its replacement. ' +
     'Prefer minimal valid statement edits. Group by duty and fix.';
 }
+
+export const duties = load('cross103-duties', '91485b0ea102252cdc28ce46ebe42a975528c045cd48e4896679826b519973a1');
+
+export function assisted(p) {
+  const i = projects.findIndex(item => item.commit === p.commit);
+  assert.ok(i >= 0);
+  return request(p) + ' Additional source checklist (includes protected behavior). Check each item separately, ' +
+    'then check for omissions outside this list. Prefer one minimal change per item. ' + JSON.stringify(duties[i]);
+}

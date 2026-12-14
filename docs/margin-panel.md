@@ -16,3 +16,7 @@ A compatible output without a verified edit is only a review candidate.
 Keep any later probes out of frozen recall. Require complete repeated
 coverage, consistent diagnoses, correct arithmetic and at most five points
 of spread for acceptance.
+
+An additional assisted arm supplies the extracted line and duty names,
+including protected duties, before its own six runs. Compare it separately
+against autonomous discovery. Both arms use the same frozen replay.
