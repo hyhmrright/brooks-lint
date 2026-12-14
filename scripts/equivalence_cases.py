@@ -47,13 +47,16 @@ func TestProbe(t *testing.T) {
     data, err := os.ReadFile("../inputs.json")
     var args [][3]string
     if err != nil || json.Unmarshal(data, &args) != nil { t.Fatal("inputs") }
-    results := []string{}
-    for _, a := range args {
+    // A missing continuation is JSON null. Preserve one slot per input.
+    results := make([]*string, len(args))
+    for i, a := range args {
         c := chi.NewRouteContext()
         c.RoutePath = a[0]
         r := &http.Request{URL:&url.URL{RawPath:a[1], Path:a[2]}}
         CleanPath(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request){
-            results = append(results, chi.RouteContext(req.Context()).RoutePath)
+            if results[i] != nil { t.Fatal("multiple next calls") }
+            value := chi.RouteContext(req.Context()).RoutePath
+            results[i] = &value
         })).ServeHTTP(nil, r.WithContext(context.WithValue(context.Background(), chi.RouteCtxKey, c)))
     }
     out, err := json.Marshal(results)
