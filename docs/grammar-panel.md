@@ -119,3 +119,6 @@ Use `--verify "$originalTraces" "$pairedTraces"` with private original
 traces. New opt-in runs use `--discover "$parent" "$model"` or
 `--discover-paired "$parent" "$model"`. Append the resulting trace
 directory to the corresponding execution command to score those reports.
+
+The [discovery follow-up](discovery-panel.md) separates source-generated
+proposals, map evidence, scored findings and historical retention.
