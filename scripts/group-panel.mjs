@@ -10,14 +10,14 @@ import { projects, request } from './group-design.mjs';
 import { execute } from './group-replay.mjs';
 import { groupRound, compareRounds } from './evidence-groups.mjs';
 
-function batches(data, index, fresh) {
+export function batches(data, index, fresh, arity = index ? 1 : 2) {
   return data.runs.filter(r => r.index === index).map(r => {
     const report = parseReport(r.answer, { mode: 'test' });
     assert.ok(report.valid);
     return report.findings.map(f => {
       const records = f.riskCode === 'T5' ? allRecords(fresh ? 0 : index, f.symptom) : [null];
       return { ...f, records: records.map(row =>
-        fresh && row?.[1].length !== (index ? 1 : 2) ? null : row) };
+        fresh && row?.[1].length !== arity ? null : row) };
     });
   });
 }

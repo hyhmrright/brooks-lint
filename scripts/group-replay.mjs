@@ -8,7 +8,7 @@ import { snapshot } from './test-upstream-blind.mjs';
 import { projects } from './group-design.mjs';
 
 // Only run reviewed edits on pinned snapshots. Report text can add data inputs.
-function scrub(source, tests, helpers, inputs) {
+export function scrub(source, tests, helpers, inputs) {
   const cwd = mkdtempSync(join(tmpdir(), 'brooks-scrub-'));
   try {
     const body = source.slice(source.indexOf('func Scrub('), source.indexOf('// WordSplit'));
@@ -43,7 +43,7 @@ func TestProbe(t *testing.T) {
   }
 }
 
-function entities(source, tests, inputs) {
+export function entities(source, tests, inputs) {
   let count = 0, failures = 0;
   const context = { test: (_, run) => run({ is(a, b) { count++; if (a !== b) failures++; } }) };
   runInNewContext(source.replaceAll('export ', '') + '\n' + tests.replace(/^import .*$/gm, ''),
@@ -89,9 +89,13 @@ export function execute(parent, index, extra) {
     ['&gt;', '&lt;', '&#39;', '&quot;', '&amp;', '&#039;'].flatMap(s => [[s + s], [s.toUpperCase()]]);
   const inputs = [...grid, ...extra];
   const measure = code => go ? scrub(code, tests, helpers, inputs) : entities(code, tests, inputs);
+  return measureEdits(source, inputs, grid.length, variants(source, go), measure);
+}
+
+export function measureEdits(source, inputs, budget, edits, measure) {
   const { outputs: baseline, failures } = measure(source);
   assert.equal(failures, 0);
-  const rows = variants(source, go).map(edit => {
+  const rows = edits.map(edit => {
     const lines = source.split('\n');
     lines[edit.line - 1] = edit.replacement;
     const result = measure(lines.join('\n'));
@@ -99,5 +103,5 @@ export function execute(parent, index, extra) {
     result.outputs.forEach((x, i) => { if (x !== baseline[i]) delta[i] = x; });
     return { ...edit, failures: result.failures, delta };
   });
-  return { inputs, baseline, budget: grid.length, rows };
+  return { inputs, baseline, budget, rows };
 }
