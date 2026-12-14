@@ -7,8 +7,19 @@ export const scopes = [
 ];
 
 export function request(project) {
+  return strategy(project, 'Before considering call-site substitutions, walk each internal decision.');
+}
+
+export function entryFirst(project) {
+  return strategy(project,
+    'Start at the public entry before descending into helpers. Trace each return and each call arm independently. ' +
+    'For each argument consider changes to ordering, precision, sign and normalization, including whether preserving a difference loses other information. ' +
+    'Check both directions and fractional values where allowed. Record surviving entry changes before walking internal decisions.');
+}
+
+function strategy(project, order) {
   return prompt(project) +
-    ' Include reachable helpers in the named scope. Before considering call-site substitutions, walk each internal decision.' +
+    ' Include reachable helpers in the named scope. ' + order +
     ' Toggle one comparison at equality, omit one update or disable one conjunct at a time.' +
     ' Work backwards from a changed observable result, including cases where a later branch or retry exposes a local change.' +
     ' For repeated comparisons on one line use a unique fragment including its operand.' +
