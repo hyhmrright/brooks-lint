@@ -1,0 +1,494 @@
+[
+  {
+    "inputs": [
+      [
+        "/old//a",
+        "",
+        "/new"
+      ],
+      [
+        "",
+        "/a%2Fb//c",
+        "/a/b//c"
+      ],
+      [
+        "",
+        "",
+        "/a//b"
+      ],
+      [
+        "/",
+        "",
+        "//a"
+      ],
+      [
+        "",
+        "/%61//b",
+        "/a//b"
+      ],
+      [
+        "",
+        "",
+        "//a"
+      ],
+      [
+        "",
+        "",
+        "/a//"
+      ],
+      [
+        "/a",
+        "",
+        "/b"
+      ],
+      [
+        "",
+        "/a%2Fb",
+        "/a/b"
+      ],
+      [
+        "",
+        "",
+        "/a b"
+      ],
+      [
+        "/x",
+        "",
+        "/y"
+      ],
+      [
+        "",
+        "/%61",
+        "/a"
+      ]
+    ],
+    "baseline": [
+      "/old//a",
+      "/a%2Fb/c",
+      "/a/b",
+      "/",
+      "/%61/b",
+      "/a",
+      "/a",
+      "/a",
+      "/a%2Fb",
+      "/a b",
+      "/x",
+      "/%61"
+    ],
+    "rows": [
+      {
+        "group": "precedence",
+        "line": 17,
+        "change": "routePath == \"\" -> true",
+        "replacement": "if true {",
+        "failures": 0,
+        "delta": {
+          "0": "/new",
+          "3": "/a",
+          "7": "/b",
+          "10": "/y"
+        }
+      },
+      {
+        "group": "precedence",
+        "line": 17,
+        "change": "routePath == \"\" -> routePath == \"\" || routePath != r.URL.Path",
+        "replacement": "if routePath == \"\" || routePath != r.URL.Path {",
+        "failures": 0,
+        "delta": {
+          "0": "/new",
+          "3": "/a",
+          "7": "/b",
+          "10": "/y"
+        }
+      },
+      {
+        "group": "raw",
+        "line": 18,
+        "change": "r.URL.RawPath != \"\" -> false",
+        "replacement": "if false {",
+        "failures": 0,
+        "delta": {
+          "1": "/a/b/c",
+          "4": "/a/b",
+          "8": "/a/b",
+          "11": "/a"
+        }
+      },
+      {
+        "group": "raw",
+        "line": 19,
+        "change": "r.URL.RawPath -> r.URL.Path",
+        "replacement": "routePath = r.URL.Path",
+        "failures": 0,
+        "delta": {
+          "1": "/a/b/c",
+          "4": "/a/b",
+          "8": "/a/b",
+          "11": "/a"
+        }
+      },
+      {
+        "group": "fallback",
+        "line": 21,
+        "change": "r.URL.Path -> r.URL.RawPath",
+        "replacement": "routePath = r.URL.RawPath",
+        "failures": 1,
+        "delta": {
+          "2": ".",
+          "5": ".",
+          "6": ".",
+          "9": "."
+        }
+      },
+      {
+        "group": "clean",
+        "line": 23,
+        "change": "path.Clean(routePath) -> path.Clean(routePath) + \"/\"",
+        "replacement": "rctx.RoutePath = path.Clean(routePath) + \"/\"",
+        "failures": 1,
+        "delta": {
+          "1": "/a%2Fb/c/",
+          "2": "/a/b/",
+          "4": "/%61/b/",
+          "5": "/a/",
+          "6": "/a/",
+          "8": "/a%2Fb/",
+          "9": "/a b/",
+          "11": "/%61/"
+        }
+      },
+      {
+        "group": "raw",
+        "line": 23,
+        "change": "path.Clean(routePath) -> path.Clean(r.URL.Path)",
+        "replacement": "rctx.RoutePath = path.Clean(r.URL.Path)",
+        "failures": 0,
+        "delta": {
+          "1": "/a/b/c",
+          "4": "/a/b",
+          "8": "/a/b",
+          "11": "/a"
+        }
+      }
+    ]
+  },
+  {
+    "inputs": [
+      [
+        "a<!--x-->b<!--y-->c"
+      ],
+      [
+        "<!--a>\nb-->x"
+      ],
+      [
+        "a>b"
+      ],
+      [
+        "a<i>b</i>c"
+      ],
+      [
+        "<!--a>b-->"
+      ],
+      [
+        "<!--a-->b<!--c-->"
+      ],
+      [
+        "<!--\n>-->"
+      ],
+      [
+        "<b>x</b>"
+      ],
+      [
+        " a "
+      ],
+      [
+        "<!-->-->"
+      ],
+      [
+        "<!---->x<!---->"
+      ],
+      [
+        "<b\n>"
+      ],
+      [
+        "a"
+      ]
+    ],
+    "baseline": [
+      "abc",
+      "x",
+      "a>b",
+      "abc",
+      "",
+      "b",
+      "",
+      "x",
+      " a ",
+      "",
+      "x",
+      "",
+      "a"
+    ],
+    "rows": [
+      {
+        "group": "comment boundaries",
+        "line": 487,
+        "change": ".*? -> .*",
+        "replacement": "html_stripper = re.compile('(<!--.*-->)|(<[^>]*>)|([^<]+)', re.DOTALL)",
+        "failures": 0,
+        "delta": {
+          "0": "ac",
+          "5": "",
+          "10": ""
+        }
+      },
+      {
+        "group": "multiline comments",
+        "line": 487,
+        "change": "re.DOTALL -> 0",
+        "replacement": "html_stripper = re.compile('(<!--.*?-->)|(<[^>]*>)|([^<]+)', 0)",
+        "failures": 0,
+        "delta": {
+          "1": "\nb-->x",
+          "6": "-->"
+        }
+      },
+      {
+        "group": "comments",
+        "line": 487,
+        "change": "(<!--.*?-->) -> ((?!))",
+        "replacement": "html_stripper = re.compile('((?!))|(<[^>]*>)|([^<]+)', re.DOTALL)",
+        "failures": 0,
+        "delta": {
+          "1": "\nb-->x",
+          "4": "b-->",
+          "6": "-->",
+          "9": "-->"
+        }
+      },
+      {
+        "group": "tags",
+        "line": 487,
+        "change": "[^>]* -> .*",
+        "replacement": "html_stripper = re.compile('(<!--.*?-->)|(<.*>)|([^<]+)', re.DOTALL)",
+        "failures": 1,
+        "delta": {
+          "3": "ac",
+          "7": ""
+        }
+      },
+      {
+        "group": "text",
+        "line": 487,
+        "change": "[^<]+ -> [^<>]+",
+        "replacement": "html_stripper = re.compile('(<!--.*?-->)|(<[^>]*>)|([^<>]+)', re.DOTALL)",
+        "failures": 0,
+        "delta": {
+          "2": "ab"
+        }
+      },
+      {
+        "group": "capture",
+        "line": 488,
+        "change": "group(3) -> group(2)",
+        "replacement": "texts = (match.group(2) or '' for match in html_stripper.finditer(s))",
+        "failures": 3,
+        "delta": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "3": "<i></i>",
+          "5": "",
+          "7": "<b></b>",
+          "8": "",
+          "10": "",
+          "11": "<b\n>",
+          "12": ""
+        }
+      },
+      {
+        "group": "spacing",
+        "line": 489,
+        "change": "'' -> ' '",
+        "replacement": "return ' '.join(texts)",
+        "failures": 3,
+        "delta": {
+          "0": "a  b  c",
+          "1": " x",
+          "3": "a  b  c",
+          "5": " b ",
+          "7": " x ",
+          "10": " x "
+        }
+      }
+    ]
+  },
+  {
+    "inputs": [
+      [
+        0.25,
+        0,
+        0.5,
+        0,
+        1
+      ],
+      [
+        0.25,
+        0,
+        1,
+        10,
+        0
+      ],
+      [
+        5,
+        1,
+        3,
+        0,
+        1
+      ],
+      [
+        2,
+        1,
+        3,
+        1,
+        2
+      ],
+      [
+        2,
+        1,
+        3,
+        0,
+        1
+      ],
+      [
+        -0.5,
+        -1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        2,
+        0,
+        1
+      ],
+      [
+        -1,
+        -2,
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        -1,
+        0
+      ]
+    ],
+    "baseline": [
+      0.5,
+      7.5,
+      1,
+      1.5,
+      0.5,
+      0.25,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "rows": [
+      {
+        "group": "offset",
+        "line": 38,
+        "change": "n - inMin -> n",
+        "replacement": "const interpolation = (n) / (inMax - inMin)",
+        "failures": 1,
+        "delta": {
+          "3": 2,
+          "4": 1,
+          "5": 0,
+          "7": 1,
+          "8": 0
+        }
+      },
+      {
+        "group": "width",
+        "line": 38,
+        "change": "inMax - inMin -> inMax",
+        "replacement": "const interpolation = (n - inMin) / (inMax)",
+        "failures": 1,
+        "delta": {
+          "3": 1.3333333333333333,
+          "4": 0.3333333333333333,
+          "5": 0.5,
+          "8": 0
+        }
+      },
+      {
+        "group": "fraction",
+        "line": 38,
+        "change": "(n - inMin) / (inMax - inMin) -> (n - inMin) / Math.max(1, inMax - inMin)",
+        "replacement": "const interpolation = (n - inMin) / Math.max(1, inMax - inMin)",
+        "failures": 0,
+        "delta": {
+          "0": 0.25
+        }
+      },
+      {
+        "group": "orientation",
+        "line": 39,
+        "change": "outMin, outMax -> Math.min(outMin, outMax), Math.max(outMin, outMax)",
+        "replacement": "return lerp(Math.min(outMin, outMax), Math.max(outMin, outMax), interpolation)",
+        "failures": 0,
+        "delta": {
+          "1": 2.5,
+          "6": 1,
+          "9": 0
+        }
+      },
+      {
+        "group": "orientation",
+        "line": 39,
+        "change": "outMin, outMax -> outMin, Math.max(outMin, outMax)",
+        "replacement": "return lerp(outMin, Math.max(outMin, outMax), interpolation)",
+        "failures": 0,
+        "delta": {
+          "1": 10,
+          "6": 1
+        }
+      },
+      {
+        "group": "clamping",
+        "line": 39,
+        "change": "lerp(outMin, outMax, interpolation) -> outMin + (outMax - outMin) * interpolation",
+        "replacement": "return outMin + (outMax - outMin) * interpolation",
+        "failures": 1,
+        "delta": {
+          "2": 2
+        }
+      }
+    ]
+  }
+]
