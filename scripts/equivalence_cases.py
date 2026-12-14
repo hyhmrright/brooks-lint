@@ -103,7 +103,7 @@ def measure(root, entry, source, inputs):
     return failed, json.loads(output.read_text())
 
 
-def observe(parent, project, inputs):
+def observe(parent, project, inputs, edits=EDITS):
     entry = project['entry']
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -124,7 +124,7 @@ def observe(parent, project, inputs):
         if failed or len(baseline) != len(inputs):
             raise ValueError('Bad baseline')
         rows = []
-        for line, group, before, after in EDITS[entry]:
+        for line, group, before, after in edits[entry]:
             lines = source.splitlines(keepends=True)
             if lines[line - 1].count(before) != 1:
                 raise ValueError(before)

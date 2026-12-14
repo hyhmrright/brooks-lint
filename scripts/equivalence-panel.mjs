@@ -18,7 +18,7 @@ export function prompt(project) {
     ' Never run it. Keep independent issues even when no replacement fits.';
 }
 
-function load(name, pin) {
+export function load(name, pin) {
   const bytes = readFileSync(new URL('../evals/codex/' + name + '.json', import.meta.url));
   assert.equal(hash(bytes), pin);
   return JSON.parse(bytes);
@@ -62,10 +62,10 @@ export function witness(entry, value, site, symptom = '') {
   return row;
 }
 
-function reports(p, runs, parse) {
+export function reports(p, runs, parse, deduplicate = parse === witness) {
   return runs.map(r => {
     const report = parseReport(r.answer, { mode: 'test' });
-    if (parse === witness) {
+    if (deduplicate) {
       // Ignore a second copy of the same arguments in prose. Keep malformed
       // or conflicting spans pending even if another span is well formed.
       for (const f of report.findings) {
@@ -82,14 +82,14 @@ function reports(p, runs, parse) {
   });
 }
 
-function summarize(summary, matrix, batches, base) {
+export function summarize(summary, matrix, batches, base, adjudicate = resolve) {
   const { entry, scores } = summary;
   const rounds = batches.map((batch, i) => ({
     raw: scores[i].computed,
     findings: batch.map(({ severity, site, witnesses }) => ({
       severity, claims: witnesses.map(w => {
         const prior = classify(matrix, site, w);
-        const current = resolve(entry, matrix, site, w);
+        const current = adjudicate(entry, matrix, site, w);
         if (prior.change) assert.deepEqual(current, prior);
         return current;
       }),
