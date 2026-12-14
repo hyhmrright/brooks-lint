@@ -29,7 +29,7 @@ two artifacts that must agree and prove they agree.
    - CHANGELOG.md top section version == package.json version.
    - Book count: `skills/_shared/source-coverage.md` frontmatter list length is the
      single source; README.md, AGENTS.md, GEMINI.md must describe that same count in
-     words ("twelve classic engineering books"). It is **derived, never hardcoded** —
+     words ("thirteen classic engineering books"). It is **derived, never hardcoded** —
      a mismatch means a doc was hand-edited out of sync.
    - AGENTS.md eval-count claim == actual scenario count in `evals/evals.json`.
    - Every `skills/{name}/SKILL.md` `description` ends with a "Do NOT trigger for:"
@@ -39,8 +39,8 @@ two artifacts that must agree and prove they agree.
 
 `npm run validate` enforces a fixed set of assertions, but the four manifests + the version-bearing text files + three
 doc surfaces drift in ways a single script check can miss when someone edits one file
-by hand. The high-value bug is the *boundary*: README says twelve books, source-coverage
-lists thirteen. Read both, compare, report.
+by hand. The high-value bug is the *boundary*: README says thirteen books, source-coverage
+lists fourteen. Read both, compare, report.
 
 ## Working principles
 

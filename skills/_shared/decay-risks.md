@@ -27,6 +27,10 @@ Cognitive load beyond working memory causes mistakes, avoidance, and blocks the 
   which string is an email and which is a name
 - Shallow module: the interface or documentation of a component is more complex relative to
   the functionality it provides
+- Misleading or redundant comments: a comment that contradicts the code, a docblock that only
+  repeats the signature, or commented-out code that readers must decide whether to trust
+- Command/query mix: a function both changes state and answers a question, so its call site
+  can be read either way (e.g., `if (cart.reserve(item))`)
 
 ### Sources
 
@@ -36,18 +40,22 @@ Cognitive load beyond working memory causes mistakes, avoidance, and blocks the 
 | McConnell — Code Complete | Ch. 7: High-Quality Routines (length, nesting) · Ch. 11: The Power of Variable Names · Ch. 12: Fundamental Data Types (magic numbers) |
 | Evans — Domain-Driven Design | Ubiquitous Language (domain name mismatch) |
 | Ousterhout — A Philosophy of Software Design | Ch. 4: Modules Should Be Deep (Shallow Module) |
+| Martin — Clean Code (2nd ed.) | Ch. 5: Comments (Misleading, Redundant, Commented-Out Code) · Ch. 8: Command Query Separation |
 
 ### Severity Guide
 
 - 🔴 Critical: function > 50 lines, nesting > 5, or virtually no meaningful names
-- 🟡 Warning: function 20–50 lines, nesting 4–5, some unclear names
-- 🟢 Suggestion: minor naming issues, 1–2 magic numbers, isolated train-wreck chains
+- 🟡 Warning: function 20–50 lines, nesting 4–5, some unclear names, a comment that contradicts the code
+- 🟢 Suggestion: minor naming issues, 1–2 magic numbers, isolated train-wreck chains, redundant comments or commented-out code
 
 ### What Not to Flag
 
 - Linear code with clear names and guard clauses is not automatically high cognitive load
 - Internal implementation detail hidden behind a deep, simple module boundary is not a shallow-module problem
 - Domain-specific terminology should not be flagged if it matches how experts actually speak
+- Comments that explain intent, clarify an opaque value, warn of a consequence, or carry legal or
+  public API documentation are not noise
+- A conventional combined operation such as `stack.pop()` is not a command/query problem by itself
 
 ---
 
@@ -75,6 +83,8 @@ Each change ripples to unrelated modules, slowing velocity and multiplying regre
 - Information Leakage: a design decision (e.g., a file format, protocol detail, or data
   shape) is encoded in more than one module, so changing it requires coordinated edits
   in multiple places even though only one module "owns" the concept
+- **Temporal coupling**: a side effect leaks out of a function, so callers must keep calls in an
+  order the interface does not enforce; moving or omitting one call breaks code elsewhere
 
 ### Sources
 
@@ -86,6 +96,7 @@ Each change ripples to unrelated modules, slowing velocity and multiplying regre
 | Brooks — The Mythical Man-Month | Ch. 2: Brooks's Law (communication overhead, propagation radius) |
 | Winters et al. — Software Engineering at Google | Ch. 1: Hyrum's Law |
 | Ousterhout — A Philosophy of Software Design | Ch. 5: Information Hiding and Leakage |
+| Martin — Clean Code (2nd ed.) | Ch. 8: Side Effects (temporal coupling) |
 
 ### Severity Guide
 
@@ -98,6 +109,7 @@ Each change ripples to unrelated modules, slowing velocity and multiplying regre
 - A composition root wiring concrete dependencies is not a DIP violation by itself
 - A stable public API with intentionally supported behavior is not automatically Hyrum's Law debt
 - Similar edits inside one bounded context may be normal coordinated change, not shotgun surgery
+- Side effects kept behind one operation that enforces their order do not couple its callers in time
 
 ---
 

@@ -4,6 +4,7 @@ books:
   - Code Complete
   - Refactoring
   - Clean Architecture
+  - Clean Code
   - The Pragmatic Programmer
   - Domain-Driven Design
   - A Philosophy of Software Design
@@ -99,6 +100,26 @@ It exists to prevent shallow "book-name citation" reviews.
 **Do not over-flag**
 - Composition roots may depend on concrete infrastructure by design
 - Thin adapter layers can import both directions when they are explicitly boundary glue
+
+---
+
+## Robert C. Martin — *Clean Code*
+
+Chapter references follow the second edition (2025).
+
+**Encoded today**
+- Misleading and redundant comments, and commented-out code
+- Command Query Separation: call sites that read as a question but change state
+- Temporal coupling: side effects that leak a required call order to callers
+
+**Do not ignore**
+- Whether a comment still matches the behavior it describes
+- Whether a side effect is visible in the function's name and contained by its owner
+
+**Do not over-flag**
+- Command Query Separation is a strong default with practical exceptions, not an absolute rule
+- A state change that is the function's stated purpose is not a hidden side effect
+- Function length alone is already covered by Code Complete and Refactoring; do not count it twice
 
 ---
 
