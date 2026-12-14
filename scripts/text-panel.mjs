@@ -68,7 +68,7 @@ export function analyze(summary, matrix, batches) {
   const base = protection(matrix.rows, matrix.budget);
   const rounds = batches.map((batch, i) => ({
     raw: summary.scores[i].computed,
-    findings: batch.map(({ severity, row }) => ({ severity, claims: [check(matrix, row)] })),
+    findings: batch.map(({ severity, row, rows = [row] }) => ({ severity, claims: rows.map(r => check(matrix, r)) })),
   }));
   const scores = normalized(base, rounds);
   const cover = assertionsFor(matrix, matrix.budget);

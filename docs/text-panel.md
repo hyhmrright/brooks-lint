@@ -107,3 +107,6 @@ Each compact matrix includes a digest over the full replay. Private
 session traces can be checked with `--verify "$traceDirectory"` for the
 corresponding arm. Opt-in collection uses `--discover "$parent" "$model"`,
 then `--execute "$parent" "$newTraceDirectory"`.
+
+The [cross-language follow-up](verified-text.md) pairs source probes with
+two independent review arms and tracks which verified edits recur.
