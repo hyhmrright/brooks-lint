@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-六個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板與限定範圍的修復，以十二本經典軟體工程書籍為基礎。 第七個技能使用 Lean 4 驗證明確寫出的程式碼契約。
+六個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板與限定範圍的修復，以十三本經典軟體工程書籍為基礎。 第七個技能使用 Lean 4 驗證明確寫出的程式碼契約。
 
 已發布版本：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -73,7 +73,7 @@ Sweep 預設最多 **三輪修復總計**，包括首輪及僅處理 Critical �
 | R5 — 依賴失序 | T5 — 覆蓋幻覺 |
 | R6 — 領域模型失真 | T6 — 架構失配 |
 
-## 十二本書
+## 十三本書
 
 | Book | Author |
 |---|---|
@@ -89,6 +89,7 @@ Sweep 預設最多 **三輪修復總計**，包括首輪及僅處理 Critical �
 | *How Google Tests Software* | James Whittaker, Jason Arbon & Jeff Carollo |
 | *Working Effectively with Legacy Code* | Michael Feathers |
 | *xUnit Test Patterns* | Gerard Meszaros |
+| *Design Patterns* | Erich Gamma, Richard Helm, Ralph Johnson & John Vlissides |
 
 [來源映射](skills/_shared/source-coverage.md)記錄概念、權衡和誤報保護。這套風險分類是專案對書中思想的綜合，不是這些作者共同制定的官方分類。
 

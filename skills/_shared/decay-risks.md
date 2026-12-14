@@ -64,6 +64,10 @@ Each change ripples to unrelated modules, slowing velocity and multiplying regre
   billing logic AND notification logic AND profile logic)
 - A method uses more data from another class than from its own class
 - Two classes know each other's internal state directly
+- Subclass explosion: independent variations are combined through inheritance, so each new
+  option multiplies the subclasses that must be added and kept in step
+- Inheritance used only to reuse code: the subclass depends on how its parent is implemented,
+  so a change inside the parent forces changes in the subclass
 - Changing one module requires recompiling or retesting many unrelated modules
 - **Hyrum's Law**: with sufficient callers, every observable behavior — including
   implementation details, error message text, coincidental call ordering, and undocumented
@@ -86,6 +90,7 @@ Each change ripples to unrelated modules, slowing velocity and multiplying regre
 | Brooks — The Mythical Man-Month | Ch. 2: Brooks's Law (communication overhead, propagation radius) |
 | Winters et al. — Software Engineering at Google | Ch. 1: Hyrum's Law |
 | Ousterhout — A Philosophy of Software Design | Ch. 5: Information Hiding and Leakage |
+| Gamma et al. — Design Patterns | Sec. 1.6: Favor object composition over class inheritance · Bridge and Decorator (subclass explosion) |
 
 ### Severity Guide
 
@@ -98,6 +103,8 @@ Each change ripples to unrelated modules, slowing velocity and multiplying regre
 - A composition root wiring concrete dependencies is not a DIP violation by itself
 - A stable public API with intentionally supported behavior is not automatically Hyrum's Law debt
 - Similar edits inside one bounded context may be normal coordinated change, not shotgun surgery
+- Inheritance that gives clients one shared interface, or a Template Method with documented hooks,
+  is not inheritance used only for reuse
 
 ---
 
@@ -162,6 +169,8 @@ Accidental complexity accumulates addition by addition until developers fight sc
   adding generality for requirements that do not yet exist
 - Switch statements that signal missing polymorphism
 - Configuration options that have never been changed from their defaults
+- A design pattern whose flexibility nothing uses: one Strategy that never varies, a factory
+  hierarchy with one product, or a Singleton where a single instance is not a requirement
 - Framework code larger than the application it powers
 - Code grown under sustained tactical shortcuts: each workaround seemed small, but
   accumulated shortcuts mean every new feature requires fighting the existing structure
@@ -175,6 +184,7 @@ Accidental complexity accumulates addition by addition until developers fight sc
 | McConnell — Code Complete | Ch. 5: Design in Construction (YAGNI) |
 | Hunt & Thomas — The Pragmatic Programmer | Topic 4: Good-Enough Software (over-engineering) |
 | Ousterhout — A Philosophy of Software Design | Ch. 3: Strategic vs. Tactical Programming |
+| Gamma et al. — Design Patterns | Sec. 1.8: apply a pattern only when its flexibility is needed · Applicability and Consequences of each pattern |
 
 ### Severity Guide
 
@@ -187,6 +197,8 @@ Accidental complexity accumulates addition by addition until developers fight sc
 - A switch over an external protocol, wire format, or closed enum is not automatically missing polymorphism
 - Thin wrappers that absorb vendor churn or hide instability may be justified
 - A larger second version is not second-system effect unless the added generality exceeds present needs
+- The absence of a named pattern is never a finding by itself
+- A pattern that isolates variation the code already has is earning its indirection
 
 ---
 
