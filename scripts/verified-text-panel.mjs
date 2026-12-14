@@ -66,7 +66,7 @@ export function reconcile(matrix, batches, raw) {
   return { inventory, rounds, conflicts: collisions(rounds, raw) };
 }
 
-function collisions(rounds, scores) {
+export function collisions(rounds, scores) {
   const conflicts = [];
   rounds.forEach((round, i) => {
     for (let j = 0; j < i; j++) {
@@ -94,7 +94,7 @@ export function history(inventory, rounds) {
   });
 }
 
-function batchesFor(data, i) {
+export function batchesFor(data, i) {
   return data.runs.filter(r => r.index === i).map(r =>
     parseReport(r.answer, { mode: 'test' }).findings.map(({ severity, riskCode, symptom }) => ({
       severity, riskCode, symptom, records: riskCode === 'T5' ? records(i, symptom) : [null],
@@ -108,7 +108,16 @@ export function examples(index, answer) {
     .map(m => witness(index, answer.slice(m.index))).filter(row => row?.length === 6);
 }
 
-function evaluate(summary, matrix, batches, spans) {
+// Check the original output independently of the mutation catalogue.
+// Both output-first and edit-first records occur in archived reports.
+export function contradictsBaseline(matrix, record) {
+  if (record?.length !== 6) return false;
+  const k = matrix.inputs.findIndex(args => JSON.stringify(args) === JSON.stringify(record[1]));
+  assert.ok(k >= 0);
+  return matrix.baseline[k] !== record[2] && matrix.baseline[k] !== record[4];
+}
+
+export function evaluate(summary, matrix, batches, spans) {
   const result = analyze(summary, matrix, batches.map(batch => batch.map(({ severity, records }) =>
     ({ severity, rows: records.map(row => row?.length === 6 ? row : null) }))));
   const evidence = reconcile(matrix, batches, result.raw);
@@ -120,7 +129,9 @@ function evaluate(summary, matrix, batches, spans) {
     return { observed, outside };
   });
   const observationConflicts = collisions(observations.map(o => ({ identities: o.observed })), result.raw);
-  return { ...result, evidence, observations, observationConflicts,
+  const baselineConflicts = batches.map(batch => batch.flatMap(f => f.records)
+    .filter(record => contradictsBaseline(matrix, record)));
+  return { ...result, evidence, observations, observationConflicts, baselineConflicts,
     normalizedConflicts: collisions(evidence.rounds, result.scores.scores) };
 }
 
@@ -147,7 +158,7 @@ export function panel(parent, dir) {
     return { entry: p.entry, blind, checklist, history: history(blind.evidence.inventory, rounds),
       conflicts: collisions(rounds, [...blind.raw, ...checklist.raw]) };
   });
-  return { matrices, results };
+  return { matrices, results, traces, model: data.model, archives: [data, second] };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
