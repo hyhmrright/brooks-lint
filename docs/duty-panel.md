@@ -67,3 +67,5 @@ cmp observations.json evals/codex/duty102-observations.json
 node scripts/duty-panel.mjs --followup "$previousParent" > followup.json
 cmp followup.json evals/codex/duty102-followup.json
 ```
+
+See the [paired cross-language panel](margin-panel.md) for source-generated duty and variant checks.

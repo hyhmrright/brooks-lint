@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { snapshot } from './test-upstream-blind.mjs';
+import { additional, probes } from './cross-followup.mjs';
 import { projects, extract, grid } from './margin-design.mjs';
 
 const goProbe = `package dedent
@@ -53,7 +54,9 @@ export function execute(parent, index, extra = []) {
   const go = index === 0;
   const [source, suite] = snapshot(parent, projects[index]).map(f => f.content);
   const edits = extract(source, go).flatMap(d => d.variants);
-  const inputs = [...grid(), ...extra];
+  const count = edits.length;
+  edits.push(...additional(source, index));
+  const inputs = [...grid(), ...probes(index), ...extra];
   const cwd = mkdtempSync(join(tmpdir(), 'brooks-margin-'));
   try {
     writeFileSync(join(cwd, 'inputs.json'), JSON.stringify(inputs.map(([s]) => s)));
@@ -72,7 +75,7 @@ export function execute(parent, index, extra = []) {
       result.outputs.forEach((value, k) => { if (value !== baseline[k]) delta[k] = value; });
       return { ...edit, failures: result.failures, delta };
     });
-    return { inputs, baseline, budget: grid().length, rows };
+    return { inputs, baseline, budget: grid().length, count, rows };
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
