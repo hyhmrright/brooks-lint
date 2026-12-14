@@ -85,3 +85,5 @@ The opt-in live command `--discover "$parent" "$model"` writes fresh local
 reports. Use `--verify "$dir"` with the original private trace directory
 to check the nine archived sessions. One interrupted router session was
 retried. Fresh runs will have different hashes.
+
+See [decision-level scoring](evidence-groups.md) for the assisted replay and two additional projects.

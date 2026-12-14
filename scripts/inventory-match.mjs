@@ -4,10 +4,14 @@ import { parseReport } from './report-parse.mjs';
 
 // Accept punctuation after a span and Markdown's doubled delimiters.
 // Keep the original strict parser and scores as the control.
-export function expanded(index, text) {
+export function allRecords(index, text) {
   const normalized = text.replace(/\x60\x60 *(\[\d+,\s*\[.*?\]) *\x60\x60/g, (_, body) => '`' + body + '`')
     .replace(/\]`(?=[.,;:!?])/g, ']` ');
-  return records(index, normalized).filter(r => r?.length === 6);
+  return records(index, normalized);
+}
+
+export function expanded(index, text) {
+  return allRecords(index, text).filter(r => r?.length === 6);
 }
 
 export function claims(data, index) {
@@ -21,7 +25,7 @@ export function claims(data, index) {
 // exactly one token and a unique resulting statement plus measured delta.
 export function bind(matrix, row) {
   const strict = check(matrix, row);
-  if (strict.status !== 'unsupported') return strict;
+  if (!row || strict.status !== 'unsupported') return strict;
   const [line, args, old, next, member, replacement] = row;
   if (!['_', '.', '-'].includes(member) || replacement !== '') return strict;
   const site = matrix.rows.find(r => r.line === line);
