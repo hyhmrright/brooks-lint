@@ -107,3 +107,6 @@ node scripts/entry-panel.mjs --verify "$originalTraces"
 Raw traces remain private. For an opt-in live study use
 `--discover "$parent" "$model"` followed by
 `--execute "$parent" "$newTraces"`.
+
+See the [text panel](text-panel.md) for new repositories, source-generated
+regex and path edits, and stricter checks on repeated diagnoses.

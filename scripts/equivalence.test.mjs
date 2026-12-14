@@ -56,7 +56,7 @@ test('preserve exact historical edits and incomplete reports', () => {
 
 test('equal scores with different verified diagnoses cannot pass', () => {
   const base = { total: 3, covered: 1, gaps: ['a', 'b'], unresolved: [], rate: 100 / 3 };
-  const round = group => ({ raw: 95, findings: [{ severity: 'warning', claims: [{ status: 'verified', group }] }] });
+  const round = group => ({ raw: 95, findings: [{ severity: 'warning', claims: [{ status: 'verified', group, change: group }] }] });
   assert.equal(normalized(base, ['a', 'b', 'a'].map(round)).withinTarget, false);
   assert.equal(normalized(base, ['a', 'a', 'a'].map(round)).withinTarget, false);
   const full = { raw: 90, findings: [round('a').findings[0], round('b').findings[0]] };
@@ -92,4 +92,23 @@ test('same raw path outcome with a different predicate stays unbound', () => {
     'r.URL.RawPath != ""', 'r.URL.RawPath ' + op + ' r.URL.Path']);
   assert.equal(check('==').equivalent, true);
   assert.equal(check('!=').status, 'unbound');
+});
+
+test('equal group scores require the same verified edits and severities without blocked claims', () => {
+  const base = { total: 2, covered: 1, gaps: ['a'], unresolved: [], rate: 50 };
+  const finding = (change, severity = 'warning', status = 'verified') =>
+    ({ severity, claims: [{ status, group: 'a', change }] });
+  const run = (...findings) => ({ raw: 90, findings });
+  const x = finding('x'), y = finding('y');
+  const first = run(x, y);
+  const compare = last => normalized(base, [first, run(y, x), last]);
+  assert.equal(compare(run(x, y)).withinTarget, true);
+  for (const last of [run({ severity: 'warning', claims: [...x.claims, ...y.claims] }),
+    run(x, finding(undefined)), run(x, finding('z')), run(x, finding('y', 'suggestion')),
+    run(x, y, finding('z', 'warning', 'blocked'))]) {
+    const result = compare(last);
+    assert.equal(result.spread, 0);
+    assert.equal(result.sameDuties, true);
+    assert.equal(result.withinTarget, false);
+  }
 });

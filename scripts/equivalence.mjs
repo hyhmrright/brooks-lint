@@ -49,7 +49,19 @@ export function normalized(base, rounds) {
     f.claims.filter(c => c.status === 'verified').map(c => c.group)))].sort()));
   const sameDuties = new Set(signatures).size === 1;
   const complete = sameDuties && signatures[0] === JSON.stringify([...base.gaps].sort());
-  return { scores, spread, residualSpread, unresolved, sameDuties, complete,
-    withinTarget: rounds.length >= 3 && complete && spread !== null && spread <= 5 && residualSpread <= 5 && base.covered > 0 &&
+  // Preserve multiplicity and severity while ignoring presentation order.
+  // A group can contain distinct changes with identical score effects.
+  const evidence = rounds.map(r => JSON.stringify(r.findings.flatMap(f => {
+    const edits = f.claims.filter(c => c.status === 'verified')
+      .map(c => JSON.stringify([c.group, c.change])).sort();
+    return edits.length ? [JSON.stringify([f.severity, edits])] : [];
+  }).sort()));
+  const identified = rounds.every(r => r.findings.every(f => f.claims.every(c =>
+    c.status !== 'verified' || (typeof c.change === 'string' && c.change.length > 0))));
+  const sameEvidence = identified && new Set(evidence).size === 1;
+  const rejected = values.map(v => v.rejected.length);
+  return { scores, spread, residualSpread, unresolved, sameDuties, complete, sameEvidence, rejected,
+    withinTarget: rounds.length >= 3 && complete && sameEvidence && !rejected.some(Boolean) &&
+      spread !== null && spread <= 5 && residualSpread <= 5 && base.covered > 0 &&
       !base.unresolved.length && unresolved.every(n => n === 0) };
 }

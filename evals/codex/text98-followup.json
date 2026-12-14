@@ -1,0 +1,363 @@
+[
+  {
+    "digest": "59e33fc6886a68a725255cb42fa6cf60248be451a216481ed737aa346e5ab45e",
+    "size": 438,
+    "budget": 5,
+    "inputs": [
+      [
+        "\\"
+      ],
+      [
+        "a\\"
+      ],
+      [
+        "a\\\\b"
+      ],
+      [
+        "\\a"
+      ],
+      [
+        "\\\\?\\"
+      ],
+      [
+        "a\\\\?\\b"
+      ],
+      [
+        "\\\\?\\d:\\x"
+      ],
+      [
+        "\\\\server\\x"
+      ],
+      [
+        "\\\\?\\UNC\\server\\share"
+      ],
+      [
+        "\\\\?\\a/b"
+      ],
+      [
+        "\\\\?x"
+      ]
+    ],
+    "baseline": [
+      "/",
+      "a/",
+      "a//b",
+      "/a",
+      "\\\\?\\",
+      "a//?/b",
+      "\\\\?\\d:\\x",
+      "//server/x",
+      "\\\\?\\UNC\\server\\share",
+      "\\\\?\\a/b",
+      "//?x"
+    ],
+    "rows": [
+      {
+        "line": 5,
+        "promise": "return path;",
+        "replacement": "return '';",
+        "change": "5: return '';",
+        "group": "5:empty result",
+        "failures": 1,
+        "delta": {
+          "4": "",
+          "6": "",
+          "8": "",
+          "9": ""
+        }
+      },
+      {
+        "line": 8,
+        "promise": "return path.replace(/\\\\/g, '/');",
+        "replacement": "return path.replace(/(?<=.)\\\\/g, '/');",
+        "change": "8: return path.replace(/(?<=.)\\\\/g, '/');",
+        "group": "8:leading",
+        "failures": 0,
+        "delta": {
+          "0": "\\",
+          "3": "\\a",
+          "7": "\\/server/x",
+          "10": "\\/?x"
+        }
+      },
+      {
+        "line": 8,
+        "promise": "return path.replace(/\\\\/g, '/');",
+        "replacement": "return path.replace(/\\\\(?=.)/g, '/');",
+        "change": "8: return path.replace(/\\\\(?=.)/g, '/');",
+        "group": "8:trailing",
+        "failures": 0,
+        "delta": {
+          "0": "\\",
+          "1": "a\\"
+        }
+      }
+    ]
+  },
+  {
+    "digest": "08049f649b1be48869af515e96b2120704acffb5972e1548ac223ae60dad6912",
+    "size": 1388,
+    "budget": 6,
+    "inputs": [
+      [
+        "dedent",
+        "x"
+      ],
+      [
+        "dedent",
+        "x\n\ty"
+      ],
+      [
+        "dedent",
+        " x\nz"
+      ],
+      [
+        "dedent",
+        " "
+      ],
+      [
+        "stripIndent",
+        " \t"
+      ],
+      [
+        "stripIndent",
+        " \n\t"
+      ],
+      [
+        "stripIndent",
+        "  a\n b"
+      ],
+      [
+        "stripIndent",
+        "  a\nb"
+      ],
+      [
+        "stripIndent",
+        "\tfoo\n\t\n\tbar"
+      ],
+      [
+        "stripIndent",
+        "a\n b"
+      ],
+      [
+        "stripIndent",
+        " \ta"
+      ]
+    ],
+    "baseline": [
+      "x",
+      "x\n\ty",
+      " x\nz",
+      " ",
+      " \t",
+      " \n\t",
+      " a\nb",
+      "  a\nb",
+      "foo\n\nbar",
+      "a\n b",
+      "a"
+    ],
+    "rows": [
+      {
+        "line": 5,
+        "promise": "return string;",
+        "replacement": "return '';",
+        "change": "5: return '';",
+        "group": "5:empty result",
+        "failures": 0,
+        "delta": {
+          "3": "",
+          "4": "",
+          "5": ""
+        }
+      },
+      {
+        "line": 10,
+        "promise": "minIndent = Math.min(minIndent, indent.length);",
+        "replacement": "minIndent = minIndent === Number.POSITIVE_INFINITY ? indent.length : minIndent;",
+        "change": "10: minIndent = minIndent === Number.POSITIVE_INFINITY ? indent.length : minIndent;",
+        "group": "10:first",
+        "failures": 0,
+        "delta": {
+          "2": "x\nz",
+          "6": "a\n b",
+          "7": "a\nb"
+        }
+      },
+      {
+        "line": 10,
+        "promise": "minIndent = Math.min(minIndent, indent.length);",
+        "replacement": "minIndent = Math.min(minIndent, indent.length || minIndent);",
+        "change": "10: minIndent = Math.min(minIndent, indent.length || minIndent);",
+        "group": "10:zero",
+        "failures": 0,
+        "delta": {
+          "1": "x\ny",
+          "2": "x\nz",
+          "7": "a\nb",
+          "9": "a\nb"
+        }
+      },
+      {
+        "line": 14,
+        "promise": "return string;",
+        "replacement": "return '';",
+        "change": "14: return '';",
+        "group": "14:empty result",
+        "failures": 2,
+        "delta": {
+          "0": "",
+          "1": "",
+          "2": "",
+          "7": "",
+          "9": ""
+        }
+      }
+    ]
+  },
+  {
+    "digest": "8ed85e8336bd103d1c103258f08f364ad4c3ceb4eefb68717b8f2598ba229c42",
+    "size": 1314,
+    "budget": 11,
+    "inputs": [
+      [
+        "a"
+      ],
+      [
+        "a/",
+        true
+      ],
+      [
+        "a/",
+        false
+      ],
+      [
+        "a\\b",
+        false
+      ],
+      [
+        "a/\\b"
+      ],
+      [
+        "\\\\?\\/"
+      ],
+      [
+        "\\\\?\\a"
+      ],
+      [
+        "\\\\x\\a"
+      ],
+      [
+        "\\x?\\/"
+      ],
+      [
+        "\\x?\\a"
+      ],
+      [
+        "x\\?\\/"
+      ],
+      [
+        "foo/",
+        true
+      ],
+      [
+        "foo/bar",
+        false
+      ],
+      [
+        "\\\\?\\x"
+      ],
+      [
+        "/\\?\\x"
+      ],
+      [
+        "\\\\?\\x",
+        false
+      ]
+    ],
+    "baseline": [
+      "a",
+      "a",
+      "a/",
+      "a/b",
+      "a/b",
+      "//?",
+      "//?/a",
+      "/x/a",
+      "/x?",
+      "/x?/a",
+      "x/?",
+      "foo",
+      "foo/bar",
+      "//?/x",
+      "/?/x",
+      "//?/x"
+    ],
+    "rows": [
+      {
+        "line": 16,
+        "promise": "if (len <= 1) return path;",
+        "replacement": "if (len <= 1) return '';",
+        "change": "16: if (len <= 1) return '';",
+        "group": "16:empty result",
+        "failures": 0,
+        "delta": {
+          "0": ""
+        }
+      },
+      {
+        "line": 22,
+        "promise": "if (len > 4 && path[3] === '\\\\') {",
+        "replacement": "if (len > 5 && path[3] === '\\\\') {",
+        "change": "22: if (len > 5 && path[3] === '\\\\') {",
+        "group": "22:higher cutoff",
+        "failures": 0,
+        "delta": {
+          "5": "/?",
+          "6": "/?/a",
+          "13": "/?/x",
+          "15": "/?/x"
+        }
+      },
+      {
+        "line": 24,
+        "promise": "if ((ch === '?' || ch === '.') && path.slice(0, 2) === '\\\\\\\\') {",
+        "replacement": "if ((ch === '?' || ch === '.') && path[0] === '\\\\') {",
+        "change": "24: if ((ch === '?' || ch === '.') && path[0] === '\\\\') {",
+        "group": "24:pair 0",
+        "failures": 0,
+        "delta": {
+          "8": "//?",
+          "9": "//?/a"
+        }
+      },
+      {
+        "line": 24,
+        "promise": "if ((ch === '?' || ch === '.') && path.slice(0, 2) === '\\\\\\\\') {",
+        "replacement": "if ((ch === '?' || ch === '.') && path[1] === '\\\\') {",
+        "change": "24: if ((ch === '?' || ch === '.') && path[1] === '\\\\') {",
+        "group": "24:pair 1",
+        "failures": 0,
+        "delta": {
+          "10": "//?",
+          "14": "//?/x"
+        }
+      },
+      {
+        "line": 30,
+        "promise": "var segs = path.split(/[/\\\\]+/);",
+        "replacement": "var segs = path.split(/\\/+|\\\\+/);",
+        "change": "30: var segs = path.split(/\\/+|\\\\+/);",
+        "group": "30:mixed runs",
+        "failures": 0,
+        "delta": {
+          "4": "a//b",
+          "5": "//?/",
+          "8": "/x?/",
+          "10": "x/?/",
+          "14": "//?/x"
+        }
+      }
+    ]
+  }
+]
