@@ -103,3 +103,6 @@ For opt-in fresh discovery use `--discover PARENT MODEL` and
 `--paired PARENT MODEL`. Append both printed directories in that order
 to `--execute PARENT` for trace verification and fresh analysis.
 Use `--verify ORIGINAL_DIR PAIRED_DIR` with the original private traces.
+
+The [equivalence replay](equivalence-panel.md) checks additional spellings,
+bounded scores and three new cross-language scopes.

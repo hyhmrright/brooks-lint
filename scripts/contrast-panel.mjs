@@ -82,12 +82,12 @@ export function parseWitness(entry, value) {
   return row;
 }
 
-function extract(project, report) {
+export function extract(project, report, parse = parseWitness) {
   return report.findings.map(f => {
     const id = /^\[O([1-9]\d*)\]/.exec(f.symptom);
     const site = id ? project.rows[Number(id[1]) - 1] : undefined;
     const witnesses = f.riskCode === 'T5' ? [...f.symptom.matchAll(/`[ \t]*(\[[^\n`]*\])[ \t]*`/g)]
-      .map(m => parseWitness(project.entry, m[1])) : [];
+      .map(m => parse(project.entry, m[1], site, f.symptom)) : [];
     return { site, witnesses, severity: f.severity };
   });
 }
