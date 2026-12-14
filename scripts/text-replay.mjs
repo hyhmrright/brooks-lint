@@ -48,10 +48,14 @@ export function replay(parent, index, extra = [], followup = false) {
     measured.outputs.forEach((x, i) => { if (x !== baseline[i]) delta[i] = x; });
     return { ...edit, failures: measured.failures, delta };
   });
-  const matrix = { inputs, baseline, rows };
+  return compact({ inputs, baseline, rows }, grid.length, extra);
+}
+
+export function compact(matrix, size, extra) {
+  const { inputs, baseline, rows } = matrix;
   // Store all model probes plus a distinguishing example per variant and
   // the greedy cover. Pin every omitted observation in the digest.
-  const keep = new Set(assertionsFor(matrix, grid.length).assertions.map(a => a.position));
+  const keep = new Set(assertionsFor(matrix, size).assertions.map(a => a.position));
   for (const r of rows) {
     const first = Object.keys(r.delta)[0];
     if (first !== undefined) keep.add(Number(first));
@@ -59,7 +63,7 @@ export function replay(parent, index, extra = [], followup = false) {
   for (const args of extra) keep.add(inputs.findIndex(x => JSON.stringify(x) === JSON.stringify(args)));
   const pos = [...keep].sort((a, b) => a - b);
   assert.ok(!keep.has(-1));
-  return { digest: hash(JSON.stringify(matrix)), size: grid.length, budget: pos.filter(i => i < grid.length).length,
+  return { digest: hash(JSON.stringify(matrix)), size, budget: pos.filter(i => i < size).length,
     inputs: pos.map(i => inputs[i]), baseline: pos.map(i => baseline[i]),
     rows: rows.map(r => ({ ...r, delta: Object.fromEntries(pos.flatMap((k, j) =>
       Object.hasOwn(r.delta, k) ? [[j, r.delta[k]]] : [])) })) };
