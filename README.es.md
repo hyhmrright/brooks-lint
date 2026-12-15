@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Seis flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas, un panel de salud y reparaciones acotadas, basados en trece libros clásicos de ingeniería de software. La séptima habilidad verifica contratos explícitos de código con Lean 4.
+Seis flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas, un panel de salud y reparaciones acotadas, basados en catorce libros clásicos de ingeniería de software. La séptima habilidad verifica contratos explícitos de código con Lean 4.
 
 Versiones publicadas: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -73,7 +73,7 @@ Sweep permite por defecto **tres rondas de reparación en total**, incluida la i
 | R5 — Desorden de dependencias | T5 — Ilusión de cobertura |
 | R6 — Distorsión del modelo de dominio | T6 — Desajuste arquitectónico |
 
-## Los trece libros
+## Los catorce libros
 
 | Book | Author |
 |---|---|
@@ -90,6 +90,7 @@ Sweep permite por defecto **tres rondas de reparación en total**, incluida la i
 | *How Google Tests Software* | James Whittaker, Jason Arbon & Jeff Carollo |
 | *Working Effectively with Legacy Code* | Michael Feathers |
 | *xUnit Test Patterns* | Gerard Meszaros |
+| *Design Patterns* | Erich Gamma, Richard Helm, Ralph Johnson & John Vlissides |
 
 La [matriz de fuentes](skills/_shared/source-coverage.md) documenta conceptos, compromisos y protección frente a falsos positivos. Esta clasificación es una síntesis del proyecto, no una taxonomía oficial conjunta de los autores.
 

@@ -654,6 +654,44 @@
       "forbidden_risk_codes": [
         "R2"
       ]
+    },
+    {
+      "id": 73,
+      "name": "r4-pattern-without-variation-typescript",
+      "mode": "review",
+      "prompt": "Review this code:\n\n```typescript\ninterface GreetingStrategy { greet(name: string): string; }\n\nclass DefaultGreetingStrategy implements GreetingStrategy {\n  greet(name: string) { return `Hello, ${name}`; }\n}\n\nabstract class GreetingStrategyFactory { abstract create(): GreetingStrategy; }\n\nclass DefaultGreetingStrategyFactory extends GreetingStrategyFactory {\n  create() { return new DefaultGreetingStrategy(); }\n}\n\nclass GreetingService {\n  private static instance: GreetingService;\n  private strategy = new DefaultGreetingStrategyFactory().create();\n  static getInstance() { return (this.instance ??= new GreetingService()); }\n  greet(name: string) { return this.strategy.greet(name); }\n}\n\n// The only caller in the application:\nheader.textContent = GreetingService.getInstance().greet(user.name);\n```",
+      "expected_output": "Must identify R4 Accidental Complexity. Symptoms: one Strategy with no alternative, a factory hierarchy with one product, and a Singleton around stateless code that does not need exactly one instance; all of it serves one string template with one caller. Must cite Gamma et al. — Design Patterns (apply a pattern only when its flexibility is needed) and may cite Fowler — Refactoring (Speculative Generality). Remedy: replace it with a plain function and introduce a pattern when a second greeting exists. Iron Law format required.",
+      "files": []
+    },
+    {
+      "id": 74,
+      "name": "r4-strategy-with-real-variants-clean-python",
+      "mode": "review",
+      "prompt": "Review this code:\n\n```python\nfrom typing import Protocol\n\n\nclass Codec(Protocol):\n    def encode(self, data: bytes) -> bytes: ...\n\n\nclass GzipCodec:\n    def encode(self, data: bytes) -> bytes:\n        return gzip.compress(data)\n\n\nclass ZstdCodec:\n    def encode(self, data: bytes) -> bytes:\n        return zstd.compress(data)\n\n\nCODECS: dict[str, Codec] = {\"gzip\": GzipCodec(), \"zstd\": ZstdCodec()}\n\n\ndef negotiate(accepted: list[str]) -> str | None:\n    return next((name for name in accepted if name in CODECS), None)\n\n\ndef respond(body: bytes, accepted: list[str]) -> tuple[bytes, dict[str, str]]:\n    name = negotiate(accepted)\n    if name is None:\n        return body, {}\n    return CODECS[name].encode(body), {\"Content-Encoding\": name}\n```",
+      "expected_output": "Must NOT flag R4 Accidental Complexity for the Codec abstraction. Two algorithms exist, and the client selects one per request at run time, so the Strategy isolates variation the code already has. Health Score should remain high.",
+      "files": [],
+      "forbidden_risk_codes": [
+        "R4"
+      ]
+    },
+    {
+      "id": 75,
+      "name": "r2-subclass-explosion-java",
+      "mode": "review",
+      "prompt": "Review this code. Next sprint we add SMS as a channel and encryption as an option.\n\n```java\nabstract class Notifier { abstract void send(Message m); }\n\nclass EmailNotifier extends Notifier { /* SMTP */ }\nclass PushNotifier extends Notifier { /* push gateway */ }\n\nclass LoggedEmailNotifier extends EmailNotifier { /* log, then super.send */ }\nclass LoggedPushNotifier extends PushNotifier { /* log, then super.send */ }\nclass RetryingEmailNotifier extends EmailNotifier { /* retry super.send */ }\nclass RetryingPushNotifier extends PushNotifier { /* retry super.send */ }\nclass LoggedRetryingEmailNotifier extends RetryingEmailNotifier { /* log, then super.send */ }\nclass LoggedRetryingPushNotifier extends RetryingPushNotifier { /* log, then super.send */ }\n```",
+      "expected_output": "Must identify R2 Change Propagation. Symptom: subclass explosion; channel, logging and retry vary independently but are combined through inheritance, so a third channel needs four new classes and a third option doubles the hierarchy. Must cite Gamma et al. — Design Patterns (favor object composition over class inheritance; Decorator). May also note R3 Knowledge Duplication for repeated logging and retry logic. Remedy: keep one class per channel and wrap it with logging and retry objects that share the Notifier interface. Iron Law format required.",
+      "files": []
+    },
+    {
+      "id": 76,
+      "name": "r2-template-method-clean-python",
+      "mode": "review",
+      "prompt": "Review this code:\n\n```python\nfrom abc import ABC, abstractmethod\n\n\nclass Importer(ABC):\n    \"\"\"Imports one file. Subclasses must define parse and may override on_done.\"\"\"\n\n    def __init__(self, store: RowStore) -> None:\n        self.store = store\n\n    def run(self, path: str) -> int:\n        with open(path, encoding=\"utf-8\") as source:\n            rows = self.parse(source.read())\n        self.store.save_all(rows)\n        self.on_done(len(rows))\n        return len(rows)\n\n    @abstractmethod\n    def parse(self, text: str) -> list[Row]: ...\n\n    def on_done(self, count: int) -> None:\n        \"\"\"Hook. Does nothing by default.\"\"\"\n\n\nclass CsvImporter(Importer):\n    def parse(self, text: str) -> list[Row]:\n        return [Row(*line.split(\",\")) for line in text.splitlines()]\n\n\nclass JsonImporter(Importer):\n    def parse(self, text: str) -> list[Row]:\n        return [Row(**item) for item in json.loads(text)]\n```",
+      "expected_output": "Must NOT flag R2 Change Propagation for the inheritance. Importer fixes the shared steps, states which operation must be defined and which is an optional hook, and both subclasses honor one interface. This is a Template Method, not inheritance used only for reuse. Another real issue may be noted at Suggestion level.",
+      "files": [],
+      "forbidden_risk_codes": [
+        "R2"
+      ]
     }
   ]
 }

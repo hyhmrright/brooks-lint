@@ -13,6 +13,7 @@ books:
   - The Art of Unit Testing
   - Working Effectively with Legacy Code
   - How Google Tests Software
+  - Design Patterns
 ---
 
 # Source Coverage Matrix
@@ -267,3 +268,23 @@ Chapter references follow the second edition (2025).
 **Do not over-flag**
 - A non-70:20:10 ratio can be healthy when justified by platform constraints or product risk
 - High coverage is useful when paired with meaningful branch and change protection
+
+---
+
+## Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides — *Design Patterns*
+
+**Encoded today**
+- Patterns applied without the variation that justifies their indirection
+- Composition over inheritance: reuse that binds a subclass to its parent's implementation
+- Subclass explosion where Bridge or Decorator would let variations combine
+
+**Do not ignore**
+- Whether the pattern's own Applicability conditions hold in this code
+- Documented liabilities once a pattern is in place: Observer update cascades, a Mediator that
+  grows into a monolith, Visitor over element types that keep changing
+
+**Do not over-flag**
+- Do not recommend a pattern only because the code resembles one; name the variation it would isolate
+- Inheritance and composition work together; a subclass that honors its parent's interface is fine
+- The book presents Singleton as an improvement over global variables; question whether exactly one
+  instance is required instead of citing the book against Singleton itself
