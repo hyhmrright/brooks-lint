@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボード、範囲を限定した修正の六つのワークフロー。十二冊のソフトウェア工学の古典に基づきます。 7 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
+コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボード、範囲を限定した修正の六つのワークフロー。十三冊のソフトウェア工学の古典に基づきます。 7 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
 
 公開済みバージョン：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -73,7 +73,7 @@ Sweep は初回と Critical のみの回も含めて、既定で**合計三回�
 | R5 — 依存の乱れ | T5 — カバレッジの錯覚 |
 | R6 — ドメインモデルの歪み | T6 — アーキテクチャの不一致 |
 
-## 十二冊の書籍
+## 十三冊の書籍
 
 | Book | Author |
 |---|---|
@@ -81,6 +81,7 @@ Sweep は初回と Critical のみの回も含めて、既定で**合計三回�
 | *Code Complete* | Steve McConnell |
 | *Refactoring* | Martin Fowler |
 | *Clean Architecture* | Robert C. Martin |
+| *Clean Code* | Robert C. Martin |
 | *The Pragmatic Programmer* | Andrew Hunt & David Thomas |
 | *Domain-Driven Design* | Eric Evans |
 | *A Philosophy of Software Design* | John Ousterhout |

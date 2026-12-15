@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Seis flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas, un panel de salud y reparaciones acotadas, basados en doce libros clásicos de ingeniería de software. La séptima habilidad verifica contratos explícitos de código con Lean 4.
+Seis flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas, un panel de salud y reparaciones acotadas, basados en trece libros clásicos de ingeniería de software. La séptima habilidad verifica contratos explícitos de código con Lean 4.
 
 Versiones publicadas: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -73,7 +73,7 @@ Sweep permite por defecto **tres rondas de reparación en total**, incluida la i
 | R5 — Desorden de dependencias | T5 — Ilusión de cobertura |
 | R6 — Distorsión del modelo de dominio | T6 — Desajuste arquitectónico |
 
-## Los doce libros
+## Los trece libros
 
 | Book | Author |
 |---|---|
@@ -81,6 +81,7 @@ Sweep permite por defecto **tres rondas de reparación en total**, incluida la i
 | *Code Complete* | Steve McConnell |
 | *Refactoring* | Martin Fowler |
 | *Clean Architecture* | Robert C. Martin |
+| *Clean Code* | Robert C. Martin |
 | *The Pragmatic Programmer* | Andrew Hunt & David Thomas |
 | *Domain-Driven Design* | Eric Evans |
 | *A Philosophy of Software Design* | John Ousterhout |

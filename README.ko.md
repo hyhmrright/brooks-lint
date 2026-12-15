@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-코드 리뷰, 아키텍처, 기술 부채, 테스트 품질, 상태 대시보드, 범위를 제한한 수정까지 여섯 워크플로를 제공합니다. 열두 권의 소프트웨어 공학 고전에 기반합니다. 일곱 번째 스킬은 Lean 4로 명시적인 코드 계약을 검증합니다.
+코드 리뷰, 아키텍처, 기술 부채, 테스트 품질, 상태 대시보드, 범위를 제한한 수정까지 여섯 워크플로를 제공합니다. 열세 권의 소프트웨어 공학 고전에 기반합니다. 일곱 번째 스킬은 Lean 4로 명시적인 코드 계약을 검증합니다.
 
 공개 버전: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -73,7 +73,7 @@ Sweep은 최초 및 Critical 전용 라운드를 포함해 기본 **총 세 번�
 | R5 — 의존성 무질서 | T5 — 커버리지 착각 |
 | R6 — 도메인 모델 왜곡 | T6 — 아키텍처 불일치 |
 
-## 열두 권의 책
+## 열세 권의 책
 
 | Book | Author |
 |---|---|
@@ -81,6 +81,7 @@ Sweep은 최초 및 Critical 전용 라운드를 포함해 기본 **총 세 번�
 | *Code Complete* | Steve McConnell |
 | *Refactoring* | Martin Fowler |
 | *Clean Architecture* | Robert C. Martin |
+| *Clean Code* | Robert C. Martin |
 | *The Pragmatic Programmer* | Andrew Hunt & David Thomas |
 | *Domain-Driven Design* | Eric Evans |
 | *A Philosophy of Software Design* | John Ousterhout |

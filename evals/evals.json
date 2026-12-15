@@ -616,6 +616,44 @@
         }
       ],
       "no_risk_codes": true
+    },
+    {
+      "id": 69,
+      "name": "r1-misleading-comments-java",
+      "mode": "review",
+      "prompt": "Review this code:\n\n```java\npublic class SeatHold {\n    // Waits until the hold is released, then returns.\n    public synchronized void awaitRelease(long timeoutMillis) throws Exception {\n        if (held) {\n            wait(timeoutMillis);\n            if (held) {\n                throw new Exception(\"hold was not released\");\n            }\n        }\n    }\n\n    /**\n     * Sets the seat.\n     * @param seat the seat\n     */\n    public void setSeat(Seat seat) {\n        // this.previousSeat = this.seat;\n        // audit.log(seat);\n        this.seat = seat;\n    }\n\n    // Returns false when the seat was already held.\n    public synchronized boolean hold() {\n        if (held) return false;\n        held = true;\n        return true;\n    }\n}\n\n// CheckoutPage.java\nif (seatHold.hold()) {\n    showPayment();\n}\n```",
+      "expected_output": "Must identify R1 Cognitive Overload. Symptoms: the awaitRelease comment says the method returns once the hold is released, but it waits once for a bounded timeout and then throws; the setSeat docblock repeats the signature; two commented-out lines leave readers unsure whether the audit call is still needed. May also note that `if (seatHold.hold())` reads as a question while it changes state. Must cite Martin — Clean Code (Comments). Remedy: correct or remove the misleading comment, delete the redundant docblock and the dead lines. Severity should be Warning or lower. Iron Law format required.",
+      "files": []
+    },
+    {
+      "id": 70,
+      "name": "r1-intent-comments-clean-python",
+      "mode": "review",
+      "prompt": "Review this code:\n\n```python\n# Copyright 2026 Example Co. Licensed under the MIT License.\nimport re\n\n# Matches carrier codes such as \"DHL-042\".\n_CARRIER_CODE = re.compile(r\"[A-Z]{3}-\\d{3}\")\n\n\ndef next_label(pending: list[str]) -> str | None:\n    \"\"\"Remove and return the newest valid carrier code, or None.\n\n    Malformed codes are discarded; the importer has already reported them.\n    \"\"\"\n    # The printer feeds in reverse, so the newest label must go first.\n    while pending:\n        code = pending.pop()\n        if _CARRIER_CODE.fullmatch(code):\n            return code\n    return None\n```",
+      "expected_output": "Must NOT flag R1 Cognitive Overload for the comments or for `pending.pop()`. The comments carry a license notice, clarify a pattern, document the public contract and explain intent; pop is a conventional combined operation and the docstring states the mutation. Health Score should remain high.",
+      "files": [],
+      "forbidden_risk_codes": [
+        "R1"
+      ]
+    },
+    {
+      "id": 71,
+      "name": "r2-temporal-coupling-typescript",
+      "mode": "review",
+      "prompt": "Review this code:\n\n```typescript\n// report/exporter.ts\nexport class Exporter {\n  private static rows: Row[] = [];\n  private static locale = \"en\";\n\n  static setLocale(locale: string) { Exporter.locale = locale; }\n  static load(rows: Row[]) { Exporter.rows = rows.map(r => format(r, Exporter.locale)); }\n  static write(path: string) { fs.writeFileSync(path, Exporter.rows.join(\"\\n\")); Exporter.rows = []; }\n}\n\n// jobs/monthly.ts\nExporter.setLocale(customer.locale);\nExporter.load(rows);\nExporter.write(`/out/${customer.id}.csv`);\n\n// jobs/audit.ts\nExporter.load(rows);\nExporter.setLocale(customer.locale);\nExporter.write(`/out/audit-${customer.id}.csv`);\n```",
+      "expected_output": "Must identify R2 Change Propagation. Symptom: temporal coupling; every caller has to run setLocale, then load, then write, and nothing in the interface enforces it. audit.ts calls load before setLocale, so it formats rows with the locale left by an earlier job. Must cite Martin — Clean Code (Side Effects, temporal coupling). Remedy: expose one operation such as export(rows, locale, path) that keeps the state local and owns the order. Iron Law format required.",
+      "files": []
+    },
+    {
+      "id": 72,
+      "name": "r2-contained-side-effects-clean-python",
+      "mode": "review",
+      "prompt": "Review this code:\n\n```python\nclass LineCounter:\n    \"\"\"Counts the lines of one text file.\"\"\"\n\n    def count(self, path: str) -> int:\n        self._open(path)\n        try:\n            return self._count_lines()\n        finally:\n            self._close()\n\n    def _open(self, path: str) -> None:\n        self._file = open(path, encoding=\"utf-8\")\n\n    def _count_lines(self) -> int:\n        return sum(1 for _ in self._file)\n\n    def _close(self) -> None:\n        self._file.close()\n```",
+      "expected_output": "Must NOT flag R2 Change Propagation for temporal coupling. The private steps depend on order, but count is the only public operation and enforces that order, including cleanup, so callers are not coupled in time. Another real issue may be noted at Suggestion level.",
+      "files": [],
+      "forbidden_risk_codes": [
+        "R2"
+      ]
     }
   ]
 }
