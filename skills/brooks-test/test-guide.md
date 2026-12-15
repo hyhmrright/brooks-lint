@@ -75,8 +75,14 @@ Start at the test call. Substitute the helper result back into the complete
 caller expression, retaining constants, parentheses, conversions and final
 guards. For example, if a billed amount is `(usage + 4)/4 + fee` with integer
 division, zero usage and zero fee still produce `(0 + 4)/4 + 0 = 1`.
-If the baseline appears to fail, recompute it independently before calling
-it broken. A failing or unresolved baseline cannot prove a surviving change.
+**Before reporting a failing test**, show the fully reduced arithmetic
+with numbers in place of calls. For integer division, check the result
+backwards. For a nonnegative dividend and positive divisor require
+`dividend = quotient × divisor + remainder` with `0 ≤ remainder < divisor`.
+A dividend equal to the divisor gives one, even when the original input
+was zero. Reconcile this result with the suite map. If the results disagree,
+leave the baseline unresolved and unscored. A failing or unresolved baseline
+cannot prove a surviving change.
 
 1. **Discover in contract order.** For each obligation, visit decisions in
    source order. Give each guard, update and return its own row keyed by
@@ -334,7 +340,18 @@ checks overlap. A shared line, equal output or equal severity alone cannot
 decide grouping. Keep disputed splits unscored. Finally walk the inventory
 in source order. Map every proven gap to one finding, keeping all distinct
 supporting examples there. Check for dropped rows, edits outside the requested scope or format, and duplicate charges
-before totaling. When comparing reports, list added and lost obligations
+before totaling.
+
+**Publish only the final witness.** Reconstruct each finding from the checked
+rows. Read each example in isolation, including any structured evidence.
+If the trace disproves a proposed result, delete the entire example from
+the finding. Replace it only with an independently checked edit and its own
+trace. Never leave a stale example followed by a correction. If none survive,
+drop the finding and recompute the total. Keep negative controls in the map
+without formatting them as findings. Preserve requested machine-readable
+syntax exactly, including the first character inside each code span.
+
+When comparing reports, list added and lost obligations
 even if the totals match.
 
 Justify severity in the Consequence with the affected

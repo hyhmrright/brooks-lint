@@ -38,7 +38,8 @@ Scope Detection (`../_shared/common.md`) first.
 2. Scan for each test decay risk in order (Steps 1–4 of the guide). For T5,
    first trace the unchanged assertion through its caller, including any
    arithmetic outside the helper. Then turn regression warnings in comments,
-   unusual guards and changes in how APIs interpret data into concrete counterexamples. Probe interacting
+   unusual guards and changes in how APIs interpret data into concrete
+   counterexamples. Probe interacting
    conditions, repeated occurrences of the same kind and required state
    changes or preservation. Reverse unequal inputs to expose missed updates.
    For text measurements, distinguish counting units at a boundary.
@@ -50,7 +51,8 @@ Scope Detection (`../_shared/common.md`) first.
    and the assertion that catches it or the gap that survives.
 3. Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
    against each change separately. Keep independent failures in separate
-   findings and reconcile every surviving example before scoring. If the
+   findings. Before scoring, rebuild the evidence from surviving examples
+   only. Remove refuted examples and superseded edits from the report. If the
    only check for a required behavior demonstrably accepts a broken implementation,
    normally use `Warning`.
    Use `Suggestion` for limited supplemental protection. Reserve `Critical` for
