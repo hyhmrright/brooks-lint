@@ -52,8 +52,8 @@ Complete these checks before publication:
    `bin/`, `lib/`, `scripts/install.sh`, `scripts/npm-platforms.mjs`, `skills/` including
    `_shared/`, and `cordis.patch.yml`. No install lifecycle script is required.
 3. After the exact-commit CI gate passes, create the matching Git tag and GitHub release,
-   then publish the verified npm artifact with `npm publish --access public`. npm authentication
-   and any account-required second factor must be satisfied by the publisher. Keep all three
+   then check the [automated publication](#publish-brooks-lint-from-a-github-release). For older tags
+   without that workflow use `npm publish --access public` with npm authentication and 2FA. Keep all three
    version numbers aligned and include specific contributor credits in the release notes.
 4. Verify `npm view brooks-lint version` and install the registry artifact in an isolated
    directory. Verify the CLI installer and all seven DSH provider skills. Run the [shipping-policy example](lean-review.md) using the installed `brooks-verify/scripts/lean_review.py`, Python 3, Lean 4.19.0 on PATH and a writable temporary directory. Check for a counterexample at 5,000 (exit 1), then correct the boundary and check for a proof (exit 0). Replay both returned certificates with Lean.
@@ -79,3 +79,38 @@ the project's own index does not imply acceptance by a community market.
 Installation tests validate copied files, paths, and packaged resources. They do not
 establish fresh end-to-end verification inside every listed coding agent; the
 repository's maintainer testing policy still applies.
+
+## Publish brooks-lint from a GitHub release
+
+This workflow applies to future tags containing `.github/workflows/publish-npm.yml`.
+It does not backfill releases. Follow AGENTS.md through the main validation,
+metadata check and explicit release authorization. Publishing a stable GitHub
+release then authorizes the matching npm version. Keep the release in draft
+during a publication hold.
+
+### One-time setup
+
+After review and merge, the package owner must register a GitHub Actions
+[trusted publisher](https://docs.npmjs.com/trusted-publishers/) in the npm
+package settings. Choose owner `hyhmrright`, repository `brooks-lint`,
+workflow filename `publish-npm.yml`, no environment, and allow direct
+`npm publish`. No npm token or separate dist-tag management permission is
+needed. Restrict write access to release tags and workflow files.
+Do not replace another publisher without reviewing its use.
+
+### Trigger and recovery
+
+Use the GitHub UI or authenticated maintainer CLI to publish the release.
+The [published event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)
+is filtered to stable releases. A bare tag does not trigger publication.
+The workflow checks the tag, commit, package, main ancestry, successful
+main push validation and the repository release gate before packing.
+It uses a GitHub-hosted runner and short-lived OIDC credentials.
+The job polls for the packed integrity, latest version and downloadable bytes for up to 60
+checks, 15 seconds apart. A delayed registry update never triggers a second publish.
+
+If the job fails, compare `npm view brooks-lint@VERSION dist.integrity`
+with the package digest before retrying. Retry only an unpublished version.
+A matching published version needs verification only. Investigate a mismatch
+and never try to overwrite an existing version. Confirm the latest dist-tag
+and installation before changing the DSH index and registry documentation.
