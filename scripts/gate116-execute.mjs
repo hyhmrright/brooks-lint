@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { snapshot } from './test-upstream-blind.mjs';
 import { projects, rules, domain, oracle } from './gate116-design.mjs';
 
-function go(source,test,inputs,main,time) {
+export function go(source,test,inputs,main,time) {
   const cwd=mkdtempSync(join(tmpdir(),'between-'));
   try {
     const files={'go.mod':'module github.com/jinzhu/now\ngo 1.20\n','now.go':source,

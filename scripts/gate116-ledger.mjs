@@ -18,21 +18,21 @@ export function tokens(line) {
   return JSON.stringify(parts);
 }
 
-export function spaced(plan,rows) {
+export function spaced(plan,rows,tokenize=tokens) {
   function verify(span) {
     const exact=plan.verify(span);
     if(exact.status!=='unknown') return exact;
     const [line,from,to,...rest]=JSON.parse(span);
     const matches=rows.filter(r=>{
       if(r.line!==line||r.original.split(from).length!==2) return false;
-      const target=tokens(r.changed);
-      return target&&target===tokens(r.original.replace(from,()=>to));
+      const target=tokenize(r.changed);
+      return target&&target===tokenize(r.original.replace(from,()=>to));
     });
     if(matches.length!==1) return exact;
     const [r]=matches;
     return plan.verify(JSON.stringify([line,r.original,r.changed,...rest]));
   }
-  return {...plan,scope:digest(JSON.stringify([plan.scope,'spacing-v1',rows])),verify};
+  return {...plan,scope:digest(JSON.stringify([plan.scope,tokenize===tokens?'spacing-v1':'go-division-v1',rows])),verify};
 }
 
 export function inventory(i) {
