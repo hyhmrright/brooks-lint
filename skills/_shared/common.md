@@ -1,6 +1,6 @@
 # Brooks-Lint — Shared Framework
 
-Code and test quality diagnosis using principles from twelve classic software engineering books.
+Code and test quality diagnosis using principles from fourteen classic software engineering books.
 Use `source-coverage.md` to keep those sources grounded in real evidence, exceptions, and tradeoffs.
 
 ## The Iron Law

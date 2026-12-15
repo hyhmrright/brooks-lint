@@ -4,6 +4,7 @@ books:
   - Code Complete
   - Refactoring
   - Clean Architecture
+  - Clean Code
   - The Pragmatic Programmer
   - Domain-Driven Design
   - A Philosophy of Software Design
@@ -12,6 +13,7 @@ books:
   - The Art of Unit Testing
   - Working Effectively with Legacy Code
   - How Google Tests Software
+  - Design Patterns
 ---
 
 # Source Coverage Matrix
@@ -99,6 +101,26 @@ It exists to prevent shallow "book-name citation" reviews.
 **Do not over-flag**
 - Composition roots may depend on concrete infrastructure by design
 - Thin adapter layers can import both directions when they are explicitly boundary glue
+
+---
+
+## Robert C. Martin — *Clean Code*
+
+Chapter references follow the second edition (2025).
+
+**Encoded today**
+- Misleading and redundant comments, and commented-out code
+- Command Query Separation: call sites that read as a question but change state
+- Temporal coupling: side effects that leak a required call order to callers
+
+**Do not ignore**
+- Whether a comment still matches the behavior it describes
+- Whether a side effect is visible in the function's name and contained by its owner
+
+**Do not over-flag**
+- Command Query Separation is a strong default with practical exceptions, not an absolute rule
+- A state change that is the function's stated purpose is not a hidden side effect
+- Function length alone is already covered by Code Complete and Refactoring; do not count it twice
 
 ---
 
@@ -246,3 +268,23 @@ It exists to prevent shallow "book-name citation" reviews.
 **Do not over-flag**
 - A non-70:20:10 ratio can be healthy when justified by platform constraints or product risk
 - High coverage is useful when paired with meaningful branch and change protection
+
+---
+
+## Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides — *Design Patterns*
+
+**Encoded today**
+- Patterns applied without the variation that justifies their indirection
+- Composition over inheritance: reuse that binds a subclass to its parent's implementation
+- Subclass explosion where Bridge or Decorator would let variations combine
+
+**Do not ignore**
+- Whether the pattern's own Applicability conditions hold in this code
+- Documented liabilities once a pattern is in place: Observer update cascades, a Mediator that
+  grows into a monolith, Visitor over element types that keep changing
+
+**Do not over-flag**
+- Do not recommend a pattern only because the code resembles one; name the variation it would isolate
+- Inheritance and composition work together; a subclass that honors its parent's interface is fine
+- The book presents Singleton as an improvement over global variables; question whether exactly one
+  instance is required instead of citing the book against Singleton itself

@@ -4,7 +4,7 @@ description: >
   Full-sweep mode: runs a unified analysis across all quality dimensions — code decay,
   architecture, tech debt, and test quality — then applies fixes directly to the
   codebase. Safe changes are auto-applied; risky changes are confirmed before
-  execution. Drawing on twelve classic engineering books.
+  execution. Drawing on fourteen classic engineering books.
   Triggers when: user wants to "fix everything", "sweep the codebase", "auto-fix all
   issues", "clean up the whole project", or asks for a single command that both
   diagnoses and remediates quality problems.

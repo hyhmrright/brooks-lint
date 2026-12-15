@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.1.1-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Six focused workflows for code review, architecture, technical debt, test quality, a health dashboard, and scoped repairs — grounded in twelve classic engineering books. The seventh skill checks explicit code contracts with Lean 4.
+Six focused workflows for code review, architecture, technical debt, test quality, a health dashboard, and scoped repairs — grounded in fourteen classic engineering books. The seventh skill checks explicit code contracts with Lean 4.
 
 Published versions: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -73,7 +73,7 @@ Sweep defaults to **three total repair rounds**, including the initial and Criti
 | R5 — Dependency Disorder | T5 — Coverage Illusion |
 | R6 — Domain Model Distortion | T6 — Architecture Mismatch |
 
-## The Twelve Books
+## The Fourteen Books
 
 | Book | Author |
 |---|---|
@@ -81,6 +81,7 @@ Sweep defaults to **three total repair rounds**, including the initial and Criti
 | *Code Complete* | Steve McConnell |
 | *Refactoring* | Martin Fowler |
 | *Clean Architecture* | Robert C. Martin |
+| *Clean Code* | Robert C. Martin |
 | *The Pragmatic Programmer* | Andrew Hunt & David Thomas |
 | *Domain-Driven Design* | Eric Evans |
 | *A Philosophy of Software Design* | John Ousterhout |
@@ -89,6 +90,7 @@ Sweep defaults to **three total repair rounds**, including the initial and Criti
 | *How Google Tests Software* | James Whittaker, Jason Arbon & Jeff Carollo |
 | *Working Effectively with Legacy Code* | Michael Feathers |
 | *xUnit Test Patterns* | Gerard Meszaros |
+| *Design Patterns* | Erich Gamma, Richard Helm, Ralph Johnson & John Vlissides |
 
 The detailed [source coverage matrix](skills/_shared/source-coverage.md) records concepts, tradeoffs and false-positive guards. These risks are this project’s synthesis, not an official taxonomy authored jointly by the books’ writers.
 

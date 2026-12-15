@@ -2,7 +2,7 @@
 name: brooks-audit
 description: >
   Architecture audit that maps module dependencies, checks layering integrity, and
-  flags structural decay across a codebase, drawing on twelve classic engineering books.
+  flags structural decay across a codebase, drawing on fourteen classic engineering books.
   Triggers when: user asks to audit architecture, review folder/module structure,
   check for circular imports, understand how the codebase is organized, or asks
   "does this follow clean architecture?" or "why does everything depend on everything?".

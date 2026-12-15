@@ -3,7 +3,7 @@ name: brooks-review
 description: >
   PR code review that surfaces decay risks, design smells, and maintainability
   issues with concrete Symptom → Source → Consequence → Remedy findings, drawing
-  on twelve classic engineering books.
+  on fourteen classic engineering books.
   Triggers when: user asks to review code, check a PR, shares a diff or pastes
   code asking "does this look right?" / "any issues here?" / "ready to merge?",
   or asks for feedback on a function, class, or file.

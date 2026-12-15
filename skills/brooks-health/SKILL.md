@@ -3,7 +3,7 @@ name: brooks-health
 description: >
   Combined codebase health dashboard that scores a project across all four quality
   dimensions — PR quality, architecture, tech debt, and test quality — in a single
-  pass, drawing on twelve classic engineering books.
+  pass, drawing on fourteen classic engineering books.
   Triggers when: user wants an overall quality assessment, asks "how healthy is this
   codebase?", "run all the checks", "I need a health score before the release", or
   wants to onboard a new team with a quality overview.

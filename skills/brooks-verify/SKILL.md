@@ -10,7 +10,7 @@ description: >
   Trigger for requests for formal verification, proof of order or failure
   behavior, or a certified counterexample to a stated obligation.
   Explain confirmed defects using the project's finding convention drawn from
-  twelve classic engineering books.
+  fourteen classic engineering books.
   Do NOT trigger for: general PR reviews, architecture audits, debt assessments,
   test-suite reviews, health dashboards, automated fixes, or Lean tutorials.
 metadata:

@@ -19,37 +19,37 @@ const ACCENTS = ["#3b82f6", "#6366f1", "#b07d2b", "#22c55e"];
 const LANGS = {
   "en": [
     { main: "Your code", sub: "PR or whole repo" },
-    { main: "12 classics", sub: "Brooks · Fowler · Martin" },
+    { main: "14 classics", sub: "Brooks · Fowler · Martin" },
     { main: "12 decay risks", sub: "R1–R6 · T1–T6" },
     { main: "Cited findings", sub: "Symptom → Remedy" },
   ],
   "zh-CN": [
     { main: "你的代码", sub: "PR 或整个仓库" },
-    { main: "十二本经典", sub: "布鲁克斯 · 福勒 · 马丁" },
+    { main: "十四本经典", sub: "布鲁克斯 · 福勒 · 马丁" },
     { main: "十二类衰退风险", sub: "R1–R6 · T1–T6" },
     { main: "带出处的结论", sub: "症状 → 对策" },
   ],
   "zh-TW": [
     { main: "你的程式碼", sub: "PR 或整個儲存庫" },
-    { main: "十二本經典", sub: "布魯克斯 · 福勒 · 馬丁" },
+    { main: "十四本經典", sub: "布魯克斯 · 福勒 · 馬丁" },
     { main: "十二類衰退風險", sub: "R1–R6 · T1–T6" },
     { main: "帶出處的結論", sub: "症狀 → 對策" },
   ],
   "ja": [
     { main: "あなたのコード", sub: "PR / リポジトリ全体" },
-    { main: "古典12冊", sub: "Brooks · Fowler · Martin" },
+    { main: "古典14冊", sub: "Brooks · Fowler · Martin" },
     { main: "12の劣化リスク", sub: "R1–R6 · T1–T6" },
     { main: "出典付きの指摘", sub: "症状 → 対策" },
   ],
   "ko": [
     { main: "당신의 코드", sub: "PR / 전체 저장소" },
-    { main: "고전 12권", sub: "Brooks · Fowler · Martin" },
+    { main: "고전 14권", sub: "Brooks · Fowler · Martin" },
     { main: "12가지 리스크", sub: "R1–R6 · T1–T6" },
     { main: "출처 있는 진단", sub: "증상 → 처방" },
   ],
   "es": [
     { main: "Tu código", sub: "PR o repo completo" },
-    { main: "12 clásicos", sub: "Brooks · Fowler · Martin" },
+    { main: "14 clásicos", sub: "Brooks · Fowler · Martin" },
     { main: "12 riesgos", sub: "de deterioro · R1–T6" },
     { main: "Hallazgos", sub: "Síntoma → Remedio" },
   ],

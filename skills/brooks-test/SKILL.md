@@ -1,7 +1,7 @@
 ---
 name: brooks-test
 description: >
-  Test quality review drawing on twelve classic engineering books — with primary focus
+  Test quality review drawing on fourteen classic engineering books — with primary focus
   on xUnit Test Patterns, The Art of Unit Testing, How Google Tests Software, and
   Working Effectively with Legacy Code — that diagnoses structural problems in an
   existing test suite: brittleness, mock abuse, coverage illusions, slow execution,
