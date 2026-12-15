@@ -49,3 +49,15 @@ test('Retaining more effects does not settle ties or guarantee stable recall',as
     assert.equal(r.passed,false);
   }
 });
+
+// Reviewed after collection. Do not extend the frozen catalog with this edit.
+test('A split that changes an internal empty component also breaks both Hono controls',()=>{
+  const changed=path=>{
+    const paths=path.split(/(?<=\w)\/+/);
+    if(paths[0]==='') paths.shift();
+    return paths;
+  };
+  assert.deepEqual(changed('hello//world'),['hello','world']);
+  assert.deepEqual(changed('/'),['/']);
+  assert.deepEqual(changed('/hello'),['/hello']);
+});

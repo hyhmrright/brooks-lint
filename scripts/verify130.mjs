@@ -11,9 +11,10 @@ export function inventory(i) {
   const valid=i ? v=>Array.isArray(v)&&v.every(x=>typeof x==='string') : Number.isSafeInteger;
   return buildInventory(i,measured[i],{...fresh,valid,rejectCaught:true});
 }
-export function experiment(data,dir,isRepeat) {
+export function experiment(data,dir,isRepeat,finalGuide=false) {
   return compareGuides(data,dir,isRepeat?go:fresh,isRepeat?repeat:inventory,(output,j)=>{
     assert.ok(output.includes('Establish the baseline first'));
     assert.equal(output.includes('Prove the branch outcome'),Boolean(j));
+    assert.equal(output.includes('Publish only the final witness'),Boolean(j && finalGuide));
   });
 }
