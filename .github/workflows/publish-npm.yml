@@ -13,7 +13,7 @@ jobs:
   publish:
     if: github.repository == 'hyhmrright/brooks-lint' && !github.event.release.prerelease && !github.event.release.draft
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read
@@ -50,9 +50,21 @@ jobs:
           digest="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
           echo "Package integrity $digest"
           npm publish "$archive" --access public --registry=https://registry.npmjs.org/ --provenance
-          for _ in {1..12}; do
+          for _ in {1..60}; do
             actual=$(npm view "brooks-lint@${GITHUB_REF_NAME#v}" dist.integrity --prefer-online --fetch-retries=0) || actual=''
-            if [[ "$actual" == "$digest" ]]; then exit 0; fi
-            sleep 5
+            if [[ -n "$actual" && "$actual" != "$digest" ]]; then
+              echo "Published integrity mismatch" >&2
+              exit 1
+            fi
+            if [[ "$actual" == "$digest" ]]; then
+              latest=$(npm view brooks-lint version --prefer-online --fetch-retries=0) || latest=''
+              if [[ "v$latest" == "$GITHUB_REF_NAME" ]] &&
+                 curl -fsS --max-time 15 "https://registry.npmjs.org/brooks-lint/-/$package" -o "$archive.public"; then
+                cmp "$archive" "$archive.public"
+                exit 0
+              fi
+            fi
+            sleep 15
           done
+          echo "Registry propagation timed out. Verify version and digest before retrying." >&2
           exit 1

@@ -106,7 +106,8 @@ is filtered to stable releases. A bare tag does not trigger publication.
 The workflow checks the tag, commit, package, main ancestry, successful
 main push validation and the repository release gate before packing.
 It uses a GitHub-hosted runner and short-lived OIDC credentials.
-The job checks the registry integrity against the packed tarball.
+The job polls for the packed integrity, latest version and downloadable bytes for up to 60
+checks, 15 seconds apart. A delayed registry update never triggers a second publish.
 
 If the job fails, compare `npm view brooks-lint@VERSION dist.integrity`
 with the package digest before retrying. Retry only an unpublished version.
