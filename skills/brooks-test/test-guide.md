@@ -67,10 +67,32 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 ### Step 4: Scan for Coverage Illusion and Architecture Mismatch
 
-For **T5 Coverage Illusion**, list the in-scope obligations in contract order.
-For each, walk the implementing decisions in source order and record which
-assertions distinguish correct from broken outcomes. Revisit unchecked decisions
-before reporting. Mark any sampling limits in the map.
+For **T5 Coverage Illusion**, use two passes over the same working inventory.
+
+1. **Discover in contract order.** For each obligation, visit decisions in
+   source order. Give each guard, update and return its own row keyed by
+   location and observable effect. Keep repeated conditions at different
+   sites separate. Record which assertions protect each row. For a guard,
+   try bypassing it and changing its selected outcome separately. For an
+   update, try skipping it or changing one operand. Keep going after the
+   first gap. Mark sampling limits in the map.
+2. **Recheck in assertion order.** For each proposed change, start from the
+   original source and apply that change alone. Recompute both sides of
+   every relevant assertion, including shared helpers used to build the
+   expected value. Record the first check that catches it. Revisit every
+   row without a disposition before grouping findings in Step 5.
+
+**Numeric boundaries.** Work in the implementation's types. For each cutoff,
+write down the nearest reachable value below, at and above it in the allowed
+domain. Calculate the compared expression after conversions, truncation,
+rounding and overflow. For a derived limit, work back to candidate inputs
+and substitute them forward. Mark unreachable equality explicitly. A strict
+comparison is false at equality. For example, if a size is `2 + n + n/3`
+with nonnegative integer division, inputs 5 and 6 yield 8 and 10. Changing
+`size > 9` to `size >= 9` cannot distinguish them. Changing it to
+`size >= 8` rejects 5, so check that input against the actual assertions.
+Check input limits and result limits independently, including which guard
+returns first.
 
 Within each obligation, first check explicit regression warnings in source
 comments and non-obvious guards. Recreate the precise shortcut they warn
@@ -148,16 +170,16 @@ the same? Keep that behavior active and remove neighboring conditions that
 could independently produce the expected result. Check whether the alternate
 path could wrongly require one of those conditions and still pass the suite.
 
-For each candidate, state the smallest plausible change and an input that
-distinguishes it from the original. Trace both versions through all relevant
-tests in scope, including indirect checks. Discard the candidate if an existing
-test catches it. For a surviving regression, show the required and changed
-outcomes and the smallest assertion that passes the original and fails the
-changed version. A missing combination or arbitrary hardcoding to fit examples
-alone proves no gap. Distinguish a current production defect from missing
-protection against a future regression.
+**Final output check.** Replay the exact edit and input written in the
+finding, including the selected source occurrence. Trace both versions to
+the final observable return, error or state. A later guard can mask a branch
+difference. If the outputs agree, discard that witness and try the next
+legal input. If the original already violates the contract, separate that
+defect from a future regression. Discard changes caught by any direct or
+indirect check in scope. For each surviving gap, show both outcomes and the
+smallest assertion that passes the original and fails the change. A missing
+combination or hardcoding to fit examples alone proves no gap.
 
-Before quoting an exact result, replay the witness from its stated setup.
 For stateful transformations, trace the state entering each step and what
 that step emits. Check equality at slice boundaries and distinguish the
 original input from already transformed data. Preserve case, empty strings,
