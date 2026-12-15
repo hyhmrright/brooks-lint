@@ -69,13 +69,24 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 For **T5 Coverage Illusion**, use two passes over the same working inventory.
 
+**Establish the baseline first.** In the suite map show the original
+expected and actual values for each distinct assertion path used as evidence.
+Start at the test call. Substitute the helper result back into the complete
+caller expression, retaining constants, parentheses, conversions and final
+guards. For example, if a billed amount is `(usage + 4)/4 + fee` with integer
+division, zero usage and zero fee still produce `(0 + 4)/4 + 0 = 1`.
+If the baseline appears to fail, recompute it independently before calling
+it broken. A failing or unresolved baseline cannot prove a surviving change.
+
 1. **Discover in contract order.** For each obligation, visit decisions in
    source order. Give each guard, update and return its own row keyed by
    location and observable effect. Keep repeated conditions at different
    sites separate. Record which assertions protect each row. For a guard,
    try bypassing it and changing its selected outcome separately. For an
    update, try skipping it or changing one operand. Keep going after the
-   first gap. Mark sampling limits in the map.
+   first gap. Prefer plausible mistakes in existing operators, operands
+   and returns. Avoid inventing special cases to evade individual inputs.
+   Mark sampling limits in the map.
 2. **Recheck in assertion order.** For each proposed change, start from the
    original source and apply that change alone. Recompute both sides of
    every relevant assertion, including shared helpers used to build the
@@ -183,8 +194,7 @@ the final observable return, error or state. Check the explanation against
 the arithmetic too. For integer division, name the dividend, divisor and
 quotient at the witness and at any test claimed to mask it. For example,
 `7/8` yields zero while `8/8` yields one. Neither divides by zero.
-A later guard can mask a branch
-difference. If the outputs agree, discard that witness and try the next
+A later guard can mask a branch difference. If the outputs agree, discard that witness and try the next
 legal input. If the original already violates the contract, separate that
 defect from a future regression. Discard changes caught by any direct or
 indirect check in scope. For each surviving gap, show both outcomes and the
@@ -280,8 +290,10 @@ original and changed result, and the assertion that would catch the change
 the inventory against the suite map so a second path cannot disappear when
 examples are grouped.
 
-**Check independence before counting.** For two suspected gaps, apply
-each change alone and check both proposed assertions against it. When
+**Check independence before counting.** For two suspected gaps,
+first identify the contract decisions. Multiple inputs exposing the same
+missing rule with the same fix are examples of one gap. For distinct
+decisions, apply each change alone and check both assertions against it. When
 each change fails its own assertion while the other still passes, write
 two separate findings. For example, suppose a tariff is 3 below 10 units
 and 5 otherwise. Extending the first rate through 10 breaks the check at
@@ -294,7 +306,7 @@ Compare the required behavior, cause and corrective assertion when the
 checks overlap. A shared line, equal output or equal severity alone cannot
 decide grouping. Keep disputed splits unscored. Finally walk the inventory
 in source order. Map every proven gap to one finding, keeping all distinct
-supporting examples there. Check for dropped rows and duplicate charges
+supporting examples there. Check for dropped rows, edits outside the requested scope or format, and duplicate charges
 before totaling. When comparing reports, list added and lost obligations
 even if the totals match.
 
