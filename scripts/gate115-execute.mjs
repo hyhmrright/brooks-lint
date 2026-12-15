@@ -81,7 +81,7 @@ export function typescript(source,test,inputs) {
   return [results.includes(false),JSON.parse(JSON.stringify(values))];
 }
 
-export function execute(parent,i) {
+export function execute(parent,i,edits=rules[i]) {
   const [{content:source},{content:test}]=snapshot(parent,projects[i]);
   const inputs=domain(i), expected=inputs.map(a=>oracle(i,a));
   const run=code=>[go,python,typescript][i](code,test,inputs);
@@ -90,7 +90,7 @@ export function execute(parent,i) {
   const start=lines.findIndex(l=>l.startsWith(['func ','def ','export function '][i]+projects[i].entry+'('));
   assert.ok(start>=0);
   const rows=[];
-  for(const [d,[before,choices]] of rules[i].entries()) {
+  for(const [d,[before,choices]] of edits.entries()) {
     const index=lines.findIndex((s,k)=>k>start&&s.includes(before));
     assert.ok(index>start);
     const original=lines[index];

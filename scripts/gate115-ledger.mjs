@@ -21,7 +21,10 @@ const minus=(a,b)=>a.filter(x=>!b.includes(x));
 export function summarize(plan,reports) {
   const parsed=reports.map(text=>parseReport(text,{mode:'test'}));
   if(parsed.length!==3||parsed.some(r=>!r.valid||r.findings.some(f=>!/^T[1-6]$/.test(f.riskCode)))) return null;
-  const batches=parsed.map(r=>r.findings);
+  return summarizeBatches(plan,parsed.map(r=>r.findings));
+}
+
+export function summarizeBatches(plan,batches) {
   const rounds=evidenceRounds(plan,batches);
   const raw=batches.map(fs=>scoreFindings(fs).score);
   const direct=rounds.map(r=>r.direct);
