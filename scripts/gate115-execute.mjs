@@ -62,7 +62,7 @@ print(json.dumps([caught,list(map(run,inputs))]))`;
     {input:JSON.stringify([source,test,inputs]),timeout:10000}));
 }
 
-function typescript(source,test,inputs) {
+export function typescript(source,test,inputs) {
   const ts=createRequire(import.meta.url)(process.env.BROOKS_TEST_TYPESCRIPT);
   const options={strict:true,types:[],target:ts.ScriptTarget.ES2020,skipLibCheck:true};
   const host=ts.createCompilerHost(options);
