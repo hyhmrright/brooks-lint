@@ -1,0 +1,58 @@
+name: Publish npm
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: npm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'hyhmrright/brooks-lint' && !github.event.release.prerelease && !github.event.release.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+      - name: Check stable tag and main validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          test "$(node -p 'require("./package.json").name')" = brooks-lint
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          result=$(gh run list --workflow validate.yml --branch main --event push --commit "$GITHUB_SHA" \
+            --json conclusion --jq '.[0].conclusion')
+          test "$result" = success
+          npm run release:ci
+      - name: Publish and verify the packed bytes
+        run: |
+          set -euo pipefail
+          package=$(npm pack --ignore-scripts --silent --pack-destination "$RUNNER_TEMP")
+          archive="$RUNNER_TEMP/$package"
+          digest="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+          echo "Package integrity $digest"
+          npm publish "$archive" --access public --registry=https://registry.npmjs.org/ --provenance
+          for _ in {1..12}; do
+            actual=$(npm view "brooks-lint@${GITHUB_REF_NAME#v}" dist.integrity --prefer-online --fetch-retries=0) || actual=''
+            if [[ "$actual" == "$digest" ]]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
