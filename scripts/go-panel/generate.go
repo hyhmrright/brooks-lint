@@ -4,12 +4,14 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"go/types"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -34,7 +36,13 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	src := string(raw)
+	edits := generate(string(raw), os.Args[1], len(os.Args) == 3 && os.Args[2] == "neighbors")
+	if err := json.NewEncoder(os.Stdout).Encode(edits); err != nil {
+		panic(err)
+	}
+}
+
+func generate(src, entry string, neighbors bool) []Edit {
 	f, fs, info, err := check(src)
 	if err != nil {
 		panic(err)
@@ -65,13 +73,20 @@ func main() {
 	}
 	for _, decl := range f.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Name.Name != os.Args[1] {
+		if !ok || fn.Name.Name != entry {
 			continue
 		}
 		ast.Inspect(fn.Body, func(node ast.Node) bool {
 			switch n := node.(type) {
 			case *ast.ForStmt, *ast.RangeStmt:
 				return false
+			case *ast.BinaryExpr:
+				// Optional retrospective probe. Only shift simple integer
+				// comparisons, including those nested inside disjunctions.
+				if neighbors &&
+					(n.Op == token.LSS || n.Op == token.GTR) && integer(n.X) && integer(n.Y) {
+					shiftComparison(n, text, emit)
+				}
 			case *ast.IfStmt:
 				emit(n.Cond, "false")
 				if b, ok := n.Cond.(*ast.BinaryExpr); ok {
@@ -118,7 +133,27 @@ func main() {
 			return true
 		})
 	}
-	if err := json.NewEncoder(os.Stdout).Encode(edits); err != nil {
-		panic(err)
+	return edits
+}
+
+func shiftComparison(n *ast.BinaryExpr, text func(ast.Expr) string, emit func(ast.Expr, ...string)) {
+	if x, ok := n.X.(*ast.Ident); ok {
+		emit(x, x.Name+"+1", x.Name+" + 1")
+	}
+	if y, ok := n.Y.(*ast.BasicLit); ok && y.Kind == token.INT {
+		v, err := strconv.ParseInt(y.Value, 0, 64)
+		if err == nil && v >= 0 && v <= 0xffffffff {
+			for _, delta := range []int64{-2, -1, 1, 2} {
+				if n.Op == token.LSS && v+delta > v {
+					continue
+				}
+				prefix := text(n.X) + " " + n.Op.String() + " "
+				emit(n, prefix+fmt.Sprintf("%#x", v+delta), prefix+strconv.FormatInt(v+delta, 10))
+			}
+			for bits := int64(8); n.Op == token.GTR && bits <= 32; bits *= 2 {
+				limit := int64(1) << bits
+				emit(y, fmt.Sprintf("%#x", limit), strconv.FormatInt(limit, 10))
+			}
+		}
 	}
 }

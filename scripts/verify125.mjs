@@ -13,8 +13,8 @@ const generated=load('verify125-native','afa11018268b0a5f9af2e0af8f6d931fe634244
 const old=load('verify124-native','74416f3960af88e179bdc476916752a1f5e6fcab7660c3163941c1ee63090cbd');
 const supplement=load('verify124-supplement','aa42fce338de47847970148274573032599509904a2281be390420f3b5dff413');
 
-export function inventory(i) {
-  const rows=generated[i].rows.slice();
+export function inventory(i,additional=[]) {
+  const rows=generated[i].rows.concat(additional);
   if (!i) {
     assert.deepEqual(previous[0],design.projects[0]);
     for (const r of [...old[0].rows,...supplement[0].rows]) {
@@ -39,8 +39,7 @@ export function experiment(data,dir) {
     const catalog=new Set(plan.witnesses.map(w=>w.id)).size;
     const checks=arms.map(a=>a[i]);
     if (checks.some(c=>c.spread===null)) return {repo,checks,catalog,passed:false};
-    const [baseline,candidate]=data.map(a=>assess(plan,a.runs.filter(r=>r.index===i)
-      .map(r=>parseReport(r.answer,{mode:'test'}).findings.map(f=>i?canonical(f):adapt(0,canonical(f))))));
+    const [baseline,candidate]=evaluate(data,i,plan);
     const gate=compare(plan,baseline.summary,candidate.summary);
     const passed=gate.passed && !checks.some(c=>c.arithmeticErrors) &&
       candidate.summary.stable.length===catalog && candidate.orders.every(o=>
@@ -48,4 +47,9 @@ export function experiment(data,dir) {
         !o.missing.some(Boolean) && !o.invalidated.some(Boolean));
     return {repo,checks,catalog,baseline,candidate,gate,passed};
   });
+}
+
+export function evaluate(data,i,plan) {
+  return data.map(a=>assess(plan,a.runs.filter(r=>r.index===i)
+    .map(r=>parseReport(r.answer,{mode:'test'}).findings.map(f=>i?canonical(f):adapt(0,canonical(f))))));
 }
