@@ -101,16 +101,40 @@ it broken. A failing or unresolved baseline cannot prove a surviving change.
 write down the nearest reachable value below, at and above it in the allowed
 domain. Calculate the compared expression after conversions, truncation,
 rounding and overflow. For a derived limit, work back to candidate inputs
-and substitute them forward. Mark unreachable equality explicitly. A strict
-comparison is false at equality. For example, if a size is `2 + n + n/3`
-with nonnegative integer division, inputs 5 and 6 yield 8 and 10. Changing
-`size > 9` to `size >= 9` cannot distinguish them. Changing it to
-`size >= 8` rejects 5, so check that input against the actual assertions.
-Check input limits and result limits independently, including which guard
-returns first. For a range, probe both ways of moving the cutoff by one
-and separately change the selected value at an interior input. Start with
-the smallest legal interior input and a one-unit increase, then try a
-decrease where allowed. Check both ends even when the first example escapes.
+and substitute them forward. Mark unreachable equality explicitly. Do not assume every
+result is reachable. For example, consecutive nonnegative integers 5 and 6
+give 8 and 10 for `2 + n + n/3` with integer division. Neither gives 9.
+
+**Prove the branch outcome.** For each reported guard edit, show a short
+trace in the evidence. Substitute the same input into both predicates,
+evaluate the typed operands first, then show truth value, selected arm and
+final result. For example, suppose a queue returns `x` if `x > k` and `k`
+otherwise. Change the condition to `x > k - 1` with `k = 8`.
+
+| x | Original | Changed |
+| --- | --- | --- |
+| 7 | 7 > 8 is false → k = 8 | 7 > 7 is false → k = 8 |
+| 8 | 8 > 8 is false → k = 8 | 8 > 7 is true → x = 8 |
+
+Discard both witnesses. In the integer domain without overflow only equality
+can switch arms here, and the arms agree there. Try moving the threshold
+the other way. At 9, `9 > 8` returns 9 but `9 > 9` returns 8. Recheck the
+scope and tests before claiming a gap.
+
+**Walk a schedule from its first input.** Include early returns, the first
+ordinary band and the default. For each row in the suite map record:
+
+- **Entry and exit.** Start with the last legal input on one side and
+  the first on the other. Move the cutoff one step each way separately.
+  For an isolated equality case, also try widening it to consume its
+  nearest legal neighbor, even if deleting the case fails a test.
+- **Value.** At the first reachable input in each band, hold the guards
+  fixed and change the returned value by one in each legal direction.
+  Check an interior input as well when one exists. Follow shared helpers
+  on both sides of the assertion.
+
+Record caught, equivalent, surviving or unresolved for each direction.
+Keep both surviving witnesses even if they belong in the same finding.
 
 Within each obligation, first check explicit regression warnings in source
 comments and non-obvious guards. Recreate the precise shortcut they warn
@@ -292,7 +316,10 @@ examples are grouped.
 
 **Check independence before counting.** For two suspected gaps,
 first identify the contract decisions. Multiple inputs exposing the same
-missing rule with the same fix are examples of one gap. For distinct
+missing rule with the same fix are examples of one gap. For a schedule,
+use one finding per unprotected transition with its adjacent input pair.
+Attach both shifts to it. Keep a separately changeable band value under
+its own rule when an interior check distinguishes it from the transition. For distinct
 decisions, apply each change alone and check both assertions against it. When
 each change fails its own assertion while the other still passes, write
 two separate findings. For example, suppose a tariff is 3 below 10 units

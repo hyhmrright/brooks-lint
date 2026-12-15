@@ -38,11 +38,13 @@ Scope Detection (`../_shared/common.md`) first.
 2. Scan for each test decay risk in order (Steps 1–4 of the guide). For T5,
    first trace the unchanged assertion through its caller, including any
    arithmetic outside the helper. Then turn regression warnings in comments,
-   unusual guards and changes
-   in how APIs interpret data into concrete counterexamples. Probe interacting
+   unusual guards and changes in how APIs interpret data into concrete counterexamples. Probe interacting
    conditions, repeated occurrences of the same kind and required state
    changes or preservation. Reverse unequal inputs to expose missed updates.
    For text measurements, distinguish counting units at a boundary.
+   For a schedule check the first reachable input after each special
+   case, every transition in both directions and each returned value.
+   Show the substituted comparisons and final outputs for changed guards.
    Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input
    and the assertion that catches it or the gap that survives.
