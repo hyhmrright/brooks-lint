@@ -38,3 +38,15 @@ reconciliation errors. Record transport retries separately.
 
 This measures constrained static discovery. The automatic scoring command
 reconciles arithmetic only and does not certify the claims in a report.
+
+## Separate repeat on seen targets
+
+After primary collection, freeze an extended inventory and prompt before
+nine additional reviews of the same projects. Retain the first comparison.
+This experiment adds return types, null exceptions, whole-string parsing
+and object identity. Separate the deliberate Python type violation from the
+primary type-preserving grammar. Measure array identity by reference rather
+than serialized value. Compare the ordinary reports and the new reports
+under the same expanded scope, using the same thresholds. Replaying the
+original assisted reports with this inventory is diagnostic only. Do not
+count these sessions as fresh projects or use them to update primary rates.
