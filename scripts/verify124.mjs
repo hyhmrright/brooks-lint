@@ -8,11 +8,13 @@ import { parseReport } from './report-parse.mjs';
 import { analyzeBlind } from './portable-panel.mjs';
 
 const native = load('verify124-native','74416f3960af88e179bdc476916752a1f5e6fcab7660c3163941c1ee63090cbd');
-export function inventory(i) {
+export function inventory(i,extension) {
   const valid = v => i ? Array.isArray(v) && v.length===2 && Number.isInteger(v[0]) &&
     v[0]>=0 && v[0]<=0xffffffff && typeof v[1]==='string' && /^(0|[1-9]\d*)$/.test(v[1]) &&
     BigInt(v[1])<2n**128n : Number.isSafeInteger(v);
-  return buildInventory(i,native[i],{...design,valid,rejectCaught:true});
+  const rules=extension ? design.rules.map((r,j)=>r.concat(extension.supplement[j])) : design.rules;
+  const rows=extension ? native[i].rows.concat(extension.observations[i].rows) : native[i].rows;
+  return buildInventory(i,{rows},{...design,rules,valid,rejectCaught:true});
 }
 
 // Only normalize decimal line numbers. A second array is evidence too.
