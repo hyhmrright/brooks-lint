@@ -80,7 +80,11 @@ For **T5 Coverage Illusion**, use two passes over the same working inventory.
    original source and apply that change alone. Recompute both sides of
    every relevant assertion, including shared helpers used to build the
    expected value. Record the first check that catches it. Revisit every
-   row without a disposition before grouping findings in Step 5.
+   row without a disposition before grouping findings in Step 5. Keep
+   surviving examples from both passes. When earlier evidence is available,
+   finish fresh discovery first, then recheck each unmatched witness against
+   today's source and assertions. Record what caught or invalidated it, or
+   retain it under its obligation. Silence in a later pass settles nothing.
 
 **Numeric boundaries.** Work in the implementation's types. For each cutoff,
 write down the nearest reachable value below, at and above it in the allowed
@@ -92,7 +96,10 @@ with nonnegative integer division, inputs 5 and 6 yield 8 and 10. Changing
 `size > 9` to `size >= 9` cannot distinguish them. Changing it to
 `size >= 8` rejects 5, so check that input against the actual assertions.
 Check input limits and result limits independently, including which guard
-returns first.
+returns first. For a range, probe both ways of moving the cutoff by one
+and separately change the selected value at an interior input. Start with
+the smallest legal interior input and a one-unit increase, then try a
+decrease where allowed. Check both ends even when the first example escapes.
 
 Within each obligation, first check explicit regression warnings in source
 comments and non-obvious guards. Recreate the precise shortcut they warn
@@ -172,7 +179,11 @@ path could wrongly require one of those conditions and still pass the suite.
 
 **Final output check.** Replay the exact edit and input written in the
 finding, including the selected source occurrence. Trace both versions to
-the final observable return, error or state. A later guard can mask a branch
+the final observable return, error or state. Check the explanation against
+the arithmetic too. For integer division, name the dividend, divisor and
+quotient at the witness and at any test claimed to mask it. For example,
+`7/8` yields zero while `8/8` yields one. Neither divides by zero.
+A later guard can mask a branch
 difference. If the outputs agree, discard that witness and try the next
 legal input. If the original already violates the contract, separate that
 defect from a future regression. Discard changes caught by any direct or
@@ -269,16 +280,25 @@ original and changed result, and the assertion that would catch the change
 the inventory against the suite map so a second path cannot disappear when
 examples are grouped.
 
-Split a combined diagnosis when either decision can fail while the other
-still holds, even for symmetric inputs with identical outputs. Conversely,
-when one change breaks several calls, check that the same corrective test
-protects the same obligation before counting it once. Keep each supporting
-witness with its finding. Resolve conflicting grades from impact evidence
-or leave the disputed grouping unscored.
+**Check independence before counting.** For two suspected gaps, apply
+each change alone and check both proposed assertions against it. When
+each change fails its own assertion while the other still passes, write
+two separate findings. For example, suppose a tariff is 3 below 10 units
+and 5 otherwise. Extending the first rate through 10 breaks the check at
+10 but preserves 9. Raising that rate to 4 breaks 9 but preserves 10.
+Report the transition and the rate separately, even in one table-driven
+test. In contrast, two spellings of the same cutoff error that break the
+same checks for the same reason belong together.
 
-Group examples of the same failed obligation with a shared cause and remedy
-into one finding. Keep independently correctable failures separate even when
-they share a risk code. Justify severity in the Consequence with the affected
+Compare the required behavior, cause and corrective assertion when the
+checks overlap. A shared line, equal output or equal severity alone cannot
+decide grouping. Keep disputed splits unscored. Finally walk the inventory
+in source order. Map every proven gap to one finding, keeping all distinct
+supporting examples there. Check for dropped rows and duplicate charges
+before totaling. When comparing reports, list added and lost obligations
+even if the totals match.
+
+Justify severity in the Consequence with the affected
 behavior and evidence of its reach. For T5, explain which contract boundary a
 regression can cross undetected (normally Warning), or what protection remains
 and why the added check has limited impact (Suggestion). Apply the shared

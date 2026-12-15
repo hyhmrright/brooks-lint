@@ -19,6 +19,13 @@ export function inventory(i) {
 }
 
 export function experiment(data,dir) {
+  return compareGuides(data,dir,design,inventory,(output,j)=>{
+    assert.ok(output.includes(j?'Numeric boundaries':'Revisit unchecked decisions'));
+    assert.equal(output.includes('Final output check'),Boolean(j));
+  });
+}
+
+export function compareGuides(data,dir,panel,planFor,checkGuide) {
   assert.equal(data.length,2);
   const arms=data.map((arm,j)=>{
     const folder=dir && join(dir,j?'candidate':'baseline','blind');
@@ -28,14 +35,13 @@ export function experiment(data,dir) {
       const output=events.trim().split('\n').map(JSON.parse)
         .filter(e=>e.type==='item.completed' && e.item?.type==='command_execution')
         .map(e=>e.item.aggregated_output).join('\n');
-      assert.ok(output.includes(j?'Numeric boundaries':'Revisit unchecked decisions'));
-      assert.equal(output.includes('Final output check'),Boolean(j));
+      checkGuide(output,j);
     }
-    return analyzeBlind(design.projects,arm,folder,design.request,{retainIncomplete:true});
+    return analyzeBlind(panel.projects,arm,folder,panel.request,{retainIncomplete:true});
   });
-  assert.equal(new Set(data.flatMap(a=>a.runs.map(r=>r.trace_sha256))).size,18);
-  return design.projects.map(({repo},i)=>{
-    const plan=inventory(i), checks=arms.map(a=>a[i]);
+  assert.equal(new Set(data.flatMap(a=>a.runs.map(r=>r.trace_sha256))).size,6*panel.projects.length);
+  return panel.projects.map(({repo},i)=>{
+    const plan=planFor(i), checks=arms.map(a=>a[i]);
     const catalog=new Set(plan.witnesses.map(w=>w.id)).size;
     if(checks.some(c=>c.spread===null)) return {repo,checks,catalog,passed:false};
     const [baseline,candidate]=evaluate(data,i,plan);

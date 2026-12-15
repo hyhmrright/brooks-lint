@@ -44,7 +44,9 @@ Scope Detection (`../_shared/common.md`) first.
    Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input
    and the assertion that catches it or the gap that survives.
-3. Apply the Iron Law (Step 5 of the guide). If the only check for a required
+3. Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
+   against each change separately. Keep independent failures in separate
+   findings and reconcile every surviving example before scoring. If the only check for a required
    behavior demonstrably accepts a broken implementation, normally use `Warning`.
    Use `Suggestion` for limited supplemental protection. Reserve `Critical` for
    proven serious impact and exposure.
