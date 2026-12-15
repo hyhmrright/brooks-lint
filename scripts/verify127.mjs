@@ -12,9 +12,10 @@ export function inventory(i) {
   return buildInventory(i,observations,{...design,valid:Number.isSafeInteger,rejectCaught:true});
 }
 
-export function experiment(data,dir) {
+export function experiment(data,dir,retest=false) {
   return compareGuides(data,dir,design,inventory,(output,j)=>{
     assert.ok(output.includes('Final output check'));
+    assert.equal(output.includes('Establish the baseline first'),Boolean(j && retest));
     assert.equal(output.includes('Check independence before counting'),Boolean(j));
   });
 }
