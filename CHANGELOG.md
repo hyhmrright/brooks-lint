@@ -2,6 +2,30 @@
 
 All notable changes to brooks-lint are documented here.
 
+## [2.2.0] - 2026-12-15
+
+### Added
+
+- Run `brooks-lint init` from a project directory to create a scoring configuration. Choose a preset with `--strictness`. Existing configurations are preserved. Contributors can now run environment diagnostics and a unified offline check with locked tooling and automatic test discovery (#59).
+- Standard Codex installs can create Review and Test guidance when neither instruction file exists. Use `--skills-only` to skip it. Custom destinations and existing instructions are left alone (#56).
+- Thanks to @back1ply for adding *Clean Code* and *Design Patterns* to the 14-book framework. Review guidance now covers misleading comments, queries, temporal coupling, unused patterns and inheritance for reuse (#108, #109, #113).
+
+### Changed
+
+- Review and Test calibrate severity against evidence. Test checks interacting boundaries, repeated operations, state changes, input order, character counts and rejected aliases. Reports reconcile independent findings with score arithmetic (#56, #57, #58, #60, #69, #88, #89).
+- The DSH index and installation guides distinguish the verified npm 2.1.1 package from newer source features.
+- **Health Score weights and presets remain unchanged.** Experimental scoring and generated probes are separate from the official score. The latest blind comparison still found different diagnoses at equal scores and unresolved evidence (#116).
+
+### Evaluation and maintenance
+
+- Added paired architecture lifecycle controls, literal judge excerpts and replay of disputed answers (#54, #55). Simplified the Codex maintenance workflow and added blinded calibration controls (#64).
+- Compared blind reviews against generated Python edits, paired JavaScript and Python witnesses, severity judgments and option interactions (#61, #62, #63, #65). Replayed Go state and indentation disputes, static claims and exact outputs against scoped tests and reviewed changes (#66, #67, #68, #70, #71).
+- Added optional behavior inventories, duplicate reconciliation, source maps and fixed-inventory comparisons across JavaScript, Python, Ruby and Go (#72, #73, #74, #75). Tracked disputed groups, score saturation, frozen inventories and runtime evidence for rechecks (#76, #77, #78).
+- Added portable operator, argument, state, delimiter and guard probes with held-out mutations and decision coverage (#79, #80, #81, #82, #83). Rotated Python outcomes, compared tied diagnoses, checked Go conditions and replayed Python and TypeScript claims across rounds (#84, #85, #86, #87).
+- Compared evidence grouping, discovery, independent probes, historical witnesses and score floors (#90, #91, #92). Checked helper scope, equivalent edits, shared assertions and retained evidence separately from new discoveries (#93, #94, #95, #96, #97).
+- Exercised string and path handling, contract checks, source checklists and frozen recall separately from retrospective matches (#98, #99, #100, #101, #102). Compared behavior duties and syntax trees across languages and checked equal-score conflicts, Python evidence retention and scoring sensitivity (#103, #104, #105, #106, #107).
+- Verified actual counterexample outputs and generated edits, tested independent duty scores and added type-aware Go, Python and TypeScript checks (#110, #111, #112, #114). Separated caught edits, optional arguments, unresolved claims and direct recall losses in two further blind panels (#115, #116).
+
 ## [2.1.1] - 2026-12-12
 
 ### Changed
