@@ -16,7 +16,7 @@ brooks-lint は Agent Skills、共通ガイド、小さな決定的レポート�
 
 ## Codex で始める
 
-ソース版の Codex インストーラーは、既存の指示がない場合にレビュー用の `~/.codex/AGENTS.md` を作成します。`--project` では現在のディレクトリを確認します。`--skills-only` でこの手順を省略できます。
+Codex インストーラーは、既存の指示がない場合にレビュー用の `~/.codex/AGENTS.md` を作成します。`--project` では現在のディレクトリを確認します。`--skills-only` でこの手順を省略できます。
 
 ```bash
 # Source checkout: Git + Bash
@@ -34,7 +34,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+ で公開済みの最新版をインストール：`npx brooks-lint@latest install codex`。詳しくは[入門ガイド](docs/getting-started.md)を参照してください。
 
-npm の 2.1.1 または `main` から、`brooks-verify` を含む七つのスキルをインストールできます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
+npm の 2.2.0 または `main` から、`brooks-verify` を含む七つのスキルをインストールできます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
 
 ## 目的に合う最小のワークフローを選ぶ
 

@@ -16,7 +16,7 @@ brooks-lint is a collection of Agent Skills, shared guidance and small determini
 
 ## Quick start: Codex
 
-The source Codex installer creates `~/.codex/AGENTS.md` for review guidance when no instructions exist there. With `--project`, it checks the current directory instead. Use `--skills-only` to skip this step.
+The Codex installer creates `~/.codex/AGENTS.md` for review guidance when no instructions exist there. With `--project`, it checks the current directory instead. Use `--skills-only` to skip this step.
 
 ```bash
 # Source checkout: Git + Bash
@@ -34,7 +34,7 @@ This installs the current source into the global Codex skills directory. Start a
 
 Install the latest published package with Node.js 20+: `npx brooks-lint@latest install codex`. See [getting started](docs/getting-started.md) for other installation targets.
 
-Install from npm 2.1.1 or from `main` for all seven skills, including `brooks-verify`. Verify needs Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory.
+Install from npm 2.2.0 or from `main` for all seven skills, including `brooks-verify`. Verify needs Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory.
 
 ## Choose the smallest workflow that fits
 

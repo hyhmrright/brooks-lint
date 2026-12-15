@@ -16,7 +16,7 @@ brooks-lint 由 Agent Skills、共享指導和小型確定性報告工具組成�
 
 ## 從 Codex 開始
 
-原始碼安裝程式預設會在沒有既有指令的 `~/.codex` 下建立 `AGENTS.md`，用於選擇審查技能。使用 `--project` 時會檢查目前目錄。加上 `--skills-only` 可略過此步驟。
+Codex 安裝程式預設會在沒有既有指令的 `~/.codex` 下建立 `AGENTS.md`，用於選擇審查技能。使用 `--project` 時會檢查目前目錄。加上 `--skills-only` 可略過此步驟。
 
 ```bash
 # Source checkout: Git + Bash
@@ -34,7 +34,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 使用 Node.js 20+ 安裝最新發布版本：`npx brooks-lint@latest install codex`。其他安裝目標見[入門指南](docs/getting-started.md)。
 
-從 npm 安裝 2.1.1 或從 `main` 安裝，均可取得包括 `brooks-verify` 在內的七個技能。 Verify 需要 Python 3、PATH 中可信任的 Lean 4 執行檔和可寫入的暫存目錄。
+從 npm 安裝 2.2.0 或從 `main` 安裝，均可取得包括 `brooks-verify` 在內的七個技能。 Verify 需要 Python 3、PATH 中可信任的 Lean 4 執行檔和可寫入的暫存目錄。
 
 ## 選擇符合任務範圍的技能
 

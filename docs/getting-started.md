@@ -9,7 +9,7 @@ retained, but layout tests are not an end-to-end host compatibility claim.
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
 
-Install from npm 2.1.1 or from source to get all seven skills, including Verify.
+Install from npm 2.2.0 or from source to get all seven skills, including Verify.
 
 For the published package, with Node.js 20+:
 
@@ -19,16 +19,16 @@ npx brooks-lint@latest install codex --project
 npx brooks-lint@latest install --list
 ```
 
-From the project root, run `node /path/to/brooks-lint/bin/brooks-lint.mjs init`
+From the project root, run `npx brooks-lint@latest init`
 to create a commented `.brooks-lint.yaml` with balanced scoring. Append
 `--strictness strict` or `--strictness legacy-friendly` to select another preset.
-This source-only command refuses to overwrite existing configuration. Skill
+This command refuses to overwrite existing configuration. Skill
 installation remains independent of project settings.
 
-The source Codex installers also create review guidance in `~/.codex/AGENTS.md`
+The Codex installers also create review guidance in `~/.codex/AGENTS.md`
 or the current project's `AGENTS.md` if that scope has no existing instructions.
 Pass `--skills-only` to skip this step. See [Codex setup](codex-setup.md) for
-scope and removal. Published npm 2.1.1 predates this behavior.
+scope and removal.
 
 To try the current source, including changes ahead of the published package, use Git and Bash:
 

@@ -16,7 +16,7 @@ The shell installer maps global Codex installation to `~/.codex/skills`, and
 `--project` to `.codex/skills` beneath the current working directory. The portable
 npm installer supports the same target and custom `--dir` destinations. For the
 latest published package, use `npx brooks-lint@latest install codex` with Node.js 20+.
-Both npm 2.1.1 and the source installer include Verify as a seventh skill.
+Both npm 2.2.0 and the source installer include Verify as a seventh skill.
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for available versions.
 
 Keep `_shared` beside the `brooks-*` directories. Preserve health's
@@ -50,11 +50,10 @@ health finalization. The guide requires truthful fallback limits, not fabricated
 execution receipts. An explicitly tool-required task stays incomplete without
 the required successful execution.
 
-## Review and Test guidance in source installs
+## Review and Test guidance
 
-The source installers include a [short routing paragraph](codex-review-routing.md)
-for natural requests. Published npm 2.1.1 predates this change. In the source
-checkout, both `node bin/brooks-lint.mjs install codex` and
+The npm and source installers include a [short routing paragraph](codex-review-routing.md)
+for natural requests. Both `npx brooks-lint@latest install codex` and
 `bash scripts/install.sh codex` install the seven skills and try to create
 `~/.codex/AGENTS.md`. This scope applies across projects using that Codex home.
 With `--project`, the target is `AGENTS.md` in the current directory, which can
