@@ -31,3 +31,16 @@ assisted union. A zero-survivor control can pass with no findings but earns
 no recall credit. Log equal-score collisions separately at each level.
 This is a bounded experiment with hand-chosen replacement vocabularies,
 contracts and test adapters. Production scoring stays unchanged.
+
+## Secondary repeat after inspecting initial reports
+
+Keep the original comparison unchanged. Freeze a separate exhaustive
+prompt before nine further sessions on the same projects. Require every
+surviving spelling in every round, with no rejected claims, arithmetic
+errors, missing reports, pending findings or changes to direct behavior
+classes and normalized diagnoses. Permit one T1 suggestion per geohash
+report only when linked to its pinned constant forward error message.
+This narrow text heuristic requires manual inspection for polarity and
+additional claims. Preserve severity and score. Report outcomes separately.
+This repeat uses seen projects and cannot constitute independent validation
+of the new prompt or the anchor rule.
