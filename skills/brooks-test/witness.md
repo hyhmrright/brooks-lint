@@ -9,6 +9,12 @@ of every scoped assertion and independence of behaviors against source.
 
 ## Decision AST and joint check
 
+For a completed review with no findings, put only `No findings.` between
+`## Findings` and `## Summary`. Joint replay accepts this only for a finite
+AST domain with direct numeric or Boolean assertions for every input and
+no unresolved evidence. Check all six risks independently. Missing edits
+alone cannot establish protection. Report any blocked check.
+
 For scalar arguments in Go, Python and TypeScript use a contiguous
 literal body ending with a return. Omit the signature. Copy either one
 return line or every consecutive single-return guard and its fallback.

@@ -338,7 +338,7 @@ function discover(data) {
       if (history && typeof history==='object') {
         for (const tuples of Object.values(history)) for (const tuple of list(tuples)) include(tuple);
       }
-      if (data.markdown) rendered(data.markdown,null,null,include);
+      if (data.markdown) rendered(data.markdown,null,null,include,true);
     }
   }
   if (ast?.probes==='paths') {
@@ -398,7 +398,7 @@ function discover(data) {
 
 // Strict English template. Read the actual Markdown rather than a second,
 // separately typed severity and evidence inventory.
-function rendered(text,groups,normalize,collect) {
+function rendered(text,groups,normalize,collect,allowClean=false) {
   const seen=new Set();
   const scores=[...string(text).matchAll(/^\*\*Health Score:\*\* (\d+)\/100 *$/gm)];
   const sections=text.split(/^## (?:Findings|Summary) *$/m);
@@ -412,6 +412,10 @@ function rendered(text,groups,normalize,collect) {
   // Reject edits hidden in a correction outside the checked symptom.
   const tupleLike=/\[\s*-?\d+\s*,\s*"(?:[^"\\]|\\.)*"\s*,\s*"/;
   requireThat(!tupleLike.test(header) && !tupleLike.test(sections[2]),'counterexample outside Findings');
+  if (sections[1].trim()==='No findings.' && allowClean) {
+    requireThat(!groups?.size,'missing findings');
+    return {report:[],score:Number(scores[0][1])};
+  }
   const report=[];
   let tier;
   for (const line of sections[1].split('\n')) {
@@ -511,14 +515,22 @@ function typedEvidence(rows,lines,domain,ast) {
   }).sort((a,b)=>a.index-b.index).map(e=>e.row.tuple);
 }
 
-function inspect(data,generated,normalize) {
+function inspect(data,generated,normalize,allowClean=false) {
   if (Object.hasOwn(data,'source')) {
     fields(data,['source','first','ast','history','domain','range','product','controls','caller','previous','markdown','preset']);
     const {rows,lines,excluded,baseline,equivalents,retention,decisions}=discover(data);
     const previous=data.previous===undefined?[]:list(data.previous).map(key=>
       equivalents.find(e=>e.from===key)?.group??key);
+    // No surviving edit alone cannot establish full protection. Require
+    // a direct assertion with an independent scalar expectation on every input.
+    const clean=data.ast && data.markdown && !rows.length && (() => {
+      const {domain,controls}=prepare(data);
+      const direct=new Set(controls.filter(c=>c.length===2 &&
+        ['boolean','number'].includes(typeof c[1])).map(c=>JSON.stringify(c[0])));
+      return domain.every(args=>direct.has(JSON.stringify(args)));
+    })();
     const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true,
-      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain,data.ast) : undefined);
+      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain,data.ast) : undefined,Boolean(clean));
     const pending=retention.filter(r=>!['survives','caught'].includes(r.status));
     if (pending.length) {
       result.issues.push(['recheck prior evidence',pending]);
@@ -562,7 +574,7 @@ function inspect(data,generated,normalize) {
   const output={results,groups:Object.fromEntries(groups),added,lost,issues};
   if (data.markdown!==undefined) {
     requireThat(anchored && !Object.hasOwn(data,'report') && !Object.hasOwn(data,'score'),'use numbered lines and Markdown alone');
-    data={...data,...rendered(data.markdown,groups,normalize)};
+    data={...data,...rendered(data.markdown,groups,normalize,undefined,allowClean)};
   }
   if (Object.hasOwn(data,'report')) {
     const remaining=new Map(groups);
