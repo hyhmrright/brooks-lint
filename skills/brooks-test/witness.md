@@ -21,6 +21,18 @@ all pairs. Example input for the same calculator:
 {"first":11,"source":"func capSize(a uint32, b int) uint32 {\n if int64(b) > int64(a) {\n return a\n }\n return uint32(b)\n}","domain":[[4,3],[4,4],[4,5],[65536,65536],[65536,65537]],"controls":[[[4,0],0],[[4,9],4]]}
 ```
 
+For indirect tests include the outer calculation. Put one common
+`caller` at the top level with two-element controls, or give each control
+its own third element. For example, a length plus a bit-length prefix plus
+the helper result uses
+`"caller":["+",["+", "$0",["div",["+",["bits","$0"],7],7]],"$out"]`.
+Keep the actual asserted total in each control. If the expected side calls
+the same helper, retain that dependency in the expected expression.
+Read back `baseline` for each control and use its actual and expected
+values in the report. At zero a prefix of (0 + 7) / 7 contributes one.
+A mismatch requires retracing the control against source. Never replace a
+caller assertion with a direct helper assertion to make replay succeed.
+
 The calculator recognizes limited syntax, builds original and edited
 expressions and returns one distinguishing tuple per surviving edit in
 `groups`. Check the anchor against numbered source and interpret the
@@ -47,7 +59,6 @@ For other formats or unsupported claims use the inventory check below and
 disclose the limits of manual inspection.
 
 ## Explicit rows
-
 
 For example, a fee should be twice the quantity. The only test checks zero.
 

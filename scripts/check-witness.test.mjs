@@ -70,7 +70,7 @@ test('group by behavior, retain examples, flag lost keys, stale predictions and 
 
 test('documented stdin interface and unsupported expressions fail closed',()=>{
   const doc=readFileSync('skills/brooks-test/witness.md','utf8');
-  const example=JSON.parse(doc.split('```json')[1].split('```')[0]);
+  const example=JSON.parse(doc.split('```json')[2].split('```')[0]);
   const run=data=>spawnSync(process.execPath,['skills/brooks-test/scripts/check-witness.mjs'],
     {input:JSON.stringify(data),encoding:'utf8'});
   assert.equal(JSON.parse(run(example).stdout).score,95);
@@ -114,4 +114,72 @@ test('numbered source and literal report spans catch Hono line drift and hidden 
   assert.deepEqual(check(data).issues,[[0,'missing or ambiguous source anchor']]);
   data.lines[8]=data.lines[9]+data.lines[9];
   assert.equal(check(data).score,undefined);
+});
+
+test('whole cap derives width checks and rejects unchanged threshold without losing the duty',()=>{
+  const doc=readFileSync('skills/brooks-test/witness.md','utf8');
+  const data=JSON.parse(doc.split('```json')[1].split('```')[0]);
+  data.domain.push([65536,1]);
+  const {groups,excluded}=check(data);
+  assert.equal(groups['capSize.threshold'].length,2);
+  assert.equal(excluded[0].edit[2],'int64(a)-1');
+  assert.equal(groups['capSize.comparisonWidth'][0][5],65536);
+  assert.equal(groups['capSize.capped'][0][5],0);
+  assert.equal(groups['capSize.uncapped'][0][5],0);
+  assert.throws(()=>check({...data,source:data.source.replace(' > ',' >= ')}),/unsupported/);
+  assert.throws(()=>check({...data,controls:[[[4,0],1]]}),/baseline mismatch/);
+  assert.throws(()=>check({...data,domain:[[2**32,2]]}),/unsupported/);
+});
+
+test('schedule probes both sides, masked expectations and independently tested final band',()=>{
+  const data={first:20,source:`func size(k int64) int64 {
+    if k == 0 {
+      return 0
+    }
+    switch {
+    case k < 1<<4:
+      return 1
+    default:
+      return 2
+    }
+  }`,domain:[[0],[1],[15],[16],[31]],controls:[[[0],0],[[16],'$out'],[[30],2]]};
+  const {groups,excluded}=check(data);
+  const caller=['+',['+','$0',['div',['+',['bits','$0'],7],7]],'$out'];
+  const indirect={...data,caller,controls:[[[0],1],[[16],['+',17,'$out']],[[30],33]]};
+  const replay=check(indirect);
+  assert.deepEqual(replay.baseline[0],{args:[0],helper:0,actual:1,expected:1});
+  assert.deepEqual(replay.groups,groups);
+  assert.throws(()=>check({...indirect,caller:['+','$0','$out']}),/baseline mismatch/);
+  assert.throws(()=>check({...indirect,controls:[[[0],1,caller]]}),/common or individual/);
+  assert.equal(groups['size.cut.16'].length,2);
+  assert.deepEqual(groups['size.value.16'],[[28,'return 2','return 2 - k/31',[31],2,1]]);
+  assert.equal(excluded[0].status,'caught');
+  const changed=check({...data,previous:Object.keys(groups),controls:[...data.controls,[[31],2]]});
+  assert.deepEqual(changed.lost,['size.value.16']);
+  assert.ok(changed.issues.length);
+});
+
+test('path source, rendered tuple, severity, grouping and total must agree',()=>{
+  const data={first:8,source:`export const tokens = (text: string): string[] => {
+    const xs = text.split('/')
+    if (xs[0] === '') {
+      xs.shift()
+    }
+    return xs
+  }`,domain:['','a','a//b','/a/b','a/'].map(x=>[x]),
+    controls:[[['/'],['literal',['']]],[['/a'],['literal',['a']]]]};
+  const groups=check(data).groups;
+  assert.equal(Object.keys(groups).length,5);
+  assert.deepEqual(groups['tokens.repeat'][0].slice(4),[['a','','b'],['a','b']]);
+  const findings=Object.entries(groups).map(([id,tuples])=>
+    '**T5 Coverage Illusion — '+id+' (Warning)**\nSymptom: `'+JSON.stringify(tuples[0])+
+    '`\nSource: book\nConsequence: missed regression\nRemedy: check it').join('\n\n');
+  const markdown='**Health Score:** 75/100\n## Findings\n### 🟡 Warning\n'+findings+'\n## Summary\nDone';
+  assert.equal(check({...data,markdown}).score,75);
+  for (const bad of [markdown.replace('[9,','[8,'),markdown.replace('[9,','\u200b[9,'),
+      markdown.replace('(Warning)','(Critical)'),markdown.replace('Remedy:','Fix:')]) {
+    assert.throws(()=>check({...data,markdown:bad}));
+  }
+  assert.equal(check({...data,markdown:markdown.replace('75/','80/')}).score,undefined);
+  assert.equal(check({...data,markdown:markdown.replace(findings,findings+'\n'+findings)}).score,undefined);
 });

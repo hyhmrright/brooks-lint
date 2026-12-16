@@ -113,7 +113,14 @@ function id(value) {
 }
 
 // One distinguishing input per edit, retaining distinct edits for the same duty.
-function discover({source,first,domain,controls}) {
+function discover({source,first,domain,controls,caller}) {
+  if (caller!==undefined) {
+    requireThat(Array.isArray(caller),'expected caller expression');
+    controls=list(controls).map(c=>{
+      requireThat(list(c).length===2,'use either common or individual callers');
+      return [...c,caller];
+    });
+  }
   const inputs=[...list(domain),...list(controls).map(c=>list(c)[0])];
   requireThat(domain.length && controls.length && inputs.every(Array.isArray),'missing inputs');
   const {edits,lines}=sourceEdits(source,first,inputs);
@@ -131,17 +138,22 @@ function discover({source,first,domain,controls}) {
     }
     if (!found) excluded.push({id,edit,status:'unchanged in domain'});
   }
-  // Even an equivalent edit must not mask a bad original assertion.
-  const probe=edits[0];
-  requireThat(replay({...probe,controls},[...probe.edit,domain[0],0,0]).status!=='baseline mismatch',
-    'baseline mismatch');
+  // Show the actual assertion operands even when no edit survives.
+  const baseline=controls.map(control=>{
+    requireThat([2,3].includes(control.length),'invalid control');
+    const [args,expected,outer='$out']=control;
+    const helper=compute(edits[0].before,args);
+    return {args,helper,actual:compute(outer,args,helper),expected:compute(expected,args,helper)};
+  });
+  const mismatch=baseline.find(row=>!equal(row.actual,row.expected));
+  requireThat(!mismatch,'baseline mismatch '+JSON.stringify(mismatch));
   const surviving=rows.filter(row=>{
     const {status}=replay(row,row.tuple);
     if (status==='survives') return true;
     excluded.push({id:row.id,edit:row.tuple.slice(0,3),status});
     return false;
   });
-  return {rows:surviving,lines,excluded};
+  return {rows:surviving,lines,excluded,baseline};
 }
 
 // Strict English template. Read the actual Markdown rather than a second,
@@ -191,10 +203,10 @@ export function check(data) {
 
 function inspect(data,generated) {
   if (Object.hasOwn(data,'source')) {
-    fields(data,['source','first','domain','controls','previous','markdown','preset']);
-    const {rows,lines,excluded}=discover(data);
+    fields(data,['source','first','domain','controls','caller','previous','markdown','preset']);
+    const {rows,lines,excluded,baseline}=discover(data);
     const result=inspect({rows,lines,previous:data.previous,markdown:data.markdown,preset:data.preset},true);
-    return {...result,excluded};
+    return {baseline,...result,excluded};
   }
   fields(data,['rows','previous','report','score','preset','lines','markdown']);
   const anchored=Object.hasOwn(data,'lines');
