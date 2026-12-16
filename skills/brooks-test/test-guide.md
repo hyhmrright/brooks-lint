@@ -37,6 +37,12 @@ Preserve readable intent and distinct failure boundaries across test levels.
 
 ### Step 4: Coverage Illusion and Architecture Mismatch
 
+Even after proving a test gap, check the actual implementation at contractual
+boundaries. Derive expected outcomes independently from the contract. For numeric
+operations include relevant in-domain representable extremes, precision loss and
+rounding thresholds. Report proven production defects with their witnesses
+separately, without deducting them from the test score.
+
 T5 needs a realistic contract violation that still passes and a proposed check
 accepting the original and rejecting the mutation. Separate production bugs from
 protection gaps. Arbitrary hardcoding, useful extra tests and input preconditions
