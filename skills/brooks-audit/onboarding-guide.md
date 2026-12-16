@@ -1,11 +1,6 @@
 # Codebase Onboarding Guide
 
-**Purpose:** Produce a newcomer-friendly tour of the codebase. This is NOT a diagnostic
-report — no Health Score, no Iron Law findings. Focus on explanation and orientation.
-
----
-
-## Process
+Explain the inspected codebase in reading order. Omit Health Score and Iron Law findings.
 
 ### Step 1: Map the Territory
 
@@ -15,13 +10,9 @@ report — no Health Score, no Iron Law findings. Focus on explanation and orien
 
 ### Step 2: Draw the Dependency Map
 
-Draw the same Mermaid dependency graph as architecture audit Step 1, but color nodes by
-**recommended reading order** using a DISTINCT palette from the severity palette
-(which uses red/yellow/green). This avoids confusing "red = danger" with "red = read last":
-
-- 🔵 Blue (`#339af0`): start here — entry points, core domain
-- 🟣 Purple (`#9775fa`): read next — supporting modules
-- ⚪ Gray (`#ced4da`): read last — infrastructure, generated code, utilities
+Use architecture Step 1 with reading-order colors replacing severity colors.
+Start with entry points and core domain (blue), then supporting modules (purple),
+then infrastructure, generated code and utilities (gray).
 
 Add numbered labels: `CoreModule["1. CoreModule"]`
 
@@ -33,20 +24,12 @@ classDef last fill:#ced4da
 
 ### Step 3: Highlight Key Conventions
 
-Identify and document patterns the codebase follows:
-- Naming conventions (file naming, class naming, variable naming)
-- Directory organization pattern (feature-based? layer-based? hybrid?)
-- Error handling pattern (exceptions? result types? error codes?)
-- Testing convention (co-located? separate directory? naming pattern?)
-- Dependency injection pattern (if any)
+Cite observed naming, folder layout, error handling, test placement and injection patterns.
 
 ### Step 4: Mark Danger Zones
 
-For each module with known complexity or coupling issues, add a brief warning:
-- "OrderService: high complexity, only modify with full test suite running"
-- "legacy/: no tests, use Characterization Tests before changing"
-
-Do NOT use Iron Law format — use plain warnings. This is orientation, not diagnosis.
+Give brief plain warnings for evidenced complexity, coupling or missing protection.
+Mention relevant checks before editing.
 
 ### Step 5: Build a Domain Glossary
 

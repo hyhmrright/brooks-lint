@@ -18,22 +18,16 @@ metadata:
 
 ## Setup
 
-Read in order:
+Choose one route. Batch the selected files with `../_shared/common.md`, project
+`.brooks-lint.yaml` if present and known targets. Apply config first. Reuse prior reads.
 
-1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
-3. `../_shared/decay-risks.md` — symptom definitions and source attributions
-4. Choose the guide for the requested outcome. For a tour or onboarding report,
-   follow `onboarding-guide.md` (Steps 1–6) and use only Steps 0–1 of
-   `architecture-guide.md` for mapping. For diagnosis, read `architecture-guide.md`.
+- Tour — `onboarding-guide.md` Steps 1–6 and `architecture-guide.md` Steps 0–1 only.
+  Return the Codebase Tour without scoring or findings and stop.
+- Audit — `../_shared/decay-risks.md` and `architecture-guide.md`. Follow Process.
 
 ## Process
 
-**Onboarding mode:** Deliver the Codebase Tour in reading order and stop.
-Omit the audit steps below, Health Score and Iron Law findings.
-
-**Scope:** if the user did not specify files or a directory, apply Auto Scope Detection
-(`../_shared/common.md`) first.
+Use Auto Scope Detection in `common.md` for unspecified scope.
 
 1. Gather codebase context and draw the module dependency graph as Mermaid (Steps 0–1 of the guide)
 2. Trace dependency and domain boundaries, then check the remaining risks (Steps 2–4 of the guide)

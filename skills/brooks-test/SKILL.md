@@ -20,17 +20,13 @@ metadata:
 
 ## Setup
 
-Read in order:
-
-1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
-3. `../_shared/test-decay-risks.md` — test-space symptom definitions and sources
-4. `test-guide.md` (this directory) — the test quality review framework
+Batch one read where possible — `../_shared/common.md`, `../_shared/test-decay-risks.md`,
+`test-guide.md`, project `.brooks-lint.yaml` if present and known target files.
+Apply config first. Reuse supplied text and prior reads. Fetch only missing evidence.
 
 ## Process
 
-**Scope:** if the user did not share test files or point to a test directory, apply Auto
-Scope Detection (`../_shared/common.md`) first.
+Use Auto Scope Detection in `common.md` for unspecified scope.
 
 1. Map the inspected suite, protected behaviors and coverage limits (guide's "Before You Start" section)
 2. Scan all six test risks. For protection or brittleness claims, compare the same assertions against original and changed behavior (Steps 1–4 of the guide)

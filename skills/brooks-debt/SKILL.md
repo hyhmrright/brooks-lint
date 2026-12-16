@@ -18,17 +18,13 @@ metadata:
 
 ## Setup
 
-Read in order:
-
-1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
-3. `../_shared/decay-risks.md` — symptom definitions and source attributions
-4. `debt-guide.md` (this directory) — the debt classification framework
+Batch one read where possible — `../_shared/common.md`, `../_shared/decay-risks.md`,
+`debt-guide.md`, project `.brooks-lint.yaml` if present and known target files.
+Apply config first. Reuse supplied text and prior reads. Fetch only missing evidence.
 
 ## Process
 
-**Scope:** if the user did not describe the codebase or point to specific areas, apply
-Auto Scope Detection (`../_shared/common.md`) first.
+Use Auto Scope Detection in `common.md` for unspecified scope.
 
 1. Scan the selected scope for all six decay risks and list supported findings before scoring (Step 1 of the guide)
 2. Apply the Pain × Spread priority formula and classify debt intent (Steps 2–3 of the guide)

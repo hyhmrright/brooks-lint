@@ -1,25 +1,12 @@
 # Brooks-Lint — Full Sweep Guide
 
-One entry point for all five focused skills: **review → test → debt → audit →
-health**. The first four passes diagnose and apply authorized repairs; health
-summarizes the verified final snapshot. Reuse their guides and one evidence ledger
-instead of treating five overlapping reports as five independent sets of defects.
+Reuse one evidence ledger and the focused guides in order. Complete the Iron Law
+diagnosis in each pass before authorized changes. Produce one combined report.
 
-Sweep is an orchestration convenience, not a sixth independent diagnostic vote.
-Its value must be assessed through preserved user work, verified changes, bounded
-termination and usable residuals. Five pass names alone establish none of these.
-
-Every finding follows the Iron Law: **Symptom → Source → Consequence → Remedy**.
-
-**Runner and output contract:** The native workflow below edits and verifies the
-authorized workspace. If a task instead explicitly requests a bounded repair
-artifact, honor its supplied files, permitted paths, edit authority and output
-schema. Returning replacement text does not mean files were edited or tests ran;
-do not claim native pipeline steps occurred. A requested artifact is not blanket
-permission for wider fixes. Keep refused, ambiguous or unauthorized changes out
-of the replacement set and explain them through the permitted output fields.
-
----
+**Runner and output contract** — For explicitly bounded repair artifacts, obey the
+supplied files, paths, permissions and schema. Omit ambiguous, refused or unauthorized
+replacements and explain in permitted fields. Returning text cannot establish
+workspace edits or verification. Otherwise use the native workflow below.
 
 ### Step 0 — Scope and authorization
 
@@ -129,53 +116,22 @@ rules to the authorized scope. Scan production files against all R-series risks 
 
 ### Step 3 — brooks-test pass (T1–T6 test decay)
 
-Read `../brooks-test/test-guide.md`, build its suite map, and distinguish an
-excerpt from the full test inventory. Scan test files against T-series risks defined
-in `../_shared/test-decay-risks.md`.
+Use the test guide and T catalog. Map the suite, marking excerpts. T5 requires
+a demonstrated unprotected behavior. Only established obligations support Safe
+behavioral tests. Unknown behavior or new test infrastructure stays Residual.
+Apply Step 2 classification, edits, verification and summary here and in Steps 4–5.
 
-Follow the same sub-steps as Step 2 (classify → apply → verify → summarize),
-using T-prefix risk codes. Missing supplied tests do not prove missing project
-coverage. Record T5 only with evidence of a concrete behavior or risk left
-unprotected; otherwise retain a coverage question without a scored finding.
-A behavior-based test with an established contract can be Safe; new test
-infrastructure or an unknown intended behavior remains Residual.
+### Step 4 — brooks-debt pass
 
----
+Apply the debt guide to ledger findings and accumulated patterns such as repeated
+workarounds, duplication, stale TODO clusters and dead flags. Distinguish unknown
+intent. Pain × Spread sets priority only. Calibrate severity from impact and reach.
 
-### Step 4 — brooks-debt pass (tech debt accumulation)
+### Step 5 — brooks-audit pass
 
-Read `../brooks-debt/debt-guide.md`, including its distinction between unknown
-historical intent and prioritization. Re-classify existing ledger findings through a debt lens — same symptoms at accumulation scale:
-repeated duplication, layered workarounds, stale `TODO`/`FIXME` clusters, dead
-flags. Score each with **Pain (1–3) × Spread (1–3)** to prioritize debt work.
-Use the score and pattern-level occurrences as evidence about burden and reach,
-not as automatic severity conversions or bumps. Assign the final finding severity
-under `common.md` Severity Calibration; Critical still requires serious impact
-and relevant exposure, even when many modules are affected.
-
-Follow the same sub-steps as Step 2. Debt findings often span multiple files
-and are more likely to land in Extended-Safe or Residual than Safe.
-
----
-
-### Step 5 — brooks-audit pass (architecture integrity)
-
-Read `../brooks-audit/architecture-guide.md`; produce its dependency graph and
-assess seams and boundary evidence. Scan the full scope for architecture-level issues. The dependency-direction
-symptoms (inverted dependencies, circular imports, cross-domain coupling) are
-defined in `../_shared/decay-risks.md` Risk 5 — use that checklist. Step 5
-additionally covers architecture-only concerns that R5 does not: missing
-abstraction layers, god modules, leaked infrastructure inside domain code,
-and seam-boundary violations.
-
-Most architecture findings are **Residual** by definition — they require human
-judgment on module boundaries. A few are Extended-Safe (e.g. extract a shared
-constant used in 3+ modules into a new module that nothing else imports yet).
-Do not auto-refactor module layouts, rename packages, or change public exports.
-
-Follow the same sub-steps as Step 2.
-
----
+Apply the architecture guide across scope. Map dependencies, check R5, seams,
+missing boundaries, god modules and exposed infrastructure. Keep judgment calls
+Residual. Never auto-change module layouts, package names or public exports.
 
 ### Step 6 — Iteration loop
 
@@ -242,63 +198,27 @@ applied (`public API break` / `no test coverage` / `3-retry budget` /
 
 ### Step 8 — Health dashboard and sweep report
 
-Read `../brooks-health/health-guide.md` and complete the fifth pass from the
-**final** source snapshot. Reuse the deduplicated diagnosis ledger and the
-architecture graph/suite map; verify stale entries before reuse. Apply health's
-per-dimension caps to an explicit scoring view; keep all other residuals visible
-without secretly deducting for them. Do not run an abbreviated scan that discards
-known unresolved findings. For each dimension, record which final-source evidence
-actually completed its assessment; completing five passes by name is not evidence
-that every dimension is assessed. Missing ownership facts or test evidence can
-leave a dimension unassessed even when a local repair succeeded. Preserve those
-limitations, use health's unassessed status, and suppress the composite rather than
-assigning a clean score. Full-source review without a diff does not invent a PR
-dimension for the health calculation.
+Apply the health guide to the final source snapshot. Revalidate affected ledger,
+graph and suite map entries. Keep proposals, applied edits, reversions and verified
+changes distinct. Separate candidate receipts from actual run evidence. Build one
+capped scoring view, retaining other residuals visibly without deductions. Reconcile
+each owner and finding against current evidence in both directions. No diff skips PR.
+Record evidence even for clean scans. Unassessed dimensions suppress their scores
+and the composite. Update the scoped stop reason only for new evidence affecting
+the requested work.
 
-Before finalization, reconcile the report and scoring view in both directions:
-each scored finding must have one owning ledger entry and every retained ledger
-entry must have current source evidence. An assessed empty dimension cannot
-also contain a scored finding in prose. Carry unknown broader scope separately
-from completed local assessments, and never infer a clean architecture merely
-from a short dependency graph. Record proposed, applied, reverted and verified
-changes distinctly; a proposed patch does not change the source snapshot used
-for the dashboard. A separately verified candidate has its own snapshot and
-receipt, which cannot substitute for missing model execution evidence.
+Use the combined template below with common reporting rules. Finalize and check
+one health block within the complete draft per the health guide. Preserve verified
+output exactly, including decoded report strings in structured fields. Omit numeric
+health estimates if required verification fails. Avoid separate sweep scores or
+comparisons between differently assessed snapshots.
 
-Do not recompute the work stop reason from the final dashboard's completeness.
-Report the scoped work disposition and dashboard assessment statuses separately.
-Unknown broader dimensions suppress their scores/composite as health requires;
-they do not retroactively invalidate a completed local assessment. If the fifth
-pass discovers a genuine blocker to the requested obligation, explain that causal
-link and update the disposition from evidence, not merely from an empty score.
-
-Use health's single-ledger finalizer/check workflow when permitted and available.
-Omit numerical health estimates when verification is unavailable under a required
-tool workflow. Do not calculate a separate sweep score. Include exactly one final
-health score block in the combined report. Put the combined explanation into the
-score-free draft before finalization and preserve the full finalized report
-unchanged. For a structured artifact, embed that exact report string in its allowed
-report field; JSON escaping may change the serialization, not the decoded report.
-Do not append additional score-bearing commentary after verification. Report
-changes by finding status rather than fabricating a before/after score from
-snapshots that were not assessed alike.
-
-Output the final report. Use the standard Report Template from
-`../_shared/common.md` with these additions:
-
-If the task explicitly requires a machine-readable artifact, that output contract
-takes precedence over this Markdown presentation. Finalize the intended repair
-before serializing, then return exactly one complete value matching the requested
-schema. For JSON, use valid escaping and emit no code fences, commentary outside
-the object, partial drafts, duplicate objects, or trailing text. Put explanations only
-in schema-permitted fields. Check the entire final value with a parser when tools
-are available and permitted; otherwise inspect the complete serialization without
-claiming it was parsed. Check allowed paths and edit authority separately from
-syntax, and intended behavioral correction separately from both. Valid JSON does
-not prove a repair works; a plausible repair in invalid JSON is not a usable
-artifact. Report verification actually performed and its limits in the allowed
-fields. Without an explicit structured-output request, retain the native report
-below rather than imposing JSON on ordinary sweep users.
+For explicitly structured artifacts the requested schema takes precedence. Finish
+the repair before serialization. Emit a single complete value with explanations
+and actual verification limits in permitted fields only. For JSON use valid escaping,
+no fences or surrounding prose. Parse the final value where permitted and available,
+otherwise inspect it without claiming execution. Check paths, authorization and
+behavior separately from syntax.
 
 ```
 # Brooks-Lint — Full Sweep Report

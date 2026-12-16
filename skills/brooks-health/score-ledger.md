@@ -57,21 +57,11 @@ All four dimensions are required, even when one is unassessed. Use these exact k
 
 ## Semantic reconciliation before finalization
 
-Use one evidence map for scope, inspected inputs, governing obligations and any
-blocking unknowns. Check the draft's scored finding IDs, owning dimensions and
-severities against the ledger in both directions. A prose finding cannot coexist
-with an assessed empty list in its owning dimension. Label supported observations
-on unassessed dimensions as unscored; do not silently convert them to deductions.
-A complete local assessment can coexist with explicitly unknown broader scope.
-For every assessed empty entry, retain a reason in the report explaining why the
-requested dimension was assessable and what completed scan found no findings.
-This justification is prose evidence, not an extra helper field. An empty list in
-the input example demonstrates syntax only; it is not a default assessment.
-Correct local behavior must not silently supply missing maintenance or boundary
-evidence. A dimension marked unassessed has no numerical estimate anywhere in the
-report, even if a different dimension was assessed successfully.
-The arithmetic helper cannot perform this reconciliation: a successful receipt
-for a semantically inconsistent ledger is still an invalid assessment.
+Reconcile scope, evidence, obligations and blockers against every status.
+For assessed empty lists explain scan sufficiency and the clean result in prose.
+Unassessed observations remain unscored. Match IDs, owners and severities both ways
+between draft and ledger. The helper verifies arithmetic, leaving diagnosis and
+semantic reconciliation to you.
 
 ## Tool-enabled finalization (required when permitted and available)
 
@@ -96,13 +86,7 @@ whitespace) and `reportSha256` to the final report's exact UTF-8 bytes. The seco
 command must pass against the same ledger and actual final file. Deliver the final
 artifact unchanged; edits to either input require fresh finalization and checking.
 
-Determine capability from the actual session tool inventory and execution policy,
-not from an unrelated code-mode warning. A direct host scorer may work without a
-shell or code-mode wrapper. Use its exposed schema, preserve any attempted call's
-result, and distinguish "not exposed", "prohibited", "attempt failed" and "verified".
-Do not assert a call failed when no call was made. If tool use is required but
-cannot be completed, retain the ledger and diagnosis without a numeric composite;
-text-only arithmetic is not fulfillment of the required tool workflow.
+Use the capability and error rules in health-guide Step 2. Save exact failures.
 
 A host may expose an equivalent scoring tool instead of shell execution. Its input
 is `{ledger, draft}` with the JSON ledger described above and a draft string. It
@@ -136,22 +120,8 @@ workflow and their receipt explicitly limits verification to the canonical block
 
 ## Text-only fallback
 
-When execution is unavailable or prohibited, use the same ledger and output
-order without claiming the helper ran:
-
-1. Finish the per-dimension deductions and scores before composing the report.
-2. Compute the integer products, their sum `N`, and the retained-weight sum `D`
-   (100 with PR, 75 without it). Keep `N/D` exact.
-3. Apply `floor((2*N + D)/(2*D))` once. Check products and their sum in reverse;
-   the result must lie within the assessed dimension scores.
-4. Fill one final `Composite Score:` line from that result. Show the dimension
-   ledger and exact `N/D` below it, with no repeated rounded total elsewhere.
-   When any required dimension is unassessed, use `Composite unavailable` instead
-   and omit the weighted calculation. Explain the missing assessment.
-
-If the calculation cannot be verified, state that scores are unverified and
-omit the numeric composite. A text-only benchmark evaluates this fallback, not
-helper execution. Offline helper tests cannot establish model adherence.
+Follow health-guide Step 2 for the complete fallback calculation and output.
+Never use it to bypass failed verification or a tool requirement.
 
 ## Exact delivery after finalization
 

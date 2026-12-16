@@ -20,18 +20,14 @@ metadata:
 
 ## Setup
 
-Read in order:
-
-1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
-3. `../_shared/decay-risks.md` — symptom definitions and source attributions
-4. `../_shared/test-decay-risks.md` — test risk definitions for the Quick Test Check
-5. `pr-review-guide.md` (this directory) — the analysis process
+Batch one read where possible — `../_shared/common.md`, `../_shared/decay-risks.md`,
+`pr-review-guide.md`, project `.brooks-lint.yaml` if present and known target files.
+Apply config first. Reuse supplied text and prior reads. Fetch only missing evidence.
+For Step 7, consult `../_shared/test-decay-risks.md` for candidate T findings.
 
 ## Process
 
-**Scope:** if the user did not specify files or paste code, apply Auto Scope Detection
-(`../_shared/common.md`) first.
+Use Auto Scope Detection in `common.md` for unspecified scope.
 
 1. Establish the contract, trace relevant behavior or maintenance consequences, and scan applicable risks (Steps 1–6b of the guide)
 2. Run the Quick Test Check (Step 7 of the guide) — skip for docs-only or non-production changes

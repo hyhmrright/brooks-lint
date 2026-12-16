@@ -1,115 +1,67 @@
-# PR Review Guide — Mode 1
+# PR Review Guide
 
-**Purpose:** Diagnose decay in a diff or supplied files. Every finding follows the
-Iron Law: Symptom → Source → Consequence → Remedy. Use `common.md` for severity,
-scoring and report format; use the risk definitions for source attribution.
+Apply the Iron Law to supported findings. Skip generated output, reviewing authored
+generators or config when targeted. Record sampling and exclusions. Prioritize changed
+behavior, callers and protection without dropping checks based on size.
 
-## Before You Start
+### Step 1: Establish the contract
 
-Skip generated artifacts; inspect their authored generator/configuration if that
-is the review target. Record exclusions and any sampling. Prioritize changed
-behavior, callers and protection for large diffs. Size, file count, nesting and
-parameter counts are inspection cues, not findings by themselves. A small diff
-can change a system contract; do not omit applicable risk or test checks by size.
+Read relevant callers and tests. Distinguish omitted files from absent files.
+For each defect, show the obligation and owner, a permitted input or sequence
+distinguishing competing causes, expected vs actual effects through the calls,
+and a minimal fix with a failing-before/passing-after assertion. Preserve unaffected
+behavior. Mark execution vs prediction. For structural issues show a concrete
+maintenance consequence. Keep witnesses in the report.
 
-## Analysis Process
+Never turn input preconditions into new duties. If competing contracts reverse
+the verdict, show conditional outcomes unscored. Keep independent local findings.
 
-### Step 1: Establish the contract and a discriminating witness
+### Step 2: Change Propagation
 
-Identify the change's purpose, reviewed boundary and available evidence. A diff,
-complete module and complete test inventory support different conclusions; omitted
-files are not absent files. Read relevant callers and tests when available.
+Trace one decision across unnecessarily coupled owners. Identify which owners
+should change and which should stay stable. Feature breadth alone is insufficient.
 
-For each candidate behavioral defect, keep this short evidence chain:
+### Step 3: Cognitive Overload
 
-1. **Obligation:** cite the governing behavior and who owns it. Separate input
-   preconditions from work this function must perform. Ambiguous wording is not
-   permission to invent normalization, validation or ordering duties.
-2. **Trace:** give one permitted input/sequence through the relevant calls, with
-   expected versus actual output, state or interaction. Choose a witness that
-   distinguishes the suspected cause from a plausible competing explanation.
-3. **Repair check:** state the smallest correction and a regression assertion
-   that fails before and passes after it; preserve behavior outside the defect.
+Identify the hidden state or reasoning burden behind complex flow, names or
+constants. Counts and nesting only guide inspection.
 
-Show executable assertions or precise existing-test references where useful.
-Label outcomes as executed or statically predicted. A plausible counterexample
-outside the known input domain is an investigation item, not a scored finding.
-If an obligation is unknown, show the alternative contracts and resulting verdicts
-without a deduction. Retain supported local conclusions alongside that uncertainty.
-For structural findings, use an evidenced change/maintenance consequence instead
-of inventing a runtime failure. Keep witnesses in the final report, not only notes.
+### Step 4: Knowledge Duplication
 
-### Step 2: Scan for Change Propagation
+Show a shared decision and coordinated change that could diverge. Exclude
+independent policies with similar syntax.
 
-Trace which responsibilities must change together and why. Unrelated edits,
-multiple business reasons and feature envy are cues. Retain R2 only when a
-specific decision crosses boundaries unnecessarily; feature breadth or a large
-file count alone does not establish coupling. State which owners would change
-under the remedy and which should remain stable.
+### Step 5: Accidental Complexity
 
-### Step 3: Scan for Cognitive Overload
+Weigh indirection cost against actual obligations. Show a simpler design that
+preserves useful boundaries even with a single implementation.
 
-Inspect long/nested routines, many parameters, unexplained constants and unclear
-names. Identify the actual reasoning burden or hidden state needed to understand
-the changed behavior. Count thresholds are cues; fluent chains, cohesive routines
-and domain-required complexity are not defects merely for exceeding a number.
+### Step 6a: Dependency Disorder
 
-### Step 4: Scan for Knowledge Duplication
+For changed structure or imports, establish module roles and rules, trace the
+offending edge or cycle and specify a replacement boundary.
 
-Look for the same decision encoded in multiple places, competing names for one
-concept or parallel hierarchies. Establish shared ownership and a coordinated
-change that would diverge. Similar syntax with independent policies is not enough.
+### Step 6b: Domain Model Distortion
 
-### Step 5: Scan for Accidental Complexity
-
-Inspect speculative abstractions, delegation-only layers and unused extension
-points. Explain the indirection cost and the requirement a simpler design still
-satisfies. One implementation alone does not disprove a useful boundary.
-
-### Step 6a: Scan for Dependency Disorder
-
-When imports or structure change, trace new cycles, domain-to-infrastructure
-coupling and interfaces that expose unrelated obligations. Establish module roles
-and dependency rules before scoring; a filename or import arrow alone is not a
-violation. Show the affected edge and a scoped replacement boundary.
-
-### Step 6b: Scan for Domain Model Distortion
-
-Check introduced names, invariants and behavior ownership against the supplied
-domain vocabulary. Data-only records or utility functions are not inherently
-wrong; identify the invariant that the present owner fails to protect.
+Check language and ownership against domain invariants. Identify the unprotected
+invariant before criticizing a data record or utility.
 
 ### Step 7: Quick Test Check
 
-Skip for generated/configuration/documentation-only changes with no production
-logic change. This is a bounded check, not a complete test audit:
+Skip without production logic changes. Inspect protection including unchanged tests.
 
-- **Coverage Illusion (T5):** inspect protection for changed behavior, including
-  unchanged tests. Retain a gap only when an established obligation and inspected
-  inventory support a meaningful escaping regression. Show that regression and
-  the proposed assertion's before/after outcome. Unknown other tests do not justify
-  a separate missing-test deduction. A test suggestion for a code defect is not
-  automatically another finding. Arbitrary hardcoding that fits finite examples
-  is not sufficient evidence of an actionable gap. Source: Feathers, *Working
-  Effectively with Legacy Code*, Ch. 1.
-- **Mock Abuse (T4):** in changed tests, trace whether setup or mock interactions
-  replace verification of the required behavior. Call assertions can be correct
-  when the interaction itself is the contract; mock counts alone prove nothing.
-  Source: Osherove, *The Art of Unit Testing*, mock usage guidelines.
-- **Test Obscurity (T1):** show what failure or setup is hard to interpret. Multiple
-  assertions or missing message strings alone are not enough when the runner
-  identifies the failed expectation. Source: Meszaros, *xUnit Test Patterns*,
-  Assertion Roulette.
+- T5 requires an established obligation and sufficient inspected inventory. Show
+  a realistic escaping regression and proposed assertion outcomes on both versions.
+  Do not infer gaps from unseen tests, finite examples or a suggested regression test.
+- In changed tests check T4 for required behavior hidden by mocks (exclude contractual
+  interactions) and T1 for hard-to-interpret setup or failure (consider runner output).
+  Counts and missing messages alone prove neither.
 
-Emit no test findings when protection is adequate. For systemic issues, recommend
-`/brooks-lint:brooks-test`. Do not double-count one cause across production and test
-findings unless each has an independently supported consequence and remedy.
+Deduct separately only for independent consequences and remedies. Refer systemic
+issues to brooks-test.
 
 ## Output
 
-Use the Report Template from `../_shared/common.md`, Mode: PR Review. Scope names
-the reviewed files and limitations. For a diff, distinguish newly introduced
-behavior from pre-existing conditions. If the baseline is unavailable, state what
-the current code establishes and leave attribution open. Rank retained findings by evidenced severity.
-If more than five remain, give a short fix order. Prefer a few complete causal
-findings over a checklist of unproved smells.
+Use the common PR Review template. Name files and limits. Separate introduced
+from existing behavior, leaving attribution open without a baseline. Rank by
+severity and add a short fix order above five findings. Omit scan narration.

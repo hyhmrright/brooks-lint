@@ -16,7 +16,7 @@ books:
 
 # Source Coverage Matrix
 
-Use this file after selecting a mode and before writing findings.
+Consult the relevant book when a risk catalog leaves attribution or tradeoffs unclear.
 Match the observed mechanism to a principle below. In Source, name the book
 and principle. In Consequence, explain the local effect using project evidence.
 
