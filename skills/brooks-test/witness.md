@@ -29,7 +29,7 @@ a two-parameter Python predicate uses
 
 ```sh
 node scripts/check-witness.mjs --block <<'END'
-{"ast":{"language":"python","params":["x","y"]},"first":9,"product":[[[]],{"range":[-2,4]},{"range":[1,4]}],"controls":[[[0,2],true]]}
+{"ast":{"language":"python","params":["x","y"],"probes":"extended"},"first":9,"product":[[[]],{"range":[-2,4]},{"range":[1,4]}],"controls":[[[0,2],true]]}
     return 0 <= x < y
 END
 ```
@@ -58,6 +58,21 @@ types first. For example use `"ast":{"language":"python","params":["s"],"types":
 with `return len(s) > 2` and `"domain":[[""],["ab"],["abc"]]`.
 Use braces on the guard line and closing braces on separate lines for
 Go and TS. Keep Python indentation. Unmodeled syntax needs explicit rows.
+
+Use `"probes":"extended"` inside `ast` to also perturb variable min/max
+arguments, double positive Python modulus constants, and check the
+opposite ordering and signed ties for strict comparisons. Inspect every
+surviving tuple, including multiple edits of the same behavior. Use the
+same setting through delivery. If another edit is needed, calculate both
+outputs at the exact proposed input first. For a scaled boundary, write
+down the scaled value before comparing. Reject a tuple with equal outputs.
+Do not replace a checked edit with a similar unverified example.
+For an additional scalar proposal, pass a JSON config containing source,
+first, ast, domain (or range/product), controls, optional caller and a
+single `tuple` to `node scripts/check-witness.mjs --proposal`. Require
+`survives`. Use unique anchors, including delimiters when a token may
+prefix another. This reparses the changed fragment and checks its exact
+input and all controls. It does not check grouping or the final draft.
 
 Check the guard on both parities, each variable bound against peer
 bounds, and both outcomes for each sign of each remainder operand. For explicit

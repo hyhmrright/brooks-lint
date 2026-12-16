@@ -3,6 +3,7 @@ import { isDeepStrictEqual as equal } from 'node:util';
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { decisionEdits } from './decision-ast.mjs';
 import { sourceEdits } from './source-edits.mjs';
 import { scoreFindings } from '../../brooks-health/scripts/score-dashboard.mjs';
 
@@ -34,6 +35,10 @@ function decimal(s) {
   requireThat(/^-?(0|[1-9]\d{0,6})%?$/.test(string(s)),'invalid decimal component');
   return s;
 }
+function floatResult(n) {
+  requireThat(!Object.is(n,-0),'unsupported negative zero');
+  return finite(n);
+}
 function ordered(a,b,compare) {
   if (typeof a==='string') return compare(a,string(b));
   return compare(finite(a),finite(b));
@@ -43,9 +48,9 @@ const binary = {
   'order<': (a,b)=>ordered(a,b,(x,y)=>x<y),
   'order>=': (a,b)=>ordered(a,b,(x,y)=>x>=y),
   'order<=': (a,b)=>ordered(a,b,(x,y)=>x<=y),
-  'float+': (a,b)=>finite(finite(a)+finite(b)),
-  'float-': (a,b)=>finite(finite(a)-finite(b)),
-  'float*': (a,b)=>finite(finite(a)*finite(b)),
+  'float+': (a,b)=>floatResult(finite(a)+finite(b)),
+  'float-': (a,b)=>floatResult(finite(a)-finite(b)),
+  'float*': (a,b)=>floatResult(finite(a)*finite(b)),
   pyMod: (a,b)=>{
     requireThat(integer(b)>0,'expected positive modulus');
     const residue=BigInt(integer(a))%BigInt(b);
@@ -169,7 +174,7 @@ function productDomain(product) {
   return domain;
 }
 
-function discover({source,first,domain,range,product,controls,caller,ast,history}) {
+function prepare({domain,range,product,controls,caller}) {
   if (product!==undefined) {
     requireThat(domain===undefined && range===undefined,'choose a single domain');
     domain=productDomain(product);
@@ -189,6 +194,27 @@ function discover({source,first,domain,range,product,controls,caller,ast,history
   }
   const inputs=[...list(domain),...list(controls).map(c=>list(c)[0])];
   requireThat(domain.length && controls.length && inputs.every(Array.isArray),'missing inputs');
+  return {inputs,domain,controls};
+}
+
+// Separately verify a proposed substitution without executing it or treating
+// an individually valid example as proof of report coverage.
+export function verifyProposal(config,tuple) {
+  const {source,first,ast}=config;
+  const {inputs,domain,controls}=prepare(config);
+  const [line,from,to,args]=list(tuple);
+  requireThat(domain.some(row=>equal(row,args)),'outside domain');
+  const raw=string(source).replace(/\r?\n$/,'').split(/\r?\n/);
+  requireThat(raw.length<=80 && integer(first)>0 && inputs.length<=50000,'invalid proposal size');
+  requireThat(typeof from==='string' && from && raw[line-first]?.includes(from) &&
+    raw[line-first].indexOf(from)===raw[line-first].lastIndexOf(from),'missing or ambiguous source anchor');
+  const pair=decisionEdits(raw,inputs,null,ast,[integer(line)-first,from,to]);
+  return replay({...pair,controls},tuple);
+}
+
+function discover(data) {
+  const {source,first,range,ast,history}=data;
+  const {inputs,domain,controls}=prepare(data);
   const {edits,lines}=sourceEdits(source,first,inputs,ast);
   requireThat(edits.length*inputs.length<=50000,'too many probes');
   const rows=[],excluded=[];
@@ -426,51 +452,61 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
       input+=chunk;
       requireThat(input.length<=65536,'input too long');
     }
-    const mode=process.argv[2];
-    requireThat([undefined,'--final','--format','--block','--joint'].includes(mode),'unknown mode');
-    const joint=mode==='--joint';
-    const block=joint || mode==='--block';
-    const final=mode==='--final';
-    const split=input.indexOf('\n');
-    const data=JSON.parse((block||final) && split>0 ? input.slice(0,split) : input);
-    if (block) {
-      requireThat(split>0 && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'markdown'),
-        'expected configuration then literal source');
-      const pieces=input.slice(split+1).split(/^---REPORT---\r?$/m);
-      requireThat(pieces.length<=2,'duplicate report separator');
-      const body=pieces[0].split(/^---BODY---\r?\n/m);
-      requireThat(body.length<=2,'duplicate body separator');
-      if (body.length===2) {
-        const first=body[0].split('\n').length;
-        requireThat(data.first===undefined || data.first===first,'source prefix disagrees with first');
-        data.first=first;
-      }
-      data.source=body.at(-1);
-      if (pieces.length===2) data.markdown=pieces[1].replace(/^\r?\n/,'');
-    }
-    const embedded=Object.hasOwn(data,'markdown');
-    if (joint) requireThat(embedded && data.markdown.trim(),'--joint requires ---REPORT--- and the full draft');
-    if (final) {
-      if (embedded) requireThat(split<0 || !input.slice(split+1).trim(),'unexpected text after report');
-      else {
-        requireThat(split>0,'expected configuration then Markdown');
-        data.markdown=input.slice(split+1);
-      }
-    }
-    const format=process.argv[2]==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
-    if (format) fields(data,['markdown','preset']);
-    const result=format?formatOnly(data.markdown,data.preset):check(data);
-    if (joint && !result.issues.length) {
-      requireThat(Number.isInteger(result.score),'missing checked score');
-      const sha256=createHash('sha256').update(data.markdown.trim()).digest('hex');
-      console.log(JSON.stringify({groups:result.groups,score:result.score,issues:[],sha256}));
-    } else if (block && !embedded && (data.product!==undefined || data.ast!==undefined)) {
-      const {baseline,groups,excluded,issues,lost,decisions,retention}=result;
-      console.log(JSON.stringify({baseline,groups,excluded,issues,lost,decisions,retention}));
-    } else console.log(JSON.stringify(result));
-    if (result.issues.length) process.exitCode=1;
+    run(input,process.argv[2]);
   } catch (error) {
     console.error(error.message);
     process.exitCode=2;
   }
+}
+
+function run(input,mode) {
+  requireThat([undefined,'--final','--format','--block','--joint','--proposal'].includes(mode),'unknown mode');
+  const joint=mode==='--joint';
+  const block=joint || mode==='--block';
+  const final=mode==='--final';
+  const split=input.indexOf('\n');
+  const data=JSON.parse((block||final) && split>0 ? input.slice(0,split) : input);
+  if (mode==='--proposal') {
+    const {tuple,...config}=data;
+    const result=verifyProposal(config,tuple);
+    console.log(JSON.stringify(result));
+    if (result.status!=='survives') process.exitCode=1;
+    return;
+  }
+  if (block) {
+    requireThat(split>0 && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'markdown'),
+      'expected configuration then literal source');
+    const pieces=input.slice(split+1).split(/^---REPORT---\r?$/m);
+    requireThat(pieces.length<=2,'duplicate report separator');
+    const body=pieces[0].split(/^---BODY---\r?\n/m);
+    requireThat(body.length<=2,'duplicate body separator');
+    if (body.length===2) {
+      const first=body[0].split('\n').length;
+      requireThat(data.first===undefined || data.first===first,'source prefix disagrees with first');
+      data.first=first;
+    }
+    data.source=body.at(-1);
+    if (pieces.length===2) data.markdown=pieces[1].replace(/^\r?\n/,'');
+  }
+  const embedded=Object.hasOwn(data,'markdown');
+  if (joint) requireThat(embedded && data.markdown.trim(),'--joint requires ---REPORT--- and the full draft');
+  if (final) {
+    if (embedded) requireThat(split<0 || !input.slice(split+1).trim(),'unexpected text after report');
+    else {
+      requireThat(split>0,'expected configuration then Markdown');
+      data.markdown=input.slice(split+1);
+    }
+  }
+  const format=mode==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
+  if (format) fields(data,['markdown','preset']);
+  const result=format?formatOnly(data.markdown,data.preset):check(data);
+  if (joint && !result.issues.length) {
+    requireThat(Number.isInteger(result.score),'missing checked score');
+    const sha256=createHash('sha256').update(data.markdown.trim()).digest('hex');
+    console.log(JSON.stringify({groups:result.groups,score:result.score,issues:[],sha256}));
+  } else if (block && !embedded && (data.product!==undefined || data.ast!==undefined)) {
+    const {baseline,groups,excluded,issues,lost,decisions,retention}=result;
+    console.log(JSON.stringify({baseline,groups,excluded,issues,lost,decisions,retention}));
+  } else console.log(JSON.stringify(result));
+  if (result.issues.length) process.exitCode=1;
 }

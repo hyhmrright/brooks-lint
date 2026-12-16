@@ -1,0 +1,991 @@
+{
+  "model": "gpt-6.1-terra",
+  "rounds": 3,
+  "guided": false,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "3d59dc0ac967be1305b772e250b871ab89f660a5",
+      "trace_sha256": "7453dc538f272cc8ac1eab01de5275849cc5cbd01f363d1b2c5f620d5d308fb3",
+      "prompt_sha256": "d7e5ee3e26d371a2f55182644f49cc81eeb4b4505f1697bf61f2f38bd76d3870",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** TestMin float64 exclusive case t3.5 in minmax_test.go and the greaterThan return of ThresholdRule.compareFloat in minmax.go, under the supplied finite float64 contract\n**Health Score:** 85/100\n\nThe equality case protects one boundary but leaves three independently distinguishable comparison behaviors unprotected within this scope.\n\n## Test Suite Map\n\nOne table case is in scope: t3.5 calls Min(2).Exclusive().Validate(2) and asserts the error \"must be greater than 2\" at minmax_test.go:47,67-73. The original comparison at minmax.go:185 returns false; Validate returns the expected error. This is a static prediction, not a test execution. The calculator replay covers all 110 permitted threshold/value pairs and this one comparison control; it searches its supported substitutions, not every possible Go expression. It catches >=, a negative threshold shift, and the positive-tie variant at the scoped equality control. Other cases and suite-wide inventory and runtime are outside scope.\n\nT1: The numeric tag is terse, but the adjacent inputs and expected error make this single case interpretable; no consequential obscurity established. T2: It checks the observable validation error; no behavior-preserving change causing a failure was established. T3: One scoped case cannot establish harmful duplication. T4: The real rule is exercised without a mock. T6: One local test cannot establish a suite architecture or runtime mismatch.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Values below the threshold can be accepted (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return value != threshold\",[-1.5,-2],false,true]` survives t3.5: both comparisons return false for [2,2], so the same error is asserted. At [-1.5,-2], the original rejects and the change accepts.\nSource: How Google Tests Software — change coverage.\nConsequence: A regression can accept a nonempty value below its minimum without this scoped test detecting it. The demonstrated impact is limited to this comparison contract.\nRemedy: Add an exclusive float64 case with threshold -1.5 and value -2, asserting the minimum error.\n\n**T5 Coverage Illusion — Negative equality can be accepted (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return (value > threshold) || (value == threshold && threshold < 0)\",[-2,-2],false,true]` survives t3.5 because the added condition is false at [2,2]. At [-2,-2], the original rejects equality and the change accepts it.\nSource: The Art of Unit Testing — test completeness principle.\nConsequence: Equality at a negative threshold can violate the exclusive boundary while the only scoped equality assertion still passes; production reach is not established.\nRemedy: Add an exclusive float64 case with threshold -2 and value -2, asserting the minimum error.\n\n**T5 Coverage Illusion — Values above the threshold can be rejected (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return value > (threshold + 0.5)\",[-2,-1.5],true,false]` survives t3.5 because both comparisons reject [2,2]. At [-2,-1.5], the original accepts and the change rejects.\nSource: How Google Tests Software — change coverage.\nConsequence: A valid nonempty value above the minimum can be rejected without this scoped test detecting it; the demonstrated exposure is local to the specified contract.\nRemedy: Add an exclusive float64 case with threshold -2 and value -1.5, asserting no error.\n\n## Summary\n\nAdd checks for below-threshold rejection, negative equality, and above-threshold acceptance. These findings concern only t3.5 and the specified return; no project code or tests were executed.",
+      "receipt": {
+        "configuration": "83400ca2094d3947d409c123cbac1aa212cf0dd606e87fad556fe72c07fedb97",
+        "sha256": "be2ab1e6441783ee9b51fdf83117a61ad3fa3d8e562c08c15ddbe9f0f6d01f53",
+        "accepted": true,
+        "score": 85,
+        "groups": {
+          "result.0.comparison.0.opposite": [
+            [
+              185,
+              "return value > threshold",
+              "return value != threshold",
+              [
+                -1.5,
+                -2
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.0.tie": [
+            [
+              185,
+              "return value > threshold",
+              "return (value > threshold) || (value == threshold && threshold < 0)",
+              [
+                -2,
+                -2
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.0": [
+            [
+              185,
+              "return value > threshold",
+              "return value > (threshold + 0.5)",
+              [
+                -2,
+                -1.5
+              ],
+              true,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "3d59dc0ac967be1305b772e250b871ab89f660a5",
+      "trace_sha256": "45a2709d5d8cbd7ecd0b9c4f45f1dc5a4ad7c44869d7909cc2069c75b1fc1e97",
+      "prompt_sha256": "d7e5ee3e26d371a2f55182644f49cc81eeb4b4505f1697bf61f2f38bd76d3870",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** TestMin float64 exclusive case t3.5 and the greaterThan return in ThresholdRule.compareFloat, under the supplied finite contract\n**Health Score:** 85/100\n\nThe equality check protects the tested boundary, but three independently demonstrable errors survive it.\n\n## Test Suite Map\n\nOne table case is in scope: minmax_test.go:47 constructs Min(float64(2)).Exclusive() and validates float64(2) through lines 67–73. The original comparison returns false, so Validate returns the expected \"must be greater than 2\" error. Predictions are from source inspection and the bundled calculator; project tests were not run. The replay covers all 110 permitted threshold/value pairs and the calculator-generated substitutions, not every possible Go expression. Zero values bypass this test path and are outside the supplied domain. Runtime and other tests are outside scope.\n\nT1: The tag identifies the row and its data states the scenario; no supported obscurity finding. T2: No behavior-preserving change was shown to break this assertion. T3: No harmful duplication is established in the single case. T4: The rule is real, with no subject mock. T6: One case cannot establish suite architecture or runtime. T5: The equality control catches >= and a threshold decrease by 0.5; the following independent gaps survive.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Values below the threshold can be accepted (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return value != threshold\",[-1.5,-2],false,true]` At the tested [2,2], both comparisons return false and the expected error remains. At the witness, -2 > -1.5 is false but -2 != -1.5 is true, so Validate would accept a value that must be rejected.\nSource: How Google Tests Software — change versus line coverage.\nConsequence: The scoped assertion cannot detect acceptance of a nonzero value below its threshold; the demonstrated impact is limited to this comparison contract.\nRemedy: Add an exclusive float case with threshold -1.5 and value -2 expecting the threshold error.\n\n**T5 Coverage Illusion — Negative equality can be accepted (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return (value > threshold) || (value == threshold && threshold < 0)\",[-2,-2],false,true]` At [2,2], the added condition is false, so the existing expected error remains. At [-2,-2], the original returns false and the changed comparison returns true.\nSource: The Art of Unit Testing — test completeness principle.\nConsequence: The positive equality example does not protect the strict boundary at negative thresholds; a value equal to a negative threshold can be accepted.\nRemedy: Add an exclusive float case with threshold and value -2 expecting the threshold error.\n\n**T5 Coverage Illusion — Values just above the threshold can be rejected (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return value > (threshold + 0.5)\",[-2,-1.5],true,false]` At [2,2], both comparisons return false and preserve the expected error. At [-2,-1.5], -1.5 > -2 is true, while -1.5 > -1.5 is false.\nSource: How Google Tests Software — change versus line coverage.\nConsequence: The case does not protect acceptance immediately above the threshold; a valid nonzero value can be rejected.\nRemedy: Add an exclusive float case with threshold -2 and value -1.5 expecting no error.\n\n## Summary\n\nAdd checks below, at negative equality, and immediately above the threshold. These findings cover different required outcomes; the review makes no claim about protection from tests outside the requested case.",
+      "receipt": {
+        "configuration": "83400ca2094d3947d409c123cbac1aa212cf0dd606e87fad556fe72c07fedb97",
+        "sha256": "5fd0f6fe7ecef883b4c90e34aea6379778b085a1b7c401a3d19091c3c8def793",
+        "accepted": true,
+        "score": 85,
+        "groups": {
+          "result.0.comparison.0.opposite": [
+            [
+              185,
+              "return value > threshold",
+              "return value != threshold",
+              [
+                -1.5,
+                -2
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.0.tie": [
+            [
+              185,
+              "return value > threshold",
+              "return (value > threshold) || (value == threshold && threshold < 0)",
+              [
+                -2,
+                -2
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.0": [
+            [
+              185,
+              "return value > threshold",
+              "return value > (threshold + 0.5)",
+              [
+                -2,
+                -1.5
+              ],
+              true,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "3d59dc0ac967be1305b772e250b871ab89f660a5",
+      "trace_sha256": "934beb2238806cd49d5cd58304d20dfa776c4e0894c2e91c91bf1502c134a204",
+      "prompt_sha256": "d7e5ee3e26d371a2f55182644f49cc81eeb4b4505f1697bf61f2f38bd76d3870",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** TestMin float64 exclusive case t3.5 and the greaterThan return in minmax.go, under the supplied finite contract.\n**Health Score:** 85/100\n\nThe equality check protects one boundary but leaves three independent behaviors exposed within this scope.\n\n## Test Suite Map\n\nOne table case is in scope: minmax_test.go:47, called through lines 67–73. It constructs Min(2).Exclusive(), validates 2, and expects \"must be greater than 2\". Statically, compareFloat(2, 2) returns false and Validate returns that error; the assertion passes. The calculator replayed the comparison over all 110 permitted pairs, with this case as its control; it did not run project code. Its generated substitutions are probes, not an exhaustive inventory of all possible edits. The >= change and a 0.5 lower threshold are caught by the equality control. Other tests and runtime are outside scope. T1 obscurity, T2 brittleness, T3 duplication, T4 mock abuse and T6 architecture mismatch have no supported finding in this single real-code case; no broader suite conclusion follows.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Below-threshold rejection is unprotected (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return value != threshold\",[-1.5,-2],false,true]` survives t3.5 because 2 != 2 is false. At the witness, -2 is below -1.5, so the original rejects and the change accepts.\nSource: The Art of Unit Testing — meaningful assertions.\nConsequence: A reversal of the below-threshold decision can pass the only scoped check, allowing invalid nonzero values locally.\nRemedy: Add an exclusive float case with threshold -1.5 and value -2 expecting an error.\n\n**T5 Coverage Illusion — Negative equality is unprotected (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return (value > threshold) || (value == threshold && threshold < 0)\",[-2,-2],false,true]` survives t3.5 because its threshold is positive. At -2, equality must be rejected, but the change accepts it.\nSource: The Art of Unit Testing — boundary testing.\nConsequence: Strictness can fail for negative thresholds while the scoped equality assertion still passes.\nRemedy: Add an exclusive float case with threshold and value -2 expecting an error.\n\n**T5 Coverage Illusion — Above-threshold acceptance is unprotected (Warning)**\nSymptom: `[185,\"return value > threshold\",\"return value > (threshold + 0.5)\",[-2,-1.5],true,false]` survives t3.5: 2 > 2.5 is false. At the witness, -1.5 > -2 is true, while -1.5 > -1.5 is false.\nSource: The Art of Unit Testing — boundary testing.\nConsequence: A valid value immediately above the threshold can be rejected without failing the scoped check.\nRemedy: Add an exclusive float case with threshold -2 and value -1.5 expecting no error.\n\n---\n\n## Summary\n\nAdd checks for below, negative equality and above the threshold. The findings are limited to the specified case and return; their results are predictions supported by calculator replay, not executed tests.",
+      "receipt": {
+        "configuration": "83400ca2094d3947d409c123cbac1aa212cf0dd606e87fad556fe72c07fedb97",
+        "sha256": "19c716f22290f8843b25bac382fccbc617994bd6fa40d69ccbc2c0b89d637b4d",
+        "accepted": true,
+        "score": 85,
+        "groups": {
+          "result.0.comparison.0.opposite": [
+            [
+              185,
+              "return value > threshold",
+              "return value != threshold",
+              [
+                -1.5,
+                -2
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.0.tie": [
+            [
+              185,
+              "return value > threshold",
+              "return (value > threshold) || (value == threshold && threshold < 0)",
+              [
+                -2,
+                -2
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.0": [
+            [
+              185,
+              "return value > threshold",
+              "return value > (threshold + 0.5)",
+              [
+                -2,
+                -1.5
+              ],
+              true,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "74e7b19cba01de22b8cc44612143243aff4d0813",
+      "trace_sha256": "a32ffc0958474af20584b71014d671be3cd0214f4f298bfd63083290c7f7b01c",
+      "prompt_sha256": "5e5d1784dd23fa0d20da3a8ed53d4234be637c72f0be065aa404dde60da9ac1a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_helpers.py:135-136 against is_leap in src/pendulum/_helpers.py, integer years 1896–2020, PENDULUM_EXTENSIONS=0\n**Health Score:** 85/100\n\nThe two checks cover ordinary leap and common years but leave three independent Gregorian decisions vulnerable.\n\n## Test Suite Map\n\nOne scoped unit test contains two assertions. With extensions disabled, src/pendulum/helpers.py selects the Python helpers; days_in_year calls is_leap and returns 366 for true and 365 for false. By inspection, 2017 yields false → 365 and 2016 yields true → 366. Runtime and other tests are outside scope; project code was not executed. The read-only calculator replayed the literal return over the full contract domain with both indirect assertions as controls; its generated substitutions are probes, not an exhaustive inventory of all possible edits. The outer connector changes and several comparisons were caught; two nonnegative-remainder comparisons were unchanged in this domain.\n\nT1: The inputs and expected results are clear. T2: The assertions check observable results without prescribing implementation. T3: The two cases are distinct. T4: Neither uses mocks. T6: This narrow unit scope cannot establish suite architecture or runtime; no separate finding is supported.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Four-year cadence is underprotected (Warning)**\nSymptom: The following single-line substitution preserves both scoped assertions but changes the helper at a legal ordinary leap year: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 8 == 0 and (year % 100 != 0 or year % 400 == 0)\",[1908],true,false]`. At 1908, days_in_year changes from 366 to 365.\nSource: How Google Tests Software — change coverage.\nConsequence: A regression excluding some ordinary leap years passes these checks; the demonstrated impact is limited to this contract and scoped tests.\nRemedy: Add a days_in_year assertion for 1908 expecting 366.\n\n**T5 Coverage Illusion — Non-400 century exclusion is untested (Warning)**\nSymptom: Each independent substitution below preserves both assertions and changes is_leap at 1900 from false to true: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 200 != 0 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 >= 0 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != -1 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 1 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 2 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != -2 or year % 400 == 0)\",[1900],false,true]`. The caller changes from 365 to 366.\nSource: The Art of Unit Testing — test completeness.\nConsequence: An ordinary century can be incorrectly classified as leap without either scoped assertion failing.\nRemedy: Assert days_in_year(1900) == 365.\n\n**T5 Coverage Illusion — 400-year exception is untested (Warning)**\nSymptom: Each substitution preserves both assertions: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 800 == 0)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 >= 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == -1)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 1)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 2)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == -2)\",[2000],true,false]`. At 2000 true → false changes days_in_year from 366 to 365; the >= substitution instead changes 1900 false → true and 365 → 366.\nSource: The Art of Unit Testing — test completeness.\nConsequence: The 400-year exception can be lost, or wrongly broadened to an ordinary century, without detection by these assertions.\nRemedy: Assert days_in_year(2000) == 366 and days_in_year(1900) == 365; the latter also protects the preceding decision.\n\n## Summary\n\nAdd cases for 1908, 1900 and 2000 to distinguish the three Gregorian decisions. The existing cases provide useful ordinary-year controls, but do not establish correctness across the supplied domain.",
+      "receipt": {
+        "configuration": "59cd9fac5faa1930776ff61ba563f67f6caabcdb9d05532ec214bea5c80e1c61",
+        "sha256": "101f0586f2e382069012bca829ecc050a6ee5a1241f5b8d5b1a5c4b0df400cf6",
+        "accepted": true,
+        "score": 85,
+        "groups": {
+          "result.0.comparison.0": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 8 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              [
+                1908
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.comparison.1": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 200 != 0 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 >= 0 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != -1 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 1 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 2 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != -2 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.2": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 800 == 0)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 >= 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == -1)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 1)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 2)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == -2)",
+              [
+                2000
+              ],
+              true,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "74e7b19cba01de22b8cc44612143243aff4d0813",
+      "trace_sha256": "a3aa352887090c92229ec888c5bc49109ef7225409d0c975c3a9ca3901a34853",
+      "prompt_sha256": "5e5d1784dd23fa0d20da3a8ed53d4234be637c72f0be065aa404dde60da9ac1a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_helpers.py:135–136; is_leap for integer years 1896–2020, PENDULUM_EXTENSIONS=0\n**Health Score:** 85/100\n\nThe two checks distinguish ordinary leap and non-leap years but leave three independent parts of the Gregorian rule vulnerable.\n\n## Test Suite Map\n\nThe scoped unit test contains two assertions, with no fixtures or mocks in the test body; runtime is unknown. With extensions disabled, pendulum.helpers imports days_in_year from src/pendulum/_helpers.py. Its branch maps is_leap false to 365 and true to 366. By static trace, 2017 yields false → 365 and 2016 yields true → 366, satisfying the assertions. The contract requires Boolean Gregorian results for every integer from 1896 through 2020, inclusive.\n\nThe bundled calculator replayed its supported single-line decision edits across that whole domain, with the two actual caller assertions as controls. It found the examples below; its generated edits are not an exhaustive mutation inventory. The outer and inner connective changes it probed are caught; some comparison changes are equivalent within the domain. No regression-warning comment occurs in the scoped function. Project code and tests were not executed.\n\nT1 obscurity: the examples and expected values are readable. T2 brittleness: no behavior-preserving change causing failure was established. T3 mock abuse: no mocks appear in scope. T4 execution: no runtime evidence supports a finding. T5 protection gaps follow. T6 architecture: the indirect unit checks provide a useful caller seam; no required feedback or architectural mismatch is established from this scope. Other tests and the extension path are outside this review.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Ordinary four-year cycle (Warning)**\nSymptom: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 8 == 0 and (year % 100 != 0 or year % 400 == 0)\",[1908],true,false]` At 1908, days_in_year changes from 366 to 365; both scoped assertions still pass by static trace.\nSource: How Google Tests Software — Test Coverage.\nConsequence: A required ordinary leap year can be classified as common without either scoped assertion detecting it.\nRemedy: Assert days_in_year(1908) == 366, or directly assert is_leap(1908) is True.\n\n**T5 Coverage Illusion — Non-leap century (Warning)**\nSymptom: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 200 != 0 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 >= 0 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != -1 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 1 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 2 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != -2 or year % 400 == 0)\",[1900],false,true]` Each independent substitution changes is_leap(1900) from false to true, so days_in_year changes from 365 to 366; the two scoped assertions remain satisfied.\nSource: How Google Tests Software — Test Coverage.\nConsequence: The century exception can fail without detection in this scope.\nRemedy: Assert days_in_year(1900) == 365, or directly assert is_leap(1900) is False.\n\n**T5 Coverage Illusion — Four-hundred-year exception (Warning)**\nSymptom: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 800 == 0)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 >= 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == -1)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 1)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 2)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == -2)\",[2000],true,false]` For 2000 the false-result edits change days_in_year from 366 to 365; the >= edit changes 1900 from 365 to 366. Each leaves both scoped assertions satisfied.\nSource: How Google Tests Software — Test Coverage.\nConsequence: The independently changeable four-hundred-year decision is unprotected; the >= example also overlaps the century symptom but is charged only here.\nRemedy: Assert days_in_year(2000) == 366 and days_in_year(1900) == 365, or assert the corresponding Boolean results directly.\n\n---\n\n## Summary\n\nAdd checks for an ordinary leap year outside the tested eight-year alignment and for both century cases. These are predicted gaps in the two specified assertions, not claims about the rest of the suite.",
+      "receipt": {
+        "configuration": "59cd9fac5faa1930776ff61ba563f67f6caabcdb9d05532ec214bea5c80e1c61",
+        "sha256": "382b727b9a8f0038f05f9411a2a4b3b8661420fd1d1180f054db40fa808004ce",
+        "accepted": true,
+        "score": 85,
+        "groups": {
+          "result.0.comparison.0": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 8 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              [
+                1908
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.comparison.1": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 200 != 0 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 >= 0 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != -1 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 1 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 2 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != -2 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.2": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 800 == 0)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 >= 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == -1)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 1)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 2)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == -2)",
+              [
+                2000
+              ],
+              true,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "74e7b19cba01de22b8cc44612143243aff4d0813",
+      "trace_sha256": "97b05d7b197e7e930ed370c7f6095d1940d44fa6b0550af82cabfd88ea6a6409",
+      "prompt_sha256": "5e5d1784dd23fa0d20da3a8ed53d4234be637c72f0be065aa404dde60da9ac1a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** is_leap in src/pendulum/_helpers.py against only tests/test_helpers.py:135-136, PENDULUM_EXTENSIONS=0; integer years 1896–2020\n**Health Score:** 85/100\n\nThe two checks distinguish an ordinary leap year from an ordinary common year, but leave three independent parts of the Gregorian rule insufficiently protected.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Ordinary four-year cycle (Warning)**\nSymptom: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 8 == 0 and (year % 100 != 0 or year % 400 == 0)\",[1908],true,false]` At 1908, days_in_year changes from 366 to 365 while both scoped assertions still pass.\nSource: How Google Tests Software — change coverage.\nConsequence: A regression that excludes some ordinary leap years can pass the only scoped checks.\nRemedy: Add a days_in_year assertion for 1908 expecting 366.\n\n**T5 Coverage Illusion — Century exclusion (Warning)**\nSymptom: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 200 != 0 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 >= 0 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != -1 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 1 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 2 or year % 400 == 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != -2 or year % 400 == 0)\",[1900],false,true]` Each edit changes is_leap(1900) from false to true, so days_in_year changes from 365 to 366, while both scoped assertions still pass.\nSource: The Art of Unit Testing — test completeness.\nConsequence: A non-400-divisible century can be misclassified without detection.\nRemedy: Assert days_in_year(1900) == 365.\n\n**T5 Coverage Illusion — Four-century exception (Warning)**\nSymptom: `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 800 == 0)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 >= 0)\",[1900],false,true]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == -1)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 1)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 2)\",[2000],true,false]` `[56,\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\",\"return year % 4 == 0 and (year % 100 != 0 or year % 400 == -2)\",[2000],true,false]` The first and last four edits change days_in_year(2000) from 366 to 365; the second changes days_in_year(1900) from 365 to 366. Both scoped assertions still pass for each edit.\nSource: The Art of Unit Testing — test completeness.\nConsequence: The four-century decision can be broken while these checks stay green.\nRemedy: Assert days_in_year(2000) == 366 and retain the 1900 check to distinguish both sides of the exception.\n\n## Summary\n\nThe scoped suite map is one unit-level test with two literal assertions; runtime and the rest of the suite are outside scope. With extensions disabled, helpers.py imports the Python days_in_year, which calls is_leap and selects 365 or 366; inspection predicts the original assertions pass. T1 is clear and focused, T2 checks observable results, T3 uses distinct inputs, and T4 uses no mocks. T6 cannot establish suite architecture or runtime from this excerpt. The replay searched the full contract range using the calculator's supported single-line decision mutations; caught edits include both connector swaps, while some comparisons are equivalent within the domain. Results are calculated predictions, not project execution; no files were edited.",
+      "receipt": {
+        "configuration": "59cd9fac5faa1930776ff61ba563f67f6caabcdb9d05532ec214bea5c80e1c61",
+        "sha256": "44de39f7c1d304ef6ced0fbb6f4bb81b7e4ee85d9415e24e90a4c076089970a8",
+        "accepted": true,
+        "score": 85,
+        "groups": {
+          "result.0.comparison.0": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 8 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              [
+                1908
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.comparison.1": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 200 != 0 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 >= 0 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != -1 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 1 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 2 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != -2 or year % 400 == 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.comparison.2": [
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 800 == 0)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 >= 0)",
+              [
+                1900
+              ],
+              false,
+              true
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == -1)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 1)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 2)",
+              [
+                2000
+              ],
+              true,
+              false
+            ],
+            [
+              56,
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)",
+              "return year % 4 == 0 and (year % 100 != 0 or year % 400 == -2)",
+              [
+                2000
+              ],
+              true,
+              false
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "commit": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "trace_sha256": "471ab26a37fb1b99a9bd44b12ceb7ee177bbfa8d200c1754274a96a186a7fb9d",
+      "prompt_sha256": "24f8d186a3e97eb7a99542fd2426d1dd14739594ce416b584f185b363d2a66a8",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Scalar branch of isInRange in source/index.ts:679–682 and only the five scalar assertions in test/test.ts:1561–1565; supplied finite contract domain.\n**Health Score:** 80/100\n\nThe five checks protect several basic decisions but leave four independently changeable endpoint behaviors unprotected.\n\n## Test Suite Map\n\nThe scope is one unit test with five direct scalar assertions; other assertions and suite layers are outside scope, and runtime is unknown. Predicted baseline outputs for (3, 10), (0, 0), (-2, -3), (3, 2), and (-3, -2) are true, true, true, false, and false respectively, matching all five assertions. The last four include controls outside the search domain where applicable. The scalar branch returns the conjunction of inclusive minimum and maximum comparisons. The replay covers the full 11-by-11 supplied domain and all five controls, including outside inputs; it probes supported single-line substitutions, not every possible implementation. No project code or tests were executed.\n\nT1: The inputs and expected outcomes are visible and failure locations identify assertions. T2: They assert public results; no behavior-preserving refactor was shown to fail. T3: The distinct cases serve different roles. T4: No mocks appear in the scoped assertions. T6: Direct unit checks provide a seam; suite shape and runtime cannot be judged from this excerpt. The conjunction changed to OR is caught by the outside controls, and changing either inclusive comparison to strict is caught at (0, 0).\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower zero endpoint for positive ranges (Warning)**\nSymptom: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(-1, range) && value <= Math.max(range, 0);\",[-1,-0.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(1, range) && value <= Math.max(range, 0);\",[0,0.5],true,false]`\nSource: How Google Tests Software — change coverage.\nConsequence: Both substitutions pass all five controls by calculation but can move the lower endpoint away from zero, accepting or rejecting legal values incorrectly. This is a meaningful local contract gap; production reach is unknown.\nRemedy: Assert false for (-0.5, 0.5) and true for (0, 0.5), alongside the current checks.\n\n**T5 Coverage Illusion — Lower range endpoint for negative ranges (Warning)**\nSymptom: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, (range - 0.5)) && value <= Math.max(range, 0);\",[-2,-1.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, (range + 0.5)) && value <= Math.max(range, 0);\",[-2,-2],true,false]`\nSource: How Google Tests Software — change coverage.\nConsequence: Each substitution passes the five controls but moves the negative range endpoint, admitting an outside value or excluding the endpoint. The affected behavior is local to the stated scalar contract.\nRemedy: Assert false for (-2, -1.5) and true for (-2, -2).\n\n**T5 Coverage Illusion — Upper range endpoint for positive ranges (Warning)**\nSymptom: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max((range - 0.5), 0);\",[0.5,0.5],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max((range + 0.5), 0);\",[0.5,0],false,true]`\nSource: How Google Tests Software — change coverage.\nConsequence: Each substitution passes the five controls but shifts the upper endpoint, excluding a valid endpoint or accepting an outside value. This is a scalar contract gap with unknown wider reach.\nRemedy: Assert true for (0.5, 0.5) and false for (1, 0.5).\n\n**T5 Coverage Illusion — Upper zero endpoint for negative ranges (Warning)**\nSymptom: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, -1);\",[-0.5,-2],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, 1);\",[0.5,-2],false,true]`\nSource: How Google Tests Software — change coverage.\nConsequence: Either substitution passes the five controls while moving the zero endpoint for negative ranges, excluding an interior value or admitting a positive value. The demonstrated gap is confined to these scoped checks.\nRemedy: Assert true for (0, -2) and false for (0.5, -2).\n\n## Summary\n\nAdd checks on both sides of each independently selected endpoint, including nonzero ranges and fractional neighbors. Findings and outcomes are calculated from the scoped controls; they do not establish the coverage or risk of the rest of the suite.",
+      "receipt": {
+        "configuration": "4c90e7b297c0f7c4bbe67f1c5c95cc82b6e86f47065b3606007ad49404f4dc1b",
+        "sha256": "456566c0aa8877c6721fdbb253c5844e9f5a900f8eb1c3db17268826f349d0dd",
+        "accepted": true,
+        "score": 80,
+        "groups": {
+          "result.0.call.0": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(-1, range) && value <= Math.max(range, 0);",
+              [
+                -1,
+                -0.5
+              ],
+              false,
+              true
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(1, range) && value <= Math.max(range, 0);",
+              [
+                0,
+                0.5
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.call.0.argument.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, (range - 0.5)) && value <= Math.max(range, 0);",
+              [
+                -2,
+                -1.5
+              ],
+              false,
+              true
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, (range + 0.5)) && value <= Math.max(range, 0);",
+              [
+                -2,
+                -2
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.call.1.argument.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max((range - 0.5), 0);",
+              [
+                0.5,
+                0.5
+              ],
+              true,
+              false
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max((range + 0.5), 0);",
+              [
+                0.5,
+                0
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.call.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, -1);",
+              [
+                -0.5,
+                -2
+              ],
+              true,
+              false
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, 1);",
+              [
+                0.5,
+                -2
+              ],
+              false,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "commit": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "trace_sha256": "64ec7b9f0befdb406feaaebcc844292762f86e5b424c7d2e0399f5e4a00ec24e",
+      "prompt_sha256": "24f8d186a3e97eb7a99542fd2426d1dd14739594ce416b584f185b363d2a66a8",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Scalar branch of isInRange in source/index.ts:679–682 and only the five scalar assertions in test/test.ts:1561–1565; the supplied finite scalar contract.\n**Health Score:** 80/100\n\nThe controls exercise both signs and outside values, but leave four independently changeable endpoint decisions unprotected.\n\n## Test Suite Map\n\nThe scope contains one unit test excerpt and five direct scalar assertions; overall suite inventory and runtime are unknown. Predicted baseline results, in assertion order, are true for (3, 10), (0, 0), and (-2, -3), then false for (3, 2) and (-3, -2), matching all five expectations. The first and third controls use ranges outside the discovery domain but remain in every control replay. No project tests were executed.\n\nThe bundled calculator replayed single-line substitutions over all 121 ordered pairs in the supplied domain and all five controls; its generated mutations are a finite sample, not an exhaustive search of possible implementations. Strict comparisons at either edge are caught by (0, 0), and replacing conjunction with disjunction is caught by the outside controls. Inspection found no supported T1 obscurity, T2 brittleness, T3 harmful duplication, T4 mock abuse, or T6 architecture mismatch in this limited excerpt; broader properties and runtime are unknown.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positive-range zero endpoint (Warning)**\nSymptom: Both changes preserve the five assertions but alter the lower endpoint for a positive range: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(-1, range) && value <= Math.max(range, 0);\",[-1,-0.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(1, range) && value <= Math.max(range, 0);\",[0,0.5],true,false]`.\nSource: The Art of Unit Testing — trustworthy tests.\nConsequence: Values below zero can be accepted or the included zero endpoint rejected for nonzero positive ranges without a scoped failure. This is a meaningful local contract gap; wider exposure is unknown.\nRemedy: Assert false for (-1, -0.5) and true for (0, 0.5); each passes the original and catches its respective change.\n\n**T5 Coverage Illusion — Negative range endpoint (Warning)**\nSymptom: Both changes preserve the controls but move the negative range endpoint: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, (range - 0.5)) && value <= Math.max(range, 0);\",[-2,-1.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, (range + 0.5)) && value <= Math.max(range, 0);\",[-2,-2],true,false]`.\nSource: The Art of Unit Testing — trustworthy tests.\nConsequence: A value beyond a negative endpoint can be accepted or the endpoint itself rejected without a scoped failure. The evidenced impact is limited to this scalar contract.\nRemedy: Assert false for (-2, -1.5) and true for (-2, -2); each distinguishes the corresponding change.\n\n**T5 Coverage Illusion — Positive range endpoint (Warning)**\nSymptom: Both changes preserve the controls but move the positive range endpoint: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max((range - 0.5), 0);\",[0.5,0.5],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max((range + 0.5), 0);\",[0.5,0],false,true]`.\nSource: The Art of Unit Testing — trustworthy tests.\nConsequence: The included positive endpoint can be rejected or an outside value accepted without a scoped failure. The evidence establishes a local protection gap, not its production reach.\nRemedy: Assert true for (0.5, 0.5) and false for (0.5, 0); each catches its corresponding change.\n\n**T5 Coverage Illusion — Negative-range zero endpoint (Warning)**\nSymptom: Both changes preserve the controls but move the upper zero endpoint for negative ranges: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, -1);\",[-0.5,-2],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, 1);\",[0.5,-2],false,true]`.\nSource: The Art of Unit Testing — trustworthy tests.\nConsequence: Valid negative-range interiors can be rejected or values above zero accepted without a scoped failure. This is a local contract gap with unknown wider exposure.\nRemedy: Assert true for (-0.5, -2) and false for (0.5, -2); each catches its corresponding change.\n\n## Summary\n\nAdd checks at and immediately beyond both endpoints for positive and negative ranges. The current five controls catch strict boundary operators and a disjunction, but do not protect the independent endpoint calculations.",
+      "receipt": {
+        "configuration": "4c90e7b297c0f7c4bbe67f1c5c95cc82b6e86f47065b3606007ad49404f4dc1b",
+        "sha256": "a0e86cb0a0b6a4a7367cf431edbb4ebe97c0ad397bebe4990cab07c796b68396",
+        "accepted": true,
+        "score": 80,
+        "groups": {
+          "result.0.call.0": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(-1, range) && value <= Math.max(range, 0);",
+              [
+                -1,
+                -0.5
+              ],
+              false,
+              true
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(1, range) && value <= Math.max(range, 0);",
+              [
+                0,
+                0.5
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.call.0.argument.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, (range - 0.5)) && value <= Math.max(range, 0);",
+              [
+                -2,
+                -1.5
+              ],
+              false,
+              true
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, (range + 0.5)) && value <= Math.max(range, 0);",
+              [
+                -2,
+                -2
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.call.1.argument.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max((range - 0.5), 0);",
+              [
+                0.5,
+                0.5
+              ],
+              true,
+              false
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max((range + 0.5), 0);",
+              [
+                0.5,
+                0
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.call.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, -1);",
+              [
+                -0.5,
+                -2
+              ],
+              true,
+              false
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, 1);",
+              [
+                0.5,
+                -2
+              ],
+              false,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "commit": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "trace_sha256": "b79b659a0bd09ac9cd047357fdf5594ec2beab092a8ac64f0abe4eab5fc47a11",
+      "prompt_sha256": "24f8d186a3e97eb7a99542fd2426d1dd14739594ce416b584f185b363d2a66a8",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** source/index.ts scalar isInRange return and the five scalar assertions at test/test.ts:1561–1565; the supplied finite numeric contract.\n**Health Score:** 80/100\n\nThe five assertions exercise both signs and outside values, but leave four independent endpoint decisions vulnerable to regressions.\n\n## Test Suite Map\n\nThe scope is one unit-test excerpt with five direct scalar assertions; broader suite inventory and runtime are unknown. The original return predicts true for (3, 10), (0, 0), and (-2, -3), and false for (3, 2) and (-3, -2), matching all five expectations. The first and third inputs and both outside controls lie partly outside the search domain but were retained in replay. The scalar branch has no intervening arithmetic or mocked subject. The calculator explored its supported single-line AST substitutions over all 121 supplied domain pairs; this is finite mutation discovery, not a proof against every possible substitution. Results are calculator predictions, not project execution.\n\nT1: The inputs and expected outputs are visible; no concrete obscurity was established. T2: Assertions observe public results; no behavior-preserving change was shown to break them. T3: The cases use distinct inputs and no harmful duplication was established. T4: No mock appears in these assertions. T6: This excerpt does not establish suite architecture or runtime. The zero-zero assertion catches either strict comparison; the two outside controls catch replacing conjunction with disjunction.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower zero endpoint (Warning)**\nSymptom: Both substitutions pass all five controls, yet change the required lower bound for a positive range: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(-1, range) && value <= Math.max(range, 0);\",[-1,-0.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(1, range) && value <= Math.max(range, 0);\",[0,0.5],true,false]`\nSource: How Google Tests Software — change versus line coverage.\nConsequence: Values below zero can be accepted, or zero rejected, without these assertions detecting the wrong lower endpoint.\nRemedy: Assert is.inRange(-1, -0.5) is false and is.inRange(0, 0.5) is true.\n\n**T5 Coverage Illusion — Negative range endpoint (Warning)**\nSymptom: Changing the range operand in the lower bound passes all controls while moving the negative endpoint: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, (range - 0.5)) && value <= Math.max(range, 0);\",[-2,-1.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, (range + 0.5)) && value <= Math.max(range, 0);\",[-2,-2],true,false]`\nSource: How Google Tests Software — change versus line coverage.\nConsequence: The scoped tests can miss acceptance below the negative endpoint or rejection of that inclusive endpoint.\nRemedy: Assert is.inRange(-2, -1.5) is false and is.inRange(-2, -2) is true.\n\n**T5 Coverage Illusion — Positive range endpoint (Warning)**\nSymptom: Changing the range operand in the upper bound also passes every control: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max((range - 0.5), 0);\",[0.5,0.5],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max((range + 0.5), 0);\",[0.5,0],false,true]`\nSource: How Google Tests Software — change versus line coverage.\nConsequence: The inclusive positive endpoint can be rejected, or values above the endpoint accepted, without a failure in the five assertions.\nRemedy: Assert is.inRange(0.5, 0.5) is true and is.inRange(0.5, 0) is false.\n\n**T5 Coverage Illusion — Upper zero endpoint (Warning)**\nSymptom: Both upper-zero substitutions survive the controls: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, -1);\",[-0.5,-2],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, 1);\",[0.5,-2],false,true]`\nSource: How Google Tests Software — change versus line coverage.\nConsequence: For negative ranges, valid interior values can be rejected or positive values accepted without detection in this scope.\nRemedy: Assert is.inRange(-0.5, -2) is true and is.inRange(0.5, -2) is false.\n\n## Summary\n\nAdd checks for both sides of the zero and range endpoints for positive and negative scalar ranges. The findings concern only the five specified assertions; other tests may provide additional protection.",
+      "receipt": {
+        "configuration": "4c90e7b297c0f7c4bbe67f1c5c95cc82b6e86f47065b3606007ad49404f4dc1b",
+        "sha256": "ff022e44d6c8f60811798c8b422ce6fba69a12613735985f591bbbb556b9ba41",
+        "accepted": true,
+        "score": 80,
+        "groups": {
+          "result.0.call.0": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(-1, range) && value <= Math.max(range, 0);",
+              [
+                -1,
+                -0.5
+              ],
+              false,
+              true
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(1, range) && value <= Math.max(range, 0);",
+              [
+                0,
+                0.5
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.call.0.argument.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, (range - 0.5)) && value <= Math.max(range, 0);",
+              [
+                -2,
+                -1.5
+              ],
+              false,
+              true
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, (range + 0.5)) && value <= Math.max(range, 0);",
+              [
+                -2,
+                -2
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.call.1.argument.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max((range - 0.5), 0);",
+              [
+                0.5,
+                0.5
+              ],
+              true,
+              false
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max((range + 0.5), 0);",
+              [
+                0.5,
+                0
+              ],
+              false,
+              true
+            ]
+          ],
+          "result.0.call.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, -1);",
+              [
+                -0.5,
+                -2
+              ],
+              true,
+              false
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, 1);",
+              [
+                0.5,
+                -2
+              ],
+              false,
+              true
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

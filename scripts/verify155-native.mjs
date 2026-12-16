@@ -13,6 +13,7 @@ const projects=load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae6497
 const configs=load('verify155-controls','812f2c66423725208e58fbff71890a4cfa9ee8e8876cd907ebd7d382c5fc14a3');
 for (const [i,data] of configs.entries()) {
   const {source,first,ast,domain,controls}=data;
+  if (process.argv[3]==='repeat') ast.probes='extended';
   const lines=source.split('\n');
   const pinned=snapshot(process.argv[2],projects[i])[0].content.split('\n');
   assert.deepEqual(pinned.slice(first-1,first-1+lines.length),lines);

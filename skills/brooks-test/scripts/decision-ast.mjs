@@ -28,6 +28,7 @@ function expression(text,params,language,types) {
       expect(numeric(right));
       return {op:'-',left:{value:0},right,type:right.type};
     }
+    if (!py && (s==='true'||s==='false')) return {value:s==='true',type:'bool',token};
     if (s.startsWith('"')) {
       expect(/^"[ -~]*"$/.test(s) && s.length>=2);
       return {value:['literal',s.slice(1,-1)],type:'string',token};
@@ -119,21 +120,23 @@ function lower(tree,language) {
   return [op==='%'?'mod':op,a,b];
 }
 
-export function decisionEdits(raw,inputs,add,spec) {
+export function decisionEdits(raw,inputs,add,spec,proposal) {
   expect(spec && typeof spec==='object' && !Array.isArray(spec));
-  const {language,params,types=params?.map?.(()=>'int')}=spec;
+  const {language,params,types=Array.isArray(params)?params.map(()=>'int'):[]}=spec;
   const valid={
     int:Number.isSafeInteger,
     float:x=>Number.isFinite(x) && Math.abs(x)<=Number.MAX_SAFE_INTEGER,
     string:x=>typeof x==='string' && /^[ -~]*$/.test(x),
   };
-  expect(Object.keys(spec).every(k=>['params','language','types'].includes(k)) &&
+  expect(Object.keys(spec).every(k=>['params','language','types','probes'].includes(k)) &&
     ['go','python','typescript'].includes(language) && Array.isArray(params) &&
     params.length && params.length<=8 && params.every(p=>typeof p==='string' && name.test(p) &&
       !['and','or','not','true','false','return','if','else','_'].includes(p)) &&
     new Set(params).size===params.length && Array.isArray(types) && types.length===params.length &&
     types.every(t=>typeof t==='string' && Object.hasOwn(valid,t)) && inputs.every(args=>args.length===params.length &&
       args.every((x,i)=>valid[types[i]](x) && !Object.is(x,-0))));
+  const extended=spec.probes==='extended';
+  expect(extended || spec.probes===undefined);
   // A literal return or consecutive guarded returns followed by a fallback.
   const py=language==='python',ts=language==='typescript';
   function parse(lines) {
@@ -184,6 +187,19 @@ export function decisionEdits(raw,inputs,add,spec) {
     return {parts,tree:arms.reduceRight((tail,[g,r])=>['if',g,r,tail],fallback)};
   }
   const {parts,tree}=parse(raw);
+  if (proposal!==undefined) {
+    const [index,from,to]=proposal;
+    const part=parts.find(p=>p.i===index);
+    expect(part && typeof from==='string' && from && typeof to==='string' &&
+      !/[\r\n]/.test(to) && to!==from && part.line.includes(from) &&
+      raw[index].indexOf(from)===raw[index].lastIndexOf(from));
+    const changed=raw.slice();
+    changed[index]=raw[index].replace(from,()=>to);
+    const parsed=parse(changed);
+    expect(parsed.parts.length===parts.length && parsed.parts.every((p,k)=>
+      p.i===parts[k].i && p.role===parts[k].role && p.tree.type===parts[k].tree.type));
+    return {before:tree,after:parsed.tree};
+  }
   let count=0;
   for (const {i,line,start,text,tree:root,role} of parts) {
     let decision=0,connector=0,call=0;
@@ -217,6 +233,11 @@ export function decisionEdits(raw,inputs,add,spec) {
       if (n.op==='min'||n.op==='max') {
         const key=role+'.'+i+'.call.'+call++;
         for (const side of [n.left,n.right]) {
+          if (extended && typeof side.value==='string' && uses.get(side.token)===1) {
+            const step=side.type==='float'?'0.5':'1';
+            for (const op of [' - ',' + '])
+              replace(side.token,'('+side.token[0]+op+step+')',key+'.argument.'+side.value.slice(1));
+          }
           if (typeof side.value==='number' && uses.get(side.token)===1) {
             for (const d of [-1,1]) replace(side.token,String(side.value+d),key);
           }
@@ -230,9 +251,22 @@ export function decisionEdits(raw,inputs,add,spec) {
       }
       if (n.type==='bool' && n.left.type!=='bool') {
         const key=role+'.'+i+'.comparison.'+decision++;
+        if (extended && py && n.left.op==='%' && uses.get(n.left.right.token)===1 &&
+            Number.isSafeInteger(n.left.right.value*2)) {
+          replace(n.left.right.token,String(n.left.right.value*2),key);
+        }
         const flip={'<':'<=','<=':'<','>':'>=','>=':'>'};
         for (const op of flip[n.op]?[flip[n.op]]:['<=','>=']) replace(n.token,op,key);
         if (flip[n.op] && uses.get(n.right.token)===1 && typeof n.right.value==='string' && typeof n.left.value==='string') {
+          if (extended && ['<','>'].includes(n.op)) {
+            replace(n.token,ts?'!==':'!=',key+'.opposite');
+            if (n===root && n.left.type==='float') {
+              const a=n.left.token[0],b=n.right.token[0];
+              const eq=ts?' === ':' == ';
+              for (const sign of [' < 0',' > 0'])
+                wrap((py?'or ':'|| ')+'('+a+eq+b+(py?' and ':' && ')+b+sign+')',key+'.tie');
+            }
+          }
           if (n.left.type!=='string') bounds.push({key,token:n.right.token,type:n.right.type});
         }
         for (const side of [n.left,n.right]) {
@@ -264,7 +298,7 @@ export function decisionEdits(raw,inputs,add,spec) {
       for (const delta of ['+ 1','- 1']) wrap(delta,role+'.'+i);
     }
     // A sign guard can accidentally select only some residue classes of integer inputs.
-    if (role==='guard' && !py && root.left.type==='int' && typeof root.left.value==='string' && root.right.value===0) {
+    if (role==='guard' && !py && root.left?.type==='int' && typeof root.left.value==='string' && root.right.value===0) {
       for (const residue of [0,1,-1,2,-2,3,-3]) {
         wrap('&& '+root.left.token[0]+' % 4 != '+residue,role+'.'+i+'.residue');
       }

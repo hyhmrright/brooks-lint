@@ -9,10 +9,13 @@ import { sanitize } from './cross-language.mjs';
 import { deliveryGate } from '../skills/brooks-test/scripts/deliver.mjs';
 
 const load=name=>JSON.parse(readFileSync('evals/codex/verify155-'+name+'.json'));
-const parent=process.argv[2],dir=join(parent,'candidate','blind');
+const repeat=process.argv[3]==='repeat';
+const parent=process.argv[2],dir=join(parent,repeat?'repeat':'candidate','blind');
 const options={codex:'codex',model:'gpt-6.1-terra',reasoning:'low',timeout:480000,
   auth:join(process.env.CODEX_HOME||join(homedir(),'.codex'),'auth.json')};
-const gates=load('controls').map(deliveryGate);
+const configs=load('controls');
+if (repeat) for (const c of configs) c.ast.probes='extended';
+const gates=configs.map(deliveryGate);
 mkdirSync(dir,{recursive:true});
 const runs=[];
 for (const [index,p] of load('projects').entries()) {

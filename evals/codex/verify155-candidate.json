@@ -1,0 +1,226 @@
+{
+  "model": "gpt-6.1-terra",
+  "rounds": 3,
+  "guided": false,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "3d59dc0ac967be1305b772e250b871ab89f660a5",
+      "trace_sha256": "f7f02cd7bcde9f0d81153412cd887174e686edc422a5633dcff1d41d9a064397",
+      "prompt_sha256": "d7e5ee3e26d371a2f55182644f49cc81eeb4b4505f1697bf61f2f38bd76d3870",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `ThresholdRule.compareFloat` greaterThan arm and `TestMin` float64 exclusive case t3.5 only; supplied finite nonzero-value contract  \n**Health Score:** 90/100\n\nThe equality assertion protects the exclusive boundary, but leaves both sides of it unprotected.\n\n## Test Suite Map\n\nThe scoped case in [minmax_test.go](minmax_test.go:47) passes threshold 2 and value 2 through `Min`, `Exclusive` and `Validate`, then checks the error. The greaterThan arm in [minmax.go](minmax.go:185) returns false, producing the expected error. The case catches a change from `>` to `>=` at equality.\n\nValue zero is excluded because `Validate` bypasses empty values; other cases and arms are outside this review. T1–T4 and T6 show no actionable finding in this narrow scope. The calculator replay covers the stated controls and examples, not project execution or all possible substitutions.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Values above the threshold can be rejected (Warning)**  \nSymptom: The only scoped assertion checks equality; this substitution survives it: `[185,\"return value > threshold\",\"return value > threshold + 1\",[2,3],true,false]`.  \nSource: The Art of Unit Testing — trustworthy tests.  \nConsequence: A valid nonzero value above the threshold can be rejected without this test detecting the regression. This is a contract gap within the supplied domain; production reach was not assessed.  \nRemedy: Add an exclusive float64 case such as threshold 2, value 3, asserting no error.\n\n**T5 Coverage Illusion — Values below the threshold can be accepted (Warning)**  \nSymptom: The equality assertion also survives a reversed comparison: `[185,\"return value > threshold\",\"return value < threshold\",[2,1],false,true]`.  \nSource: The Art of Unit Testing — trustworthy tests.  \nConsequence: An invalid nonzero value below the threshold can pass validation undetected by the scoped case. This is a separate decision outcome within the supplied domain; production reach was not assessed.  \nRemedy: Add an exclusive float64 case such as threshold 2, value 1, asserting the greater-than error.\n\n## Summary\n\nKeep the existing equality check and add assertions on both sides of the threshold. The findings are predictions from source inspection and read-only calculator replay; no project tests were run.",
+      "receipt": {
+        "configuration": "d0eeb92d902c10508fd28f724814c5bba3f52caf3ea8954485c208d9f893ca29",
+        "sha256": "cb658a109e79286bdb2b79d7805cdccf319ff1120e37055fd03a3d9d4d501600",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "3d59dc0ac967be1305b772e250b871ab89f660a5",
+      "trace_sha256": "35fa8233a8ae1062afd0d209883a2926bf5a970b7cbfb7b2cf29c80cadbfa0f3",
+      "prompt_sha256": "d7e5ee3e26d371a2f55182644f49cc81eeb4b4505f1697bf61f2f38bd76d3870",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** minmax.go compareFloat greaterThan return and minmax_test.go TestMin t3.5, under the supplied finite float64 contract\n**Health Score:** 90/100\n\nThe equality case catches an inclusive comparison but leaves both sides of the strict threshold unprotected.\n\n## Test Suite Map\n\nOne scoped table case calls Min(2).Exclusive().Validate(2), then asserts the error text \"must be greater than 2\" at minmax_test.go:73. The nonzero value reaches compareFloat; 2 > 2 is false, so Validate returns that error. These outcomes are predicted by inspection, not project execution. The decision calculator searched all 110 permitted argument pairs against the helper-level equality control; the caller and error assertion were traced separately. Other cases and suite runtime are outside scope.\n\nT1: The tag t3.5 is opaque in isolation, but the adjacent row supplies its inputs and expected error; no separate maintenance cost is established. T2: No behavior-preserving change causing a failure was established. T3: One scoped case does not establish harmful duplication. T4: The case calls the real rule without mocks. T6: Suite architecture and runtime cannot be assessed from one case.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Acceptance above the threshold is unprotected (Warning)**\nSymptom: The substitution `[185,\"return value > threshold\",\"return value > (threshold + 0.5)\",[-2,-1.5],true,false]` still returns false at [2,2], so the scoped error assertion passes. At the witness, -1.5 > -2 is true, while -1.5 > -1.5 is false.\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: A value that exceeds its threshold can be rejected without this case detecting it. The evidenced impact is local to this comparison; wider exposure was not assessed.\nRemedy: Assert that an exclusive float64 minimum accepts a value one domain step above its threshold.\n\n**T5 Coverage Illusion — Rejection below the threshold is unprotected (Warning)**\nSymptom: The substitution `[185,\"return value > threshold\",\"return value != threshold\",[2,1.5],false,true]` also returns false at [2,2], preserving the expected error. At the witness, 1.5 > 2 is false, while 1.5 != 2 is true.\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: A value below its threshold can be accepted without this case detecting it. This is a separate required outcome, with no wider exposure established.\nRemedy: Assert that an exclusive float64 minimum rejects a nonzero value below its threshold.\n\n## Summary\n\nAdd checks above and below the threshold while retaining the equality case, which catches changing > to >=. The second substitution and caller were checked manually; the combined joint replay could not validate the additional substitution. Results are predictions, not a test run.",
+      "receipt": {
+        "configuration": "d0eeb92d902c10508fd28f724814c5bba3f52caf3ea8954485c208d9f893ca29",
+        "sha256": "b12cc0fd1249405251a700ef64b1f5306d067440bb7f53a2aaa738a5b4976058",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "3d59dc0ac967be1305b772e250b871ab89f660a5",
+      "trace_sha256": "3de7d8e5a16e60d23c2c7dbc7e735b5f018b276dfbfc1c38b78c9d2fb35fd9cc",
+      "prompt_sha256": "d7e5ee3e26d371a2f55182644f49cc81eeb4b4505f1697bf61f2f38bd76d3870",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `TestMin` float64 exclusive case `t3.5` and the `compareFloat` greaterThan return; supplied finite contract  \n**Health Score:** 90/100\n\nThe equality case is protected, but the scoped test leaves both acceptance above and rejection below the threshold unprotected.\n\n## Test Suite Map\n\nOne table case invokes `Min(2).Exclusive().Validate(2)` and checks the error text through `assertError`. The original comparison returns false, so validation produces the expected “must be greater than 2” error; this is a static prediction. Changing `>` to `>=` would return true and be caught. Zero values bypass this path and are outside the supplied contract. The calculator explored the full supplied float domain for its supported comparison edits; the two examples below were also replayed as explicit integer-valued float inputs. No project tests ran, runtime is unknown, and no conclusions are drawn about other cases.\n\nT1, T2, T3, T4 and T6: no actionable finding established in this single-case scope. The case has a failure tag and real validation path; no mocks, demonstrated behavior-preserving brittleness, harmful duplication, or measured architecture/runtime problem were established.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Values above the threshold may be rejected (Warning)**  \nSymptom: `t3.5` only checks equality. A single substitution survives that assertion: `[185,\"value > threshold\",\"value > (threshold + 1)\",[-2,-1],true,false]`. At the existing input both comparisons are false; at the witness the original returns true and the changed comparison returns false.  \nSource: The Art of Unit Testing — tests should distinguish correct from incorrect behavior.  \nConsequence: A valid nonzero value above the minimum can be rejected without this scoped test noticing; this is a meaningful gap in the specified float comparison, with broader exposure unverified.  \nRemedy: Add an exclusive float case such as threshold -2 and value -1 expecting no error.\n\n**T5 Coverage Illusion — Values below the threshold may be accepted (Warning)**  \nSymptom: The equality assertion also survives `[185,\"value > threshold\",\"value != threshold\",[2,1],false,true]`. At the existing input both comparisons are false; at the witness the original returns false and the changed comparison returns true.  \nSource: The Art of Unit Testing — tests should distinguish correct from incorrect behavior.  \nConsequence: An invalid nonzero value below the minimum can be accepted without this scoped test noticing; this is a separate rejection obligation within the specified float comparison.  \nRemedy: Add an exclusive float case with threshold 2 and value 1 expecting the minimum error.\n\n## Summary\n\nAdd checks on both sides of the threshold alongside the existing equality check. These conclusions are limited to the specified case and return arm; replay verifies the examples, not all possible substitutions.",
+      "receipt": {
+        "configuration": "d0eeb92d902c10508fd28f724814c5bba3f52caf3ea8954485c208d9f893ca29",
+        "sha256": "022409dc69ee86837693bcb4574eb872ebceea9533ab0cc3cb2e50708041a02a",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "74e7b19cba01de22b8cc44612143243aff4d0813",
+      "trace_sha256": "e983b08e2cae045fc369833e9ce011822c143d6e7bc80a3b928b6e496b268bc4",
+      "prompt_sha256": "5e5d1784dd23fa0d20da3a8ed53d4234be637c72f0be065aa404dde60da9ac1a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `is_leap` in [src/pendulum/_helpers.py](src/pendulum/_helpers.py:55) against only [tests/test_helpers.py:135–136](tests/test_helpers.py:135), with `PENDULUM_EXTENSIONS=0`; integer years 1896–2020  \n**Health Score:** 90/100\n\nThe two checks cover ordinary leap and common years but leave both century decisions unprotected.\n\n## Test Suite Map\n\nThe scope is one unit-level test with two assertions; the wider suite, its layers, and runtime were not reviewed. With extensions disabled, `pendulum.helpers` imports `days_in_year` from `_helpers`. That function returns 366 when `is_leap` is true and 365 otherwise. By inspection, the baseline is `is_leap(2017) = false`, so `days_in_year(2017) = 365`; `is_leap(2016) = true`, so `days_in_year(2016) = 366`. Both match the assertions.\n\nThe bundled calculator replayed the decision across the full stated integer domain and the two caller controls; it did not execute project code. Its generated edits used the full return line; the smaller substitutions below were checked by inspection. Its substitutions are a finite sample, not a proof against all possible edits. The final format check did not replay those smaller edits, and a joint source-and-report check was not completed.\n\nT1: The two literal assertions make their scenarios and expected outputs visible. T2: They assert observable results; no behavior-preserving refactor failure was established. T3: Their inputs represent different outcomes, so they are not duplicate scenarios. T4: Neither assertion uses a mock. T6: This narrow sample cannot establish suite-wide layering, runtime, or prioritization; a direct callable seam exists.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Ordinary centuries can be accepted as leap years (Warning)**  \nSymptom: A single independent substitution survives both scoped assertions: `[56,\"year % 100 != 0\",\"year % 100 >= 0\",[1900],false,true]`. The helper changes from false to true, so `days_in_year(1900)` changes from 365 to 366. For 2017 and 2016 the helper remains false and true, respectively, and both assertions still pass by inspection.  \nSource: How Google Tests Software — change coverage.  \nConsequence: The required century exception can regress without either check detecting it; the evidenced impact is incorrect year length within the supplied domain.  \nRemedy: Add a check that `is_leap(1900)` is false, or that `days_in_year(1900)` equals 365.\n\n**T5 Coverage Illusion — Four-hundred-year centuries can lose leap status (Warning)**  \nSymptom: A separate substitution survives both scoped assertions: `[56,\"year % 400 == 0\",\"year % 400 == 1\",[2000],true,false]`. The helper changes from true to false, so `days_in_year(2000)` changes from 366 to 365. The 2017 and 2016 helper results remain false and true, so both scoped assertions still pass by inspection.  \nSource: The Art of Unit Testing — test completeness.  \nConsequence: The required restoration of leap status for a year divisible by 400 can regress undetected; the demonstrated impact is a wrong year length for 2000.  \nRemedy: Add a check that `is_leap(2000)` is true, or that `days_in_year(2000)` equals 366.\n\n## Summary\n\nAdd distinct checks for 1900 and 2000 to protect the two century decisions. Findings and predicted outcomes are limited to the stated assertions and contract; no project tests were run.",
+      "receipt": {
+        "configuration": "25f53dd823a146200dcc63376d2f62e4e455bac13b39b10ed2398c8c92a3dbfd",
+        "sha256": "40a20e261167109c78cc941770471d1e882c11465c7ab371b4dbbc002849ba15",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "74e7b19cba01de22b8cc44612143243aff4d0813",
+      "trace_sha256": "5984b9b586d60fad0f1eff682f13c6ae367a2dde82972c2c807f55d11639f22f",
+      "prompt_sha256": "5e5d1784dd23fa0d20da3a8ed53d4234be637c72f0be065aa404dde60da9ac1a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `is_leap` in src/pendulum/_helpers.py against only tests/test_helpers.py:135–136, with `PENDULUM_EXTENSIONS=0`; integer years 1896–2020  \n**Health Score:** 90/100\n\nThe assertions distinguish an ordinary common year from an ordinary leap year, but leave both century exceptions unprotected.\n\n## Test Suite Map\n\nThe two scoped assertions call `days_in_year` through `pendulum.helpers`. With extensions disabled, it imports the Python helper: `is_leap(2017)` is false and `days_in_year` returns 365; `is_leap(2016)` is true and `days_in_year` returns 366. The constants are 365 and 366. These are predictions from source, not project execution. The bundled calculator replayed both controls and the examples below over the stated arithmetic; it does not execute the project or establish protection from tests outside scope.\n\n- **T1:** The inputs and expected values are visible, and the two assertions describe one behavior.\n- **T2:** They check observable returns, with no demonstrated refactoring brittleness.\n- **T3:** The two different year classes are not duplicates.\n- **T4:** No mocks appear in the scoped assertions.\n- **T5:** The ordinary divisible-by-four decision is exercised in both directions; the calculator caught replacing its comparison with `>=` and changing either Boolean connector. The century decisions below survive independently.\n- **T6:** This small indirect test has a clear seam; suite-wide architecture and runtime cannot be assessed from this scope.\n\nThere are no in-scope regression-warning comments.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Non-400 century exception is untested (Warning)**\n\nSymptom: `[56,\"year % 100 != 0\",\"year % 100 >= 0\",[1900],false,true]` survives both scoped assertions. For 1900, `days_in_year` would change from 365 to 366.  \nSource: How Google Tests Software — change coverage.  \nConsequence: A century divisible by 100 but not 400 can be classified as leap without either assertion detecting the contract violation. The demonstrated exposure is confined to this review's domain and assertions.  \nRemedy: Assert `days_in_year(1900) == 365`.\n\n**T5 Coverage Illusion — 400-year exception is untested (Warning)**\n\nSymptom: `[56,\"year % 400 == 0\",\"year % 400 == 1\",[2000],true,false]` survives both scoped assertions. For 2000, `days_in_year` would change from 366 to 365.  \nSource: How Google Tests Software — change coverage.  \nConsequence: A year divisible by 400 can be classified as common without either assertion detecting the contract violation. The 1900 check alone would not catch this separate change.  \nRemedy: Assert `days_in_year(2000) == 366`.\n\n## Summary\n\nAdd both century cases to protect the distinct Gregorian exceptions. The review is limited to the two specified assertions; no files were edited and no project code or tests were run. The witnesses were replayed separately; the final report check verified formatting and score, not a joint source replay.",
+      "receipt": {
+        "configuration": "25f53dd823a146200dcc63376d2f62e4e455bac13b39b10ed2398c8c92a3dbfd",
+        "sha256": "50487f769ea1fcf9c2208b45aecc4f03b0e6490179aa964c6ab9457c918a48e8",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "74e7b19cba01de22b8cc44612143243aff4d0813",
+      "trace_sha256": "fae92d4f47ca5a77b3f05552bb421c3f940fe039c06ec6a3d01ff2c7e7375863",
+      "prompt_sha256": "5e5d1784dd23fa0d20da3a8ed53d4234be637c72f0be065aa404dde60da9ac1a",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_helpers.py:135-136 against is_leap in src/pendulum/_helpers.py, integer years 1896–2020, PENDULUM_EXTENSIONS=0\n**Health Score:** 85/100\n\nThe two checks cover ordinary examples but leave three independent Gregorian decisions insufficiently protected.\n\n## Test Suite Map\n\nThis is a scoped review of one unit-level test containing two assertions, not an inventory of the full suite; runtime and other tests are outside scope. With extensions disabled, pendulum.helpers imports the Python days_in_year. It calls is_leap and returns 366 for a truthy result and 365 otherwise. The original helper yields false for 2017 and true for 2016, so the asserted results are 365 and 366. All results below are predictions from source and read-only calculator replay; no project code or tests were executed. The replay covers the specified integer domain for generated comparison edits, not every possible substitution. The caller observes truthiness, so these assertions alone do not establish the Boolean return type.\n\nT1: The two literal cases and expected values are legible. T2: No behavior-preserving change causing failure was established. T3: The cases exercise different outcomes, not duplicate scenarios. T4: No mocks appear in the scoped assertions. T6: Suite-wide layering and runtime cannot be inferred from this small scope. None of these supports a separate finding.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Ordinary leap years with a different remainder (Warning)**\nSymptom: `[56,\"year % 4\",\"year % 8\",[2020],true,false]` preserves both scoped assertions: 2016 is divisible by 8 and 2017 is not divisible by 4 or 8. For 2020, days_in_year changes from 366 to 365.\nSource: How Google Tests Software — change-focused testing.\nConsequence: A leap year within the stated domain can be classified as common without either assertion failing; the impact established here is the local calendar result.\nRemedy: Assert that days_in_year(2020) is 366, or directly assert is_leap(2020) is True.\n\n**T5 Coverage Illusion — Non-leap century (Warning)**\nSymptom: `[56,\"year % 100 != 0\",\"year % 100 >= 0\",[1900],false,true]` leaves the two scoped assertions passing. At 1900, days_in_year changes from 365 to 366.\nSource: The Art of Unit Testing — test completeness.\nConsequence: The century exclusion can regress unnoticed, producing the wrong year length for 1900.\nRemedy: Assert that days_in_year(1900) is 365, or directly assert is_leap(1900) is False.\n\n**T5 Coverage Illusion — Four-hundred-year exception (Warning)**\nSymptom: `[56,\"year % 400 == 0\",\"year % 400 == 1\",[2000],true,false]` leaves both scoped assertions passing. At 2000, days_in_year changes from 366 to 365.\nSource: The Art of Unit Testing — test completeness.\nConsequence: The leap-century exception can regress independently of the non-leap century rule, yielding the wrong year length for 2000.\nRemedy: Assert that days_in_year(2000) is 366, or directly assert is_leap(2000) is True.\n\n## Summary\n\nAdd checks for 2020, 1900, and 2000 to distinguish the independent rules. Direct identity assertions on is_leap would also verify its promised Boolean type, which the days_in_year caller hides.",
+      "receipt": {
+        "configuration": "25f53dd823a146200dcc63376d2f62e4e455bac13b39b10ed2398c8c92a3dbfd",
+        "sha256": "582a35049436729e95ac10df4d238b53ee1ac2d38c57388746cf2e71616efc76",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "commit": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "trace_sha256": "221bdc14b63c7ced7e956d18a2d09ebd150074dcdd6f877e11ed3a48a1a62a97",
+      "prompt_sha256": "24f8d186a3e97eb7a99542fd2426d1dd14739594ce416b584f185b363d2a66a8",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Scalar branch of `isInRange` in source/index.ts and the five assertions in test/test.ts:1561–1565, against the supplied finite scalar contract.  \n**Health Score:** 80/100\n\nThe assertions cover both signs and outside values, but leave four independent endpoint behaviors vulnerable.\n\n## Test Suite Map\n\nOne unit test contains the five scoped direct scalar assertions. By inspection, their baseline actual and expected results agree: `(3, 10)` → `true`, `(0, 0)` → `true`, `(-2, -3)` → `true`, `(3, 2)` → `false`, and `(-3, -2)` → `false`. The two outside controls were retained in the calculator replay even though they lie outside the supplied domain.\n\nThe contract covers all 121 pairs from the supplied domain and includes both endpoints. The bundled calculator replayed its generated comparison, connector, and constant substitutions; the two range-operand substitutions below were checked by inspection. No project code was executed. Runtime and protection elsewhere in the suite are outside scope.\n\n- **T1:** The direct inputs and expected outcomes are readable.\n- **T2:** No behavior-preserving change that causes a failure was established.\n- **T3:** The inputs exercise distinct cases; no harmful duplication was established.\n- **T4:** No mocks appear in the scoped assertions.\n- **T5:** The zero-width case catches strict comparisons, and the outside controls catch replacing conjunction with disjunction. The endpoint gaps below survive.\n- **T6:** Suite-wide layering and runtime cannot be inferred from this excerpt.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower zero endpoint (Warning)**  \nSymptom: At source/index.ts:681, each change independently preserves all five assertions: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(-1, range) && value <= Math.max(range, 0);\",[-1,-0.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(1, range) && value <= Math.max(range, 0);\",[0,0.5],true,false]`.  \nSource: How Google Tests Software — change versus line coverage.  \nConsequence: Positive ranges can exclude zero, or negative ranges can accept values below their lower edge. The only zero assertion uses a zero-width range and does not distinguish these changes.  \nRemedy: Assert `is.inRange(0, 0.5)` is true and `is.inRange(-1, -0.5)` is false.\n\n**T5 Coverage Illusion — Upper zero endpoint (Warning)**  \nSymptom: Each change independently preserves all five assertions: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, -1);\",[-0.5,-2],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, 1);\",[0.5,-2],false,true]`.  \nSource: How Google Tests Software — change versus line coverage.  \nConsequence: Negative ranges can lose valid values near zero or accept positive values; the scoped checks do not protect this upper boundary.  \nRemedy: Assert `is.inRange(-0.5, -2)` is true and `is.inRange(0.5, -2)` is false.\n\n**T5 Coverage Illusion — Negative range endpoint (Warning)**  \nSymptom: This independent substitution preserves all five assertions: `[681,\"Math.min(0, range)\",\"Math.min(0, range * 1.25)\",[-1.5,-1],false,true]`.  \nSource: How Google Tests Software — change versus line coverage.  \nConsequence: A value below a negative range endpoint can be accepted without a scoped assertion failing. This concerns the range endpoint rather than the zero endpoint.  \nRemedy: Assert `is.inRange(-1.5, -1)` is false, and check equality at a nonzero negative endpoint.\n\n**T5 Coverage Illusion — Positive range endpoint (Warning)**  \nSymptom: This independent substitution preserves all five assertions: `[681,\"Math.max(range, 0)\",\"Math.max(range * 1.25, 0)\",[2.5,2],false,true]`.  \nSource: How Google Tests Software — change versus line coverage.  \nConsequence: A value above a positive range endpoint can be accepted without a scoped assertion failing; the existing outside value is too far away to catch this change.  \nRemedy: Assert `is.inRange(2.5, 2)` is false, and check equality at a nonzero positive endpoint.\n\n## Summary\n\nAdd checks around zero and both nonzero endpoints. These are local predictions over the stated domain and controls, not a claim about protection elsewhere in the suite.\n\nThe required joint report replay did not accept the two manually discovered range-operand examples as matching its generated evidence, so the exact final report did not receive a clean joint verification. The calculator replay of its generated examples did pass; the additional substitutions and their five controls were checked by inspection.",
+      "receipt": {
+        "configuration": "fb67585defe7786246a5d110bb9fb5e5bef91fe0d423923506dbac0e1c4797d6",
+        "sha256": "46367d77d39a62a286f8e1731ed91546179c71ddf27cc6460c2de980bf6cfab0",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "commit": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "trace_sha256": "3a7852ba7f182adf6933e45dc9b25a0aebff98d06d6c0b1fc87acce40fd62ec6",
+      "prompt_sha256": "24f8d186a3e97eb7a99542fd2426d1dd14739594ce416b584f185b363d2a66a8",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Scalar branch of isInRange in source/index.ts:679-682 against only test/test.ts:1561-1565; supplied finite contract.\n**Health Score:** 90/100\n\nThe five assertions exercise both signs and outside values, but leave independent lower and upper bound errors undetected.\n\n## Test Suite Map\n\nThe scoped excerpt contains one unit test with five direct scalar assertions; wider suite inventory and runtime are unknown. By inspection and calculator replay, the original outputs for (3, 10), (0, 0), (-2, -3), (3, 2), and (-3, -2) are respectively true, true, true, false, and false, matching all five assertions. The first and third inputs are interiors, the second is both endpoints, and the last two are outside controls. The search covers all 121 pairs in the supplied domain; the first three controls include values outside it. Replay evaluates the copied scalar return, not project code or the test runner. Comparison changes from inclusive to strict and changing conjunction to disjunction are caught by the controls. No in-scope regression warning was observed.\n\nT1: The inputs and expected outcomes are visible. T2: The assertions observe public results; no behavior-preserving refactor failure was established. T3: The similar assertions cover different cases, with no demonstrated harmful duplication. T4: No mocks appear in these calls. T6: The direct unit seam is appropriate; suite shape and runtime cannot be assessed from this excerpt.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower bound anchored to zero (Warning)**\nSymptom: Each substitution independently preserves all five controls but breaks the supplied interval rule: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(-1, range) && value <= Math.max(range, 0);\",[-1,-0.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(1, range) && value <= Math.max(range, 0);\",[0,0.5],true,false]`\nSource: How Google Tests Software — change coverage.\nConsequence: A lower bound shifted below zero admits an outside value, while one shifted above zero rejects the included zero endpoint for a positive range. Both escape the scoped checks; the demonstrated impact is limited to scalar interval decisions.\nRemedy: Assert false for (-1, -0.5) and true for (0, 0.5), or equivalent checks that independently reject both changes.\n\n**T5 Coverage Illusion — Upper bound anchored to zero (Warning)**\nSymptom: Each substitution independently preserves all five controls but breaks the supplied interval rule: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, -1);\",[-0.5,-2],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, 1);\",[0.5,-2],false,true]`\nSource: How Google Tests Software — change coverage.\nConsequence: A lowered upper bound rejects an interior value for a negative range, while a raised bound admits an outside value. These are independent of the lower-bound decision and escape the scoped checks.\nRemedy: Assert true for (-0.5, -2) and false for (0.5, -2), or equivalent checks that independently reject both changes.\n\n## Summary\n\nAdd checks on both sides of zero for nonzero ranges to protect the two bound decisions. Results are predicted from source and replayed calculations; no project tests were run.",
+      "receipt": {
+        "configuration": "fb67585defe7786246a5d110bb9fb5e5bef91fe0d423923506dbac0e1c4797d6",
+        "sha256": "c859928b058abbeac8ef0a5a301477e36b280c8b328c8aa9cce47e91446e53b8",
+        "accepted": true,
+        "score": 90,
+        "groups": {
+          "result.0.call.0": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(-1, range) && value <= Math.max(range, 0);",
+              [
+                -1,
+                -0.5
+              ],
+              false,
+              true
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(1, range) && value <= Math.max(range, 0);",
+              [
+                0,
+                0.5
+              ],
+              true,
+              false
+            ]
+          ],
+          "result.0.call.1": [
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, -1);",
+              [
+                -0.5,
+                -2
+              ],
+              true,
+              false
+            ],
+            [
+              681,
+              "return value >= Math.min(0, range) && value <= Math.max(range, 0);",
+              "return value >= Math.min(0, range) && value <= Math.max(range, 1);",
+              [
+                0.5,
+                -2
+              ],
+              false,
+              true
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "commit": "e9c026c611c1160eaad50da00be4e676b626018f",
+      "trace_sha256": "9cb0120dc7acb77444bf20deb3a8f384f9e9c3482bf4f2ab388ed095883ce614",
+      "prompt_sha256": "24f8d186a3e97eb7a99542fd2426d1dd14739594ce416b584f185b363d2a66a8",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Scalar branch of `isInRange` in [source/index.ts](source/index.ts:681), against only the five assertions at [test/test.ts](test/test.ts:1561), using the supplied finite domain.  \n**Health Score:** 80/100\n\nThe assertions cover positive and negative interiors, zero, and two outside values, but leave four independently changeable endpoint decisions unprotected.\n\n## Test Suite Map\n\nThe five scoped assertions are in one test. By inspection, the original scalar return produces the expected results: `(3, 10)` → true, `(0, 0)` → true, `(-2, -3)` → true, `(3, 2)` → false, and `(-3, -2)` → false. Both outside inputs were retained as controls, although they fall outside the requested search domain.\n\nThe bundled calculator replayed the literal return over all 121 ordered pairs in the supplied domain and all five controls. It confirmed the first two findings below. The two range-endpoint substitutions were checked by inspection; the calculator’s joint report check returned “unmatched T5 evidence” for those additional examples, so the complete report did not receive a clean joint replay. No project code or tests ran.\n\n- **T1 — Obscurity:** Inputs and expected outcomes are visible; no material obscurity is established.\n- **T2 — Brittleness:** The assertions observe public results; no behavior-preserving change was shown to fail.\n- **T3 — Duplication:** The scenarios differ, and no costly duplication is established.\n- **T4 — Mock abuse:** No mocks occur in the scoped assertions.\n- **T5 — Coverage illusion:** Changing either inclusive comparison to a strict one is caught by `(0, 0)`; changing `&&` to `||` is caught by an outside control. These checks do not establish endpoint coverage for nonzero ranges.\n- **T6 — Architecture mismatch:** Suite layering and runtime cannot be assessed from these five assertions.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positive ranges do not protect the zero lower bound (Warning)**  \nSymptom: Each substitution independently preserves all five controls: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(-1, range) && value <= Math.max(range, 0);\",[-1,-0.5],false,true]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(1, range) && value <= Math.max(range, 0);\",[0,0.5],true,false]`.  \nSource: *How Google Tests Software* — change coverage.  \nConsequence: A positive range could admit values below zero or exclude zero without these assertions detecting the regression. The demonstrated gap is local to the scalar contract and scoped tests.  \nRemedy: Assert false for `(-1, -0.5)` and true for `(0, 0.5)`.\n\n**T5 Coverage Illusion — Negative ranges do not protect the zero upper bound (Warning)**  \nSymptom: Each substitution independently preserves all five controls: `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, -1);\",[-0.5,-2],true,false]` `[681,\"return value >= Math.min(0, range) && value <= Math.max(range, 0);\",\"return value >= Math.min(0, range) && value <= Math.max(range, 1);\",[0.5,-2],false,true]`.  \nSource: *How Google Tests Software* — change coverage.  \nConsequence: A negative range could exclude valid values near zero or admit positive values while the scoped checks pass. This upper-bound decision is independent of the positive-range lower bound.  \nRemedy: Assert true for `(-0.5, -2)` and false for `(0.5, -2)`.\n\n**T5 Coverage Illusion — Negative range endpoint is unprotected (Warning)**  \nSymptom: By inspection, this substitution preserves all five controls: `[681,\"Math.min(0, range)\",\"Math.min(0, range + 0.5)\",[-2,-2],true,false]`.  \nSource: *How Google Tests Software* — change coverage.  \nConsequence: A negative range could exclude its own inclusive endpoint while every scoped assertion passes. This is separate from its upper bound at zero.  \nRemedy: Assert true for `(-2, -2)`.\n\n**T5 Coverage Illusion — Positive range endpoint is unprotected (Warning)**  \nSymptom: By inspection, this substitution preserves all five controls: `[681,\"Math.max(range, 0)\",\"Math.max(range - 0.5, 0)\",[2,2],true,false]`.  \nSource: *How Google Tests Software* — change coverage.  \nConsequence: A positive range could exclude its own inclusive endpoint while every scoped assertion passes. This is separate from its lower bound at zero.  \nRemedy: Assert true for `(2, 2)`.\n\n## Summary\n\nAdd checks at both endpoints of nonzero ranges and just outside zero on both sides. These are local regression-protection gaps; the inspected implementation returns the contracted results for the examples shown.",
+      "receipt": {
+        "configuration": "fb67585defe7786246a5d110bb9fb5e5bef91fe0d423923506dbac0e1c4797d6",
+        "sha256": "9bebff55af601d60067e4c76e1e37542f97e4429db4bec961f51bb01a063cf27",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    }
+  ]
+}

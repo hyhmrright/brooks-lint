@@ -60,7 +60,10 @@ Scope Detection (`../_shared/common.md`) first.
    decision AST in witness.md for returns and guarded decisions
    (including chained comparisons and signed remainder). For a single
    Boolean return with multiple comparisons, run the AST before trying
-   rows. Declare ast.types in parameter order for fractional inputs
+   rows. Start with "probes":"extended" inside ast for scalar decisions.
+   Keep every surviving tuple in its returned group, including equivalent
+   edits. Never replace this replay with a smaller handpicked subset.
+   Declare ast.types in parameter order for fractional inputs
    ("float") and printable ASCII ("string"). Use the full ordered domain,
    including any fractional values. Keep min/max calls and len intact.
    Check the explicit connective with exactly one side true. For short files,
