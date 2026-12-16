@@ -97,3 +97,21 @@ test('stride checks start position against the scoped assertion',()=>{
   row.after[2]=1;
   assert.equal(result(row).status,'caught');
 });
+
+test('numbered source and literal report spans catch Hono line drift and hidden prefixes',()=>{
+  const row={id:'path.empty',tuple:[9,"path.split('/')","path.split(/\\/+/)",['hello//world'],
+    ['hello','','world'],['hello','world']],
+    before:['dropLeadingEmpty',['split','$0','/']],after:['dropLeadingEmpty',['slashes','$0']],
+    controls:[[['/'],['literal',['']]],[['/hello'],['literal',['hello']]]]};
+  const span=JSON.stringify(row.tuple);
+  const data={rows:[row],lines:{8:'export const splitPath = (path: string): string[] => {',
+    9:"  const paths = path.split('/')"},report:[{id:row.id,severity:'warning',tuples:[span]}],score:95};
+  assert.equal(check(data).score,95);
+  data.report[0].tuples=['\u200b'+span];
+  assert.throws(()=>check(data),/hidden prefixes/);
+  row.tuple[0]=8;
+  data.report[0].tuples=[JSON.stringify(row.tuple)];
+  assert.deepEqual(check(data).issues,[[0,'missing or ambiguous source anchor']]);
+  data.lines[8]=data.lines[9]+data.lines[9];
+  assert.equal(check(data).score,undefined);
+});

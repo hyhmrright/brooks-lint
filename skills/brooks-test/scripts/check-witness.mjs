@@ -110,13 +110,24 @@ function id(value) {
 }
 
 export function check(data) {
-  fields(data,['rows','previous','report','score','preset']);
+  fields(data,['rows','previous','report','score','preset','lines']);
+  const anchored=Object.hasOwn(data,'lines');
+  if (anchored) requireThat(data.lines && typeof data.lines==='object' && !Array.isArray(data.lines),
+    'expected numbered source lines');
   const groups=new Map(), issues=[], seen=new Map();
   requireThat(list(data.rows).length, 'empty replay: provide a witness and assertion controls');
   const results=data.rows.map((row,i)=>{
     fields(row,['id','tuple','before','after','controls']);
     const key=id(row.id);
     const result=replay(row,row.tuple);
+    if (anchored) {
+      const [line,from]=row.tuple;
+      const source=data.lines[line];
+      if (typeof source!=='string' || /[\r\n]/.test(source) || !source.includes(from) ||
+          source.indexOf(from)!==source.lastIndexOf(from)) {
+        issues.push([i,'missing or ambiguous source anchor']);
+      }
+    }
     if (result.status!=='survives') issues.push([i,result.status]);
     else {
       const edit=JSON.stringify(row.tuple.slice(0,3));
@@ -138,7 +149,13 @@ export function check(data) {
       fields(finding,['id','severity','tuples']);
       if (Object.hasOwn(finding,'id')) {
         const key=id(finding.id);
-        if (!remaining.has(key) || !equal(remaining.get(key),finding.tuples)) issues.push(['check finding',key]);
+        const tuples=list(finding.tuples).map(value=>{
+          if (!anchored && Array.isArray(value)) return value;
+          requireThat(typeof value==='string' && value.startsWith('[') && value.endsWith(']'),
+            'copy exact inline JSON without padding or hidden prefixes');
+          return JSON.parse(value);
+        });
+        if (!remaining.has(key) || !equal(remaining.get(key),tuples)) issues.push(['check finding',key]);
         remaining.delete(key);
       } else requireThat(!Object.hasOwn(finding,'tuples'),'missing behavior');
     }

@@ -47,6 +47,15 @@ For example, a fee should be twice the quantity. The only test checks zero.
    Compare the rendered report against it, removing stale examples and totals.
    This calculator cannot inspect prose or certify completeness.
 
+When reporting literal edits, also supply `lines`, a JSON object mapping
+one-based line numbers to complete original lines copied from numbered
+source. Use one file per replay. With `lines`, pass each report tuple as
+a **string** copied verbatim from inside the proposed code span. For the
+example above add `"lines":{"8":"return 2 * n"}` and use
+`"tuples":["[8,\"2 * n\",\"3 * n\",[1],2,3]"]`. This rejects hidden
+prefixes, line mismatches and ambiguous replacements. Never reconstruct
+the numbered lines from the examples themselves.
+
 Expressions use safe integers, strings, booleans, positional arguments
 `"$0"`, `"$1"`, etc. Wrap literal arrays as `["literal",["a","b"]]`.
 Use prefix arrays with binary `+ - * div mod > < >= <= =` (truncation toward
