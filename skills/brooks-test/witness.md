@@ -100,7 +100,12 @@ line with literal Markdown, without fences).
 <full report including Mode, Scope, Health Score, Findings and Summary>
 ```
 
-Use the exact inline tuples in returned order within each T5 Symptom.
+Prefer the returned tuples in order within each T5 Symptom. For typed AST
+blocks, joint replay also accepts a unique shorter anchor that produces
+the identical edited line, a different distinguishing input from the
+declared domain, or reordered tuples. Include every surviving edit once
+in its original group. The checker verifies both outputs and all controls
+before matching. Keep exact tuples and order for other replay modes.
 Only a clean joint result prints a SHA-256 digest of the trimmed draft.
 Do not append that receipt to the answer. Recheck even small prose edits.
 
@@ -310,3 +315,18 @@ by the exact Markdown into `node scripts/deliver.mjs`. Forward stdout
 only on exit zero. Stderr carries the receipt or failure. The host must
 install this filter explicitly. In chat keep using the interactive joint
 check. Report host execution, acceptance and interactive checks separately.
+
+The CLI also returns a `proposals` diagnostic for typed AST inputs. Hosts
+can request it with `deliveryGate(config, {audit:true})`. It replays up
+to 64 recognizable inline edit tuples in document order, including those
+in rejected drafts. Compare returned outputs with the actual claim.
+Treat missing, malformed, unverified or truncated evidence as unresolved.
+A surviving proposal establishes a local example only. Keep valid extra
+examples for review when the generated inventory lacks their behavior.
+Never remove a supported finding just to obtain an accepted receipt.
+
+Compare sorted `behavior` hashes only under the same configuration digest.
+Each hash covers original and edited outputs over every ordered domain
+input. If two drafts have the same hashes but different charges, compare
+their grouping and severity before delivery. A match on a finite domain
+cannot establish global equivalence or an independent scoring obligation.

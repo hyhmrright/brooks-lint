@@ -9,8 +9,9 @@ import { load } from './equivalence-panel.mjs';
 import { check } from '../skills/brooks-test/scripts/check-witness.mjs';
 import { sourceEdits } from '../skills/brooks-test/scripts/source-edits.mjs';
 
-const projects=load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae64976cc7c0e276f0f7887775fed122');
-const configs=load('verify155-controls','812f2c66423725208e58fbff71890a4cfa9ee8e8876cd907ebd7d382c5fc14a3');
+const transfer=process.argv[3]==='transfer';
+const projects=transfer?load('verify156-projects','4e81b2e87059c0c9a61847feb5447dd255bfcee984279d4528f616f1b2b58d33'):load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae64976cc7c0e276f0f7887775fed122');
+const configs=transfer?load('verify156-controls','a06f0a84b174f95b2b57d610474762b4d18dbc1e5bda902a7dfc488aaac03a3e'):load('verify155-controls','812f2c66423725208e58fbff71890a4cfa9ee8e8876cd907ebd7d382c5fc14a3');
 for (const [i,data] of configs.entries()) {
   const {source,first,ast,domain,controls}=data;
   if (process.argv[3]==='repeat') ast.probes='extended';
@@ -18,9 +19,13 @@ for (const [i,data] of configs.entries()) {
   const pinned=snapshot(process.argv[2],projects[i])[0].content.split('\n');
   assert.deepEqual(pinned.slice(first-1,first-1+lines.length),lines);
   const inputs=domain.concat(controls.map(c=>c[0]));
-  const expected=inputs.map(([a,b])=>i===0?b>a:i===1?
+  const expected=transfer?inputs.map(([x,a,b])=>{
+    if (i===0) return Buffer.byteLength(x)>=a;
+    if (i===1) return x<a?a:x>b?b:x;
+    return x < -a ? 0 : x < 0 ? a+x : x>a?a:x;
+  }):inputs.map(([a,b])=>i===0?b>a:i===1?
     new Date(Date.UTC(a,1,29)).getUTCMonth()===1:(a>=0 && a<=b)||(a<=0 && a>=b));
-  const asserted=out=>i===1?(out?366:365):out;
+  const asserted=out=>!transfer && i===1?(out?366:365):out;
   assert.deepEqual(expected.slice(domain.length).map(asserted),controls.map(c=>c[1]));
   const {edits}=sourceEdits(source,first,inputs,ast);
   const bodies=[source,...edits.map(({edit:[line,from,to]})=>{
@@ -34,20 +39,22 @@ for (const [i,data] of configs.entries()) {
   if (i===0) {
     const dir=mkdtempSync(join(tmpdir(),'brooks-abs-'));
     try {
-      const funcs=bodies.map(body=>'func(threshold,value float64)bool{\n'+body+'\n}').join(',\n');
+      const params=transfer?'paramValue string,min int':'threshold,value float64';
+      const funcs=bodies.map(body=>'func('+params+')bool{\n'+body+'\n}').join(',\n');
       const program='package main\nimport ("encoding/json"; "os")\nfunc main(){var out [][]bool;'+
-        'for _,f:=range []func(float64,float64)bool{'+funcs+'}{var row []bool;for _,n:=range [][2]float64{'+
-        inputs.map(x=>'{'+x.join(',')+'}').join(',')+'}{row=append(row,f(n[0],n[1]))};out=append(out,row)};json.NewEncoder(os.Stdout).Encode(out)}';
+        'for _,f:=range []func('+params+')bool{'+funcs+'}{var row []bool;'+
+        inputs.map(x=>'row=append(row,f('+JSON.stringify(x).slice(1,-1)+'));').join('')+
+        'out=append(out,row)};json.NewEncoder(os.Stdout).Encode(out)}';
       writeFileSync(join(dir,'main.go'),program);
       outputs=JSON.parse(execFileSync('go',['run','main.go'],{...opts,cwd:dir}));
     } finally { rmSync(dir,{recursive:true,force:true}); }
   } else if (i===1) {
     const input='import json\nxs='+calls+'\nrows=[]\n'+bodies.map(body=>
-      'def f(year):\n'+body+'\nrows.append([f(*x) for x in xs])').join('\n')+'\nprint(json.dumps(rows))';
+      'def f('+ast.params.join(',')+'):\n'+body+'\nrows.append([f(*x) for x in xs])').join('\n')+'\nprint(json.dumps(rows))';
     outputs=JSON.parse(execFileSync('python3',['-I','-S','-'],{...opts,input}));
   } else {
     const input='console.log(JSON.stringify(['+bodies.map(body=>
-      '(value,range)=>{'+body+'}').join(',')+'].map(f=>'+calls+'.map(xs=>f(...xs)))))';
+      '('+ast.params.join(',')+')=>{'+body+'}').join(',')+'].map(f=>'+calls+'.map(xs=>f(...xs)))))';
     outputs=JSON.parse(execFileSync(process.execPath,['--input-type=module','-'],{...opts,input}));
   }
   assert.deepEqual(outputs.shift(),expected);

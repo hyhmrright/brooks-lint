@@ -7,12 +7,16 @@ import { analyzeBlind } from './portable-panel.mjs';
 import { request } from './verify134-design.mjs';
 import { deliveryGate } from '../skills/brooks-test/scripts/deliver.mjs';
 
-const load=name=>JSON.parse(readFileSync('evals/codex/verify155-'+name+'.json'));
+const transfer=process.argv[3]==='transfer';
+const prefix=transfer?'verify156':'verify155';
+const load=name=>JSON.parse(readFileSync('evals/codex/'+prefix+'-'+name+'.json'));
 const rows=[];
-for(const arm of process.argv[3]==='repeat'?['repeat']:['baseline','candidate']) {
+const arms=transfer?['baseline','candidate','context-run']:
+  process.argv[3]==='repeat'?['repeat']:['baseline','candidate'];
+for(const arm of arms) {
   const data=load(arm);
   const dir=join(process.argv[2],arm,'blind');
-  const panel=analyzeBlind(load('projects'),data,dir,request,{retainIncomplete:true});
+  const panel=analyzeBlind(load(arm==='context-run'?'context':'projects'),data,dir,request,{retainIncomplete:true});
   for(const r of data.runs) {
     const folder=join(dir,r.index+'-'+r.round);
     const read=name=>readFileSync(join(folder,name),'utf8');
@@ -27,7 +31,7 @@ for(const arm of process.argv[3]==='repeat'?['repeat']:['baseline','candidate'])
         return result.sha256===digest(draft) && result.score===score && result.issues?.length===0;
       } catch { return false; }
     });
-    if (arm!=='baseline') {
+    if (transfer || arm!=='baseline') {
       const config=load('controls')[r.index];
       if (arm==='repeat') config.ast.probes='extended';
       const {markdown,...receipt}=deliveryGate(config)(draft);

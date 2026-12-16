@@ -199,7 +199,7 @@ function prepare({domain,range,product,controls,caller}) {
 
 // Separately verify a proposed substitution without executing it or treating
 // an individually valid example as proof of report coverage.
-export function verifyProposal(config,tuple) {
+export function verifyProposal(config,tuple,{fingerprint=false}={}) {
   const {source,first,ast}=config;
   const {inputs,domain,controls}=prepare(config);
   const [line,from,to,args]=list(tuple);
@@ -209,7 +209,17 @@ export function verifyProposal(config,tuple) {
   requireThat(typeof from==='string' && from && raw[line-first]?.includes(from) &&
     raw[line-first].indexOf(from)===raw[line-first].lastIndexOf(from),'missing or ambiguous source anchor');
   const pair=decisionEdits(raw,inputs,null,ast,[integer(line)-first,from,to]);
-  return replay({...pair,controls},tuple);
+  const result=replay({...pair,controls},tuple);
+  if (fingerprint && result.status==='survives') {
+    // Compare within one frozen configuration only. Stream to bound memory.
+    const hash=createHash('sha256');
+    for (const input of domain) {
+      const outputs=[compute(pair.before,input),compute(pair.after,input)];
+      hash.update(JSON.stringify(outputs)+'\n');
+    }
+    result.behavior=hash.digest('hex');
+  }
+  return result;
 }
 
 function discover(data) {
@@ -292,7 +302,7 @@ function discover(data) {
 
 // Strict English template. Read the actual Markdown rather than a second,
 // separately typed severity and evidence inventory.
-function rendered(text,groups) {
+function rendered(text,groups,normalize) {
   const seen=new Set();
   const scores=[...string(text).matchAll(/^\*\*Health Score:\*\* (\d+)\/100 *$/gm)];
   const sections=text.split(/^## (?:Findings|Summary) *$/m);
@@ -350,9 +360,10 @@ function rendered(text,groups) {
       return tuple;
     });
     if (!groups) return {severity};
-    const match=[...groups].find(([,values])=>equal(values,parsed));
+    const evidence=normalize ? normalize(parsed) : parsed;
+    const match=[...groups].find(([,values])=>equal(values,evidence));
     requireThat(match && tuples.length,'unmatched T5 evidence');
-    return {severity,id:match[0],tuples};
+    return {severity,id:match[0],tuples:normalize?evidence.map(t=>JSON.stringify(t)):tuples};
   });
   return {report:entries,score:Number(scores[0][1])};
 }
@@ -368,13 +379,41 @@ export function check(data) {
   return inspect(data,false);
 }
 
-function inspect(data,generated) {
+// Only accept another spelling of the very same source change. Reuse the
+// generated expression pair and replay the actual input before matching.
+function typedEvidence(rows,lines,domain) {
+  const legal=new Map(domain.map(args=>[JSON.stringify(args),args]));
+  function identity([line,from,to]) {
+    const source=lines[line];
+    requireThat(typeof source==='string' && source.includes(from) &&
+      source.indexOf(from)===source.lastIndexOf(from),'unmatched T5 evidence');
+    return JSON.stringify([line,source.replace(from,()=>to)]);
+  }
+  const edits=new Map();
+  for (const [index,row] of rows.entries()) {
+    const key=identity(row.tuple);
+    edits.set(key,edits.has(key)?null:{index,row});
+  }
+  const used=new Set();
+  return tuples=>tuples.map(tuple=>{
+    const entry=edits.get(identity(tuple));
+    requireThat(entry && !used.has(entry),'unmatched T5 evidence');
+    used.add(entry);
+    requireThat(equal(legal.get(JSON.stringify(tuple[3])),tuple[3]),'outside domain');
+    const {status}=replay(entry.row,tuple);
+    requireThat(status==='survives',status);
+    return entry;
+  }).sort((a,b)=>a.index-b.index).map(e=>e.row.tuple);
+}
+
+function inspect(data,generated,normalize) {
   if (Object.hasOwn(data,'source')) {
     fields(data,['source','first','ast','history','domain','range','product','controls','caller','previous','markdown','preset']);
     const {rows,lines,excluded,baseline,equivalents,retention,decisions}=discover(data);
     const previous=data.previous===undefined?[]:list(data.previous).map(key=>
       equivalents.find(e=>e.from===key)?.group??key);
-    const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true);
+    const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true,
+      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain) : undefined);
     const pending=retention.filter(r=>!['survives','caught'].includes(r.status));
     if (pending.length) {
       result.issues.push(['recheck prior evidence',pending]);
@@ -418,7 +457,7 @@ function inspect(data,generated) {
   const output={results,groups:Object.fromEntries(groups),added,lost,issues};
   if (data.markdown!==undefined) {
     requireThat(anchored && !Object.hasOwn(data,'report') && !Object.hasOwn(data,'score'),'use numbered lines and Markdown alone');
-    data={...data,...rendered(data.markdown,groups)};
+    data={...data,...rendered(data.markdown,groups,normalize)};
   }
   if (Object.hasOwn(data,'report')) {
     const remaining=new Map(groups);

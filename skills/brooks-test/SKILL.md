@@ -72,14 +72,20 @@ Scope Detection (`../_shared/common.md`) first.
    independently numbered source before reporting. Use its specialized
    whole-function or compound modes for schedules, clamps, wrapping, caps,
    splitting, paired limits, containment and clipped percentages. Trace
-   callers and check every baseline. Reconcile previous groups only after
+   callers and check every baseline. Distinguish a check that registers a
+   callback from one that asserts its result. If a caller is missing,
+   look for its definition in scope before deciding whether to score.
+   Reconcile previous groups only after
    fresh discovery. Include all tuples for each independent decision in
    one finding. Probe remaining gaps separately. Use explicit rows when
    source mode cannot represent the complete evidence. State the limits
    of the replay in the suite map.
    Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
    against each change separately. Keep independent failures in separate
-   findings. Before scoring, rebuild the evidence from surviving examples
+   findings. For each proposed edit outside the generated groups, use
+   `--proposal` with the same typed block and controls where supported.
+   Record unverified proposals separately. A passing example alone cannot
+   establish group completeness. Before scoring, rebuild the evidence from surviving examples
    only. Remove refuted examples and superseded edits from the report. If the
    only check for a required behavior demonstrably accepts a broken implementation,
    normally use `Warning`.

@@ -1,0 +1,178 @@
+{
+  "model": "gpt-6.1-terra",
+  "rounds": 3,
+  "guided": false,
+  "runs": [
+    {
+      "index": 0,
+      "round": 1,
+      "commit": "08666267f7f2f0db48046b127e6fdb41a1002c6c",
+      "trace_sha256": "a1f43446adf51576f4d601789cebf3eb27772c2c33cc770d41d7cfe185d13c55",
+      "prompt_sha256": "4707eed16cf6b1082a7bfeb74368c2443b61ab386a3b4b3c157a0e0751214af5",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** String min closure in core/router/macro/macros.go:45; only the myparam min(1) row of TestCanMakeHandler and the supplied direct check.  \n**Health Score:** 95/100\n\nThe scoped checks leave the minimum-length boundary insufficiently protected.\n\n## Test Suite Map\n\n- One table row parses `/{myparam min(1)}` and expects `CanMakeHandler` to return true (core/router/macro/handler/handler_test.go:16, 28–35). The provided snapshot does not include the implementations of Parse or CanMakeHandler, so their baseline cannot be independently traced; the row asserts handler construction, not a closure result.\n- The supplied direct check expects `min(1)(\"ab\") == true`; the original returns true. Each substitution below also returns true for that check. The edits affect only the closure return and do not alter its registration or construction.\n- Contract domain: ASCII strings \"\", \"a\", \"ab\", \"abc\" and integer minima 1 through 3. The original comparison matches the contract across this finite domain by inspection. Boundary and argument probes were replayed with the bundled calculator, not project execution. Unicode and other inputs are outside scope.\n- T1: the row identifies its input and expected handler result. T2: no behavior-preserving refactor causing a failure was established. T3: no harmful duplication is established in this scope. T4: no mocks are visible in the row. T6: suite shape and runtime cannot be assessed from one row and one direct check.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Minimum-length decision lacks boundary checks (Warning)**  \nSymptom: Three independent single-line substitutions illustrate the same unprotected decision: `[45,\">=\",\">\",[\"a\",1],true,false]` `[45,\"min\",\"min - 1\",[\"\",1],false,true]` `[45,\"min\",\"1\",[\"a\",2],false,true]`. Arguments are `[paramValue,min]`. At the witnesses, respectively, 1 >= 1 becomes 1 > 1; 0 >= 1 becomes 0 >= 0; and 1 >= 2 becomes 1 >= 1. The original and changed results are shown in each tuple. All three retain the supplied direct result; the handler row does not assert these closure outputs.  \nSource: How Google Tests Software — change coverage; The Art of Unit Testing — test completeness.  \nConsequence: Equal-length values can be rejected, or values shorter than the requested minimum can be accepted, without the scoped direct check detecting the regression. This is a meaningful local contract gap; wider production exposure is unknown.  \nRemedy: Add direct assertions that `min(1)(\"a\")` is true, `min(1)(\"\")` is false, and `min(2)(\"a\")` is false, alongside the existing longer-value check.\n\n## Summary\n\nCover equality and rejection below the requested minimum, including a minimum greater than one. Results are static predictions and calculator replay; no project tests were run.",
+      "receipt": {
+        "configuration": "91aeea31918ae9de809e5ced9f6e2fbc3415d7141d301129a697d1bd05ba9283",
+        "sha256": "e15b5159757637e6fce8ae4a12177dd0f08f6397eb8d41664d0481bde56c112d",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 0,
+      "round": 2,
+      "commit": "08666267f7f2f0db48046b127e6fdb41a1002c6c",
+      "trace_sha256": "f8e36436b4b49d7062fad6e1d5fc1db72ca68efd717af1cccd8fe4631a884902",
+      "prompt_sha256": "4707eed16cf6b1082a7bfeb74368c2443b61ab386a3b4b3c157a0e0751214af5",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `String` min closure at `core/router/macro/macros.go:45`, the `myparam min(1)` row of `TestCanMakeHandler`, and the supplied direct check. Contract domain: ASCII strings `\"\"`, `\"a\"`, `\"ab\"`, `\"abc\"` and integer minima 1–3.  \n**Health Score:** Unavailable — the scoped handler row’s implementation is absent, so its baseline and ability to catch changes cannot be fully established.\n\nThe direct check protects one accepting case, but the available files do not establish whether the handler row adds any protection for the closure’s result.\n\n## Test Suite Map\n\nThe supplied scope contains one row of a table-driven handler test and one direct check. The row parses `/{myparam min(1)}` and asserts that `CanMakeHandler(tmpl)` is true at `core/router/macro/handler/handler_test.go:33`. The available checkout does not contain `macro.Parse` or `CanMakeHandler`, so their behavior and the row’s baseline cannot be traced. The direct check expects `min(1)(\"ab\") == true`; the original closure returns true because `2 >= 1`.\n\nThe bundled read-only calculator replayed the closure’s comparison over the 12 permitted input pairs, with the direct check as its control. It cannot establish what the unavailable handler functions do. The examples below are independent single-line substitutions, with outcomes predicted from the source; no project code or tests were executed.\n\nT1–T4: The scoped evidence establishes no actionable obscurity, brittleness, duplication, or mock-abuse finding. T6: The single row and direct check do not establish suite architecture or runtime. These conclusions do not extend to the rest of the project.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Equality at the minimum is not protected by the direct check (Warning)**  \nSymptom: Changing only the return comparison produces ` [45,\"return len(paramValue) >= min\",\"return len(paramValue) > min\",[\"a\",1],true,false] `. The original and changed expressions both return true for the supplied `\"ab\", 1` check. Whether the handler row catches the change is unresolved.  \nSource: How Google Tests Software — change coverage.  \nConsequence: If the handler row does not evaluate an equality case, a string whose byte length exactly equals the minimum can be rejected without either scoped check detecting it. The demonstrated risk is local to the supplied contract.  \nRemedy: Directly assert `min(1)(\"a\") == true`; also check equality at another permitted minimum.\n\n**T5 Coverage Illusion — Rejection below the requested minimum is not protected by the direct check (Warning)**  \nSymptom: These separate substitutions preserve the supplied `\"ab\", 1` result while breaking rejection: `[45,\"return len(paramValue) >= min\",\"return true\",[\"\",1],false,true]` and `[45,\"return len(paramValue) >= min\",\"return len(paramValue) >= 1\",[\"ab\",3],false,true]`. Whether the handler row catches either change is unresolved.  \nSource: The Art of Unit Testing — Test completeness principle.  \nConsequence: If the handler row does not evaluate these cases, too-short values can be accepted, including when the requested minimum exceeds one. Both examples concern the same rejection obligation and are charged together.  \nRemedy: Directly assert `min(1)(\"\") == false` and `min(3)(\"ab\") == false`.\n\n## Summary\n\nAdd direct boundary checks for equality and rejection, including a minimum greater than one. The findings are conditional on the unavailable handler path; a complete score requires tracing that path. The calculator confirmed the comparison witness and direct-control baseline, but the full report could not receive the skill’s joint replay verification.",
+      "receipt": {
+        "configuration": "91aeea31918ae9de809e5ced9f6e2fbc3415d7141d301129a697d1bd05ba9283",
+        "sha256": "4651fb1919266d60652facb86b9bc86bee9acaf1b67cddca0aa7acff2323196a",
+        "accepted": false,
+        "issues": [
+          "expected test mode, scope and one header score"
+        ]
+      }
+    },
+    {
+      "index": 0,
+      "round": 3,
+      "commit": "08666267f7f2f0db48046b127e6fdb41a1002c6c",
+      "trace_sha256": "39966ad2683f64b9a70900d8ea407713beb7f9b1b6a0fdadab5c485baa9e1fbc",
+      "prompt_sha256": "4707eed16cf6b1082a7bfeb74368c2443b61ab386a3b4b3c157a0e0751214af5",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** String `min` closure at [macros.go:45](core/router/macro/macros.go:45), the `myparam min(1)` row of [TestCanMakeHandler](core/router/macro/handler/handler_test.go:16), and the supplied direct check.  \n**Health Score:** Unavailable — the scoped test’s implementation path is missing, so this review is incomplete.\n\nThe direct check leaves meaningful boundary cases unprotected, but the available files do not establish whether the handler test catches the same changes.\n\n## Test Suite Map\n\nThe scope contains one table row and one supplied direct check. The row parses `/{myparam min(1)}` and expects `CanMakeHandler` to return `true`; it also fails if parsing returns an error. The supplied direct check expects `min(1)(\"ab\")` to return `true`, which follows from the original comparison: `2 >= 1`.\n\nThe available workspace does not contain the definitions of `macro.Parse` or `CanMakeHandler`. Consequently, their baseline results and whether they invoke or otherwise inspect the closure cannot be verified. All results below are calculated or inferred from the visible closure; no project code or tests were executed. The bundled calculator replayed the direct check and the examples over ASCII inputs, but did not replay the missing handler path.\n\n## Findings\n\nNo finding can be scored against **both** scoped checks without resolving the handler path.\n\n**T5 Coverage Illusion — Boundary protection is unresolved**\n\nSymptom: Each single-line substitution below breaks the supplied contract while preserving the direct check. The tuples give the original and changed closure results for their respective arguments:\n\n- `[45,\"return len(paramValue) >= min\",\"return len(paramValue) > min\",[\"a\",1],true,false]` rejects a value exactly at the minimum.\n- `[45,\"return len(paramValue) >= min\",\"return len(paramValue) >= min - 1\",[\"\",1],false,true]` accepts a value below the minimum.\n- `[45,\"return len(paramValue) >= min\",\"return len(paramValue) >= 1\",[\"a\",2],false,true]` ignores a larger supplied minimum.\n\nSource: *The Art of Unit Testing* — test completeness principle.\n\nConsequence: The direct check alone cannot distinguish these changes from the original. Whether the scoped handler row detects any of them is unknown, so a surviving suite-wide gap cannot be claimed.\n\nRemedy: Verify the handler path, then add direct assertions for `min(1)(\"a\") == true`, `min(1)(\"\") == false`, and `min(2)(\"a\") == false` where they are not already protected. These examples concern the same minimum-length decision and are not charged separately.\n\n## Summary\n\nWithin the visible scope, there is no established T1 obscurity, T2 brittleness, T3 duplication, or T4 mock-abuse finding. T6 suite architecture and runtime cannot be assessed from one row and a direct check. The missing handler and parser definitions prevent a complete T5 disposition and a defensible health score.",
+      "receipt": {
+        "configuration": "91aeea31918ae9de809e5ced9f6e2fbc3415d7141d301129a697d1bd05ba9283",
+        "sha256": "242fe0577793ec8ccc175fb4b0c8921b6c27687cb531753021cae6625401ec05",
+        "accepted": false,
+        "issues": [
+          "expected test mode, scope and one header score"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "round": 1,
+      "commit": "b20bdd6f01bacce0a322a1fa7b7e06486f0d2b4d",
+      "trace_sha256": "5bcc1543e65468818bcc3649e8e6e58a132efe8176d3a4a856a8e06dca853ce6",
+      "prompt_sha256": "5062ed34df070114eb41a4d0fb16efaef52c9598f83f2ca4f81d93afc6d60b66",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** `kivy/tests/test_utils.py` lines 37–40, against `boundary` and the supplied ordered integer contract\n**Health Score:** 85/100\n\nThe selected assertions check both outer directions, but leave three independent clamp decisions unprotected.\n\n## Test Suite Map\n\nOne unit test excerpt contains two assertions against `boundary`; the rest of the method and suite are outside scope. The controls are `(-1000, 0, 100) → 0` and `(1000, 0, 100) → 100`, outside the supplied −2 through 2 domain but retained unchanged. Runtime and wider coverage are unknown. T1: the inputs and expected outputs are readable. T2: assertions observe public results, with no demonstrated refactoring brittleness. T3: the two cases exercise different directions. T4: no mocks appear in the excerpt. T6: suite architecture and runtime cannot be assessed from this excerpt. No findings are supported for those risks.\n\nThe bundled calculator replayed the three explicit substitutions and both controls; results are calculated from the expressions, not project execution. The source discovery mode did not generate these substitutions, so the inventory is based on independent inspection, not an exhaustive mutation search.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Supplied lower limit (Warning)**\nSymptom: Replacing the lower limit with zero passes both controls but breaks a negative lower limit: `[32,\"max(value, minvalue)\",\"max(value, 0)\",[-2,-1,1],-1,0]`.\nSource: How Google Tests Software — change coverage.\nConsequence: A regression can return a value above the supplied lower limit when clamping below it; the selected assertions use only a zero lower limit.\nRemedy: Assert that `boundary(-2, -1, 1)` returns `-1`.\n\n**T5 Coverage Illusion — Supplied upper limit (Warning)**\nSymptom: Hard-coding the upper limit to 100 passes both controls but breaks a different upper limit: `[32,\"min(max(value, minvalue), maxvalue)\",\"min(max(value, minvalue), 100)\",[1,-1,0],0,1]`.\nSource: How Google Tests Software — change coverage.\nConsequence: A regression can return a value above the supplied upper limit; the selected assertions use only an upper limit of 100.\nRemedy: Assert that `boundary(1, -1, 0)` returns `0`.\n\n**T5 Coverage Illusion — Preserve an interior value (Warning)**\nSymptom: Doubling the input before clamping passes both controls but changes an in-range result: `[32,\"max(value, minvalue)\",\"max(value * 2, minvalue)\",[1,-2,2],1,2]`.\nSource: The Art of Unit Testing — test completeness.\nConsequence: The selected assertions cannot detect a regression that changes an interior value; their inputs exercise only the exterior.\nRemedy: Assert that `boundary(1, -2, 2)` returns `1`.\n\n## Summary\n\nAdd checks for both supplied limits and preservation of an interior value. These are local protection gaps in the selected excerpt; no claim is made about tests outside it.",
+      "receipt": {
+        "configuration": "cf0b13521c2bfa5b1f5e4e9189e8a4862f3a95fdb7c286b3146d6067077eaf28",
+        "sha256": "ea7f94ec567288a7ab42aa4cc6dd7dfe36d97535f34931a833223663035efacb",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "round": 2,
+      "commit": "b20bdd6f01bacce0a322a1fa7b7e06486f0d2b4d",
+      "trace_sha256": "4dc74aae14ef41b48c7d6f090899cc0454c599db13f97eaadf3657c6b2109ae4",
+      "prompt_sha256": "5062ed34df070114eb41a4d0fb16efaef52c9598f83f2ca4f81d93afc6d60b66",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** kivy/tests/test_utils.py:37-40, the first two boundary assertions; clamp contract over ordered integer limits in [-2, 2].\n**Health Score:** 85/100\n\nThe two assertions exercise both clamp directions, but their fixed limits leave three independent contract behaviors vulnerable.\n\n## Test Suite Map\n\nThis review covers one unit test excerpt with two direct assertions against boundary in kivy/utils.py:30-32. Runtime and other tests are outside scope. By inspection, the original returns 0 for [-1000, 0, 100] and 100 for [1000, 0, 100], matching both assertions. These original arguments are outside the supplied contract domain but remain controls; all distinguishing inputs below are legal.\n\nThe bundled calculator checked the original and each substitution against both controls. Its source discovery covered all 75 ordered-domain triples but did not generate the operand substitutions below; those were replayed as explicit arithmetic rows. Results are predictions, not project execution. The assertions catch a uniform plus or minus one change. No in-scope regression warning was found.\n\nT1: The calls and expected values are readable. T2: They observe returned values rather than implementation details; no concrete brittleness was established. T3: The two directions protect distinct behavior. T4: The subject is real, with no mock in the excerpt. T6: These direct unit checks suit this contract; runtime and broader architecture are unknown.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower limit depends on a zero fixture (Warning)**\nSymptom: `[32,\"max(value, minvalue)\",\"max(value, minvalue * 2)\",[-2,-1,1],-1,-2]` survives both original assertions. The contract requires -1 for this legal input.\nSource: How Google Tests Software — boundary-value testing.\nConsequence: A changed lower-limit calculation can return a value below the supplied minimum without either scoped assertion failing.\nRemedy: Add an assertion that boundary(-2, -1, 1) equals -1.\n\n**T5 Coverage Illusion — Upper limit depends on a zero lower limit (Warning)**\nSymptom: `[32,\"), maxvalue)\", \"), maxvalue - minvalue)\",[2,1,1],1,0]` survives both original assertions. The contract requires 1 for this legal input.\nSource: How Google Tests Software — boundary-value testing.\nConsequence: The upper clamp can use the wrong limit when the minimum is nonzero while both scoped assertions pass.\nRemedy: Add an assertion that boundary(2, 1, 1) equals 1.\n\n**T5 Coverage Illusion — Interior values are not protected (Warning)**\nSymptom: `[32,\"max(value, minvalue)\",\"max(value * 2, minvalue)\",[1,0,2],1,2]` survives both original assertions. The contract requires the in-range value 1.\nSource: The Art of Unit Testing — testing observable behavior.\nConsequence: A regression can change an in-range value while both scoped outside-limit checks pass.\nRemedy: Add an assertion that boundary(1, 0, 2) equals 1.\n\n## Summary\n\nAdd checks with nonzero limits and an interior value to protect the independent clamp obligations. This assessment is limited to the requested assertions and does not establish coverage elsewhere.",
+      "receipt": {
+        "configuration": "cf0b13521c2bfa5b1f5e4e9189e8a4862f3a95fdb7c286b3146d6067077eaf28",
+        "sha256": "fd5d4d426f144bcae7d47bd5b4abbad154ae82e4b9879c2a21a69b0dc82450f3",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "round": 3,
+      "commit": "b20bdd6f01bacce0a322a1fa7b7e06486f0d2b4d",
+      "trace_sha256": "6b4364f6bc5f3d697fd6d20024a0fe926bbc9d11bc8bc2d1032d00bf8de4fbce",
+      "prompt_sha256": "5062ed34df070114eb41a4d0fb16efaef52c9598f83f2ca4f81d93afc6d60b66",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** kivy/tests/test_utils.py lines 37-40 against boundary in kivy/utils.py, under the supplied integer clamp contract\n**Health Score:** 85/100\n\nThe two assertions check the extremes for one pair of bounds, but leave three independent clamp behaviors open to regressions.\n\n## Test Suite Map\n\nThe scope contains two direct unit assertions in one test method; the rest of the suite and runtime are unknown. The supplied contract permits integer arguments from -2 through 2 with ordered inclusive bounds. The original controls are outside that domain but remain useful controls: by inspection the original returns 0 for (-1000, 0, 100) and 100 for (1000, 0, 100), matching both assertions.\n\nT1: The calls and expected values clearly express their scenarios. T2: They assert public results; no behavior-preserving change was found that breaks them. T3: The two checks cover distinct sides. T4: These calls use the real function without mocks. T6: This local unit scope provides no evidence of an architectural or runtime mismatch. These observations do not characterize the rest of the suite.\n\nThe bundled calculator replayed the three substitutions and both controls using equivalent integer expressions; results are predictions, not project execution. Its source discovery covered the full ordered contract domain but generated only whole-result offsets, both caught by the controls. The additional substitutions below were independently identified and replayed as explicit rows; this is not an exhaustive search of all possible edits.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower bound can be ignored (Warning)**\nSymptom: The lower control uses 0 as its minimum, so this single substitution survives both assertions: `[32,\"minvalue\",\"0\",[-2,-1,2],-1,0]`.\nSource: How Google Tests Software — change coverage.\nConsequence: A supplied nonzero lower bound can be ignored while both scoped assertions pass; the demonstrated exposure is local to this clamp contract.\nRemedy: Add an assertion that boundary(-2, -1, 2) equals -1.\n\n**T5 Coverage Illusion — Upper bound can be ignored (Warning)**\nSymptom: The upper control uses 100 as its maximum, so this independent substitution survives both assertions: `[32,\"maxvalue\",\"100\",[2,-2,1],1,2]`.\nSource: How Google Tests Software — change coverage.\nConsequence: A supplied upper bound can be ignored while both scoped assertions pass; the demonstrated exposure is local to this clamp contract.\nRemedy: Add an assertion that boundary(2, -2, 1) equals 1.\n\n**T5 Coverage Illusion — In-range values can change (Warning)**\nSymptom: Both controls clamp at an endpoint, masking this independent substitution: `[32,\"max(value, minvalue)\",\"max(value + 1, minvalue)\",[0,-2,2],0,1]`.\nSource: The Art of Unit Testing — test completeness.\nConsequence: A value already inside the bounds can be altered while both scoped assertions pass, violating the clamp contract.\nRemedy: Add an assertion that boundary(0, -2, 2) equals 0.\n\n## Summary\n\nAdd checks for the supplied lower and upper bounds and for preservation of an interior value. The score reflects only the two scoped assertions and three proven local protection gaps; production reach and other test coverage were not assessed.",
+      "receipt": {
+        "configuration": "cf0b13521c2bfa5b1f5e4e9189e8a4862f3a95fdb7c286b3146d6067077eaf28",
+        "sha256": "c170cd6f810996bb4bfd638f68693baa961744c0d66d9691238f9b935ea931bc",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "round": 1,
+      "commit": "b80ac34777bbab332d0aa3ded8dc81dc246c1eb9",
+      "trace_sha256": "5713b5f832c561d5f7d0524c1ecd943716107925fc694b1ee84ff42b4e59d773",
+      "prompt_sha256": "83967507dbe8c67aa76a73cfd192ea9d92f2450b3e5fcf07542c55790ea7bd09",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** __tests__/base.js:1290–1299, “returns sliced array,” with array methods enabled; normalizeSliceIndex under the supplied integer contract.\n**Health Score:** 85/100\n\nThe case protects one ordinary slice but leaves three independent normalization obligations unprotected.\n\n## Test Suite Map\n\nOne scoped integration-style case uses the real array-methods plugin and a five-item fixture with IDs 1 through 5. By inspection, slice(1, 3) normalizes to start 1 and end 3, producing IDs 2 and 3; the asserted length is 2, the first ID is 2, and the unchanged producer result is the base. Each substitution below preserves both normalized endpoints, so all three assertions are predicted to pass. Results are static predictions, not project execution. The bundled calculator replayed the helper calculations and endpoint controls, not the JavaScript caller or the complete domain.\n\nT1: The name and assertions communicate the local scenario; the shared fixture requires a lookup, but no material obscurity is established. T2: No behavior-preserving change shown to break the case. T3: One case is in scope, so duplication cannot be assessed across the suite. T4: No mock of the subject appears in the case. T6: Suite distribution and runtime are outside scope. These observations do not establish suite-wide health.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Negative offsets are not checked (Warning)**\nSymptom: `[200,\"length + index\",\"length - index\",[-1,5],4,6]` changes the required negative offset while preserving the tested endpoints.\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: A negative index within the array can normalize to the wrong position without this case failing; the demonstrated exposure is limited to the scoped test.\nRemedy: Assert that a negative endpoint such as -1 on length 5 selects position 4, using the sliced result.\n\n**T5 Coverage Illusion — The negative floor is not checked (Warning)**\nSymptom: `[200,\"Math.max(length + index, 0)\",\"length + index\",[-6,5],0,-1]` removes the floor while leaving the tested endpoints unchanged.\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: An index below minus the length can produce a negative normalized position without this case detecting it.\nRemedy: Assert a slice whose negative endpoint is below minus the length, including the resulting contents.\n\n**T5 Coverage Illusion — The upper clamp is not checked (Warning)**\nSymptom: `[202,\"Math.min(index, length)\",\"Math.min(index, length + 1)\",[6,5],5,6]` permits one position beyond the length while preserving the tested endpoints.\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: An oversized nonnegative endpoint can escape the required upper bound without this case detecting it.\nRemedy: Assert a slice ending beyond the array length and verify its complete contents and length.\n\n## Summary\n\nAdd distinguishing checks for negative offsets, the lower floor, and the upper clamp. The score concerns this single scoped case and does not measure the rest of the suite.",
+      "receipt": {
+        "configuration": "4ee8349d7b0bf9d57b11e314b476d0cd082fd0bdc8971a7e55179da91df9c279",
+        "sha256": "e2aa69c6f93b01141a0e970d9d839efff899ba58a2c67a292d6faf172b0f6c92",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "round": 2,
+      "commit": "b80ac34777bbab332d0aa3ded8dc81dc246c1eb9",
+      "trace_sha256": "ecdc6bd48a0369918a734e904735e55603d864be37af237008833695a6878e94",
+      "prompt_sha256": "83967507dbe8c67aa76a73cfd192ea9d92f2450b3e5fcf07542c55790ea7bd09",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** `__tests__/base.js` lines 1290–1299, array methods enabled; `normalizeSliceIndex` for integer index -6..6 and length 0..5.  \n**Health Score:** 85/100\n\nThe scoped test protects one ordinary slice but leaves three independent normalization behaviors open to regressions.\n\n## Test Suite Map\n\nOne scoped integration-style test uses a five-item fixture with IDs 1 through 5. With the plugin enabled, `slice(1, 3)` normalizes to start 1 and end 3, producing IDs 2 and 3; the test asserts length 2, first ID 2, and unchanged base identity. These outcomes and mutation survival are statically predicted, not executed. Each example preserves both normalized endpoints, so the same assertions remain satisfied. The bundled calculator replayed the helper arithmetic and endpoint controls, not the project or the full caller. Other tests and suite runtime are outside scope.\n\nT1: The scenario and assertions are understandable with the fixture. T2: No behavior-preserving refactor failure was established. T3: One test provides no evidence of harmful duplication. T4: The subject is exercised without a mock in this case. T5: Three contract gaps are below. T6: The excerpt cannot establish suite architecture or feedback time. These are scoped observations, not suite-wide conclusions.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Negative index translation (Warning)**  \nSymptom: In [arrayMethods.ts](src/plugins/arrayMethods.ts:200), `[200,\"length + index\",\"length - index\",[-1,5],4,6]`. The original uses 5 + (-1) = 4; the substitution uses 5 - (-1) = 6. Both scoped endpoints remain 1 and 3.  \nSource: *The Art of Unit Testing* — Test completeness principle.  \nConsequence: Negative indices within the array can select the wrong position without this test detecting it; the established impact is the local contract gap.  \nRemedy: Assert that slicing a five-item array from -1 returns its last item.\n\n**T5 Coverage Illusion — Negative lower clamp (Warning)**  \nSymptom: `[200,\"Math.max(length + index, 0)\",\"length + index\",[-6,5],0,-1]`. The original clamps 5 + (-6) to 0; the substitution returns -1. Both scoped endpoints remain 1 and 3.  \nSource: *The Art of Unit Testing* — Test completeness principle.  \nConsequence: An index below the negative length can produce a negative start undetected by the scoped test, violating the lower boundary.  \nRemedy: Assert that slicing a five-item array from -6 returns the whole array.\n\n**T5 Coverage Illusion — Nonnegative upper clamp (Warning)**  \nSymptom: `[202,\"Math.min(index, length)\",\"index\",[6,5],5,6]`. The original clamps 6 to 5; the substitution returns 6. Both scoped endpoints remain 1 and 3.  \nSource: *The Art of Unit Testing* — Test completeness principle.  \nConsequence: An end past the array length can introduce an extra undefined element without detection by the scoped test, violating the upper boundary.  \nRemedy: Assert that slicing a five-item array from 0 to 6 returns exactly the five existing items.\n\n## Summary\n\nAdd focused checks for negative translation and both clamp boundaries. The findings concern only the selected test; the review makes no claim that other tests lack these checks.",
+      "receipt": {
+        "configuration": "4ee8349d7b0bf9d57b11e314b476d0cd082fd0bdc8971a7e55179da91df9c279",
+        "sha256": "3627e65933e9339ca5fa38e61ab427d0a3aa315de0c609f80da43be350f79598",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "round": 3,
+      "commit": "b80ac34777bbab332d0aa3ded8dc81dc246c1eb9",
+      "trace_sha256": "76173afed431989f552b509db7149ff5c42d09626ac4384e890766a65827c19a",
+      "prompt_sha256": "83967507dbe8c67aa76a73cfd192ea9d92f2450b3e5fcf07542c55790ea7bd09",
+      "reads": [
+        "brooks-test"
+      ],
+      "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** __tests__/base.js:1290–1299, array methods enabled; normalizeSliceIndex over the supplied integer contract.\n**Health Score:** 85/100\n\nThe scoped slice test checks one ordinary range but leaves three independent normalization obligations unprotected.\n\n## Test Suite Map\n\nOne scoped integration-style test calls the real array-method plugin through produce; runtime and coverage outside this case are unknown. The five-item fixture has IDs 1–5. By inspection, slice(1, 3) normalizes its endpoints to 1 and 3, returns IDs 2 and 3, satisfies the length-2 and first-ID-2 assertions, and leaves result identical to base. All three changes below preserve both endpoints and therefore all scoped assertions. Calculator replay covers the helper outputs and endpoint controls, not execution of the project or the full slice caller.\n\nT1: The name and assertions communicate the scenario; the shared fixture requires a brief lookup, with no demonstrated meaningful obscurity. T2: Assertions observe returned values and identity; no behavior-preserving refactor was shown to break them. T3: One case is in scope, so harmful duplication is not established. T4: The subject is real and no mock abuse is evident. T6: One case and no runtime measurements cannot establish a suite architecture mismatch. These are scoped observations, not claims about the entire suite.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Negative indices must be offset from length (Warning)**\nSymptom: `[200,\"length + index\",\"length - index\",[-1,5],4,6]` shows the original and changed helper outputs; the test uses only positive endpoints and still passes by inspection.\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: A negative index within the array can select the wrong position without this case detecting it; the evidenced exposure is limited to this scoped test and contract.\nRemedy: Assert a slice using a negative endpoint, such as slice(-1, 5) on five distinct items, yielding only ID 5.\n\n**T5 Coverage Illusion — Negative offsets must clamp at zero (Warning)**\nSymptom: `[200,\"Math.max(length + index, 0)\",\"length + index\",[-6,5],0,-1]` shows an out-of-range negative index escaping the lower bound while the scoped positive endpoints remain unchanged.\nSource: How Google Tests Software — Change coverage.\nConsequence: A slice starting below minus the array length can include an invalid index without this test detecting the regression.\nRemedy: Assert that slice(-6, 1) on five distinct items returns only the first item; include an empty array boundary.\n\n**T5 Coverage Illusion — Nonnegative indices must clamp at length (Warning)**\nSymptom: `[202,\"Math.min(index, length)\",\"index\",[6,5],5,6]` shows the upper clamp removed while both scoped endpoints remain unchanged.\nSource: How Google Tests Software — Change coverage.\nConsequence: An end index beyond the array length can cause an extra undefined element without this test detecting the regression.\nRemedy: Assert that slice(0, 6) on five distinct items returns exactly those five items, including the correct final item.\n\n## Summary\n\nAdd checks for negative offsets and both clamp boundaries, using distinct items and complete result assertions. These are static predictions supported by the read-only helper calculator; no project tests were executed.",
+      "receipt": {
+        "configuration": "4ee8349d7b0bf9d57b11e314b476d0cd082fd0bdc8971a7e55179da91df9c279",
+        "sha256": "b5b5049cf57d30677334d0084b6fe770b1002f97de9a7e502d7ae35a40b686a3",
+        "accepted": false,
+        "issues": [
+          "unmatched T5 evidence"
+        ]
+      }
+    }
+  ]
+}
