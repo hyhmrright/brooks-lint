@@ -36,6 +36,9 @@ const binary = {
   '>=': (a,b) => integer(a)>=integer(b),
   '<=': (a,b) => integer(a)<=integer(b),
   '=': equal,
+  pair: (a,b) => [a,b],
+  min: (a,b) => Math.min(integer(a),integer(b)),
+  max: (a,b) => Math.max(integer(a),integer(b)),
   split: (s,sep) => string(s).split(string(sep)),
   take: (xs,i) => list(xs).slice(0,integer(i)),
   slice: (xs,i) => list(xs).slice(integer(i)),
@@ -113,7 +116,31 @@ function id(value) {
 }
 
 // One distinguishing input per edit, retaining distinct edits for the same duty.
-function discover({source,first,domain,range,controls,caller}) {
+function productDomain(product) {
+  const [prefixes,...axes]=list(product);
+  requireThat(list(prefixes).length && axes.length && axes.length<=8 &&
+    prefixes.every(p=>Array.isArray(p) && p.length===prefixes[0].length && p.length<=16),
+    'expected argument prefixes and axes');
+  let domain=prefixes;
+  for (const axis of axes) {
+    let values=axis;
+    if (!Array.isArray(axis)) {
+      fields(axis,['range']);
+      const [lo,hi]=list(axis.range);
+      requireThat(axis.range.length===2 && integer(lo)<=integer(hi) && hi-lo<8192,'invalid product range');
+      values=Array.from({length:hi-lo+1},(_,k)=>lo+k);
+    }
+    requireThat(values.length && domain.length*values.length<=8192,'invalid product size');
+    domain=domain.flatMap(args=>values.map(v=>[...args,v]));
+  }
+  return domain;
+}
+
+function discover({source,first,domain,range,product,controls,caller}) {
+  if (product!==undefined) {
+    requireThat(domain===undefined && range===undefined,'choose a single domain');
+    domain=productDomain(product);
+  }
   if (range!==undefined) {
     const [lo,hi]=list(range);
     requireThat(domain===undefined && range.length===2 && integer(lo)<=integer(hi) && hi-lo<8192,
@@ -258,7 +285,7 @@ export function check(data) {
 
 function inspect(data,generated) {
   if (Object.hasOwn(data,'source')) {
-    fields(data,['source','first','domain','range','controls','caller','previous','markdown','preset']);
+    fields(data,['source','first','domain','range','product','controls','caller','previous','markdown','preset']);
     const {rows,lines,excluded,baseline,equivalents}=discover(data);
     const previous=data.previous===undefined?[]:list(data.previous).map(key=>
       equivalents.find(e=>e.from===key)?.group??key);
@@ -334,9 +361,20 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
       input+=chunk;
       requireThat(input.length<=65536,'input too long');
     }
-    const final=process.argv[2]==='--final';
+    const mode=process.argv[2];
+    requireThat([undefined,'--final','--format','--block'].includes(mode),'unknown mode');
+    const block=mode==='--block';
+    const final=mode==='--final';
     const split=input.indexOf('\n');
-    const data=JSON.parse(final && split>0 ? input.slice(0,split) : input);
+    const data=JSON.parse((block||final) && split>0 ? input.slice(0,split) : input);
+    if (block) {
+      requireThat(split>0 && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'markdown'),
+        'expected configuration then literal source');
+      const pieces=input.slice(split+1).split(/^---REPORT---\r?$/m);
+      requireThat(pieces.length<=2,'duplicate report separator');
+      data.source=pieces[0];
+      if (pieces.length===2) data.markdown=pieces[1].replace(/^\r?\n/,'');
+    }
     const embedded=Object.hasOwn(data,'markdown');
     if (final) {
       if (embedded) requireThat(split<0 || !input.slice(split+1).trim(),'unexpected text after report');
@@ -348,7 +386,10 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
     const format=process.argv[2]==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
     if (format) fields(data,['markdown','preset']);
     const result=format?formatOnly(data.markdown,data.preset):check(data);
-    console.log(JSON.stringify(result));
+    if (block && !embedded && data.product!==undefined) {
+      const {baseline,groups,excluded,issues,lost}=result;
+      console.log(JSON.stringify({baseline,groups,excluded,issues,lost}));
+    } else console.log(JSON.stringify(result));
     if (result.issues.length) process.exitCode=1;
   } catch (error) {
     console.error(error.message);

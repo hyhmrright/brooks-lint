@@ -342,7 +342,12 @@ Report the transition and the rate separately, even in one table-driven
 test. In contrast, two spellings of the same cutoff error that break the
 same checks for the same reason belong together.
 
-**Key compound predicates by the required decision.** Before counting
+**Key compound predicates by the required decision.** For supported
+methods run the compound replay in witness.md before grouping. The
+calculator derives the edge from the comparison and the pair decision
+from the changed component or limit. Compare with the contract. Keep
+every tuple of one supported decision in the same finding, even when
+the edits have different distinguishing inputs. Before counting
 mutations of a multidimensional range check, write one row for each
 axis and side, plus the empty-range rule. For each lower edge substitute
 another origin. For each upper edge change the origin and the extent

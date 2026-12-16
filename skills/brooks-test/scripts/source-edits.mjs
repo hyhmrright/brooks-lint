@@ -1,4 +1,5 @@
 // Recognize entire, deliberately narrow function shapes. No source evaluation.
+import { compoundEdits } from './compound-edits.mjs';
 import { numericEdits } from './numeric-edits.mjs';
 
 const name='([A-Za-z_]\\w*)';
@@ -18,7 +19,7 @@ export function sourceEdits(source,first,inputs) {
     expect(s[i].includes(from) && s[i].indexOf(from)===s[i].lastIndexOf(from));
     edits.push({id,edit:[first+i,from,to],before,after});
   }
-  if (numericEdits(raw,inputs,add)) return {edits,lines};
+  if (compoundEdits(raw,inputs,add) || numericEdits(raw,inputs,add)) return {edits,lines};
   expect(s.at(-1)==='}');
   const cap=s[0].match(pattern('func '+name+'\\('+name+' uint32, '+name+' int\\) uint32 \\{'));
   const split=s[0].match(pattern('export const '+name+' = \\('+name+': string\\): string\\[\\] => \\{'));

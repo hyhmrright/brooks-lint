@@ -7,6 +7,43 @@ into shell commands. No project code runs. This checks supplied calculations.
 Independently verify the edit, legal inputs, expression translation, coverage
 of every scoped assertion and independence of behaviors against source.
 
+## Compound decisions
+
+For a TypeScript public point containment method with an early empty
+guard and nested half-open comparisons, or a Python ordered pair with
+optional lower then upper limits, use
+`node scripts/check-witness.mjs --block` with a quoted heredoc.
+The first line is compact JSON. Paste the original source literally
+starting on line two. No surrounding quotes, line numbers or fences.
+Do not put a blank line before the first declaration.
+
+- For containment copy the entire method from its public declaration.
+  Arguments are receiver x, y, width, height, then point x and y.
+  Use a product of receiver tuples and two independent axes. For example
+  `{"first":30,"product":[[[2,3,4,5],[1,1,0,3]],{"range":[0,9]},{"range":[0,9]}],"controls":[[[2,3,4,5,2,3],true]]}`.
+- For the Python pair copy **all three consecutive methods**, starting
+  at `def with_maximum`, including `with_minimum` and ending with the
+  optional dispatch return. Preserve indentation, docstrings and blank
+  lines. Confirm a nonnegative ordered receiver with fields minimum and
+  maximum. Arguments are those two values then lower and upper limits.
+  Use JSON null for omission. For example
+  `{"first":10,"product":[[[1,4],[0,2]],[null,0,3,8],[null,0,3,8]],"controls":[[[1,4,3,null],["literal",[3,4]]]]}`.
+- Replace example data with every legal receiver, axis and control in
+  scope. Product syntax is a list of argument prefixes followed by one
+  list or inclusive range per axis. Use explicit domain for correlated
+  arguments. Unsupported syntax requires explicit rows.
+- Read baseline, groups and exclusions. Group different substitutions
+  on the same edge together. Keep distinct edge decisions separate.
+  Keep each independently affected component, zero default, preservation
+  of a nonrestricting limit and crossing order distinct when supported.
+  Retain additional independent evidence outside the generated set via
+  explicit rows. Do not discard it to pass a check.
+
+**Before answering**, repeat that input with a new line containing only
+`---REPORT---` and the actual Markdown report below it. This checks the
+same evidence and score as final mode. A run without a returned score
+does not verify the report. Correct every mismatch before copying.
+
 ## Whole-function replay
 
 Try this first for Python typed integer clamps with a nested conditional
