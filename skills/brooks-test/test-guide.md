@@ -349,6 +349,17 @@ in source order. Map every proven gap to one finding, keeping all distinct
 supporting examples there. Check for dropped rows, edits outside the requested scope or format, and duplicate charges
 before totaling.
 
+**Check the entire rule before grouping.** For an indexed selection, probe
+the starting position, stopping condition and stride independently, then
+empty input. For a schedule, try the last legal input even when the last
+band contains a tested point. For a numeric formula, check the starting
+value, growth and rounding separately in every branch. Retain a witness
+for each exposed term. If the contract only requires an exact result per
+branch, group those witnesses under that branch's result. Split distinct
+contract guarantees (such as a separately specified rate and fixed fee)
+when independent checks distinguish them. Never derive the number of
+findings from the number of literals.
+
 **Reconcile by behavior.** Keep a stable key for each independent contract
 decision and observable result within this scope. Compare keys in both
 directions across discovery passes, before looking at totals. If a key

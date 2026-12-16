@@ -45,6 +45,8 @@ Scope Detection (`../_shared/common.md`) first.
    For text measurements, distinguish counting units at a boundary.
    For a schedule check the first reachable input after each special
    case, every transition in both directions and each returned value.
+   Visit the last legal input. Probe each term of a formula before grouping
+   by the required result, and each of start, stop and step for a sequence.
    Show the substituted comparisons and final outputs for changed guards.
    Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input

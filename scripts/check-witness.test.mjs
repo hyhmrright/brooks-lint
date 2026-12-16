@@ -29,6 +29,13 @@ test('S2 restores caller arithmetic and evaluates shared expected values on both
     controls:[[[0],1,caller],[[2**24],['+',16777220,'$out'],caller],[[4294967285],4294967295,caller]]};
   assert.equal(result(row).status,'survives');
   assert.deepEqual(result(row).checks[1],[[16777225,16777225],[16777224,16777224]]);
+  // The last band has an independently tested point but its endpoint still escapes.
+  const endpoint={...row,id:'size.final-value',
+    tuple:[146,'return 5','return 5 - int64(n/4294967295)',[4294967295],5,4],
+    after:['-',row.before,['div','$0',4294967295]]};
+  assert.equal(result(endpoint).status,'survives');
+  assert.equal(check({rows:[row,endpoint],previous:[endpoint.id]}).lost.length,0);
+  assert.deepEqual(check({rows:[row],previous:[endpoint.id]}).lost,[endpoint.id]);
   row.controls[0][2]='$out';
   assert.equal(result(row).status,'baseline mismatch');
 });
