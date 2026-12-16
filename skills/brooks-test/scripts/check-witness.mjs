@@ -2,6 +2,7 @@
 import { isDeepStrictEqual as equal } from 'node:util';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { sourceEdits } from './source-edits.mjs';
 import { scoreFindings } from '../../brooks-health/scripts/score-dashboard.mjs';
 
 function requireThat(ok, message) {
@@ -36,6 +37,7 @@ const binary = {
   '<=': (a,b) => integer(a)<=integer(b),
   '=': equal,
   split: (s,sep) => string(s).split(string(sep)),
+  take: (xs,i) => list(xs).slice(0,integer(i)),
   slice: (xs,i) => list(xs).slice(integer(i)),
   at: (xs,i) => {
     requireThat(Object.hasOwn(list(xs), integer(i)), 'missing element');
@@ -54,6 +56,7 @@ const unary = {
   // Fixed JS split modes. Never compile a user-supplied regex.
   slashes: s => string(s).split(/\/+/),
   afterWord: s => string(s).split(/(?<=\w)\/+/),
+  trimLastEmpty: xs => list(xs).length>1 && xs.at(-1)==='' ? xs.slice(0,-1) : xs,
   dropLeadingEmpty: xs => list(xs)[0]==='' ? xs.slice(1) : xs,
 };
 
@@ -109,13 +112,96 @@ function id(value) {
   return value;
 }
 
+// One distinguishing input per edit, retaining distinct edits for the same duty.
+function discover({source,first,domain,controls}) {
+  const inputs=[...list(domain),...list(controls).map(c=>list(c)[0])];
+  requireThat(domain.length && controls.length && inputs.every(Array.isArray),'missing inputs');
+  const {edits,lines}=sourceEdits(source,first,inputs);
+  requireThat(edits.length*inputs.length<=50000,'too many probes');
+  const rows=[],excluded=[];
+  for (const {id,edit,before,after} of edits) {
+    const row={id,before,after,controls};
+    let found=false;
+    for (const args of domain) {
+      const outputs=[compute(before,args),compute(after,args)];
+      if (equal(...outputs)) continue;
+      rows.push({...row,tuple:[...edit,args,...outputs]});
+      found=true;
+      break;
+    }
+    if (!found) excluded.push({id,edit,status:'unchanged in domain'});
+  }
+  // Even an equivalent edit must not mask a bad original assertion.
+  const probe=edits[0];
+  requireThat(replay({...probe,controls},[...probe.edit,domain[0],0,0]).status!=='baseline mismatch',
+    'baseline mismatch');
+  const surviving=rows.filter(row=>{
+    const {status}=replay(row,row.tuple);
+    if (status==='survives') return true;
+    excluded.push({id:row.id,edit:row.tuple.slice(0,3),status});
+    return false;
+  });
+  return {rows:surviving,lines,excluded};
+}
+
+// Strict English template. Read the actual Markdown rather than a second,
+// separately typed severity and evidence inventory.
+function rendered(text,groups) {
+  const scores=[...string(text).matchAll(/^\*\*Health Score:\*\* (\d+)\/100 *$/gm)];
+  const sections=text.split(/^## (?:Findings|Summary) *$/m);
+  requireThat(![sections[0],sections.at(-1)].some(s=>/^\*\*\[?T[1-6]\b/m.test(s)),'finding outside Findings');
+  requireThat(scores.length===1 && sections.length===3 && text.indexOf('## Findings')<text.indexOf('## Summary'),
+    'expected one score, Findings and Summary');
+  const report=[];
+  let tier;
+  for (const line of sections[1].split('\n')) {
+    const heading=line.match(/^### (?:🔴 |🟡 |🟢 )?(Critical|Warning|Suggestion) *$/);
+    if (heading) { tier=heading[1]; continue; }
+    const title=line.match(/^\*\*\[?(T[1-6])\]? .+ \((Critical|Warning|Suggestion)\)\*\* *$/);
+    if (title) {
+      requireThat(tier===title[2],'severity mismatch');
+      report.push({code:title[1],severity:tier.toLowerCase(),tuples:[],fields:[]});
+      continue;
+    }
+    if (!line.trim() || line==='---') continue;
+    const field=line.match(/^(?:\*\*)?(Symptom|Source|Consequence|Remedy):(?:\*\*)?\s*\S/);
+    const entry=report.at(-1);
+    requireThat(entry && field,'unsupported finding format');
+    entry.fields.push(field[1]);
+    if (field[1]==='Symptom' && entry.code==='T5') {
+      for (const [,span] of line.matchAll(/\x60([^\x60]*)\x60/g)) {
+        if (span.includes('[')) entry.tuples.push(span);
+      }
+    }
+  }
+  requireThat(report.length,'missing findings');
+  const entries=report.map(({fields,code,severity,tuples})=>{
+    requireThat(fields.join()==='Symptom,Source,Consequence,Remedy','incomplete finding');
+    if (code!=='T5') return {severity};
+    const match=[...groups].find(([,values])=>equal(values,tuples.map(t=>JSON.parse(t))));
+    requireThat(match && tuples.length,'unmatched T5 evidence');
+    return {severity,id:match[0],tuples};
+  });
+  return {report:entries,score:Number(scores[0][1])};
+}
+
 export function check(data) {
-  fields(data,['rows','previous','report','score','preset','lines']);
+  return inspect(data,false);
+}
+
+function inspect(data,generated) {
+  if (Object.hasOwn(data,'source')) {
+    fields(data,['source','first','domain','controls','previous','markdown','preset']);
+    const {rows,lines,excluded}=discover(data);
+    const result=inspect({rows,lines,previous:data.previous,markdown:data.markdown,preset:data.preset},true);
+    return {...result,excluded};
+  }
+  fields(data,['rows','previous','report','score','preset','lines','markdown']);
   const anchored=Object.hasOwn(data,'lines');
   if (anchored) requireThat(data.lines && typeof data.lines==='object' && !Array.isArray(data.lines),
     'expected numbered source lines');
   const groups=new Map(), issues=[], seen=new Map();
-  requireThat(list(data.rows).length, 'empty replay: provide a witness and assertion controls');
+  requireThat(list(data.rows).length || generated, 'empty replay: provide a witness and assertion controls');
   const results=data.rows.map((row,i)=>{
     fields(row,['id','tuple','before','after','controls']);
     const key=id(row.id);
@@ -143,6 +229,10 @@ export function check(data) {
   const added=[...groups.keys()].filter(k=>!prior.has(k));
   if (lost.length) issues.push(['recheck missing behaviors',lost]);
   const output={results,groups:Object.fromEntries(groups),added,lost,issues};
+  if (data.markdown!==undefined) {
+    requireThat(anchored && !Object.hasOwn(data,'report') && !Object.hasOwn(data,'score'),'use numbered lines and Markdown alone');
+    data={...data,...rendered(data.markdown,groups)};
+  }
   if (Object.hasOwn(data,'report')) {
     const remaining=new Map(groups);
     for (const finding of list(data.report)) {

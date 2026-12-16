@@ -53,7 +53,9 @@ Scope Detection (`../_shared/common.md`) first.
    and the assertion that catches it or the gap that survives.
 3. **Before drafting any T5 finding**, read `witness.md`. When allowed,
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
-   JSON rows on stdin. Start with the first supported edit and all its
+   JSON on stdin. For Go caps or size schedules and TypeScript slash
+   splitting use the whole-function source mode first. Reuse the returned
+   groups in the final Markdown check. For other shapes use rows. Start with the first supported edit and all its
    controls even if other edits need manual checks. A score calculation
    alone verifies no examples. State which examples were replayed and
    which were manual in the suite map.

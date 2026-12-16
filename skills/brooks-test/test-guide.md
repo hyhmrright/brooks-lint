@@ -365,6 +365,13 @@ decision and observable result within this scope. Compare keys in both
 directions across discovery passes, before looking at totals. If a key
 vanishes, retry its earlier witness against all controls. Restore supported
 gaps, record why any others were refuted, and leave unresolved losses visible.
+For supported functions, start with a fresh source replay over the full
+finite domain. Keep the returned keys and exact tuples for comparison.
+Check both directions at each cutoff, the value within each band, the
+last legal input, comparison width and both return widths where applicable.
+For tokenization, distinguish relative input, empty input, repeated and
+trailing separators and truncation. Compare against the prior keys only
+after this pass. An exclusion for one edit cannot close the entire behavior.
 A new spelling or input for the same failure can replace a witness without
 losing the behavior. Preserve distinct decisions even on one line. Run the
 report check in `witness.md` on supported examples. Resolve every discrepancy

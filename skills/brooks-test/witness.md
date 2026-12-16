@@ -7,6 +7,48 @@ into shell commands. No project code runs. This checks supplied calculations.
 Independently verify the edit, legal inputs, expression translation, coverage
 of every scoped assertion and independence of behaviors against source.
 
+## Whole-function replay
+
+Try this first for a Go unsigned cap with widened comparison, a Go
+nonnegative integer schedule with zero guard and ordered switch, or a
+TypeScript slash split that removes one leading empty component. Supply
+the **complete** function copied from source, its one-based first line,
+legal argument lists in contract order and every control (syntax below).
+Use 64-bit Go int. Include both endpoints. For a Cartesian domain expand
+all pairs. Example input for the same calculator:
+
+```json
+{"first":11,"source":"func capSize(a uint32, b int) uint32 {\n if int64(b) > int64(a) {\n return a\n }\n return uint32(b)\n}","domain":[[4,3],[4,4],[4,5],[65536,65536],[65536,65537]],"controls":[[[4,0],0],[[4,9],4]]}
+```
+
+The calculator recognizes limited syntax, builds original and edited
+expressions and returns one distinguishing tuple per surviving edit in
+`groups`. Check the anchor against numbered source and interpret the
+keys as proposed behaviors. Preserve both directions of a boundary in
+one finding when they test one contract decision. Independently check
+for other gaps. Use `previous` with keys from the same scope to detect
+losses. Inspect `excluded` separately. An unchanged result holds only on
+the supplied domain. If syntax, grouping or additional edits require it,
+switch to explicit rows for the complete inventory.
+
+## Final Markdown check
+
+For the English template, add `markdown` containing the entire proposed
+report to the same input (source mode or rows with lines). Omit `report`
+and `score`. Include one **Health Score:** NN/100 line, ## Findings,
+severity headings, bold T-code titles ending in (Warning) or the appropriate
+severity, each of the four fields on its own single line, then ## Summary.
+In each T5 Symptom put all replayed tuples of one group in order, each in
+its own inline code span. Reserve bracketed code there for tuples.
+Fix errors and replay before copying the checked text. This compares
+structured evidence, severity and total. It cannot detect a false statement
+in prose, verify manual judgments or establish coverage of unseen tests.
+For other formats or unsupported claims use the inventory check below and
+disclose the limits of manual inspection.
+
+## Explicit rows
+
+
 For example, a fee should be twice the quantity. The only test checks zero.
 
 ```json
