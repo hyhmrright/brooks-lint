@@ -62,7 +62,10 @@ Scope Detection (`../_shared/common.md`) first.
    alone verifies no examples. State which examples were replayed and
    which were manual in the suite map.
    For English reports with JSON examples run the same command with
-   `--final` on the actual proposed text. Copy the checked report unchanged.
+   `--final` on the actual proposed text. Use a quoted heredoc with the
+   source replay JSON on line one and literal Markdown below. Keep every
+   tuple from each group, including equivalent edits, in the same finding.
+   Copy the checked report unchanged.
    Treat a format-only result as unverified arithmetic for the examples.
    Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
    against each change separately. Keep independent failures in separate

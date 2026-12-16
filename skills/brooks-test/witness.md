@@ -40,7 +40,12 @@ caller assertion with a direct helper assertion to make replay succeed.
 The calculator recognizes limited syntax, builds original and edited
 expressions and returns one distinguishing tuple per surviving edit in
 `groups`. Check the anchor against numbered source and interpret the
-keys as proposed behaviors. Preserve both directions of a boundary in
+keys as proposed behaviors. With an inclusive range, `equivalents` records
+a singleton whose entire changed output vector matches exactly one edit
+in a larger group. When the same corrective assertion covers both, keep
+both tuples in that group and charge once. Check independent contractual
+requirements separately using explicit rows. Do not infer equivalence
+outside the supplied range. Preserve both directions of a boundary in
 one finding when they test one contract decision. Independently check
 for other gaps. Use `previous` with keys from the same scope to detect
 losses. Inspect `excluded` separately. An unchanged result holds only on
@@ -51,7 +56,9 @@ switch to explicit rows for the complete inventory.
 
 For English reports with inline JSON use the following last command before
 answering. Pipe a quoted heredoc to `node scripts/check-witness.mjs --final`.
-On line one put the same compact source or anchored rows JSON without
+Use a literal quoted heredoc, keeping the report outside the JSON so
+backticks and quotation marks need no escaping. On line one put the
+same compact source or anchored rows JSON without
 score or report. Starting on line two paste the complete proposed Markdown
 literally, including Mode and Scope. With unsupported edits use only
 `{"preset":"balanced"}` (or the configured preset) on line one for format

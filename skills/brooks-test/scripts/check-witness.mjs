@@ -159,7 +159,23 @@ function discover({source,first,domain,range,controls,caller}) {
     excluded.push({id:row.id,edit:row.tuple.slice(0,3),status});
     return false;
   });
-  return {rows:surviving,lines,excluded,baseline};
+  // Only an explicitly enumerated integer range supports this comparison.
+  // Keep the more specific group when a singleton duplicates one of its edits.
+  const equivalents=[];
+  if (range!==undefined) {
+    const counts=new Map();
+    for (const row of surviving) counts.set(row.id,(counts.get(row.id)??0)+1);
+    const anchors=surviving.filter(row=>counts.get(row.id)>1);
+    for (const row of surviving) {
+      if (counts.get(row.id)!==1) continue;
+      const matches=anchors.filter(other=>equal(row.tuple.slice(3),other.tuple.slice(3)) &&
+        domain.every(args=>equal(compute(row.after,args),compute(other.after,args))));
+      if (matches.length!==1) continue;
+      equivalents.push({from:row.id,group:matches[0].id,edit:row.tuple.slice(0,3),matches:matches[0].tuple.slice(0,3)});
+      row.id=matches[0].id;
+    }
+  }
+  return {rows:surviving,lines,excluded,baseline,equivalents};
 }
 
 // Strict English template. Read the actual Markdown rather than a second,
@@ -197,6 +213,7 @@ function rendered(text,groups) {
     entry.fields.push(field[1]);
     if (field[1]==='Symptom' && entry.code==='T5') {
       const outside=line.replace(/\x60([^\x60]*)\x60/g,(_,span)=>{
+        requireThat(!/^\s*\[(?:placeholder|todo|\.\.\.)\]/i.test(span),'placeholder evidence');
         if (tupleLike.test(span)) entry.tuples.push(span);
         return '';
       });
@@ -242,9 +259,11 @@ export function check(data) {
 function inspect(data,generated) {
   if (Object.hasOwn(data,'source')) {
     fields(data,['source','first','domain','range','controls','caller','previous','markdown','preset']);
-    const {rows,lines,excluded,baseline}=discover(data);
-    const result=inspect({rows,lines,previous:data.previous,markdown:data.markdown,preset:data.preset},true);
-    return {baseline,...result,excluded};
+    const {rows,lines,excluded,baseline,equivalents}=discover(data);
+    const previous=data.previous===undefined?[]:list(data.previous).map(key=>
+      equivalents.find(e=>e.from===key)?.group??key);
+    const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true);
+    return {baseline,...result,excluded,equivalents};
   }
   fields(data,['rows','previous','report','score','preset','lines','markdown']);
   const anchored=Object.hasOwn(data,'lines');
@@ -317,10 +336,14 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
     }
     const final=process.argv[2]==='--final';
     const split=input.indexOf('\n');
-    const data=JSON.parse(final?input.slice(0,split):input);
+    const data=JSON.parse(final && split>0 ? input.slice(0,split) : input);
+    const embedded=Object.hasOwn(data,'markdown');
     if (final) {
-      requireThat(split>0 && !Object.hasOwn(data,'markdown'),'expected configuration then Markdown');
-      data.markdown=input.slice(split+1);
+      if (embedded) requireThat(split<0 || !input.slice(split+1).trim(),'unexpected text after report');
+      else {
+        requireThat(split>0,'expected configuration then Markdown');
+        data.markdown=input.slice(split+1);
+      }
     }
     const format=process.argv[2]==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
     if (format) fields(data,['markdown','preset']);
