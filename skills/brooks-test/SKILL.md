@@ -58,7 +58,12 @@ Scope Detection (`../_shared/common.md`) first.
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
    JSON on stdin. Use `--block` for source discovery. Start with the
    decision AST in witness.md for integer returns and guarded decisions
-   (including chained comparisons and signed remainder). Use its specialized
+   (including chained comparisons and signed remainder). For a single
+   Boolean return with multiple comparisons, run the AST before trying
+   rows. Check the explicit connective with exactly one side true. For short files,
+   paste the exact file prefix and `---BODY---` as in witness.md so the
+   calculator derives line numbers. Always compare returned anchors with
+   independently numbered source before reporting. Use its specialized
    whole-function or compound modes for schedules, clamps, wrapping, caps,
    splitting, paired limits, containment and clipped percentages. Trace
    callers and check every baseline. Reconcile previous groups only after
@@ -79,7 +84,10 @@ Scope Detection (`../_shared/common.md`) first.
 5. **Last action before sending an English source replay report** — run
    `node <this-skill>/scripts/check-witness.mjs --joint` using the same
    block, then `---REPORT---` and the entire proposed answer in that
-   stdin. Require the returned score, empty issues and digest. Correct
+   stdin. Preserve every character, including trailing spaces. Use
+   plain relative file names and no trailing spaces throughout the draft.
+   Do not reformat links, headings or line breaks on delivery.
+   Require the returned score, empty issues and digest. Correct
    and rerun after any edit. Copy the checked Markdown exactly. For
    explicit rows use `--final` with numbered lines. Never count a separate
    score, discovery or format check as joint verification. If blocked,

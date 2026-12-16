@@ -181,10 +181,11 @@ function discover({source,first,domain,range,product,controls,caller,ast,history
     let found=false;
     for (const args of domain) {
       const outputs=[compute(before,args),compute(after,args)];
-      if (equal(...outputs)) continue;
+      if (found || equal(...outputs)) continue;
       rows.push({...row,tuple:[...edit,args,...outputs]});
       found=true;
-      break;
+      // Later inputs can still expose arithmetic outside the AST contract.
+      if (ast===undefined) break;
     }
     if (!found) excluded.push({id,edit,status:'unchanged in domain'});
   }
@@ -225,6 +226,7 @@ function discover({source,first,domain,range,product,controls,caller,ast,history
     requireThat(history && typeof history==='object' && !Array.isArray(history),'expected prior groups');
     const legal=new Set(domain.map(args=>JSON.stringify(args)));
     const index=new Map(edits.map(e=>[JSON.stringify(e.edit),e]));
+    let budget=50000;
     for (const [prior,tuples] of Object.entries(history)) {
       requireThat(list(tuples).length,'empty prior group');
       for (const tuple of tuples) {
@@ -232,6 +234,8 @@ function discover({source,first,domain,range,product,controls,caller,ast,history
         const edit=tuple.slice(0,3), candidate=index.get(JSON.stringify(edit));
         let status='unknown edit';
         if (candidate && legal.has(JSON.stringify(tuple[3]))) {
+          budget-=controls.length+1;
+          requireThat(budget>=0,'too many retention probes');
           status=replay({...candidate,controls},tuple).status;
           const current=surviving.find(r=>equal(r.tuple.slice(0,3),edit));
           if (status==='survives' && current?.id!==prior) status='review grouping';
@@ -418,7 +422,14 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
         'expected configuration then literal source');
       const pieces=input.slice(split+1).split(/^---REPORT---\r?$/m);
       requireThat(pieces.length<=2,'duplicate report separator');
-      data.source=pieces[0];
+      const body=pieces[0].split(/^---BODY---\r?\n/m);
+      requireThat(body.length<=2,'duplicate body separator');
+      if (body.length===2) {
+        const first=body[0].split('\n').length;
+        requireThat(data.first===undefined || data.first===first,'source prefix disagrees with first');
+        data.first=first;
+      }
+      data.source=body.at(-1);
       if (pieces.length===2) data.markdown=pieces[1].replace(/^\r?\n/,'');
     }
     const embedded=Object.hasOwn(data,'markdown');

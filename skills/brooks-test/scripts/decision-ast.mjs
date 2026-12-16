@@ -25,7 +25,7 @@ function expression(text,params,language) {
     }
     if (s==='-') {
       const right=atom();
-      expect(right.type==='int' && peek()!=='--');
+      expect(right.type==='int');
       return {op:'-',left:{value:0},right,type:'int'};
     }
     const index=params.indexOf(s);
@@ -72,6 +72,7 @@ function lower(tree) {
 }
 
 export function decisionEdits(raw,inputs,add,spec) {
+  expect(spec && typeof spec==='object' && !Array.isArray(spec));
   const {language,params}=spec;
   expect(Object.keys(spec).every(k=>['params','language'].includes(k)) &&
     ['go','python','typescript'].includes(language) && Array.isArray(params) &&
@@ -89,7 +90,7 @@ export function decisionEdits(raw,inputs,add,spec) {
       expect(match);
       const tree=expression(match[1],params,language);
       expect(!type || type===tree.type);
-      parts.push({i:i++,line,start:line.indexOf(match[1],role==='guard'?2:7),tree,role});
+      parts.push({i:i++,line,start:line.indexOf(match[1],role==='guard'?2:7),text:match[1],tree,role});
       return lower(tree);
     }
     const ret=()=>read(ts?/^return\s+(.+?);?$/:/^return\s+(.+)$/,undefined,'result');
@@ -108,24 +109,49 @@ export function decisionEdits(raw,inputs,add,spec) {
   }
   const {parts,tree}=parse(raw);
   let count=0;
-  for (const {i,line,start,tree:root,role} of parts) {
-    let decision=0;
+  for (const {i,line,start,text,tree:root,role} of parts) {
+    let decision=0,connector=0;
     function replace(token,value,key) {
       const offset=start+token.index;
       const changed=line.slice(0,offset)+value+line.slice(offset+token[0].length);
+      emit(changed,key);
+    }
+    function emit(changed,key) {
       const lines=raw.slice();
       lines[i]=raw[i].replace(line,()=>changed);
       expect(++count<=64);
       add(key,i,line,changed,tree,parse(lines).tree);
     }
+    function wrap(suffix,key) {
+      const clause='('+text+') '+suffix;
+      emit(line.slice(0,start)+(ts && role==='guard'?'('+clause+')':clause)+line.slice(start+text.length),key);
+    }
+    // A Python chain shares its middle token. Moving that token would
+    // change two comparisons, so only mutate the operator at such sites.
+    const uses=new Map();
+    function countUses(n) {
+      if (n.token) uses.set(n.token,1+(uses.get(n.token)??0));
+      if (n.op) { countUses(n.left); countUses(n.right); }
+    }
+    countUses(root);
+    const bounds=[];
     function visit(n) {
       if (!n.op) return;
+      // Only explicit connectors have a token. An implicit Python chain
+      // must keep its shared operand and cannot be edited as literal 'and'.
+      if (n.token && n.left.type==='bool') {
+        const alternate={and:'or',or:'and','&&':'||','||':'&&'};
+        replace(n.token,alternate[n.op],role+'.'+i+'.connector.'+connector++);
+      }
       if (n.type==='bool' && n.left.type==='int') {
         const key=role+'.'+i+'.comparison.'+decision++;
         const flip={'<':'<=','<=':'<','>':'>=','>=':'>'};
         for (const op of flip[n.op]?[flip[n.op]]:['<=','>=']) replace(n.token,op,key);
+        if (flip[n.op] && uses.get(n.right.token)===1 && typeof n.right.value==='string' && typeof n.left.value==='string') {
+          bounds.push({key,token:n.right.token});
+        }
         for (const side of [n.left,n.right]) {
-          if (typeof side.value!=='number') continue;
+          if (typeof side.value!=='number' || uses.get(side.token)!==1) continue;
           for (const delta of [-1,1,2,-2]) {
             const value=side.value+delta;
             if (Number.isSafeInteger(value)) replace(side.token,String(value),key);
@@ -136,14 +162,34 @@ export function decisionEdits(raw,inputs,add,spec) {
       visit(n.right);
     }
     visit(root);
-    if (role==='result' && root.type==='int') {
-      const end=ts && line.endsWith(';')?';':'';
-      for (const delta of [' + 1',' - 1']) {
-        const changed=line.slice(0,start)+'('+line.slice(start,line.length-end.length)+')'+delta+end;
-        const lines=raw.slice();
-        lines[i]=raw[i].replace(line,()=>changed);
-        add(role+'.'+i,i,line,changed,tree,parse(lines).tree);
-        count++;
+    // Shift a variable bound and exchange peer bounds without changing the axis.
+    for (const {key,token} of bounds) {
+      for (const delta of [' - 1',' + 1']) replace(token,'('+token[0]+delta+')',key);
+      for (const peer of new Set(bounds.map(b=>b.token[0]))) {
+        if (peer!==token[0]) replace(token,peer,key);
+      }
+    }
+    if (root.type==='int') {
+      for (const delta of ['+ 1','- 1']) wrap(delta,role+'.'+i);
+    }
+    // A sign guard can accidentally select only some residue classes of integer inputs.
+    if (role==='guard' && !py && typeof root.left.value==='string' && root.right.value===0) {
+      for (const residue of [0,1,-1,2,-2,3,-3]) {
+        wrap('&& '+root.left.token[0]+' % 4 != '+residue,role+'.'+i+'.residue');
+      }
+    }
+    // Partition each signed operand of a remainder predicate independently.
+    // For a zero comparison, relaxing equality already covers signed nonmultiples.
+    if (role==='result' && root.left?.op==='%' && root.right.value===0 &&
+        ['===','=='].includes(root.op)) {
+      const {left,right}=root.left;
+      if (typeof left.value==='string') {
+        wrap('&& '+left.token[0]+' >= 0',role+'.'+i+'.dividend.negative');
+        wrap('&& '+left.token[0]+' != 0',role+'.'+i+'.dividend.zero');
+      }
+      if (typeof right.value==='string') {
+        wrap('&& '+right.token[0]+' > 0',role+'.'+i+'.divisor.negative.multiple');
+        wrap('|| '+right.token[0]+' < 0',role+'.'+i+'.divisor.negative.remainder');
       }
     }
   }

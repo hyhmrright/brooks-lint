@@ -12,8 +12,13 @@ of every scoped assertion and independence of behaviors against source.
 For integer arguments in Go, Python and TypeScript use a contiguous
 literal body ending with a return. Omit the signature. Copy either one
 return line or every consecutive single-return guard and its fallback.
-Use the first **copied** line number and parameter names in declaration
-order. Verify omitted code cannot change the inputs or bypass the copied
+Use parameter names in declaration order. For short files omit `first`.
+Paste all lines from the start of the file through the line immediately
+before the fragment, preserving blank lines. Insert `---BODY---` on its
+own line just before the first copied statement. The prefix is counted
+only. Compare every returned line and edit with numbered original source.
+For large files use the first **copied** one-based line number as `first`
+instead. An incorrect offset can otherwise pass every arithmetic check. Verify omitted code cannot change the inputs or bypass the copied
 body on any probe or control. Include all controls even outside the search
 domain. Never omit an assertion to fit this mode.
 
@@ -38,6 +43,14 @@ Python comparison chains and short-circuit Boolean conjunction/disjunction.
 Require nonzero divisors and 64-bit Go int. No calls or assignments.
 Use braces on the guard line and closing braces on separate lines for
 Go and TS. Keep Python indentation. Unmodeled syntax needs explicit rows.
+
+Check the guard on both parities, each variable bound against peer
+bounds, and both outcomes for each sign of each remainder operand. For explicit
+Boolean connectors, distinguish accepting one condition from requiring
+both. Check whether a single edit changes results on multiple axes while
+each individual predicate remains intact.
+Treat these as probes. Require distinct contract failures to split a
+finding. Check that proof inputs for each finding isolate its decision.
 
 Read `decisions` even for caught or unchanged edits. Each comparison
 and integer result has a position within this fragment. Confirm each
@@ -159,11 +172,12 @@ switch to explicit rows for the complete inventory.
 
 ## Final Markdown check
 
-For English reports with inline JSON use the following last command before
-answering. Pipe a quoted heredoc to `node scripts/check-witness.mjs --final`.
+For literal source blocks finish with `--joint` above. For explicit rows
+in English reports with inline JSON pipe a quoted heredoc to
+`node scripts/check-witness.mjs --final`.
 Use a literal quoted heredoc, keeping the report outside the JSON so
 backticks and quotation marks need no escaping. On line one put the
-same compact source or anchored rows JSON without
+same compact anchored rows JSON without
 score or report. Starting on line two paste the complete proposed Markdown
 literally, including Mode and Scope. With unsupported edits use only
 `{"preset":"balanced"}` (or the configured preset) on line one for format
