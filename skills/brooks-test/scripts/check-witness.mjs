@@ -1,0 +1,165 @@
+// Read-only finite replay of supplied expressions. Never import the reviewed project.
+import { isDeepStrictEqual as equal } from 'node:util';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { scoreFindings } from '../../brooks-health/scripts/score-dashboard.mjs';
+
+function requireThat(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function integer(n) {
+  requireThat(Number.isSafeInteger(n), 'expected safe integer');
+  return n;
+}
+function string(s) {
+  requireThat(typeof s === 'string', 'expected string');
+  return s;
+}
+function list(xs) {
+  requireThat(Array.isArray(xs), 'expected array');
+  return xs;
+}
+function fields(obj, allowed) {
+  requireThat(obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    Object.keys(obj).every(k => allowed.includes(k)), 'unexpected field');
+}
+
+const binary = {
+  '+': (a,b) => integer(integer(a)+integer(b)),
+  '-': (a,b) => integer(integer(a)-integer(b)),
+  '*': (a,b) => integer(integer(a)*integer(b)),
+  div: (a,b) => integer(Number(BigInt(integer(a))/BigInt(integer(b)))),
+  mod: (a,b) => integer(Number(BigInt(integer(a))%BigInt(integer(b)))),
+  '>': (a,b) => integer(a)>integer(b),
+  '<': (a,b) => integer(a)<integer(b),
+  '>=': (a,b) => integer(a)>=integer(b),
+  '<=': (a,b) => integer(a)<=integer(b),
+  '=': equal,
+  split: (s,sep) => string(s).split(string(sep)),
+  slice: (xs,i) => list(xs).slice(integer(i)),
+  at: (xs,i) => {
+    requireThat(Object.hasOwn(list(xs), integer(i)), 'missing element');
+    return xs[i];
+  },
+};
+const unary = {
+  length: s => [...string(s)].length,
+  bits: n => {
+    requireThat(integer(n)>=0, 'negative bits');
+    return n===0 ? 0 : n.toString(2).length;
+  },
+  u32: n => Number(BigInt.asUintN(32, BigInt(integer(n)))),
+  // Fixed JS split modes. Never compile a user-supplied regex.
+  slashes: s => string(s).split(/\/+/),
+  afterWord: s => string(s).split(/(?<=\w)\/+/),
+  dropLeadingEmpty: xs => list(xs)[0]==='' ? xs.slice(1) : xs,
+};
+
+function compute(expr, args, out, depth=0) {
+  requireThat(depth<48, 'expression too deep');
+  if (typeof expr==='number') return integer(expr);
+  if (typeof expr==='boolean') return expr;
+  if (typeof expr==='string') {
+    if (expr==='$out' && out!==undefined) return out;
+    if (!expr.startsWith('$')) return expr;
+    requireThat(/^\$\d+$/.test(expr) && Object.hasOwn(args,expr.slice(1)), 'unknown argument');
+    return args[expr.slice(1)];
+  }
+  const [op,...xs]=list(expr);
+  const run=x=>compute(x,args,out,depth+1);
+  string(op);
+  if (op==='stride' && xs.length===4) {
+    const [s,start,stop,step]=xs.map(run);
+    requireThat(integer(start)>=0 && integer(stop)>=0 && integer(step)>0,'invalid stride');
+    return [...string(s)].slice(start,stop).filter((_,k)=>k%step===0);
+  }
+  if (op==='literal' && xs.length===1) return xs[0];
+  if (op==='if' && xs.length===3) {
+    const condition=run(xs[0]);
+    requireThat(typeof condition==='boolean','expected condition');
+    return run(condition ? xs[1] : xs[2]);
+  }
+  if (Object.hasOwn(binary,op) && xs.length===2) return binary[op](...xs.map(run));
+  if (Object.hasOwn(unary,op) && xs.length===1) return unary[op](run(xs[0]));
+  throw new Error('unsupported operator or arity');
+}
+
+// Each row uses the same pair of implementations for the witness and all controls.
+function replay({before,after,controls}, tuple) {
+  requireThat(list(tuple).length===6 && integer(tuple[0])>0 &&
+    string(tuple[1]).length && string(tuple[2])!==tuple[1] && !/[\r\n]/.test(tuple[1]+tuple[2]), 'invalid edit');
+  requireThat(list(controls).length, 'missing controls');
+  const run=args=>[before,after].map(fn=>compute(fn,list(args)));
+  const outputs=run(tuple[3]);
+  const checks=controls.map(control=>{
+    requireThat([2,3].includes(list(control).length),'invalid control');
+    const [args,expected,caller='$out']=control;
+    return run(args).map(out=>[compute(caller,args,out),compute(expected,args,out)]);
+  });
+  const fails=i=>checks.some(pair=>!equal(...pair[i]));
+  const status=fails(0)?'baseline mismatch':fails(1)?'caught':
+    equal(...outputs)?'unchanged':!equal(outputs,tuple.slice(4))?'wrong output':'survives';
+  return {status,outputs,checks};
+}
+
+function id(value) {
+  requireThat(string(value).trim()===value && value.length>0,'invalid behavior');
+  return value;
+}
+
+export function check(data) {
+  fields(data,['rows','previous','report','score','preset']);
+  const groups=new Map(), issues=[], seen=new Map();
+  const results=list(data.rows).map((row,i)=>{
+    fields(row,['id','tuple','before','after','controls']);
+    const key=id(row.id);
+    const result=replay(row,row.tuple);
+    if (result.status!=='survives') issues.push([i,result.status]);
+    else {
+      const edit=JSON.stringify(row.tuple.slice(0,3));
+      if (seen.has(edit) && seen.get(edit)!==key) issues.push([i,'shared edit needs independent evidence']);
+      seen.set(edit,key);
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(row.tuple);
+    }
+    return result;
+  });
+  const prior=new Set(list(data.previous===undefined?[]:data.previous).map(id));
+  const lost=[...prior].filter(k=>!groups.has(k));
+  const added=[...groups.keys()].filter(k=>!prior.has(k));
+  if (lost.length) issues.push(['recheck missing behaviors',lost]);
+  const output={results,groups:Object.fromEntries(groups),added,lost,issues};
+  if (Object.hasOwn(data,'report')) {
+    const remaining=new Map(groups);
+    for (const finding of list(data.report)) {
+      fields(finding,['id','severity','tuples']);
+      if (Object.hasOwn(finding,'id')) {
+        const key=id(finding.id);
+        if (!remaining.has(key) || !equal(remaining.get(key),finding.tuples)) issues.push(['check finding',key]);
+        remaining.delete(key);
+      } else requireThat(!Object.hasOwn(finding,'tuples'),'missing behavior');
+    }
+    if (remaining.size) issues.push(['missing findings',[...remaining.keys()]]);
+    const {score}=scoreFindings(data.report,data.preset);
+    if (score!==data.score) issues.push(['expected score',score]);
+    if (!issues.length) output.score=score;
+  } else requireThat(!Object.hasOwn(data,'score'),'score requires report');
+  return output;
+}
+
+if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta.url)) {
+  try {
+    let input='';
+    process.stdin.setEncoding('utf8');
+    for await (const chunk of process.stdin) {
+      input+=chunk;
+      requireThat(input.length<=65536,'input too long');
+    }
+    const result=check(JSON.parse(input));
+    console.log(JSON.stringify(result));
+    if (result.issues.length) process.exitCode=1;
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode=2;
+  }
+}

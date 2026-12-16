@@ -69,6 +69,13 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 For **T5 Coverage Illusion**, use two passes over the same working inventory.
 
+**Replay before drafting.** When Node and execution are allowed, follow
+[witness.md](witness.md) to run the bundled calculator on supported paths.
+Compare the translation against the source, especially caller constants,
+casts and split delimiters. If unavailable or outside its vocabulary, do
+the same checks manually and disclose the limit. Keep discovering other
+behaviors even when one example fails verification.
+
 **Establish the baseline first.** In the suite map show the original
 expected and actual values for each distinct assertion path used as evidence.
 Start at the test call. Substitute the helper result back into the complete
@@ -341,6 +348,16 @@ decide grouping. Keep disputed splits unscored. Finally walk the inventory
 in source order. Map every proven gap to one finding, keeping all distinct
 supporting examples there. Check for dropped rows, edits outside the requested scope or format, and duplicate charges
 before totaling.
+
+**Reconcile by behavior.** Keep a stable key for each independent contract
+decision and observable result within this scope. Compare keys in both
+directions across discovery passes, before looking at totals. If a key
+vanishes, retry its earlier witness against all controls. Restore supported
+gaps, record why any others were refuted, and leave unresolved losses visible.
+A new spelling or input for the same failure can replace a witness without
+losing the behavior. Preserve distinct decisions even on one line. Run the
+report check in `witness.md` on supported examples. Resolve every discrepancy
+before copying the findings and single score line into the report.
 
 **Publish only the final witness.** Reconstruct each finding from the checked
 rows. Read each example in isolation, including any structured evidence.

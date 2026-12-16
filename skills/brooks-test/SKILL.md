@@ -49,7 +49,10 @@ Scope Detection (`../_shared/common.md`) first.
    Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input
    and the assertion that catches it or the gap that survives.
-3. Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
+3. When permitted, read `witness.md` and run the bundled read-only
+   `scripts/check-witness.mjs` on supported T5 examples and assertion paths.
+   Recheck the final grouped findings and total before output.
+   Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
    against each change separately. Keep independent failures in separate
    findings. Before scoring, rebuild the evidence from surviving examples
    only. Remove refuted examples and superseded edits from the report. If the

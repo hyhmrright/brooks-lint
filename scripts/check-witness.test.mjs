@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { check } from '../skills/brooks-test/scripts/check-witness.mjs';
+
+const result=row=>check({rows:[row]}).results[0];
+const min=limit=>['if',['>','$1',limit],'$0',['u32','$1']];
+const ssh=k=>({
+  id:'payload.limit',
+  tuple:[142,'int64(limit)','int64(limit)-'+k,[32768,32767],32767,32768],
+  before:min('$0'), after:min(['-','$0',k]),
+  controls:[1000,50000,0,2**32,2**32+100].map(n=>[[32768,n],Math.min(n,32768)]),
+});
+
+test('SSH preserves equality after a one-unit shift and changes after two',()=>{
+  assert.equal(result(ssh(1)).status,'unchanged');
+  assert.deepEqual(result(ssh(1)).outputs,[32767,32767]);
+  assert.equal(result(ssh(2)).status,'survives');
+  assert.equal(result({...ssh(2),after:min(['+','$0',20000])}).status,'caught');
+});
+
+test('S2 restores caller arithmetic and evaluates shared expected values on both paths',()=>{
+  const size=cut=>['if',['=','$0',0],0,
+    [60,256,65536,cut].reduceRight((tail,n,i)=>['if',['<','$0',n],i+1,tail],5)];
+  const caller=['+',['+','$0',['div',['+',['bits','$0'],7],7]],'$out'];
+  const row={id:'size.last-transition',before:size(2**24),after:size(2**24+1),
+    tuple:[143,'1<<24','(1<<24)+1',[2**24],5,4],
+    controls:[[[0],1,caller],[[2**24],['+',16777220,'$out'],caller],[[4294967285],4294967295,caller]]};
+  assert.equal(result(row).status,'survives');
+  assert.deepEqual(result(row).checks[1],[[16777225,16777225],[16777224,16777224]]);
+  row.controls[0][2]='$out';
+  assert.equal(result(row).status,'baseline mismatch');
+});
+
+test('Hono rejects a false witness even with correct predictions for the changed path',()=>{
+  const row={id:'path.empty',tuple:[9,"path.split('/')","path.split(/(?<=\\w)\\/+/)",['hello//world'],
+    ['hello','','world'],['hello','world']],
+    before:['dropLeadingEmpty',['split','$0','/']],after:['dropLeadingEmpty',['afterWord','$0']],
+    controls:[[['/'],['literal',['']]],[['/hello'],['literal',['hello']]]]};
+  assert.equal(result(row).status,'caught');
+  assert.deepEqual(result(row).checks.map(c=>c[1][0]),[['/'],['/hello']]);
+  row.after=['dropLeadingEmpty',['slashes','$0']];
+  row.tuple[2]="path.split(/\\/+/)";
+  assert.equal(result(row).status,'survives');
+});
+
+test('group by behavior, retain examples, flag lost keys, stale predictions and duplicate charges',()=>{
+  const rows=[ssh(2),ssh(3)];
+  const finding={id:rows[0].id,severity:'warning',tuples:rows.map(r=>r.tuple)};
+  const data={rows,previous:[finding.id],report:[finding],score:95};
+  assert.equal(check(data).score,95);
+  assert.equal(check({...data,preset:'strict',score:92}).score,92);
+  assert.equal(check({...data,rows:[rows[1]],report:[{...finding,tuples:[rows[1].tuple]}]}).score,95);
+  for (const changes of [{score:90},{report:[]},{report:[finding,finding],score:90},
+    {previous:['payload.overflow']},{report:[{...finding,tuples:[ssh(1).tuple]}]},
+    {rows:[ssh(1),...rows]}]) assert.equal(check({...data,...changes}).score,undefined);
+  assert.deepEqual(check({...data,previous:['other']}).lost,['other']);
+  assert.deepEqual(check({rows:[ssh(2),{...ssh(2),id:'other'}]}).issues,[[1,'shared edit needs independent evidence']]);
+  rows[0].tuple[5]=32769;
+  assert.equal(result(rows[0]).status,'wrong output');
+});
+
+test('documented stdin interface and unsupported expressions fail closed',()=>{
+  const doc=readFileSync('skills/brooks-test/witness.md','utf8');
+  const example=JSON.parse(doc.split('```json')[1].split('```')[0]);
+  const run=data=>spawnSync(process.execPath,['skills/brooks-test/scripts/check-witness.mjs'],
+    {input:JSON.stringify(data),encoding:'utf8'});
+  assert.equal(JSON.parse(run(example).stdout).score,95);
+  assert.equal(run({rows:[ssh(1)]}).status,1);
+  for(const after of [['constructor',1],['div',1,0],['+',Number.MAX_SAFE_INTEGER,1],'$9'])
+    assert.equal(run({rows:[{...ssh(2),after}]}).status,2);
+  assert.throws(()=>check({rows:[{...ssh(2),controls:[]}]}));
+});
