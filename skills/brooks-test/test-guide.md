@@ -342,6 +342,24 @@ Report the transition and the rate separately, even in one table-driven
 test. In contrast, two spellings of the same cutoff error that break the
 same checks for the same reason belong together.
 
+**Key compound predicates by the required decision.** Before counting
+mutations of a multidimensional range check, write one row for each
+axis and side, plus the empty-range rule. For each lower edge substitute
+another origin. For each upper edge change the origin and the extent
+separately. Keep both surviving substitutions on that upper-edge row
+when the contract specifies one endpoint. Equal fixture values can hide
+errors on several edges. A shared fixture does not make them one rule.
+Check zero extent independently on each axis, including the value returned
+on early exit. A removed guard can be redundant even when the return is
+underprotected. Do not charge a row without a surviving counterexample.
+
+For optional limits applied to a pair, check each output component under
+each limit, including limits beyond both components and limits that should
+leave the pair unchanged. Probe replacing zero with a nonzero default as
+well as skipping the operation. When zero and absence are equivalent for
+all legal inputs, describe the observable failure of a wrong default.
+Do not claim omission itself fails. Check crossed bounds separately.
+
 Compare the required behavior, cause and corrective assertion when the
 checks overlap. A shared line, equal output or equal severity alone cannot
 decide grouping. Keep disputed splits unscored. Finally walk the inventory
