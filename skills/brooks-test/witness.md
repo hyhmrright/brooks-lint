@@ -9,14 +9,28 @@ of every scoped assertion and independence of behaviors against source.
 
 ## Compound decisions
 
-For a TypeScript public point containment method with an early empty
-guard and nested half-open comparisons, or a Python ordered pair with
-optional lower then upper limits, use
+For the method and function shapes below use
 `node scripts/check-witness.mjs --block` with a quoted heredoc.
 The first line is compact JSON. Paste the original source literally
 starting on line two. No surrounding quotes, line numbers or fences.
 Do not put a blank line before the first declaration.
 
+- For a Python three-argument clamp with mirrored ordered and reversed
+  branches, include the complete typed function. Cover both orderings,
+  equal endpoints and both interior returns. For three independent
+  integer axes use e.g. `"product":[[[]],{"range":[0,4]},{"range":[0,4]},{"range":[0,4]}]`.
+  Each bound groups its comparison and selected endpoint within that
+  ordering. Preserve the separate order decision.
+- For a TypeScript arrow function converting an integer string or
+  percentage then clipping to a positive maximum, copy the declaration
+  through its closing brace and semicolon. Verify the external regex
+  matches every supplied string with numeric capture 1 and optional
+  percent capture 2. For example use `"product":[[[]],["0","50%"],[1,100]]`.
+  Use only canonical signed integers up to seven digits with optional
+  percent suffix, excluding negative zero. Maxima must be positive
+  integers up to one million. The calculator uses JS division followed
+  by multiplication. Trace the caller separately. Only use direct
+  helper controls if the asserted result observes each component exactly.
 - For containment copy the entire method from its public declaration.
   Arguments are receiver x, y, width, height, then point x and y.
   Use a product of receiver tuples and two independent axes. For example

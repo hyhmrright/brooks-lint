@@ -56,11 +56,13 @@ Scope Detection (`../_shared/common.md`) first.
    and the assertion that catches it or the gap that survives.
 3. **Before drafting any T5 finding**, read `witness.md`. When allowed,
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
-   JSON on stdin. For two-dimensional half-open point containment or
-   optional paired limits, start with `--block` and the product domain
+   JSON on stdin. For two-dimensional half-open point containment,
+   optional paired limits, reversible three-argument clamps and
+   TypeScript number/percentage conversion with clipping, start with `--block` and the product domain
    in witness.md. Use one finding per returned decision with every
    surviving tuple. Repeat the block with the literal report appended
-   after `---REPORT---` as the last check. For Python integer conditional clamps, TypeScript signed
+   after `---REPORT---` as the last check. A format-only pass cannot
+   confirm the source groups. For Python integer conditional clamps, TypeScript signed
    remainder wrapping or slash splitting, Go caps or size schedules use the whole-function source mode first. For indirect tests
    supply the caller expression and read back every baseline pair before
    claiming an assertion fails or withholding a score. Reuse the returned

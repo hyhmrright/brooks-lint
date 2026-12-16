@@ -25,7 +25,17 @@ function fields(obj, allowed) {
     Object.keys(obj).every(k => allowed.includes(k)), 'unexpected field');
 }
 
+function finite(n) {
+  requireThat(Number.isFinite(n),'expected finite number');
+  return n;
+}
+function decimal(s) {
+  requireThat(/^-?(0|[1-9]\d{0,6})%?$/.test(string(s)),'invalid decimal component');
+  return s;
+}
 const binary = {
+  jsMin: (a,b) => Math.min(finite(a),finite(b)),
+  jsMax: (a,b) => Math.max(finite(a),finite(b)),
   '+': (a,b) => integer(integer(a)+integer(b)),
   '-': (a,b) => integer(integer(a)-integer(b)),
   '*': (a,b) => integer(integer(a)*integer(b)),
@@ -48,6 +58,8 @@ const binary = {
   },
 };
 const unary = {
+  decimalPart: s => Number(decimal(s).replace(/%$/,'')),
+  percentSuffix: s => decimal(s).endsWith('%'),
   length: s => [...string(s)].length,
   bits: n => {
     requireThat(integer(n)>=0, 'negative bits');
@@ -76,6 +88,10 @@ function compute(expr, args, out, depth=0) {
   const [op,...xs]=list(expr);
   const run=x=>compute(x,args,out,depth+1);
   string(op);
+  if (op==='scale' && xs.length===3) {
+    const [n,d,f]=xs.map(run).map(integer);
+    return finite((n/d)*f);
+  }
   if (op==='stride' && xs.length===4) {
     const [s,start,stop,step]=xs.map(run);
     requireThat(integer(start)>=0 && integer(stop)>=0 && integer(step)>0,'invalid stride');
@@ -215,7 +231,7 @@ function rendered(text,groups) {
   requireThat(/^\*\*Mode:\*\* Test Quality Review *$/m.test(header) &&
     /^\*\*Scope:\*\* +\S/m.test(header) && scores[0]?.index<header.length &&
     (text.match(/^\*\*Health Score:/gm)||[]).length===1,'expected test mode, scope and one header score');
-  requireThat(![sections[0],sections.at(-1)].some(s=>/^\*\*\[?T[1-6]\b/m.test(s)),'finding outside Findings');
+  requireThat(![sections[0],sections.at(-1)].some(s=>/^\*\*\[?T[1-6]\b.*\((?:Critical|Warning|Suggestion)\)\*\* *$/m.test(s)),'finding outside Findings');
   requireThat(scores.length===1 && sections.length===3 && text.indexOf('## Findings')<text.indexOf('## Summary'),
     'expected one score, Findings and Summary');
   // Reject edits hidden in a correction outside the checked symptom.
