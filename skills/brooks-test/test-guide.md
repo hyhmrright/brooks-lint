@@ -395,6 +395,12 @@ decision and observable result within this scope. Compare keys in both
 directions across discovery passes, before looking at totals. If a key
 vanishes, retry its earlier witness against all controls. Restore supported
 gaps, record why any others were refuted, and leave unresolved losses visible.
+For integer predicates, use the decision AST in `witness.md`. Check
+each comparison independently with the others permitting the path.
+Include both signs for signed operations where legal. Trace the final
+observable return after any threshold move. Check a second step when
+equality masks the first. Compare prior exact tuples via `history`
+even if the decision counts match. Finish source replay with `--joint`.
 For supported functions, start with a fresh source replay over the full
 finite domain. Keep the returned keys and exact tuples for comparison.
 Check both directions at each cutoff, the value within each band, the

@@ -56,26 +56,16 @@ Scope Detection (`../_shared/common.md`) first.
    and the assertion that catches it or the gap that survives.
 3. **Before drafting any T5 finding**, read `witness.md`. When allowed,
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
-   JSON on stdin. For two-dimensional half-open point containment,
-   optional paired limits, reversible three-argument clamps and
-   TypeScript number/percentage conversion with clipping, start with `--block` and the product domain
-   in witness.md. Use one finding per returned decision with every
-   surviving tuple. Repeat the block with the literal report appended
-   after `---REPORT---` as the last check. A format-only pass cannot
-   confirm the source groups. For Python integer conditional clamps, TypeScript signed
-   remainder wrapping or slash splitting, Go caps or size schedules use the whole-function source mode first. For indirect tests
-   supply the caller expression and read back every baseline pair before
-   claiming an assertion fails or withholding a score. Reuse the returned
-   groups in the final Markdown check. For other shapes use rows. Start with the first supported edit and all its
-   controls even if other edits need manual checks. A score calculation
-   alone verifies no examples. State which examples were replayed and
-   which were manual in the suite map.
-   Outside block mode, for English reports with JSON examples run the same command with
-   `--final` on the actual proposed text. Use a quoted heredoc with the
-   source replay JSON on line one and literal Markdown below. Keep every
-   tuple from each group, including equivalent edits, in the same finding.
-   Copy the checked report unchanged.
-   Treat a format-only result as unverified arithmetic for the examples.
+   JSON on stdin. Use `--block` for source discovery. Start with the
+   decision AST in witness.md for integer returns and guarded decisions
+   (including chained comparisons and signed remainder). Use its specialized
+   whole-function or compound modes for schedules, clamps, wrapping, caps,
+   splitting, paired limits, containment and clipped percentages. Trace
+   callers and check every baseline. Reconcile previous groups only after
+   fresh discovery. Include all tuples for each independent decision in
+   one finding. Probe remaining gaps separately. Use explicit rows when
+   source mode cannot represent the complete evidence. State the limits
+   of the replay in the suite map.
    Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
    against each change separately. Keep independent failures in separate
    findings. Before scoring, rebuild the evidence from surviving examples
@@ -86,7 +76,15 @@ Scope Detection (`../_shared/common.md`) first.
    proven serious impact and exposure.
 4. Apply any project severity override and use the Report Template (Step 5 of the guide).
    Include Mode and Scope in the header. Write the severity word in each finding title.
-5. For completed reviews, use the bundled read-only scorer when available
+5. **Last action before sending an English source replay report** — run
+   `node <this-skill>/scripts/check-witness.mjs --joint` using the same
+   block, then `---REPORT---` and the entire proposed answer in that
+   stdin. Require the returned score, empty issues and digest. Correct
+   and rerun after any edit. Copy the checked Markdown exactly. For
+   explicit rows use `--final` with numbered lines. Never count a separate
+   score, discovery or format check as joint verification. If blocked,
+   disclose the missing check.
+   Joint replay includes the scorer. Otherwise use the bundled read-only scorer when available
    and permitted (Step 5 of the guide). Copy its score line unchanged.
    Otherwise calculate from the final active findings using `common.md`.
 

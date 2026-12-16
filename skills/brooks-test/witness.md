@@ -7,6 +7,60 @@ into shell commands. No project code runs. This checks supplied calculations.
 Independently verify the edit, legal inputs, expression translation, coverage
 of every scoped assertion and independence of behaviors against source.
 
+## Decision AST and joint check
+
+For integer arguments in Go, Python and TypeScript use a contiguous
+literal body ending with a return. Omit the signature. Copy either one
+return line or every consecutive single-return guard and its fallback.
+Use the first **copied** line number and parameter names in declaration
+order. Verify omitted code cannot change the inputs or bypass the copied
+body on any probe or control. Include all controls even outside the search
+domain. Never omit an assertion to fit this mode.
+
+Run twice with a quoted heredoc. First use `--block` through the last
+source line only. Then use `--joint` with the identical input plus the
+separator and actual complete English draft. For example, discovery on
+a two-parameter Python predicate uses
+
+```sh
+node scripts/check-witness.mjs --block <<'END'
+{"ast":{"language":"python","params":["x","y"]},"first":9,"product":[[[]],{"range":[-2,4]},{"range":[1,4]}],"controls":[[[0,2],true]]}
+    return 0 <= x < y
+END
+```
+
+Use lowercase `go`, `python` or `typescript`. For one parameter use
+`"range":[lo,hi]`. For independent axes start product with `[[]]` as
+above. Use explicit `domain` for correlated inputs. Controls are
+`[[arguments],expected]` pairs. The grammar supports safe integers,
+parentheses, unary minus, +, -, *, Go and TS signed remainder, comparisons,
+Python comparison chains and short-circuit Boolean conjunction/disjunction.
+Require nonzero divisors and 64-bit Go int. No calls or assignments.
+Use braces on the guard line and closing braces on separate lines for
+Go and TS. Keep Python indentation. Unmodeled syntax needs explicit rows.
+
+Read `decisions` even for caught or unchanged edits. Each comparison
+and integer result has a position within this fragment. Confirm each
+key against the contract before charging. Inspect untested interactions
+and other substitutions independently. For the same scope and fragment,
+after fresh discovery supply earlier `groups` as `history`. Combine prior
+rounds by union of exact tuples per key. The calculator reruns each old
+edit and input against current controls, even when that key still exists.
+Inspect caught edits and resolve any stale, moved or missing evidence.
+Never transfer a charge just because an identifier matches.
+
+For all source modes the final stdin ends like this (replace the last
+line with literal Markdown, without fences).
+
+```text
+---REPORT---
+<full report including Mode, Scope, Health Score, Findings and Summary>
+```
+
+Use the exact inline tuples in returned order within each T5 Symptom.
+Only a clean joint result prints a SHA-256 digest of the trimmed draft.
+Do not append that receipt to the answer. Recheck even small prose edits.
+
 ## Compound decisions
 
 For the method and function shapes below use
@@ -53,7 +107,7 @@ Do not put a blank line before the first declaration.
   Retain additional independent evidence outside the generated set via
   explicit rows. Do not discard it to pass a check.
 
-**Before answering**, repeat that input with a new line containing only
+**Before answering**, use `--joint` and repeat that input with a new line containing only
 `---REPORT---` and the actual Markdown report below it. This checks the
 same evidence and score as final mode. A run without a returned score
 does not verify the report. Correct every mismatch before copying.

@@ -1,4 +1,5 @@
 // Recognize entire, deliberately narrow function shapes. No source evaluation.
+import { decisionEdits } from './decision-ast.mjs';
 import { compoundEdits } from './compound-edits.mjs';
 import { numericEdits } from './numeric-edits.mjs';
 
@@ -8,7 +9,7 @@ function expect(ok) {
   if (!ok) throw Error('unsupported source shape or domain, use manual replay');
 }
 
-export function sourceEdits(source,first,inputs) {
+export function sourceEdits(source,first,inputs,ast) {
   expect(typeof source==='string' && Number.isSafeInteger(first) && first>0);
   const raw=source.replace(/\r?\n$/,'').split(/\r?\n/);
   const lines=Object.fromEntries(raw.map((s,i)=>[first+i,s]));
@@ -18,6 +19,10 @@ export function sourceEdits(source,first,inputs) {
   function add(id,i,from,to,before,after) {
     expect(s[i].includes(from) && s[i].indexOf(from)===s[i].lastIndexOf(from));
     edits.push({id,edit:[first+i,from,to],before,after});
+  }
+  if (ast!==undefined) {
+    decisionEdits(raw,inputs,add,ast);
+    return {edits,lines};
   }
   if (compoundEdits(raw,inputs,add) || numericEdits(raw,inputs,add)) return {edits,lines};
   expect(s.at(-1)==='}');

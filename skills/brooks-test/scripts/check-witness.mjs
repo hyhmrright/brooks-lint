@@ -1,5 +1,6 @@
 // Read-only finite replay of supplied expressions. Never import the reviewed project.
 import { isDeepStrictEqual as equal } from 'node:util';
+import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { sourceEdits } from './source-edits.mjs';
@@ -152,7 +153,7 @@ function productDomain(product) {
   return domain;
 }
 
-function discover({source,first,domain,range,product,controls,caller}) {
+function discover({source,first,domain,range,product,controls,caller,ast,history}) {
   if (product!==undefined) {
     requireThat(domain===undefined && range===undefined,'choose a single domain');
     domain=productDomain(product);
@@ -172,7 +173,7 @@ function discover({source,first,domain,range,product,controls,caller}) {
   }
   const inputs=[...list(domain),...list(controls).map(c=>list(c)[0])];
   requireThat(domain.length && controls.length && inputs.every(Array.isArray),'missing inputs');
-  const {edits,lines}=sourceEdits(source,first,inputs);
+  const {edits,lines}=sourceEdits(source,first,inputs,ast);
   requireThat(edits.length*inputs.length<=50000,'too many probes');
   const rows=[],excluded=[];
   for (const {id,edit,before,after} of edits) {
@@ -218,7 +219,29 @@ function discover({source,first,domain,range,product,controls,caller}) {
       row.id=matches[0].id;
     }
   }
-  return {rows:surviving,lines,excluded,baseline,equivalents};
+  // Compare only after fresh discovery. A retained key alone can hide a lost edit.
+  const retention=[];
+  if (history!==undefined) {
+    requireThat(history && typeof history==='object' && !Array.isArray(history),'expected prior groups');
+    const legal=new Set(domain.map(args=>JSON.stringify(args)));
+    const index=new Map(edits.map(e=>[JSON.stringify(e.edit),e]));
+    for (const [prior,tuples] of Object.entries(history)) {
+      requireThat(list(tuples).length,'empty prior group');
+      for (const tuple of tuples) {
+        requireThat(list(tuple).length===6 && retention.length<128,'invalid prior evidence');
+        const edit=tuple.slice(0,3), candidate=index.get(JSON.stringify(edit));
+        let status='unknown edit';
+        if (candidate && legal.has(JSON.stringify(tuple[3]))) {
+          status=replay({...candidate,controls},tuple).status;
+          const current=surviving.find(r=>equal(r.tuple.slice(0,3),edit));
+          if (status==='survives' && current?.id!==prior) status='review grouping';
+        } else if (candidate) status='outside domain';
+        retention.push({prior,edit,status});
+      }
+    }
+  }
+  return {rows:surviving,lines,excluded,baseline,equivalents,retention,
+    decisions:ast===undefined?undefined:[...new Set(edits.map(e=>e.id))]};
 }
 
 // Strict English template. Read the actual Markdown rather than a second,
@@ -301,12 +324,18 @@ export function check(data) {
 
 function inspect(data,generated) {
   if (Object.hasOwn(data,'source')) {
-    fields(data,['source','first','domain','range','product','controls','caller','previous','markdown','preset']);
-    const {rows,lines,excluded,baseline,equivalents}=discover(data);
+    fields(data,['source','first','ast','history','domain','range','product','controls','caller','previous','markdown','preset']);
+    const {rows,lines,excluded,baseline,equivalents,retention,decisions}=discover(data);
     const previous=data.previous===undefined?[]:list(data.previous).map(key=>
       equivalents.find(e=>e.from===key)?.group??key);
     const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true);
-    return {baseline,...result,excluded,equivalents};
+    const pending=retention.filter(r=>!['survives','caught'].includes(r.status));
+    if (pending.length) {
+      result.issues.push(['recheck prior evidence',pending]);
+      delete result.score;
+    }
+    return {baseline,...result,excluded,equivalents,decisions,
+      ...(data.history===undefined?{}:{retention})};
   }
   fields(data,['rows','previous','report','score','preset','lines','markdown']);
   const anchored=Object.hasOwn(data,'lines');
@@ -378,8 +407,9 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
       requireThat(input.length<=65536,'input too long');
     }
     const mode=process.argv[2];
-    requireThat([undefined,'--final','--format','--block'].includes(mode),'unknown mode');
-    const block=mode==='--block';
+    requireThat([undefined,'--final','--format','--block','--joint'].includes(mode),'unknown mode');
+    const joint=mode==='--joint';
+    const block=joint || mode==='--block';
     const final=mode==='--final';
     const split=input.indexOf('\n');
     const data=JSON.parse((block||final) && split>0 ? input.slice(0,split) : input);
@@ -392,6 +422,7 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
       if (pieces.length===2) data.markdown=pieces[1].replace(/^\r?\n/,'');
     }
     const embedded=Object.hasOwn(data,'markdown');
+    if (joint) requireThat(embedded && data.markdown.trim(),'--joint requires ---REPORT--- and the full draft');
     if (final) {
       if (embedded) requireThat(split<0 || !input.slice(split+1).trim(),'unexpected text after report');
       else {
@@ -402,9 +433,13 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
     const format=process.argv[2]==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
     if (format) fields(data,['markdown','preset']);
     const result=format?formatOnly(data.markdown,data.preset):check(data);
-    if (block && !embedded && data.product!==undefined) {
-      const {baseline,groups,excluded,issues,lost}=result;
-      console.log(JSON.stringify({baseline,groups,excluded,issues,lost}));
+    if (joint && !result.issues.length) {
+      requireThat(Number.isInteger(result.score),'missing checked score');
+      const sha256=createHash('sha256').update(data.markdown.trim()).digest('hex');
+      console.log(JSON.stringify({groups:result.groups,score:result.score,issues:[],sha256}));
+    } else if (block && !embedded && (data.product!==undefined || data.ast!==undefined)) {
+      const {baseline,groups,excluded,issues,lost,decisions,retention}=result;
+      console.log(JSON.stringify({baseline,groups,excluded,issues,lost,decisions,retention}));
     } else console.log(JSON.stringify(result));
     if (result.issues.length) process.exitCode=1;
   } catch (error) {
