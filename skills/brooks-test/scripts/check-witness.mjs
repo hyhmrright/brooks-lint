@@ -113,7 +113,13 @@ function id(value) {
 }
 
 // One distinguishing input per edit, retaining distinct edits for the same duty.
-function discover({source,first,domain,controls,caller}) {
+function discover({source,first,domain,range,controls,caller}) {
+  if (range!==undefined) {
+    const [lo,hi]=list(range);
+    requireThat(domain===undefined && range.length===2 && integer(lo)<=integer(hi) && hi-lo<8192,
+      'use one inclusive integer range or domain');
+    domain=Array.from({length:hi-lo+1},(_,i)=>[lo+i]);
+  }
   if (caller!==undefined) {
     requireThat(Array.isArray(caller),'expected caller expression');
     controls=list(controls).map(c=>{
@@ -169,6 +175,9 @@ function rendered(text,groups) {
   requireThat(![sections[0],sections.at(-1)].some(s=>/^\*\*\[?T[1-6]\b/m.test(s)),'finding outside Findings');
   requireThat(scores.length===1 && sections.length===3 && text.indexOf('## Findings')<text.indexOf('## Summary'),
     'expected one score, Findings and Summary');
+  // Reject edits hidden in a correction outside the checked symptom.
+  const tupleLike=/\[\s*-?\d+\s*,\s*"(?:[^"\\]|\\.)*"\s*,\s*"/;
+  requireThat(!tupleLike.test(header) && !tupleLike.test(sections[2]),'counterexample outside Findings');
   const report=[];
   let tier;
   for (const line of sections[1].split('\n')) {
@@ -176,6 +185,7 @@ function rendered(text,groups) {
     if (heading) { tier=heading[1]; continue; }
     const title=line.match(/^\*\*\[?(T[1-6])\]? .+ \((Critical|Warning|Suggestion)\)\*\* *$/);
     if (title) {
+      requireThat(!tupleLike.test(line),'counterexample in title');
       requireThat(tier===title[2],'severity mismatch');
       report.push({code:title[1],severity:tier.toLowerCase(),tuples:[],fields:[]});
       continue;
@@ -186,10 +196,12 @@ function rendered(text,groups) {
     requireThat(entry && field,'unsupported finding format');
     entry.fields.push(field[1]);
     if (field[1]==='Symptom' && entry.code==='T5') {
-      for (const [,span] of line.matchAll(/\x60([^\x60]*)\x60/g)) {
-        if (span.includes('[')) entry.tuples.push(span);
-      }
-    }
+      const outside=line.replace(/\x60([^\x60]*)\x60/g,(_,span)=>{
+        if (tupleLike.test(span)) entry.tuples.push(span);
+        return '';
+      });
+      requireThat(!tupleLike.test(outside) && !outside.includes('\x60'),'expected inline counterexample');
+    } else requireThat(!tupleLike.test(line),'counterexample outside T5 symptom');
   }
   requireThat(report.length,'missing findings');
   const entries=report.map(({fields,code,severity,tuples})=>{
@@ -229,7 +241,7 @@ export function check(data) {
 
 function inspect(data,generated) {
   if (Object.hasOwn(data,'source')) {
-    fields(data,['source','first','domain','controls','caller','previous','markdown','preset']);
+    fields(data,['source','first','domain','range','controls','caller','previous','markdown','preset']);
     const {rows,lines,excluded,baseline}=discover(data);
     const result=inspect({rows,lines,previous:data.previous,markdown:data.markdown,preset:data.preset},true);
     return {baseline,...result,excluded};
@@ -303,8 +315,14 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
       input+=chunk;
       requireThat(input.length<=65536,'input too long');
     }
-    const data=JSON.parse(input);
-    const format=process.argv[2]==='--format';
+    const final=process.argv[2]==='--final';
+    const split=input.indexOf('\n');
+    const data=JSON.parse(final?input.slice(0,split):input);
+    if (final) {
+      requireThat(split>0 && !Object.hasOwn(data,'markdown'),'expected configuration then Markdown');
+      data.markdown=input.slice(split+1);
+    }
+    const format=process.argv[2]==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
     if (format) fields(data,['markdown','preset']);
     const result=format?formatOnly(data.markdown,data.preset):check(data);
     console.log(JSON.stringify(result));

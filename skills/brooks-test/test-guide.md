@@ -360,6 +360,13 @@ contract guarantees (such as a separately specified rate and fixed fee)
 when independent checks distinguish them. Never derive the number of
 findings from the number of literals.
 
+For clipping, test each transition from outside and inside, then change
+the in-range return with both guards intact. For periodic outputs test
+reduction across multiple periods, wrap decisions on both sides of each
+cutoff and the unchanged middle return. Preserve signed remainder rules.
+Probe each axis with unequal origins and extents. For optional bounds
+separate zero from absence and test conflicting bounds in both orders.
+
 **Reconcile by behavior.** Keep a stable key for each independent contract
 decision and observable result within this scope. Compare keys in both
 directions across discovery passes, before looking at totals. If a key

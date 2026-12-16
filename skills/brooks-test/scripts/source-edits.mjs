@@ -1,4 +1,6 @@
 // Recognize entire, deliberately narrow function shapes. No source evaluation.
+import { numericEdits } from './numeric-edits.mjs';
+
 const name='([A-Za-z_]\\w*)';
 const pattern=s=>new RegExp('^'+s+'$');
 function expect(ok) {
@@ -10,12 +12,14 @@ export function sourceEdits(source,first,inputs) {
   const raw=source.replace(/\r?\n$/,'').split(/\r?\n/);
   const lines=Object.fromEntries(raw.map((s,i)=>[first+i,s]));
   const s=raw.map(x=>x.trim());
-  expect(s.at(-1)==='}' && s.length<=80);
+  expect(s.length<=80 && Number.isSafeInteger(first+s.length));
   const edits=[];
   function add(id,i,from,to,before,after) {
     expect(s[i].includes(from) && s[i].indexOf(from)===s[i].lastIndexOf(from));
     edits.push({id,edit:[first+i,from,to],before,after});
   }
+  if (numericEdits(raw,inputs,add)) return {edits,lines};
+  expect(s.at(-1)==='}');
   const cap=s[0].match(pattern('func '+name+'\\('+name+' uint32, '+name+' int\\) uint32 \\{'));
   const split=s[0].match(pattern('export const '+name+' = \\('+name+': string\\): string\\[\\] => \\{'));
   const band=s[0].match(pattern('func '+name+'\\('+name+' int64\\) int64 \\{'));

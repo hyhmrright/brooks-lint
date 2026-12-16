@@ -9,13 +9,17 @@ of every scoped assertion and independence of behaviors against source.
 
 ## Whole-function replay
 
-Try this first for a Go unsigned cap with widened comparison, a Go
+Try this first for Python typed integer clamps with a nested conditional
+return, TypeScript numeric functions taking a signed remainder then
+wrapping above and below half a period, a Go unsigned cap with widened comparison, a Go
 nonnegative integer schedule with zero guard and ordered switch, or a
 TypeScript slash split that removes one leading empty component. Supply
 the **complete** function copied from source, its one-based first line,
 legal argument lists in contract order and every control (syntax below).
 Use 64-bit Go int. Include both endpoints. For a Cartesian domain expand
-all pairs. Example input for the same calculator:
+all pairs. For a single inclusive integer domain replace `domain` with
+`"range":[lowest,highest]` (up to 8192 integers). Supply literal source
+including docstrings, comments and blank lines. Example input for the same calculator:
 
 ```json
 {"first":11,"source":"func capSize(a uint32, b int) uint32 {\n if int64(b) > int64(a) {\n return a\n }\n return uint32(b)\n}","domain":[[4,3],[4,4],[4,5],[65536,65536],[65536,65537]],"controls":[[[4,0],0],[[4,9],4]]}
@@ -45,7 +49,16 @@ switch to explicit rows for the complete inventory.
 
 ## Final Markdown check
 
-For the English template include Mode and Scope. Add `markdown` containing the entire proposed
+For English reports with inline JSON use the following last command before
+answering. Pipe a quoted heredoc to `node scripts/check-witness.mjs --final`.
+On line one put the same compact source or anchored rows JSON without
+score or report. Starting on line two paste the complete proposed Markdown
+literally, including Mode and Scope. With unsupported edits use only
+`{"preset":"balanced"}` (or the configured preset) on line one for format
+checks. Require a clean result, then copy the checked text without changing
+any spans. Never use a placeholder for a missing edit.
+
+Alternatively add `markdown` containing the entire proposed
 report to the same input (source mode or rows with lines). Omit `report`
 and `score`. Include one **Health Score:** NN/100 line, ## Findings,
 severity headings, bold T-code titles ending in (Warning) or the appropriate
