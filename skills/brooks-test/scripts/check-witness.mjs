@@ -48,6 +48,8 @@ const unary = {
     requireThat(integer(n)>=0, 'negative bits');
     return n===0 ? 0 : n.toString(2).length;
   },
+  i32: n => Number(BigInt.asIntN(32, BigInt(integer(n)))),
+  u16: n => Number(BigInt.asUintN(16, BigInt(integer(n)))),
   u32: n => Number(BigInt.asUintN(32, BigInt(integer(n)))),
   // Fixed JS split modes. Never compile a user-supplied regex.
   slashes: s => string(s).split(/\/+/),
@@ -110,7 +112,8 @@ function id(value) {
 export function check(data) {
   fields(data,['rows','previous','report','score','preset']);
   const groups=new Map(), issues=[], seen=new Map();
-  const results=list(data.rows).map((row,i)=>{
+  requireThat(list(data.rows).length, 'empty replay: provide a witness and assertion controls');
+  const results=data.rows.map((row,i)=>{
     fields(row,['id','tuple','before','after','controls']);
     const key=id(row.id);
     const result=replay(row,row.tuple);

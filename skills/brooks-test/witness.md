@@ -23,7 +23,10 @@ For example, a fee should be twice the quantity. The only test checks zero.
 }
 ```
 
-1. Start with `rows` alone. Each tuple gives line, unique original text,
+1. First run a real case with `rows` alone. For a read-only shell use
+   `printf '%s' '<JSON>' | node <skill-dir>/scripts/check-witness.mjs`
+   with literal shell quoting (escape embedded single quotes in JSON
+   strings as `\u0027`). Empty rows are invalid. Each tuple gives line, unique original text,
    replacement, arguments, original and changed outputs. Translate the two
    implementations once per row. Every control is `[arguments,expected,caller]`.
    Caller defaults to the helper output `"$out"`. For an outer calculation
@@ -48,7 +51,7 @@ Expressions use safe integers, strings, booleans, positional arguments
 `"$0"`, `"$1"`, etc. Wrap literal arrays as `["literal",["a","b"]]`.
 Use prefix arrays with binary `+ - * div mod > < >= <= =` (truncation toward
 zero, structural equality), lazy `["if",condition,yes,no]`, unary `bits`
-(nonnegative bit length), `u32`, `length` (string code points),
+(nonnegative bit length), `u16`, `u32`, `i32`, `length` (string code points),
 `["stride",string,start,exclusiveStop,positiveStep]` (nonnegative indices),
 `["split",string,separator]` (JS literal string separator), unary `slashes`
 (JS `/\/+/`), `afterWord` (JS `/(?<=\w)\/+/`), `dropLeadingEmpty`

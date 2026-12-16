@@ -72,3 +72,21 @@ test('documented stdin interface and unsupported expressions fail closed',()=>{
     assert.equal(run({rows:[{...ssh(2),after}]}).status,2);
   assert.throws(()=>check({rows:[{...ssh(2),controls:[]}]}));
 });
+
+test('reject score-only replay and verify casts before branch selection',()=>{
+  assert.throws(()=>check({rows:[],report:[{severity:'warning'}],score:95}),/empty replay/);
+  const row={...ssh(2),after:min(['i32','$0']),
+    tuple:[142,'int64(limit)','int64(int32(limit))',[4294967295,0],0,4294967295]};
+  assert.equal(result(row).status,'survives');
+  assert.equal(result({...row,after:min(['u16','$0'])}).status,'unchanged');
+});
+
+test('stride checks start position against the scoped assertion',()=>{
+  const row={id:'start',tuple:[360,'0','n % 2',[3,'ABCDE'],['A','D'],['B','E']],
+    before:['stride','$1',0,['length','$1'],'$0'],
+    after:['stride','$1',['mod','$0',2],['length','$1'],'$0'],
+    controls:[[[2,'ABCDE'],['literal',['A','C','E']]]]};
+  assert.equal(result(row).status,'survives');
+  row.after[2]=1;
+  assert.equal(result(row).status,'caught');
+});
