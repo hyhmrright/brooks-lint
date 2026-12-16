@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { check, formatOnly } from '../skills/brooks-test/scripts/check-witness.mjs';
 import { request } from './verify134-design.mjs';
 import { analyzeBlind } from './portable-panel.mjs';
+import { transfer } from './verify144-transfer.mjs';
 
 const load=name=>JSON.parse(readFileSync('evals/codex/verify'+name+'.json','utf8'));
 const [clip,wrap]=load('144-native');
@@ -57,4 +58,60 @@ test('literal Markdown stdin checks the last draft including stray corrections',
   assert.equal(run(clip.data,text.replace('85/','90/')).status,1);
   assert.throws(()=>formatOnly(text+' `[-765,"","",[],0,0]`'),/outside Findings/);
   assert.throws(()=>formatOnly(text.replace('Symptom:','Symptom: [-765,"","",[],0,0]')),/inline/);
+});
+
+function panel(name,numeric=false) {
+  const data=load(name);
+  const checks=analyzeBlind(load(numeric?'140-projects':'144-projects'),data,undefined,request,{retainIncomplete:true});
+  assert.ok(checks.every(c=>!c.arithmeticErrors));
+  return {scores:checks.map(c=>c.scores.map(s=>s.computed)),runs:data.runs};
+}
+
+test('initial numeric runs retain the asymmetric wrap diagnoses before vector comparison',()=>{
+  const trial=panel('145-candidate',true);
+  assert.deepEqual(trial.scores,[[85,85,85],[80,85,85]]);
+  for(const r of trial.runs.slice(0,3))assert.equal(check({...clip.data,markdown:r.answer}).score,85);
+});
+
+test('numeric repeat checks full reports against both native inventories',()=>{
+  const trial=panel('146-candidate',true);
+  for (const r of trial.runs) {
+    const {data,verified}=[clip,wrap][r.index];
+    const result=check({...data,previous:Object.keys(verified),markdown:r.answer});
+    assert.equal(result.score,85);
+    assert.deepEqual(result.issues,[]);
+  }
+});
+
+test('holdout retains missing evidence and identical edits with different charges',()=>{
+  const base=panel('144-baseline'),first=panel('144-candidate'),second=panel('147-candidate');
+  assert.deepEqual(base.scores,[[80,75,75],[80,75,80]]);
+  assert.deepEqual(first.scores,[[80,80,80],[80,80,85]]);
+  assert.deepEqual(second.scores,[[75,80,80],[80,70,90]]);
+  const reviewed=base.runs.map(transfer);
+  assert.deepEqual(reviewed.flatMap(r=>r.pending),['` [placeholder]`']);
+  assert.ok(reviewed[1].ids.includes('zeroMin') && reviewed[4].ids.includes('empty'));
+  for (const trial of [first,second]) {
+    const evidence=trial.runs.map(transfer);
+    assert.deepEqual(evidence.flatMap(r=>r.pending),[]);
+    assert.ok(!evidence[1].ids.includes('zeroMin') && !evidence[4].ids.includes('empty'));
+  }
+  assert.deepEqual(transfer(second.runs[4]).ids.sort(),transfer(second.runs[5]).ids.sort());
+});
+
+test('last repeat retains both numeric inventories but geometry grouping still drifts',()=>{
+  for (const r of panel('148-candidate',true).runs) {
+    const {data,verified}=[clip,wrap][r.index];
+    const result=check({...data,previous:Object.keys(verified),markdown:r.answer});
+    assert.equal(result.score,85);
+    assert.deepEqual(result.groups,verified);
+  }
+  const trial=panel('149-candidate');
+  assert.deepEqual(trial.scores,[[75,70,75],[80,65,75]]);
+  const reviewed=trial.runs.map(transfer);
+  assert.deepEqual(reviewed.flatMap(r=>r.pending),[]);
+  assert.equal(reviewed.flatMap(r=>r.ids).length,36);
+  assert.ok(reviewed.slice(0,3).every(r=>r.ids.includes('zeroMin') && r.ids.includes('defaultMax')));
+  assert.ok(!reviewed[2].ids.includes('force'));
+  assert.deepEqual(reviewed[4].ids.sort(),reviewed[5].ids.sort());
 });
