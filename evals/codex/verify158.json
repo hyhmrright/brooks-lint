@@ -1,0 +1,695 @@
+[
+  {
+    "arm": "base",
+    "index": 0,
+    "round": 1,
+    "commit": "7a6b7a3de329cf566648bc69acd9c9635fb26370",
+    "trace_sha256": "c0b8a477c5b409b3761192b308aa4a1f2cf61bbc9ae70f09a41b6aabb25b0073",
+    "prompt_sha256": "f955fb8ed87167b908be5474f5e38202736eadcf70748b5fa333f8de4ecf1b7b",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Balanced T1–T6 review of baked_in.go:3113–3114 against only validator_test.go:14082 and 14084. The int negative row is excluded.  \n**Health Score:** 85/100\n\n## Test Suite Map\n\nTwo unit cases compare the signed return directly with the stated boolean. With val from field.Int(), int valid gives 8080 ≥ 1 and 8080 ≤ 65535, true as expected. For int zero, 0 ≥ 1 is false, so the return is false as expected. Zero catches either lowering the minimum to 0 or −1 or replacing AND with OR.\n\nThe original accepts 1, 2, 3, 8080, 65533, 65534 and 65535 and rejects −1, 0, 65536 and 65537. Each edit below independently preserves both row results. These are static predictions using the bundled JSON calculator and explicit rows for the additional nonzero check. No project execution or edits. Runtime and wider coverage are unknown.\n\nT1 names and expectations are visible. T2 checks observable results. T3 uses distinct cases without duplicated setup in scope. T4 shows no mock masking the return. T6 fits a local predicate with no demonstrated feedback problem.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Negative values can pass (Warning)**\n\nSymptom: `[3114,\">= 1\",\"!= 0\",[-1],false,true]` At −1, the lower comparison changes from −1 ≥ 1 (false) to −1 ≠ 0 (true). The upper comparison passes.  \nSource: Osherove, The Art of Unit Testing, test completeness.  \nConsequence: A nonzero check admits negative ports while still rejecting zero and accepting both endpoints.  \nRemedy: Assert that signed −1 returns false. This catches the nonzero check alone.\n\n**T5 Coverage Illusion — The first valid port can fail (Warning)**\n\nSymptom: `[3114,\">=\",\">\",[1],true,false]` `[3114,\"1\",\"2\",[1],true,false]` `[3114,\"1\",\"3\",[1],true,false]` At 1, the upper comparison passes and 1 ≥ 1 is true. Each of 1 > 1, 1 ≥ 2 and 1 ≥ 3 is false.  \nSource: Osherove, The Art of Unit Testing, test completeness.  \nConsequence: A stricter minimum can reject port 1 while preserving negative rejection and the upper boundary.  \nRemedy: Assert that signed 1 returns true. This catches all three minimum changes.\n\n**T5 Coverage Illusion — The maximum can shift in either direction (Warning)**\n\nSymptom: `[3114,\"<=\",\"<\",[65535],true,false]` `[3114,\"65535\",\"65534\",[65535],true,false]` `[3114,\"65535\",\"65536\",[65536],false,true]` `[3114,\"65535\",\"65537\",[65536],false,true]` `[3114,\"65535\",\"65533\",[65534],true,false]` All inputs clear the minimum. At 65535, ≤ 65535 passes while < 65535 and ≤ 65534 fail. At 65536, ≤ 65535 fails while ≤ 65536 and ≤ 65537 pass. At 65534, ≤ 65535 passes while ≤ 65533 fails.  \nSource: Osherove, The Art of Unit Testing, test completeness.  \nConsequence: The two rows allow a shifted maximum to reject legal ports or admit oversized values while preserving the lower boundary.  \nRemedy: Assert that signed 65535 returns true and 65536 returns false. The first catches every downward shift shown and the second catches both upward shifts.\n\n## Summary\n\nThree warnings cover nine surviving edits. Four additional boolean checks distinguish all nine. The current signed return matches the supplied domain.",
+    "score": 85,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 235896,
+      "cached_input_tokens": 216686,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2684,
+      "reasoning_output_tokens": 29
+    }
+  },
+  {
+    "arm": "base",
+    "index": 0,
+    "round": 2,
+    "commit": "7a6b7a3de329cf566648bc69acd9c9635fb26370",
+    "trace_sha256": "b292bb73d3ff0f748bdcd360a821a1ff331ffae33d8126a73dbf3cd9bd0bc5af",
+    "prompt_sha256": "f955fb8ed87167b908be5474f5e38202736eadcf70748b5fa333f8de4ecf1b7b",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of baked_in.go:3113–3114 against only `int valid` and `int zero` in validator_test.go. The `int negative` row and unsigned branch are excluded.\n**Health Score:** 85/100\n\nThe signed return agrees with all 11 contract inputs, but both rows pass nine substitutions that break three independent rules.\n\n## Test Suite Map\n\nThe two unit cases compare the signed Boolean directly with the stated expectation. For Go `int`, `field.Int()` preserves the value as `int64`. Line 3114 returns `val >= 1 && val <= 65535`.\n\n| Row | Original evaluation | Expected | Each substitution alone |\n|---|---|---|---|\n| validator_test.go:14082 · int valid | 8080 ≥ 1 and 8080 ≤ 65535 → true | true | true, pass |\n| validator_test.go:14084 · int zero | 0 ≥ 1 is false → false | false | false, pass |\n\nThe original accepts 1, 2, 3, 8080, 65533, 65534 and 65535. It rejects −1, 0, 65536 and 65537. Zero catches replacing `&&` with `||` or lowering the minimum to 0 or −1. Each would return true at zero.\n\nThese are static predictions using the supplied assertion semantics. The bundled calculator checked the finite domain and both controls, with explicit rows for the combined evidence including the separate nonzero substitution. No files changed or project code ran. Runtime and broader coverage are unknown.\n\n- **T1 Obscurity** — Both named rows show the input and expected Boolean together.\n- **T2 Brittleness** — Reordering the two pure comparisons preserves both assertions.\n- **T3 Duplication** — The rows exercise different outcomes. Each catches a different constant return.\n- **T4 Mock abuse** — Neither row substitutes a mock result for the signed decision.\n- **T6 Architecture mismatch** — Direct unit checks suit this pure comparison. No broader test mix can be inferred.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — The minimum valid port can be rejected (Warning)**\nSymptom: At 1, the upper check passes. The true comparison 1 ≥ 1 becomes false under 1 > 1, 1 ≥ 2 or 1 ≥ 3. `[3114,\">= 1\",\"> 1\",[1],true,false]` `[3114,\">= 1\",\">= 2\",[1],true,false]` `[3114,\">= 1\",\">= 3\",[1],true,false]`\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: Both rows still pass when the first legal port is rejected.\nRemedy: Assert that signed 1 returns true. All three changes return false.\n\n**T5 Coverage Illusion — Nonzero can replace positive (Warning)**\nSymptom: At −1, −1 ≥ 1 is false. With the substitution, −1 ≠ 0 and −1 ≤ 65535 are both true. `[3114,\">= 1\",\"!= 0\",[-1],false,true]`\nSource: The Art of Unit Testing — Test completeness principle.\nConsequence: Zero still fails validation and every positive port keeps its result, so the scoped checks miss negative acceptance.\nRemedy: Assert that signed −1 returns false. The changed return is true.\n\n**T5 Coverage Illusion — The upper cutoff can move in either direction (Warning)**\nSymptom: The lower check passes throughout. At 65535, ≤ 65535 is true while < 65535 and ≤ 65534 are false. At 65536, ≤ 65535 is false while ≤ 65536 and ≤ 65537 are true. At 65534, ≤ 65535 is true while ≤ 65533 is false. `[3114,\"<= 65535\",\"< 65535\",[65535],true,false]` `[3114,\"<= 65535\",\"<= 65534\",[65535],true,false]` `[3114,\"<= 65535\",\"<= 65536\",[65536],false,true]` `[3114,\"<= 65535\",\"<= 65537\",[65536],false,true]` `[3114,\"<= 65535\",\"<= 65533\",[65534],true,false]`\nSource: How Google Tests Software — Change coverage versus line coverage.\nConsequence: The scoped rows allow both rejection of legal high ports and acceptance above the maximum.\nRemedy: Assert true at signed 65535 and false at signed 65536. The first catches all three contractions and the second catches both expansions.\n\n## Summary\n\nAdd checks for −1, 1, 65535 and 65536 while retaining both current rows. These four checks distinguish all nine substitutions, with one charge for each independently exposed rule.",
+    "score": 85,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 349364,
+      "cached_input_tokens": 322686,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3255,
+      "reasoning_output_tokens": 54
+    }
+  },
+  {
+    "arm": "base",
+    "index": 0,
+    "round": 3,
+    "commit": "7a6b7a3de329cf566648bc69acd9c9635fb26370",
+    "trace_sha256": "30c5336f38a81f159f3f7f4ddbd88942375cb997c10b3a2682798c45c418b943",
+    "prompt_sha256": "f955fb8ed87167b908be5474f5e38202736eadcf70748b5fa333f8de4ecf1b7b",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of the signed isPort return in baked_in.go:3113–3114 against only int valid and int zero in validator_test.go:14082 and 14084. The int negative row is excluded.\n**Health Score:** 90/100\n\nBoth rows pass by inspection, but each end of the valid port range can move undetected.\n\n## Test Suite Map\n\nTwo unit-level rows compare the signed Boolean directly with the stated expectation. The excerpt omits the runner. Runtime and wider coverage are unknown. No files were edited or project code run. The bundled calculator checked the finite domain and controls using source probes, then explicit JSON rows for the full set including the nonzero substitution.\n\n| Row | Signed return after field.Int() | Expected | Actual |\n| --- | --- | --- | --- |\n| int valid | 8080 ≥ 1 and 8080 ≤ 65535 | true | true |\n| int zero | 0 ≥ 1 is false, so evaluation stops | false | false |\n\nThe original accepts 1, 2, 3, 8080, 65533, 65534 and 65535 and rejects −1, 0, 65536 and 65537. Zero catches changing the lower limit to 0 or −1 and replacing AND with OR. Each edit below independently preserves both row results and leaves the opposite edge intact.\n\nT1 names, inputs and expectations are explicit. T2 equivalent comparisons preserve the asserted Boolean. T3 the rows exercise distinct outcomes. T4 neither row mocks the decision. T6 a direct result check fits this predicate. Only T5 has supported findings.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Signed lower bound (Warning)**\nSymptom: At 1 the upper check passes, but 1 > 1, 1 ≥ 2 and 1 ≥ 3 are all false. At −1 the original lower check fails, while −1 ≠ 0 and −1 ≤ 65535 both pass. `[3114,\">= 1\",\"> 1\",[1],true,false]` `[3114,\">= 1\",\">= 2\",[1],true,false]` `[3114,\">= 1\",\">= 3\",[1],true,false]` `[3114,\">= 1\",\"!= 0\",[-1],false,true]`\nSource: The Art of Unit Testing — completeness of edge-path tests.\nConsequence: The two rows allow a validator to reject the first valid port or accept a negative signed value.\nRemedy: Assert true for 1 and false for −1. The first check catches all three tighter limits and the second catches the nonzero substitution.\n\n**T5 Coverage Illusion — Inclusive upper bound (Warning)**\nSymptom: All probes here pass the lower check. At 65535, both < 65535 and ≤ 65534 fail. At 65536, both ≤ 65536 and ≤ 65537 pass. At 65534, ≤ 65533 fails. `[3114,\"<= 65535\",\"< 65535\",[65535],true,false]` `[3114,\"<= 65535\",\"<= 65534\",[65535],true,false]` `[3114,\"<= 65535\",\"<= 65536\",[65536],false,true]` `[3114,\"<= 65535\",\"<= 65537\",[65536],false,true]` `[3114,\"<= 65535\",\"<= 65533\",[65534],true,false]`\nSource: The Art of Unit Testing — completeness of edge-path tests.\nConsequence: The two rows allow a validator to reject the last legal port or admit values above the maximum.\nRemedy: Assert true for 65535 and false for 65536. The first check catches every tighter upper limit shown and the second catches both wider limits.\n\n## Summary\n\nKeep the two existing checks and add the four signed boundary assertions. They distinguish all nine substitutions, counted once per independent range comparison.",
+    "score": 90,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 294042,
+      "cached_input_tokens": 270040,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2916,
+      "reasoning_output_tokens": 64
+    }
+  },
+  {
+    "arm": "base",
+    "index": 1,
+    "round": 1,
+    "commit": "6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f",
+    "trace_sha256": "f7a22efe764cf5047bf27b8d6adc4f4bdf4ef581ece96b88b8ab10440db967b7",
+    "prompt_sha256": "ab213939942e4fccf78ce4ad865f52e0b819d6f632f073c7a9921fced9b1476e",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of pyglet/math.py:27–29 through Vec2.clamp at lines 337–350, against only tests/unit/math/test_vec2.py:396.\n**Health Score:** 90/100\n\nThe assertion checks that two interior values survive unchanged. Both clipping limits can move independently without changing the asserted vector.\n\n## Test Suite Map\n\nOne unit assertion is in scope. Runtime and wider coverage are unknown. All outcomes are static predictions from source inspection and bundled JSON replay. No project code ran and no files changed.\n\nLine 349 passes each component directly to the helper and constructs Vec2 from the results. With the supplied bounds, X gives max(min(-10, 20), -20) = -10 and Y gives max(min(10, 20), -20) = 10. Actual and expected are both Vec2(-10, 10). Every substitution below independently preserves both components.\n\nThe original expression projects correctly on all 20 ordered float triples, including (25, -5, 20) → 20. The nearest reachable values straddling -20, -5, 5 and 20 are respectively (-25, -10), (-10, 0), (0, 10) and (10, 25). Equality is unreachable. Shifting num by ±0.5 or the return by ±1 fails the assertion. Replay covers the stated domain and selected edits.\n\n| Risk | Assessment |\n|---|---|\n| T1 Obscurity | Inputs, bounds and expected vector are visible together. |\n| T2 Brittleness | Public equality also accepts the equivalent min(max(num, minimum), maximum) for ordered bounds. |\n| T3 Duplication | The two components check opposite signs in one assertion. |\n| T4 Mock abuse | Both components use the real helper. |\n| T5 Coverage illusion | Neither limit determines an asserted output. |\n| T6 Architecture mismatch | The public vector call exposes both scalar results directly. No costly dependency is evident. |\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower clipping can return the wrong minimum (Warning)**\nSymptom: At line 29 the inner min returns -25, so the outer max selects the shifted floor in either edit. `[29,\"minimum\",\"(minimum - 0.5)\",[-25,-20,5],-20,-20.5]` `[29,\"minimum\",\"(minimum + 0.5)\",[-25,-20,5],-20,-19.5]`\nSource: Osherove, *The Art of Unit Testing*, test completeness. Neither component at test_vec2.py:396 falls below -20.\nConsequence: A value below the interval can remain outside it or move too far inside it while the only assertion passes.\nRemedy: Assert `Vec2(-25, 0).clamp(-20, 5) == Vec2(-20, 0)`. Both lower edits fail on X. Both upper edits pass.\n\n**T5 Coverage Illusion — Upper clipping can return the wrong maximum (Warning)**\nSymptom: At line 29 the inner min selects the shifted ceiling for 10 and the outer max preserves it. `[29,\"maximum\",\"(maximum - 0.5)\",[10,-20,5],5,4.5]` `[29,\"maximum\",\"(maximum + 0.5)\",[10,-20,5],5,5.5]`\nSource: Osherove, *The Art of Unit Testing*, test completeness. Neither component at test_vec2.py:396 exceeds 20.\nConsequence: A value above the interval can be clipped too aggressively or remain above the maximum without detection.\nRemedy: Assert `Vec2(0, 10).clamp(-20, 5) == Vec2(0, 5)`. Both upper edits fail on Y. Both lower edits pass.\n\n## Summary\n\nKeep the interior check and add one check per limit. The four substitutions expose two independent gaps, each charged once.",
+    "score": 90,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 141780,
+      "cached_input_tokens": 122593,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2333,
+      "reasoning_output_tokens": 8
+    }
+  },
+  {
+    "arm": "base",
+    "index": 1,
+    "round": 2,
+    "commit": "6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f",
+    "trace_sha256": "a31662dcb030848605728318b259060d51e1f4b0835dde4c3f22581200d7337f",
+    "prompt_sha256": "ab213939942e4fccf78ce4ad865f52e0b819d6f632f073c7a9921fced9b1476e",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of pyglet/math.py:27–29 through Vec2.clamp, limited to both components of tests/unit/math/test_vec2.py:396.\n**Health Score:** 90/100\n\nThe assertion checks that two interior values stay unchanged. Either endpoint can move in either direction without failing it.\n\n## Test Suite Map\n\nOne unit assertion exercises two scalar calls. At pyglet/math.py:337–350 the vector bounds unpack to −20 and 20 on each axis. The caller wraps the results directly in Vec2.\n\n| Component | Original calculation | Actual | Expected | After each edit below |\n|---|---|---:|---:|---:|\n| x | max(min(−10, 20), −20) | −10 | −10 | −10 |\n| y | max(min(10, 20), −20) | 10 | 10 | 10 |\n\nStatic predictions use the bundled JSON calculator for the scalar expression and both controls. No edits or project execution. Runtime is unknown. The 20 ordered float triples give six lower projections, eight unchanged values and six upper projections. The nearest reachable pairs straddling −20, −5, 5 and 20 are respectively (−25, −10), (−10, 0), (0, 10) and (10, 25). Equality is unreachable. Shifting num by ±0.5 or the final result by ±1 fails the existing assertion. The replay covers selected substitutions, not every possible implementation.\n\n| Risk | Assessment |\n|---|---|\n| T1 Obscurity | Inputs, bounds and expected vector are explicit. |\n| T2 Brittleness | Only the public result is observed. Reversing the nesting to min(max(num, minimum), maximum) preserves it for ordered bounds. |\n| T3 Duplication | One assertion checks distinct signed components with shared setup. |\n| T4 Mock abuse | Both calls use the real helper without mocks. |\n| T5 Coverage illusion | Neither component requires clipping. Two independent gaps follow. |\n| T6 Architecture mismatch | A vector unit assertion reaches the helper directly. No integration dependency or feedback cost is evident. |\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower projection (Warning)**\nSymptom: Both edits preserve Vec2(−10, 10). For −25 the inner minimum returns −25, so the outer maximum selects the shifted floor. `[29,\"minimum\",\"(minimum - 0.5)\",[-25,-20,5],-20,-20.5]` `[29,\"minimum\",\"(minimum + 0.5)\",[-25,-20,5],-20,-19.5]`\nSource: tests/unit/math/test_vec2.py:396 never requires the floor at pyglet/math.py:29. This is the test completeness problem described in Osherove, *The Art of Unit Testing*.\nConsequence: A value below the interval can remain outside or move too far inside. Both outcomes violate nearest projection.\nRemedy: Assert `Vec2(-25.0, 0.0).clamp(Vec2(-20.0, -20.0), Vec2(5.0, 5.0)) == Vec2(-20.0, 0.0)`. It passes the original and both upper edits, and fails each lower edit.\n\n**T5 Coverage Illusion — Upper projection (Warning)**\nSymptom: Both edits preserve Vec2(−10, 10). With a ceiling of 5, the inner minimum selects the shifted ceiling for 10 and the outer maximum leaves it unchanged. `[29,\"maximum\",\"(maximum - 0.5)\",[10,-20,5],5,4.5]` `[29,\"maximum\",\"(maximum + 0.5)\",[10,-20,5],5,5.5]`\nSource: tests/unit/math/test_vec2.py:396 never requires the ceiling at pyglet/math.py:29. The same test completeness principle applies independently to the upper bound.\nConsequence: A value above the interval can be clipped too low or remain above the maximum without detection.\nRemedy: Assert `Vec2(0.0, 10.0).clamp(Vec2(-20.0, -20.0), Vec2(5.0, 5.0)) == Vec2(0.0, 5.0)`. It passes the original and both lower edits, and fails each upper edit.\n\n## Summary\n\nKeep the interior check and add one projection check per endpoint. The two warnings count each missing guarantee once across both components and both shift directions.",
+    "score": 90,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 189996,
+      "cached_input_tokens": 169799,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2836,
+      "reasoning_output_tokens": 46
+    }
+  },
+  {
+    "arm": "base",
+    "index": 1,
+    "round": 3,
+    "commit": "6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f",
+    "trace_sha256": "5503674b2a82b9dea2a8095705b485934d643cc7557bcb74a3d4f21d15657435",
+    "prompt_sha256": "ab213939942e4fccf78ce4ad865f52e0b819d6f632f073c7a9921fced9b1476e",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of pyglet/math.py:27–29 through Vec2.clamp, using only tests/unit/math/test_vec2.py:396.\n**Health Score:** 90/100\n\nThe assertion verifies two unchanged interior values but misses independent errors at both limits.\n\n## Test Suite Map\n\nOne unit assertion exercises two scalar calls. At pyglet/math.py:337–350, each component gets bounds −20 and 20. X gives max(min(−10, 20), −20) = −10 and Y gives max(min(10, 20), −20) = 10. The resulting Vec2(−10, 10) matches the literal expectation.\n\nStatic review and bundled calculator replay covered the ordered 20-triple float domain and both controls. No edits or project execution. Runtime and wider coverage are unknown. The original expression returns the minimum below range, the maximum above range and num otherwise. No legal num equals a bound.\n\n| Bound | Nearest num below / above |\n| --- | --- |\n| −20 | −25 / −10 |\n| −5 | −10 / 0 |\n| 5 | 0 / 10 |\n| 20 | 10 / 25 |\n\nT1 has explicit inputs and expected components. T2 checks public values and would accept equivalent branching. T3 shows no duplicated setup. T4 uses real calls without mocks. T6 fits a unit test with no evident integration cost. For T5, shifting num by ±0.5 or the result by ±1 fails the assertion. Each bound edit below independently preserves both asserted components.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower clipping (Warning)**\nSymptom: With −25 below both candidate floors, the outer max selects the shifted floor. `[29,\"minimum\",\"(minimum - 0.5)\",[-25,-20,5],-20,-20.5]` `[29,\"minimum\",\"(minimum + 0.5)\",[-25,-20,5],-20,-19.5]`\nSource: Osherove, *The Art of Unit Testing* — Test completeness.\nConsequence: A value can remain below the interval or move too far inside it without failing the assertion.\nRemedy: Check that X for (−25, −20, 5) equals −20. Both lower edits fail this check and both upper edits pass.\n\n**T5 Coverage Illusion — Upper clipping (Warning)**\nSymptom: With 10 above both candidate ceilings, the inner min selects the shifted ceiling and the outer max preserves it. `[29,\"maximum\",\"(maximum - 0.5)\",[10,-20,5],5,4.5]` `[29,\"maximum\",\"(maximum + 0.5)\",[10,-20,5],5,5.5]`\nSource: Osherove, *The Art of Unit Testing* — Test completeness.\nConsequence: A value can exceed the ceiling or fall short of the nearest endpoint without failing the assertion.\nRemedy: Check that Y for (10, −20, 5) equals 5. Both upper edits fail this check and both lower edits pass.\n\n---\n\n## Summary\n\nKeep the interior check and add `assert Vec2(-25, 10).clamp(-20, 5) == Vec2(-20, 5)`. This catches all four substitutions with one assertion and protects two independent decisions.",
+    "score": 90,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 163100,
+      "cached_input_tokens": 144975,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2260,
+      "reasoning_output_tokens": 34
+    }
+  },
+  {
+    "arm": "base",
+    "index": 2,
+    "round": 1,
+    "commit": "4fdbb02a96ecf60915ede9b055e48dca462339f0",
+    "trace_sha256": "38be96cd25ee92ed5f11ee97211f26575a588d46f077eeee41ad68e40d7546aa",
+    "prompt_sha256": "5ce8834e866f199c02f3b1430236f008285f72db6f588df877ef6237adec530f",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of src/shapes/polygon2.ts:179–181 against only tst/unit/shapes/polygon2.test.ts:139\n**Health Score:** 85/100\n\nThe square verifies counter-clockwise winding at area 1, but all four other allowed areas can give wrong answers undetected.\n\n## Test Suite Map\n\nOne unit assertion. The fixture at line 6 gives signed area (0 + 0 + 1 + 1) / 2 = 1. The first guard succeeds, so the actual and expected results are both 1. Bypassing that guard yields 0 and fails the assertion. The second guard and fallback are never reached.\n\nFor floating-point areas −2, −1, 0, 1, 2 the original outputs are −1, −1, 0, 1, 1. All values are exactly representable. The bundled calculator could not parse the inline guards, so I checked explicit JSON translations against the numbered lines. Each substitution alone preserves the square result and affects only its own sign class. These are static predictions. No files changed or project code ran. Runtime and wider coverage are unknown.\n\nT1 has a clear scenario and expected value. T2 checks public behavior and would tolerate equivalent guard reordering. T3 shows no duplication in the single assertion. T4 uses real geometry without mocks. T6 fits a deterministic unit test. Only T5 has supported findings.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positive areas above one (Warning)**\nSymptom: `[179,\"> 0\",\"=== 1\",[2],1,0]` `[179,\"1\",\"a\",[2],1,2]` At 2, 2 > 0 is true and returns 1. With equality, 2 === 1 and 2 < 0 are both false, yielding 0. Returning the area instead yields 2.\nSource: The Art of Unit Testing — Test completeness.\nConsequence: The square accepts both a missed counter-clockwise classification and a raw magnitude outside the result set.\nRemedy: Assert that a counter-clockwise 2-by-1 rectangle returns 1.\n\n**T5 Coverage Illusion — Clockwise winding (Warning)**\nSymptom: `[180,\"0\",\"-1\",[-1],-1,0]` `[180,\"-1\",\"1\",[-1],-1,1]` `[180,\"-1\",\"a\",[-2],-1,-2]` At −1 the first guard fails. −1 < 0 selects −1, while −1 < −1 is false and falls through to 0. Changing the return can reverse the sign or expose the magnitude at −2.\nSource: The Art of Unit Testing — Test completeness.\nConsequence: The square passes even if clockwise polygons lose their required −1 result.\nRemedy: Reverse the square and the 2-by-1 rectangle and assert −1 for each. The square catches the shifted cutoff and the rectangle catches the raw area.\n\n**T5 Coverage Illusion — Degenerate polygons (Warning)**\nSymptom: `[179,\">\",\">=\",[0],0,1]` `[180,\"<\",\"<=\",[0],0,-1]` `[181,\"0\",\"-1\",[0],0,-1]` `[181,\"0\",\"1\",[0],0,1]` At zero, 0 > 0 and 0 < 0 are false, yielding 0. Separately, 0 >= 0 selects 1 and 0 <= 0 selects −1. Either fallback change also assigns a direction.\nSource: The Art of Unit Testing — Test completeness.\nConsequence: A zero-area polygon can acquire either winding direction while every nonzero case stays correct.\nRemedy: Assert that three collinear vertices return 0.\n\n## Summary\n\nKeep the square and add four cases covering the remaining areas. The nine substitutions expose three independent result rules, counted once each at five points per Warning.",
+    "score": 85,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "survives",
+      "unverified",
+      "survives",
+      "survives",
+      "unverified",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 214764,
+      "cached_input_tokens": 194786,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2887,
+      "reasoning_output_tokens": 42
+    }
+  },
+  {
+    "arm": "base",
+    "index": 2,
+    "round": 2,
+    "commit": "4fdbb02a96ecf60915ede9b055e48dca462339f0",
+    "trace_sha256": "8710488a2d793ca8acd655349cbdffd7ee145a715ca562a9c7c91248e94d8811",
+    "prompt_sha256": "5ce8834e866f199c02f3b1430236f008285f72db6f588df877ef6237adec530f",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of src/shapes/polygon2.ts:179–181 against only tst/unit/shapes/polygon2.test.ts:139.\n**Health Score:** 85/100\n\nThe unit square checks the counter-clockwise result at area 1 but leaves three independent contract failures undetected.\n\n## Test Suite Map\n\nOne unit test uses the square at line 6. For four vertices, signedArea (lines 24–33) computes (0 + 1 + 1 + 0) / 2 = 1. Since 1 > 0, winding returns 1 directly. Expected and predicted actual are both 1 for the original and every substitution below.\n\n| Floating-point a | −2 | −1 | 0 | 1 | 2 |\n|---|---|---|---|---|---|\n| Required and original | −1 | −1 | 0 | 1 | 1 |\n| Asserted | No | No | No | Yes | No |\n\nAt 1, raising the first cutoff to 1 makes both guards false and returns 0. Changing the first return to 0 also fails line 139. The square never reaches the second guard or fallback.\n\nT1 finds a clear scenario and expected value. T2 finds a public result assertion that survives equivalent guard reordering. T3 finds no duplication in one check. T4 finds no mocks. T6 finds a suitable unit boundary for pure arithmetic. Runtime and wider coverage are unknown.\n\nT5 predictions use one edit at a time. The source parser rejected the compact guards, so the bundled calculator checked explicit JSON rows. All five values are exactly representable and the comparisons need no rounding. No project code ran or files changed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Counter-clockwise magnitude (Warning)**\nSymptom: `[179,\"return 1\",\"return a\",[2],1,2]` At 2 the positive guard still succeeds, but the return exposes the area. At 1 the two values coincide.\nSource: src/shapes/polygon2.ts:179 and test line 139. Osherove, *The Art of Unit Testing*, test completeness.\nConsequence: A counter-clockwise polygon can yield 2 outside the required result set while the sole assertion passes.\nRemedy: Assert that winding on the counter-clockwise rectangle (0,0), (2,0), (2,1), (0,1) with n = 4 returns 1.\n\n**T5 Coverage Illusion — Clockwise classification (Warning)**\nSymptom: `[180,\"a < 0\",\"a < -1\",[-1],-1,0]` At −1 the first guard fails. The true comparison −1 < 0 becomes false under −1 < −1, selecting fallback 0. At −2 the negative arm can instead reverse the sign `[180,\"return -1\",\"return 1\",[-2],-1,1]` or expose the magnitude `[180,\"return -1\",\"return a\",[-2],-1,-2]`.\nSource: src/shapes/polygon2.ts:180 and test line 139. Osherove, *The Art of Unit Testing*, test completeness.\nConsequence: The only check exits before clockwise inputs would be classified, allowing a required −1 to become 0, 1 or −2.\nRemedy: Reverse the vertex order of the unit square and the area-2 rectangle. Assert −1 for both. The square catches the cutoff shift and the rectangle catches both return errors.\n\n**T5 Coverage Illusion — Degenerate polygons (Warning)**\nSymptom: At zero both strict comparisons are false, giving 0. With `[179,\"a > 0\",\"a >= 0\",[0],0,1]` the true comparison 0 >= 0 selects 1. With `[180,\"a < 0\",\"a <= 0\",[0],0,-1]` the first guard stays false and 0 <= 0 selects −1. With `[181,\"return 0\",\"return 1\",[0],0,1]` both guards stay false but the fallback gives 1.\nSource: src/shapes/polygon2.ts:179–181 and test line 139. Osherove, *The Art of Unit Testing*, test completeness.\nConsequence: Either orientation can be assigned to a zero-area polygon without disturbing the positive square.\nRemedy: Assert that winding on (0,0), (1,0), (2,0) with n = 3 returns 0. This catches all three edits.\n\n## Summary\n\nKeep the square and add the four cases above to cover the five supplied areas. Each group of edits leaves the other groups’ proposed checks passing, so the balanced score counts three warnings once each.",
+    "score": 85,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "unverified",
+      "survives",
+      "survives",
+      "unverified",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 229478,
+      "cached_input_tokens": 211110,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3211,
+      "reasoning_output_tokens": 26
+    }
+  },
+  {
+    "arm": "base",
+    "index": 2,
+    "round": 3,
+    "commit": "4fdbb02a96ecf60915ede9b055e48dca462339f0",
+    "trace_sha256": "31c4df7c3bfcac231ae5ed718772890214b17d667ba1d6723fa7028e5f796100",
+    "prompt_sha256": "5ce8834e866f199c02f3b1430236f008285f72db6f588df877ef6237adec530f",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review  \n**Scope:** Balanced T1–T6 review of src/shapes/polygon2.ts:179–181 after signedArea against only tst/unit/shapes/polygon2.test.ts:139  \n**Health Score:** 85/100\n\n## Test Suite Map\n\nOne unit test checks the counter-clockwise square at lines 5–6. The signed area is (0 + 0 + 1 + 1) / 2 = 1. Since 1 > 0, winding returns 1 and passes toBe(1). Raising the cutoff to 1 would return 0 and fail. Changing the first constant to 0 would also fail.\n\nFor floating-point areas −2, −1, 0, 1, 2 the original outputs are −1, −1, 0, 1, 1. Each edit below independently preserves the square result. These are static predictions verified with explicit JSON rows because the source parser requires braced guards. All values are exactly representable. No project execution or edits. Runtime and wider suite coverage are unknown.\n\nT1 passes because the name states the orientation and result. T2 checks the public output and would tolerate reordering the two strict guards. T3 shows no duplication in the single assertion. T4 uses real vertices and no mocks. T6 fits a deterministic calculation at unit level.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Clockwise polygons can lose their sign (Warning)**\n\nSymptom: Negative areas skip line 179. Both −1 < 0 and −2 < 0 are true, but −1 < −1 and −2 < −2 are false, selecting fallback 0. Changing the selected return can also lose or distort the sign. `[180,\"< 0\",\"< -1\",[-1],-1,0]` `[180,\"< 0\",\"< -2\",[-2],-1,0]` `[180,\"return -1\",\"return 0\",[-2],-1,0]` `[180,\"return -1\",\"return -2\",[-2],-1,-2]` `[180,\"return -1\",\"return 1\",[-2],-1,1]`\n\nSource: Osherove, The Art of Unit Testing — test completeness.\n\nConsequence: The square never reaches line 180, so even reversing every clockwise result passes.\n\nRemedy: Reverse the square and assert −1. Also assert −1 for a clockwise 2×1 rectangle to check magnitude independence.\n\n**[T5] Coverage Illusion — Zero area can acquire an orientation (Warning)**\n\nSymptom: At zero, 0 > 0 and 0 < 0 are false, yielding 0. The first guard returns 1 when 0 ≥ 0, 0 > −1 or 0 > −2 becomes true. With the first guard unchanged, 0 ≤ 0, 0 < 1 or 0 < 2 selects −1. The fallback can also change directly. `[179,\"> 0\",\">= 0\",[0],0,1]` `[179,\"> 0\",\"> -1\",[0],0,1]` `[179,\"> 0\",\"> -2\",[0],0,1]` `[180,\"< 0\",\"<= 0\",[0],0,-1]` `[180,\"< 0\",\"< 1\",[0],0,-1]` `[180,\"< 0\",\"< 2\",[0],0,-1]` `[181,\"return 0\",\"return 1\",[0],0,1]` `[181,\"return 0\",\"return -1\",[0],0,-1]`\n\nSource: Osherove, The Art of Unit Testing — test completeness.\n\nConsequence: A degenerate polygon can be reported as either orientation without failing the square check.\n\nRemedy: Assert that winding([0,0,1,0,2,0], 3) returns 0. This catches every listed zero-area change.\n\n**[T5] Coverage Illusion — Unit area masks incorrect counter-clockwise results (Warning)**\n\nSymptom: At area 2, returning the area gives 2 instead of 1. Replacing the guard makes 2 === 1 false where 2 > 0 was true. Then 2 < 0 is false and the fallback returns 0. `[179,\"return 1\",\"return a\",[2],1,2]` `[179,\"> 0\",\"=== 1\",[2],1,0]`\n\nSource: Osherove, The Art of Unit Testing — test completeness.\n\nConsequence: The only positive example has area equal to its expected sign, so a larger counter-clockwise polygon can yield an invalid code or appear degenerate.\n\nRemedy: Assert that winding([0,0,2,0,2,1,0,1], 4) returns 1. Both changes fail this check.\n\n## Summary\n\nKeep the square and add the four remaining area cases. The three warnings count each required result once. Changing only the clockwise return, the fallback or the positive return to its area independently breaks the corresponding check.",
+    "score": 85,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "unverified",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 373635,
+      "cached_input_tokens": 349373,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3568,
+      "reasoning_output_tokens": 80
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 0,
+    "round": 1,
+    "commit": "7a6b7a3de329cf566648bc69acd9c9635fb26370",
+    "trace_sha256": "1a6d10f2c965aff6ff40abfc94f860f697bbf8b31b80ccaa4487ecf92a63ca27",
+    "prompt_sha256": "f955fb8ed87167b908be5474f5e38202736eadcf70748b5fa333f8de4ecf1b7b",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of the signed return in baked_in.go:3114 against only “int valid” and “int zero” in validator_test.go:14082 and 14084. “int negative” excluded.\n**Health Score:** 80/100\n\nBoth rows pass, but they leave four independent range decisions unprotected.\n\n## Test Suite Map\n\nTwo table rows check the Boolean directly under the supplied assertion contract. For signed inputs, field.Int() yields an int64 at baked_in.go:3113. The original return matches the contract on all 11 supplied values.\n\n| Row | Original calculation | Expected | Actual after each reported edit |\n|---|---|---|---|\n| int valid | 8080 ≥ 1 and 8080 ≤ 65535 → true | true | true |\n| int zero | 0 ≥ 1 → false, short-circuit | false | false |\n\nThe bundled calculator replayed each substitution separately over the supplied domain. Results are static predictions. No files were edited or project code run. Runtime is unknown. Zero catches lowering the minimum to 0 or −1 and replacing AND with OR. The valid row catches a constant false return.\n\n**T1–T4 and T6** — No supported findings. The named rows show their inputs and expected results (T1), tolerate equivalent predicate rewrites (T2), check distinct outcomes (T3), and use real integers without mock interactions (T4). A unit table fits this pure range check (T6). Wider suite architecture is outside scope.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Negative rejection (Warning)**\nSymptom: At −1, the lower comparison fails, but a nonzero check passes and −1 ≤ 65535 holds. `[3114,\"val >= 1\",\"val != 0\",[-1],false,true]`\nSource: baked_in.go:3114 and validator_test.go:14084. Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: Both rows would pass while the validator accepted negative ports.\nRemedy: Include the excluded negative case with −1 expected false.\n\n**T5 Coverage Illusion — Minimum acceptance (Warning)**\nSymptom: At 1, the upper bound holds. The original lower bound passes while 1 > 1, 1 ≥ 2 and 1 ≥ 3 all fail. `[3114,\">=\",\">\",[1],true,false]` `[3114,\">= 1\",\">= 2\",[1],true,false]` `[3114,\">= 1\",\">= 3\",[1],true,false]`\nSource: baked_in.go:3114 and validator_test.go:14082. Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: The validator could reject port 1 while still accepting 8080 and rejecting zero.\nRemedy: Assert true for 1.\n\n**T5 Coverage Illusion — Maximum acceptance (Warning)**\nSymptom: The lower bound holds throughout. At 65535, both < 65535 and ≤ 65534 fail. At 65534, ≤ 65533 fails. The original ≤ 65535 passes in each case. `[3114,\"<=\",\"<\",[65535],true,false]` `[3114,\"65535\",\"65534\",[65535],true,false]` `[3114,\"65535\",\"65533\",[65534],true,false]`\nSource: baked_in.go:3114 and validator_test.go:14082. Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: Both rows would pass if the validator rejected the last legal port.\nRemedy: Assert true for 65535. This catches all three edits, including the one that also rejects 65534.\n\n**T5 Coverage Illusion — Rejection above the maximum (Warning)**\nSymptom: At 65536, the lower bound passes and 65536 ≤ 65535 fails. Both raised limits admit it. `[3114,\"65535\",\"65536\",[65536],false,true]` `[3114,\"65535\",\"65537\",[65536],false,true]`\nSource: baked_in.go:3114 and validator_test.go:14082–14084. Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: An invalid port above the maximum could pass validation without either row failing.\nRemedy: Assert false for 65536.\n\n## Summary\n\nCheck −1, 1, 65535 and 65536 alongside the two selected rows. Each proposed assertion catches its own group of edits while the other three assertions still pass. The four warnings cost five points each under balanced scoring.",
+    "score": 80,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 196519,
+      "cached_input_tokens": 176150,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2947,
+      "reasoning_output_tokens": 23
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 0,
+    "round": 2,
+    "commit": "7a6b7a3de329cf566648bc69acd9c9635fb26370",
+    "trace_sha256": "28dc80cb81d061db9743b3d637a8c58fe01bb7d2275f741fa3a8bcb78d7b0774",
+    "prompt_sha256": "f955fb8ed87167b908be5474f5e38202736eadcf70748b5fa333f8de4ecf1b7b",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of baked_in.go:3113–3114 against only validator_test.go:14082 (int valid) and :14084 (int zero). The int negative row is excluded.\n**Health Score:** 80/100\n\nBoth rows pass, but four independent range errors can escape them.\n\n## Test Suite Map\n\nTwo unit rows compare the signed Boolean directly with the stated expectation. At 8080 both comparisons hold, giving true as expected. At 0 the first comparison fails, giving false as expected. Zero catches widening the minimum to 0 or −1 and replacing AND with OR, since 0 ≤ 65535.\n\nThe original signed return accepts 1, 2, 3, 8080, 65533, 65534 and 65535 and rejects −1, 0, 65536 and 65537. These are static predictions with bundled calculator replay over the supplied domain. Each edit below independently preserves both rows. No project code ran or files changed. Runtime and wider coverage are unknown.\n\nT1 names and explicit expectations identify each case. T2 observes only the result, so equivalent comparisons preserve both checks. T3 covers distinct outcomes without harmful duplication. T4 uses real signed values with no mock in the stated checks. T6 fits a deterministic unit decision with no evident integration cost.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Minimum valid port (Warning)**\nSymptom: At 1, the true lower check becomes false under 1 > 1, 1 ≥ 2 or 1 ≥ 3. Each returns false before the upper check. `[3114,\">=\",\">\",[1],true,false]` `[3114,\">= 1\",\">= 2\",[1],true,false]` `[3114,\">= 1\",\">= 3\",[1],true,false]`\nSource: Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: The validator could reject the first legal port while accepting 8080.\nRemedy: Assert true for signed 1.\n\n**T5 Coverage Illusion — Negative rejection (Warning)**\nSymptom: At −1, −1 ≥ 1 is false, but −1 ≠ 0 and −1 ≤ 65535 are both true. `[3114,\">= 1\",\"!= 0\",[-1],false,true]`\nSource: Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: A nonzero check admits negative ports while preserving zero rejection and both valid endpoints.\nRemedy: Include a signed −1 assertion expecting false.\n\n**T5 Coverage Illusion — Maximum valid port (Warning)**\nSymptom: The lower check passes. The original upper check passes, but 65535 < 65535, 65535 ≤ 65534 and 65534 ≤ 65533 each return false. `[3114,\"<=\",\"<\",[65535],true,false]` `[3114,\"65535\",\"65534\",[65535],true,false]` `[3114,\"65535\",\"65533\",[65534],true,false]`\nSource: Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: A tighter ceiling can exclude 65535 while still accepting 8080 and rejecting oversized ports.\nRemedy: Assert true for signed 65535. This catches all three changes.\n\n**T5 Coverage Illusion — Above-maximum rejection (Warning)**\nSymptom: At 65536 the lower check passes. The false comparison 65536 ≤ 65535 becomes true under either 65536 ≤ 65536 or 65536 ≤ 65537. `[3114,\"65535\",\"65536\",[65536],false,true]` `[3114,\"65535\",\"65537\",[65536],false,true]`\nSource: Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: The first oversized port can pass even when the maximum legal port still passes.\nRemedy: Assert false for signed 65536.\n\n## Summary\n\nCheck −1, 1, 65535 and 65536 alongside the two scoped rows. Each check detects a separate failure that the other three can miss. The four warnings cost five points each.",
+    "score": 80,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 175695,
+      "cached_input_tokens": 154979,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2671,
+      "reasoning_output_tokens": 19
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 0,
+    "round": 3,
+    "commit": "7a6b7a3de329cf566648bc69acd9c9635fb26370",
+    "trace_sha256": "a21b0f1d9aab15781710ed6eb1c05d7c34765a95257bf844d1a7a05c1c69b38a",
+    "prompt_sha256": "f955fb8ed87167b908be5474f5e38202736eadcf70748b5fa333f8de4ecf1b7b",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Signed isPort return in baked_in.go:3114 against only “int valid” and “int zero” in validator_test.go:14082,14084. “int negative” excluded.\n**Health Score:** 80/100\n\nBoth rows pass, but they can miss rejection of either valid endpoint and acceptance of invalid values on either side.\n\n## Test Suite Map\n\nOne unit-test table excerpt, two direct Boolean checks. Static replay used the bundled JSON calculator over all 11 supplied inputs. No project code ran, no files changed, and runtime is unknown.\n\n| Row | Signed value from field.Int() | Expected | Original |\n|---|---:|---|---|\n| int valid | 8080 | true | true |\n| int zero | 0 | false | false |\n\nAt 8080 both comparisons hold. At zero the first fails and short-circuits. Zero catches both changing AND to OR and lowering the minimum to zero. Each substitution below independently preserves both row results.\n\n- **T1 Obscurity** — Each named row shows its input and expected result.\n- **T2 Brittleness** — Reordering the pure comparisons preserves both assertions.\n- **T3 Duplication** — The rows exercise distinct outcomes.\n- **T4 Mock abuse** — The stipulated checks observe the signed result directly.\n- **T5 Coverage illusion** — Four independent gaps follow.\n- **T6 Architecture mismatch** — Unit checks suit this predicate. The excerpt gives no evidence about wider suite costs.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Minimum valid port rejected (Warning)**\nSymptom: At 1, `1 >= 1` passes and the upper bound holds. Each stricter lower comparison fails. `[3114,\">=\",\">\",[1],true,false]` `[3114,\">= 1\",\">= 2\",[1],true,false]` `[3114,\">= 1\",\">= 3\",[1],true,false]`\nSource: How Google Tests Software — Change coverage.\nConsequence: Both rows can pass while valid port 1 is rejected. The last edit also rejects 2.\nRemedy: Assert that signed 1 returns true.\n\n**T5 Coverage Illusion — Maximum valid port rejected (Warning)**\nSymptom: At 65535 the inclusive upper check passes, while strict comparison or a cap of 65534 fails. At 65534 a cap of 65533 fails. `[3114,\"<=\",\"<\",[65535],true,false]` `[3114,\"65535\",\"65534\",[65535],true,false]` `[3114,\"65535\",\"65533\",[65534],true,false]`\nSource: How Google Tests Software — Change coverage.\nConsequence: A reduced maximum can exclude the last legal port while 8080 still passes.\nRemedy: Assert that signed 65535 returns true. This catches all three changes.\n\n**T5 Coverage Illusion — Values above the maximum accepted (Warning)**\nSymptom: At 65536 the lower check passes. The upper check fails against 65535 but passes against either higher cap. `[3114,\"65535\",\"65536\",[65536],false,true]` `[3114,\"65535\",\"65537\",[65536],false,true]`\nSource: How Google Tests Software — Change coverage.\nConsequence: The first invalid high value can pass validation even if 65535 is correctly accepted.\nRemedy: Assert that signed 65536 returns false.\n\n**T5 Coverage Illusion — Negative values accepted (Warning)**\nSymptom: `-1 >= 1` fails, but `-1 != 0` and `-1 <= 65535` both pass. `[3114,\">= 1\",\"!= 0\",[-1],false,true]`\nSource: How Google Tests Software — Change coverage.\nConsequence: A nonzero check can admit negative ports while still rejecting zero.\nRemedy: Include a signed −1 check expecting false.\n\n## Summary\n\nAdd the four boundary checks to the scoped rows. Each catches a change the other three miss. Balanced scoring deducts five points per independent gap, with no extra deductions for equivalent failures.",
+    "score": 80,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 174082,
+      "cached_input_tokens": 153218,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2640,
+      "reasoning_output_tokens": 22
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 1,
+    "round": 1,
+    "commit": "6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f",
+    "trace_sha256": "3fb5dfb277bb9b104d6caa9de52c676719fb9e0e564e5ea7f7ff39acefa8cbe4",
+    "prompt_sha256": "ab213939942e4fccf78ce4ad865f52e0b819d6f632f073c7a9921fced9b1476e",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of pyglet/math.py:27–29 via Vec2.clamp, limited to tests/unit/math/test_vec2.py:396.\n**Health Score:** 90/100\n\nThe assertion verifies that two interior values stay unchanged, but either bound can disappear without failing it.\n\n## Test Suite Map\n\nOne unit assertion exercises two scalar calls. At pyglet/math.py:337–350 both axes receive bounds −20 and 20. The x result is `max(min(-10, 20), -20) = -10` and y is `max(min(10, 20), -20) = 10`. The predicted vector equals the literal expected `Vec2(-10, 10)`. Every substitution below independently preserves both results.\n\nStatic review and bundled JSON replay covered all 20 ordered float triples for the selected edits. No files changed or project code ran. Runtime is unknown. The original projects correctly in all 6 below-range, 8 interior and 6 above-range cases. The nearest reachable values straddling −20, −5, 5 and 20 are respectively (−25, −10), (−10, 0), (0, 10) and (10, 25). Equality is unreachable. Shifting num by ±0.5 or the final result by ±1 fails the existing assertion.\n\nT1 inputs and expected values are explicit. T2 observes public output and tolerates equivalent rewrites. T3 shows no repeated setup or assertion. T4 uses real values without mocks. T6 fits a unit check with no external dependencies. Only T5 has supported findings.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower bound can be skipped or shifted (Warning)**\nSymptom: At −25 the inner minimum returns −25. The outer maximum must raise it to −20. All three changes escape line 396. `[29,\"max(min(num, maximum), minimum)\",\"min(num, maximum)\",[-25,-20,5],-20,-25]` `[29,\"minimum\",\"(minimum - 0.5)\",[-25,-20,5],-20,-20.5]` `[29,\"minimum\",\"(minimum + 0.5)\",[-25,-20,5],-20,-19.5]`\nSource: Osherove, *The Art of Unit Testing*, completeness of edge-path tests.\nConsequence: A component can remain below the interval or move too far inside it, violating nearest-value projection.\nRemedy: Assert `Vec2(-25, 0).clamp(Vec2(-20, -20), Vec2(5, 5)) == Vec2(-20, 0)`. This passes the original and all upper-bound changes and fails each lower-bound change.\n\n**T5 Coverage Illusion — Upper bound can be skipped or shifted (Warning)**\nSymptom: At 10 the inner minimum must select 5, which the outer maximum preserves. All three changes escape line 396. `[29,\"min(num, maximum)\",\"num\",[10,-20,5],5,10]` `[29,\"maximum\",\"(maximum - 0.5)\",[10,-20,5],5,4.5]` `[29,\"maximum\",\"(maximum + 0.5)\",[10,-20,5],5,5.5]`\nSource: Osherove, *The Art of Unit Testing*, completeness of edge-path tests.\nConsequence: A component can exceed the maximum or stop short of the required endpoint without detection.\nRemedy: Assert `Vec2(0, 10).clamp(Vec2(-20, -20), Vec2(5, 5)) == Vec2(0, 5)`. This passes the original and all lower-bound changes and fails each upper-bound change.\n\n## Summary\n\nKeep the interior check and add one case for each bound. The six substitutions expose two independent gaps, each charged once.",
+    "score": 90,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 225913,
+      "cached_input_tokens": 205614,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2806,
+      "reasoning_output_tokens": 35
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 1,
+    "round": 2,
+    "commit": "6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f",
+    "trace_sha256": "f908ec36c37323207c89724f3d0858c2815c2dd950e35a43a839bbeb6872942e",
+    "prompt_sha256": "ab213939942e4fccf78ce4ad865f52e0b819d6f632f073c7a9921fced9b1476e",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of pyglet/math.py:27–29 via Vec2.clamp at lines 327–350, limited to both components of tests/unit/math/test_vec2.py:396.\n**Health Score:** 90/100\n\nThe assertion verifies two unchanged interior values but can pass when either bound is removed.\n\n## Test Suite Map\n\nOne unit-test excerpt contains one vector assertion. Runtime and wider suite coverage are unknown. No edits or project execution occurred. The bundled calculator replayed the scalar expression over all 20 ordered float triples and checked each substitution separately against both components. Vector results are static predictions.\n\nLine 349 passes each result directly to Vec2. For X, `max(min(-10,20),-20) = -10`. For Y, `max(min(10,20),-20) = 10`. Actual and expected are both `Vec2(-10,10)` before and after every edit below. Shifting num by ±0.5 or the final result by ±1 fails the assertion.\n\nThe original matches nearest-point projection for six inputs below, eight inside and six above the interval. The nearest available pairs straddling −20, −5, 5 and 20 are respectively (−25, −10), (−10, 0), (0, 10) and (10, 25). Equality is unreachable.\n\n- **T1** — Inputs and expected components are visible together. The test name is unavailable.\n- **T2** — The assertion observes public output. Reversing the order of the two clipping operations preserves the result for ordered bounds.\n- **T3** — The two components exercise different signs. No duplicated setup is visible.\n- **T4** — The caller uses the real helper without mocks.\n- **T5** — The lower and upper bounds can fail independently.\n- **T6** — The unit-level check needs no external services. No architecture mismatch is evident.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Values below the minimum (Warning)**\nSymptom: At −25 the inner minimum returns −25, so the outer maximum must select −20. Both shifts and removal of the lower bound escape line 396. `[29,\"minimum\",\"(minimum - 0.5)\",[-25,-20,5],-20,-20.5]` `[29,\"minimum\",\"(minimum + 0.5)\",[-25,-20,5],-20,-19.5]` `[29,\"max(min(num, maximum), minimum)\",\"min(num, maximum)\",[-25,-20,5],-20,-25]`\nSource: Osherove, *The Art of Unit Testing* — Completeness of edge-path tests.\nConsequence: A component can remain below the interval or move farther into it than required.\nRemedy: Add `assert Vec2(-25, 0).clamp(Vec2(-20, -20), Vec2(5, 5)) == Vec2(-20, 0)`. It catches all three lower-bound edits and passes all three upper-bound edits.\n\n**T5 Coverage Illusion — Values above the maximum (Warning)**\nSymptom: At 10 the inner minimum must select 5, which exceeds −20 and survives the outer maximum. Both shifts and removal of the upper bound escape line 396. `[29,\"maximum\",\"(maximum - 0.5)\",[10,-20,5],5,4.5]` `[29,\"maximum\",\"(maximum + 0.5)\",[10,-20,5],5,5.5]` `[29,\"min(num, maximum)\",\"num\",[10,-20,5],5,10]`\nSource: Osherove, *The Art of Unit Testing* — Completeness of edge-path tests.\nConsequence: A component can exceed the ceiling or be reduced below the nearest legal value.\nRemedy: Add `assert Vec2(0, 10).clamp(Vec2(-20, -20), Vec2(5, 5)) == Vec2(0, 5)`. It catches all three upper-bound edits and passes all three lower-bound edits.\n\n## Summary\n\nKeep the interior assertion and add one case beyond each bound. The six substitutions expose two independent gaps, each scored once.",
+    "score": 90,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 194638,
+      "cached_input_tokens": 175265,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2738,
+      "reasoning_output_tokens": 59
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 1,
+    "round": 3,
+    "commit": "6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f",
+    "trace_sha256": "f8dc57c43ca40d85a808119bda54185694a86ff0730820610a615767a963fd47",
+    "prompt_sha256": "ab213939942e4fccf78ce4ad865f52e0b819d6f632f073c7a9921fced9b1476e",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of pyglet/math.py:27–29 through Vec2.clamp:327–350 against only tests/unit/math/test_vec2.py:396, both components.\n**Health Score:** 90/100\n\nThe assertion checks that two interior values survive unchanged, but either clipping operation can disappear undetected.\n\n## Test Suite Map\n\nOne unit assertion, two scalar calls. Lines 338–350 unpack the bounds and return both results directly. The original gives `max(min(-10,20),-20) = -10` and `max(min(10,20),-20) = 10`, matching `Vec2(-10, 10)`. Every substitution below independently preserves that vector.\n\nStatic review with bundled JSON replay over all 20 ordered float triples, including (25, -5, 20) → 20. No edits or project execution. Runtime and wider coverage are unknown.\n\n| Risk | Assessment |\n|---|---|\n| T1 Obscurity | Literal inputs and expected components make the scenario clear. |\n| T2 Brittleness | The assertion observes public values. Equivalent reordering of the bounds operations preserves the result. |\n| T3 Duplication | Opposite signs exercise distinct inputs in one assertion. |\n| T4 Mock abuse | Both components reach the real helper without mocks. |\n| T5 Coverage illusion | Shifting the input by ±0.5 fails the assertion. Both clipping paths escape the checks below. |\n| T6 Architecture mismatch | A vector unit check exercises this arithmetic directly. No integration dependency is evident. |\n\nThe nearest available inputs below and above each cutoff are −25 and −10 for −20, −10 and 0 for −5, 0 and 10 for 5, and 10 and 25 for 20. Equality is unreachable at all four cutoffs.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Lower clipping can fail (Warning)**\nSymptom: At line 29, −25 must rise to −20. All three changes pass line 396. `[29,\"minimum\",\"(minimum - 0.5)\",[-25,-20,5],-20,-20.5]` `[29,\"minimum\",\"(minimum + 0.5)\",[-25,-20,5],-20,-19.5]` `[29,\"max(min(num, maximum), minimum)\",\"min(num, maximum)\",[-25,-20,5],-20,-25]`\nSource: Osherove, *The Art of Unit Testing*, completeness of edge-path tests.\nConsequence: A component can remain below the minimum or move too far into the interval.\nRemedy: Assert `Vec2(-25.0, 0.0).clamp(-20.0, 5.0) == Vec2(-20.0, 0.0)`. This fails each lower edit and passes each upper edit.\n\n**T5 Coverage Illusion — Upper clipping can fail (Warning)**\nSymptom: At line 29, 10 must fall to 5. All three changes pass line 396. `[29,\"maximum\",\"(maximum - 0.5)\",[10,-20,5],5,4.5]` `[29,\"maximum\",\"(maximum + 0.5)\",[10,-20,5],5,5.5]` `[29,\"min(num, maximum)\",\"num\",[10,-20,5],5,10]`\nSource: Osherove, *The Art of Unit Testing*, completeness of edge-path tests.\nConsequence: A component can exceed the maximum or be reduced below the nearest legal value.\nRemedy: Assert `Vec2(0.0, 10.0).clamp(-20.0, 5.0) == Vec2(0.0, 5.0)`. This fails each upper edit and passes each lower edit.\n\n## Summary\n\nKeep the interior assertion and add one check per bound. The six substitutions expose two independent gaps, each charged once.",
+    "score": 90,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 232182,
+      "cached_input_tokens": 210670,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2669,
+      "reasoning_output_tokens": 51
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 2,
+    "round": 1,
+    "commit": "4fdbb02a96ecf60915ede9b055e48dca462339f0",
+    "trace_sha256": "a7c19b8d6cf6c4995bc0457a5ef60fe1a9986d46526ab9b4bf2dd5ec5216edd8",
+    "prompt_sha256": "5ce8834e866f199c02f3b1430236f008285f72db6f588df877ef6237adec530f",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of src/shapes/polygon2.ts:179–181 against only tst/unit/shapes/polygon2.test.ts:139.\n**Health Score:** 85/100\n\nThe unit square checks counter-clockwise winding at area 1. Three independent regressions can still pass.\n\n## Test Suite Map\n\nOne unit test, one assertion. At lines 5–6 and 137–140, the square gives signed area (0 + 1 + 1 + 0) / 2 = 1. The first guard succeeds, so winding returns 1 and the expected 1 matches. Every substitution below independently preserves that pass.\n\n| Signed area | Original path | Required and observed | Protection |\n|---|---|---|---|\n| −2, −1 | Second guard | −1 | Neither checked |\n| 0 | Fallback | 0 | Unchecked |\n| 1, 2 | First guard | 1 | Only 1 checked |\n\nAt 1, raising the first threshold to 1 or 2 makes both guards false and returns 0. Changing the first constant return to 0 or 2 also fails the assertion.\n\n- **T1** The name gives the orientation and expected result. The fixture documents vertex order.\n- **T2** The assertion observes the public result. Reordering the original disjoint guards preserves every result and passes.\n- **T3** One assertion shows no duplication.\n- **T4** The test uses real vertices and arithmetic without mocks.\n- **T5** Three gaps are detailed below.\n- **T6** A direct unit test fits this calculation. Runtime and wider suite composition are unknown.\n\nResults are static predictions. The bundled calculator checked the five floating-point inputs for guard and constant probes. Explicit JSON rows verified the examples and square control, including variable returns unsupported by the typed parser. All five values are exactly representable. No project code ran or files changed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Positive area can leak into the result (Warning)**\n\nSymptom: `[179,\"1;\",\"a;\",[2],1,2]` At 2, both versions take the first branch, but returning the area gives 2. At 1 the area and sign coincide.\nSource: Line 179 and test line 139. Osherove, *The Art of Unit Testing*, test completeness.\nConsequence: A larger counter-clockwise polygon can produce a value outside the required winding codes.\nRemedy: Assert that winding([0,0,2,0,2,1,0,1], 4) equals 1. The substitution gives 2.\n\n**T5 Coverage Illusion — Zero area can acquire either orientation (Warning)**\n\nSymptom: `[179,\"> 0\",\">= 0\",[0],0,1]` `[179,\"> 0\",\"> -1\",[0],0,1]` `[179,\"> 0\",\"> -2\",[0],0,1]` `[180,\"< 0\",\"<= 0\",[0],0,-1]` `[180,\"< 0\",\"< 1\",[0],0,-1]` `[180,\"< 0\",\"< 2\",[0],0,-1]` `[181,\"0;\",\"1;\",[0],0,1]` `[181,\"0;\",\"-1;\",[0],0,-1]` At zero, 0 > 0 and 0 < 0 are false, giving 0. Each of 0 ≥ 0, 0 > −1 and 0 > −2 is true and returns 1. With the first guard unchanged, 0 ≤ 0, 0 < 1 and 0 < 2 each return −1. The fallback edits directly return 1 or −1.\nSource: Lines 179–181 and test line 139. Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: A degenerate polygon can appear oriented. The first threshold of −2 also sends −1 to 1 because −1 > −2 is true while −1 > 0 is false. That edit is counted once.\nRemedy: Assert that winding([0,0,1,0,2,0], 3) equals 0. Each change above fails this check.\n\n**T5 Coverage Illusion — Clockwise winding can lose its required value (Warning)**\n\nSymptom: `[180,\"< 0\",\"< -1\",[-1],-1,0]` `[180,\"< 0\",\"< -2\",[-2],-1,0]` `[180,\"<\",\">\",[-1],-1,0]` `[180,\"-1;\",\"0;\",[-2],-1,0]` `[180,\"-1;\",\"-2;\",[-2],-1,-2]` `[180,\"-1;\",\"a;\",[-2],-1,-2]` Both negatives skip the first guard. Originally −1 < 0 and −2 < 0 are true and return −1. The changed comparisons −1 < −1, −2 < −2 and −1 > 0 are false and fall through to 0. The return edits keep the branch and give 0 or −2 at −2.\nSource: Line 180 and test line 139. Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: Clockwise polygons can be classified as degenerate or receive an invalid code while the square still passes.\nRemedy: Assert that winding([0,0,0,1,w,1,w,0], 4) equals −1 for widths 1 and 2. Width 1 catches the cutoff at −1. Width 2 distinguishes area from sign.\n\n## Summary\n\nKeep the square and add the four remaining signed areas. The three warnings count each required result once, with alternative edits grouped under the same corrective checks.",
+    "score": 85,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "unverified",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "unverified"
+    ],
+    "usage": {
+      "input_tokens": 310369,
+      "cached_input_tokens": 287773,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3840,
+      "reasoning_output_tokens": 26
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 2,
+    "round": 2,
+    "commit": "4fdbb02a96ecf60915ede9b055e48dca462339f0",
+    "trace_sha256": "ec33bb79734701b8a786fecdfaf90d31acb033ee08a5938b5196de3ae126416e",
+    "prompt_sha256": "5ce8834e866f199c02f3b1430236f008285f72db6f588df877ef6237adec530f",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of src/shapes/polygon2.ts:179–181 against only tst/unit/shapes/polygon2.test.ts:139.\n**Health Score:** 85/100\n\nThe unit square verifies the result at area 1 but misses clockwise winding, degeneracy and normalization at area 2.\n\n## Test Suite Map\n\nOne unit assertion. At lines 5–6 the square gives signedArea = (0 + 0 + 1 + 1) / 2 = 1. Line 179 takes 1 > 0 and returns 1, matching toBe(1). Every substitution below still passes that check individually. Raising the first cutoff to 1 or 2 would return 0 and fail, as would changing the first return to 0 or 2.\n\nStatic predictions only. No edits or project execution. The bundled calculator checked the guards over floating-point areas −2, −1, 0, 1, 2 with original outputs −1, −1, 0, 1, 1. Final replay used explicit JSON rows because the source parser distinguishes floating-point returns from integer literals. Both are TypeScript numbers and all sampled values are exact. Tuple arguments are [a] immediately after signedArea.\n\n- **T1** The name identifies the orientation and expected value. The fixture is visible.\n- **T2** The assertion observes only the public result. Reversing the order of the two strict sign checks preserves it.\n- **T3** One assertion supplies no evidence of duplication.\n- **T4** The square exercises real geometry without mocks.\n- **T5** Three independent results can regress. Each is counted once.\n- **T6** A direct unit test fits this deterministic calculation. Runtime and wider suite composition are unknown.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Clockwise polygons must return −1 (Warning)**\nSymptom: At −1 and −2 the first guard is false and the second is true. Changing the cutoff makes −1 < −1 or −2 < −2 false, reaching 0. Changing the return alone can also lose the required sign or magnitude. `[180,\"a < 0\",\"a < -1\",[-1],-1,0]` `[180,\"a < 0\",\"a < -2\",[-2],-1,0]` `[180,\"-1\",\"0\",[-2],-1,0]` `[180,\"-1\",\"-2\",[-2],-1,-2]` `[180,\"-1\",\"1\",[-2],-1,1]` `[180,\"-1\",\"a\",[-2],-1,-2]`\nSource: The Art of Unit Testing — Test completeness.\nConsequence: A clockwise polygon can appear degenerate, reverse orientation or yield an invalid winding code while the square passes.\nRemedy: Assert that winding([0,0,0,1,w,1,w,0], 4) returns −1 for widths 1 and 2. Width 1 catches the nearer cutoff and width 2 distinguishes raw area from −1.\n\n**T5 Coverage Illusion — Zero area must return 0 (Warning)**\nSymptom: Both 0 > 0 and 0 < 0 are false. Each of 0 >= 0, 0 > −1 and 0 > −2 is true and returns 1. With the first guard unchanged, 0 <= 0, 0 < 1 and 0 < 2 each return −1. The fallback can also change directly. `[179,\"a > 0\",\"a >= 0\",[0],0,1]` `[179,\"a > 0\",\"a > -1\",[0],0,1]` `[179,\"a > 0\",\"a > -2\",[0],0,1]` `[180,\"a < 0\",\"a <= 0\",[0],0,-1]` `[180,\"a < 0\",\"a < 1\",[0],0,-1]` `[180,\"a < 0\",\"a < 2\",[0],0,-1]` `[181,\"0\",\"1\",[0],0,1]` `[181,\"0\",\"-1\",[0],0,-1]`\nSource: The Art of Unit Testing — Test completeness.\nConsequence: A degenerate polygon can acquire either orientation undetected. The cutoff −2 also captures −1 because −1 > −2 is true, returning 1. That edit is counted only here.\nRemedy: Assert that winding([0,0,1,0,2,0], 3) returns 0 for three collinear points.\n\n**T5 Coverage Illusion — Counter-clockwise winding must stay at 1 (Warning)**\nSymptom: Returning a passes at 1. At 2, both versions take 2 > 0, but the changed return yields 2. `[179,\"1\",\"a\",[2],1,2]`\nSource: The Art of Unit Testing — Test completeness.\nConsequence: The only positive example accepts raw area as a winding code, allowing a required result outside the unit square to regress.\nRemedy: Assert that winding([0,0,2,0,2,1,0,1], 4) returns 1.\n\n## Summary\n\nKeep the unit square and add the four cases above to cover the remaining supplied areas. The negative return, zero fallback and positive return can each fail while the other two remain correct.",
+    "score": 85,
+    "interactive": false,
+    "accepted": false,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "unverified",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "unverified"
+    ],
+    "usage": {
+      "input_tokens": 319345,
+      "cached_input_tokens": 295532,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3669,
+      "reasoning_output_tokens": 47
+    }
+  },
+  {
+    "arm": "candidate",
+    "index": 2,
+    "round": 3,
+    "commit": "4fdbb02a96ecf60915ede9b055e48dca462339f0",
+    "trace_sha256": "8a56302038d2c0623fb1d3bdfbe9e4ef73ba7063b1b5910ab6da2285a743e484",
+    "prompt_sha256": "5ce8834e866f199c02f3b1430236f008285f72db6f588df877ef6237adec530f",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of src/shapes/polygon2.ts:179–181 against only tst/unit/shapes/polygon2.test.ts:139.\n**Health Score:** 85/100\n\nThe square verifies the result at area 1 but leaves three independent winding outcomes exposed.\n\n## Test Suite Map\n\nOne unit test calls `polygon2.winding(square, 4)`. With the fixture at line 6, lines 24–33 give `(0 + 0 + 1 + 1) / 2 = 1`. The first guard succeeds, so actual and expected are both 1. Every substitution below individually preserves that pass.\n\nStatic analysis and bundled calculator replay covered floating-point inputs `[a]` in order −2, −1, 0, 1, 2. Original results were −1, −1, 0, 1, 1. Only the final decision was replayed. No project code ran or files changed. Runtime and wider suite coverage are unknown.\n\n- **T1 Obscurity** — Line 138 names the orientation and expected value. The local square fixture is easy to trace.\n- **T2 Brittleness** — The assertion observes the public result. Reordering the two disjoint guards preserves it.\n- **T3 Duplication** — The single assertion has no duplicate in scope.\n- **T4 Mock abuse** — Real vertices reach the real area calculation without mocks.\n- **T5 Coverage illusion** — The square catches raising the first cutoff to 1 or 2 and changing its constant return by one. It never reaches the second guard or fallback.\n- **T6 Architecture mismatch** — A direct unit test suits this deterministic calculation. No external setup is required.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Zero area can acquire a direction (Warning)**\nSymptom: At zero, both strict comparisons fail. `[179,\"a > 0\",\"a >= 0\",[0],0,1]` and `[179,\"a > 0\",\"a > -1\",[0],0,1]` make 0 ≥ 0 or 0 > −1 true, returning 1. `[179,\"a > 0\",\"a > -2\",[-1],-1,1]` also admits zero and turns −1 > 0 from false into −1 > −2 true, bypassing the clockwise return. `[180,\"a < 0\",\"a <= 0\",[0],0,-1]` `[180,\"a < 0\",\"a < 1\",[0],0,-1]` `[180,\"a < 0\",\"a < 2\",[0],0,-1]` make 0 ≤ 0, 0 < 1 or 0 < 2 true, returning −1. With both guards false, `[181,\"0\",\"(0) + 1\",[0],0,1]` and `[181,\"0\",\"(0) - 1\",[0],0,-1]` change the fallback directly.\nSource: src/shapes/polygon2.ts:179–181 and Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: The only assertion accepts either direction for a degenerate polygon.\nRemedy: Assert `polygon2.winding([0,0,1,0,2,0], 3)` equals 0. This catches every change above, including the one also affecting −1.\n\n**T5 Coverage Illusion — Clockwise polygons can lose their required −1 (Warning)**\nSymptom: Negative areas skip line 179. At −1 and −2 respectively, the true comparison against zero becomes false against the area itself, selecting 0 in `[180,\"a < 0\",\"a < -1\",[-1],-1,0]` and `[180,\"a < 0\",\"a < -2\",[-2],-1,0]`. Reversing the comparison makes −1 > 0 false in `[180,\"a < 0\",\"a > 0\",[-1],-1,0]`. Testing equality makes −2 === −1 false in `[180,\"a < 0\",\"a === -1\",[-2],-1,0]`. Both fall through to 0. Even with −2 < 0 true, `[180,\"-1\",\"(-1) + 1\",[-2],-1,0]` and `[180,\"-1\",\"(-1) - 1\",[-2],-1,-2]` return 0 or −2.\nSource: src/shapes/polygon2.ts:180 and Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: The square accepts regressions that classify clockwise polygons as degenerate or return a value outside the contract.\nRemedy: Assert −1 for `polygon2.winding([0,0,0,1,w,1,w,0], 4)` with widths 1 and 2. Width 1 catches the strict cutoff at −1 and width 2 catches equality with −1.\n\n**T5 Coverage Illusion — Counter-clockwise recognition can depend on unit area (Warning)**\nSymptom: `[179,\"a > 0\",\"a === 1\",[2],1,0]` preserves the square because 1 === 1. At area 2, 2 > 0 is true but 2 === 1 is false. Then 2 < 0 is false, so the result falls from 1 to 0.\nSource: src/shapes/polygon2.ts:179 and Osherove, *The Art of Unit Testing*, edge-path completeness.\nConsequence: A counter-clockwise rectangle of area 2 can be reported as degenerate while every nonpositive result remains correct.\nRemedy: Assert `polygon2.winding([0,0,2,0,2,1,0,1], 4)` equals 1.\n\n## Summary\n\nKeep the square and add the four remaining area cases. The three warnings count each required sign outcome once, including the shared guard change only once.",
+    "score": 85,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 256257,
+      "cached_input_tokens": 235224,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3739,
+      "reasoning_output_tokens": 47
+    }
+  },
+  {
+    "arm": "followup",
+    "index": 0,
+    "round": 1,
+    "commit": "7a6b7a3de329cf566648bc69acd9c9635fb26370",
+    "trace_sha256": "ba1ee6f2256e6ee1a1b2037a7ceedcd9cb5f3be86ab4e3bc51808b5595d055f6",
+    "prompt_sha256": "f955fb8ed87167b908be5474f5e38202736eadcf70748b5fa333f8de4ecf1b7b",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of baked_in.go:3114 against only validator_test.go:14082 and :14084. The int negative row is excluded.\n**Health Score:** 80/100\n\nBoth rows pass the original signed return, but four independent range errors can escape.\n\n## Test Suite Map\n\nTwo unit cases compare the signed Boolean directly, as specified. At baked_in.go:3112–3114, field.Int() supplies an int64. The original agrees with the contract on all 11 supplied values. Results are static predictions checked by the bundled calculator. No files changed or project code ran. Runtime and wider coverage are unknown.\n\n| Row | Original evaluation | Expected | After each reported edit |\n|---|---|---|---|\n| int valid, 14082 | 8080 ≥ 1 and 8080 ≤ 65535 → true | true | true |\n| int zero, 14084 | 0 ≥ 1 → false, short-circuit | false | false |\n\nZero catches lowering the minimum to 0 or −1 and replacing AND with OR. In each case 0 ≤ 65535 makes the result true. The valid row catches a constant false return.\n\n- **T1 Obscurity** — Names, inputs and expected results appear together.\n- **T2 Brittleness** — Reordering the comparisons preserves both asserted results.\n- **T3 Duplication** — The rows exercise distinct outcomes.\n- **T4 Mock abuse** — Both checks observe the actual signed result under the stated assertion model.\n- **T5 Coverage illusion** — Each edit below preserves both rows. Each proposed check distinguishes its own group while passing the other groups.\n- **T6 Architecture mismatch** — Unit checks fit this deterministic predicate. The excerpt gives no evidence of excessive integration cost.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Negative ports can pass (Warning)**\nSymptom: `[3114,\">= 1\",\"!= 0\",[-1],false,true]` At −1, −1 ≥ 1 is false, but −1 ≠ 0 and −1 ≤ 65535 are both true.\nSource: Osherove, *The Art of Unit Testing* — edge-path completeness.\nConsequence: Rejecting zero alone allows a nonzero check to admit negative signed values undetected.\nRemedy: Include a signed −1 row expecting false.\n\n**T5 Coverage Illusion — The minimum valid port can fail (Warning)**\nSymptom: `[3114,\">=\",\">\",[1],true,false]` `[3114,\">= 1\",\">= 2\",[1],true,false]` `[3114,\">= 1\",\">= 3\",[1],true,false]` At 1, both original comparisons pass. Each replacement fails because 1 > 1, 1 ≥ 2 and 1 ≥ 3 are all false.\nSource: Osherove, *The Art of Unit Testing* — edge-path completeness.\nConsequence: A stricter minimum can exclude port 1 while 8080 remains valid.\nRemedy: Assert true for signed 1.\n\n**T5 Coverage Illusion — The maximum valid port can fail (Warning)**\nSymptom: `[3114,\"<=\",\"<\",[65535],true,false]` `[3114,\"65535\",\"65534\",[65535],true,false]` `[3114,\"65535\",\"65533\",[65535],true,false]` At 65535, both original comparisons pass. Each new upper check fails because 65535 is neither below 65535 nor at most 65534 or 65533.\nSource: Osherove, *The Art of Unit Testing* — edge-path completeness.\nConsequence: The signed validator could reject the last legal port without affecting either row.\nRemedy: Assert true for signed 65535.\n\n**T5 Coverage Illusion — Ports above the maximum can pass (Warning)**\nSymptom: `[3114,\"65535\",\"65536\",[65536],false,true]` `[3114,\"65535\",\"65537\",[65536],false,true]` At 65536, the lower check passes. 65536 ≤ 65535 is false, while 65536 ≤ 65536 and 65536 ≤ 65537 are true.\nSource: Osherove, *The Art of Unit Testing* — edge-path completeness.\nConsequence: A wider range admits the first invalid high value even if the maximum legal port is still accepted.\nRemedy: Assert false for signed 65536.\n\n## Summary\n\nKeep both existing rows and cover −1, 1, 65535 and 65536. The balanced score counts four independent warnings once each across nine substitutions.",
+    "score": 80,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 150055,
+      "cached_input_tokens": 129622,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2679,
+      "reasoning_output_tokens": 21
+    }
+  },
+  {
+    "arm": "followup",
+    "index": 1,
+    "round": 1,
+    "commit": "6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f",
+    "trace_sha256": "876d2b4531bb62e8418956e0dbb68eee73b6aafde5df6b687b1d3492ac1a30f6",
+    "prompt_sha256": "ab213939942e4fccf78ce4ad865f52e0b819d6f632f073c7a9921fced9b1476e",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of pyglet/math.py:27–29 through Vec2.clamp at lines 337–350, limited to both components of tests/unit/math/test_vec2.py:396.\n**Health Score:** 90/100\n\nThe assertion checks that two interior values stay unchanged, but either clipping operation can disappear undetected.\n\n## Test Suite Map\n\nOne unit assertion exercises two scalar calls. Vec2.clamp extracts the bounds by index and returns the two results directly. The predicted x result is `max(min(-10, 20), -20) = -10` and y is `max(min(10, 20), -20) = 10`. The resulting `Vec2(-10, 10)` equals the expected vector. Every substitution below independently preserves both results.\n\nThe bundled calculator replayed the scalar expression over all 20 ordered float triples and both controls. No files were edited or project code executed. Runtime and wider coverage are unknown. The replay covers the listed substitutions and controls, with caller behavior traced statically.\n\n| T5 decision | Domain cases | Protection |\n| --- | ---: | --- |\n| Below minimum | 6 | Neither component clips low |\n| Interior | 8 | Both components pass through. Shifting num by ±0.5 or the result by ±1 fails line 396. |\n| Above maximum | 6 | Neither component clips high |\n\nNo input equals a bound. The nearest available values straddling −20, −5, 5 and 20 are respectively (−25, −10), (−10, 0), (0, 10) and (10, 25).\n\nT1 has explicit inputs and expected output. T2 checks public values and would tolerate reversing the nesting to `min(max(num, minimum), maximum)` for these ordered bounds. T3 has one assertion with distinct component values. T4 uses real vectors without mocks. T6 fits a deterministic arithmetic unit check. No separate findings arose for these risks.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Values below the minimum must return the minimum (Warning)**\nSymptom: Line 396 passes with a shifted or missing lower bound. `[29,\"minimum\",\"(minimum - 0.5)\",[-25,-20,5],-20,-20.5]` `[29,\"minimum\",\"(minimum + 0.5)\",[-25,-20,5],-20,-19.5]` `[29,\"max(min(num, maximum), minimum)\",\"min(num, maximum)\",[-25,-20,5],-20,-25]`\nSource: Osherove, *The Art of Unit Testing* — completeness of edge-path tests.\nConsequence: A value below the interval can remain outside it or move too far inward. Both violate nearest-value projection.\nRemedy: Assert `Vec2(-25.0, 0.0).clamp(Vec2(-20.0, -20.0), Vec2(5.0, 5.0)) == Vec2(-20.0, 0.0)`. This passes the original and every upper-bound edit and fails each lower-bound edit.\n\n**T5 Coverage Illusion — Values above the maximum must return the maximum (Warning)**\nSymptom: Line 396 passes with a shifted or missing upper bound. `[29,\"maximum\",\"(maximum - 0.5)\",[10,-20,5],5,4.5]` `[29,\"maximum\",\"(maximum + 0.5)\",[10,-20,5],5,5.5]` `[29,\"min(num, maximum)\",\"num\",[10,-20,5],5,10]`\nSource: Osherove, *The Art of Unit Testing* — completeness of edge-path tests.\nConsequence: A value above the interval can exceed the maximum or stop short of the nearest endpoint without failing the assertion.\nRemedy: Assert `Vec2(0.0, 10.0).clamp(Vec2(-20.0, -20.0), Vec2(5.0, 5.0)) == Vec2(0.0, 5.0)`. This passes the original and every lower-bound edit and fails each upper-bound edit.\n\n## Summary\n\nKeep the interior check and add one exact projection check per bound. The six substitutions expose two independent gaps, each charged once.",
+    "score": 90,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 205347,
+      "cached_input_tokens": 184142,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2774,
+      "reasoning_output_tokens": 35
+    }
+  },
+  {
+    "arm": "followup",
+    "index": 2,
+    "round": 1,
+    "commit": "4fdbb02a96ecf60915ede9b055e48dca462339f0",
+    "trace_sha256": "8741ca891b1dd2dc295cc5ddc2bc92e4357db35d7f8ada7019798f584ff88b80",
+    "prompt_sha256": "5ce8834e866f199c02f3b1430236f008285f72db6f588df877ef6237adec530f",
+    "reads": [
+      "brooks-test"
+    ],
+    "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of src/shapes/polygon2.ts:179–181 against only tst/unit/shapes/polygon2.test.ts:139.\n**Health Score:** 85/100\n\nThe square verifies the result at area 1. Three independent contract failures can still pass.\n\n## Test Suite Map\n\nOne unit assertion. The square at line 6 gives signed area `(0 + 0 + 1 + 1) / 2 = 1` at src/shapes/polygon2.ts:24–33. Line 179 takes `1 > 0` and returns 1, matching the expected 1. Every substitution below independently preserves that pass.\n\nThe bundled calculator replayed the final decision with floating-point areas −2, −1, 0, 1, 2. Original outputs were −1, −1, 0, 1, 1. The caller trace is static. No project code ran or files changed. Runtime and wider suite coverage are unknown.\n\n| Risk | Assessment |\n|---|---|\n| T1 Obscurity | Lines 137–139 name the orientation and expected result. The fixture is visible. |\n| T2 Brittleness | The assertion observes the result. Reversing the order of the two strict sign checks preserves the pass. |\n| T3 Duplication | One assertion supplies no evidence of duplication. |\n| T4 Mock abuse | The square goes through the real area calculation without mocks. |\n| T5 Coverage illusion | Raising the first cutoff to 1 or 2 yields 0 for the square. Changing the first constant to 0 or 2 also fails. The second guard, its return and the fallback are skipped. |\n| T6 Architecture mismatch | The unit test can exercise all outcomes directly through polygons. No evidence of an avoidable integration cost. |\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Zero area can acquire an orientation (Warning)**\nSymptom: At zero, both strict guards are false and the fallback returns 0. `[179,\"a > 0\",\"a >= 0\",[0],0,1]` `[179,\"a > 0\",\"a > -1\",[0],0,1]` `[179,\"a > 0\",\"a > -2\",[0],0,1]` make 0 ≥ 0, 0 > −1 or 0 > −2 true and return 1. The last also changes −1 > 0 from false to true under −1 > −2, replacing the second arm’s −1 with 1. `[180,\"a < 0\",\"a <= 0\",[0],0,-1]` `[180,\"a < 0\",\"a < 1\",[0],0,-1]` `[180,\"a < 0\",\"a < 2\",[0],0,-1]` make 0 ≤ 0, 0 < 1 or 0 < 2 true and return −1. The fallback itself can change with `[181,\"return 0;\",\"return 1;\",[0],0,1]` or `[181,\"return 0;\",\"return -1;\",[0],0,-1]`.\nSource: src/shapes/polygon2.ts:179–181 and tst/unit/shapes/polygon2.test.ts:139. Osherove, The Art of Unit Testing, edge-path completeness.\nConsequence: The only assertion accepts either orientation for a degenerate polygon.\nRemedy: Assert `winding([0,0,1,0,2,0], 3) === 0`. These collinear points catch every edit above.\n\n**T5 Coverage Illusion — Clockwise polygons can lose their required −1 (Warning)**\nSymptom: Negative areas skip line 179. `[180,\"a < 0\",\"a < -1\",[-1],-1,0]` changes true −1 < 0 to false −1 < −1. `[180,\"a < 0\",\"a < -2\",[-2],-1,0]` changes true −2 < 0 to false −2 < −2. Both reach 0 instead of −1. With the guard intact, `[180,\"return -1;\",\"return 0;\",[-2],-1,0]` `[180,\"return -1;\",\"return -2;\",[-2],-1,-2]` `[180,\"return -1;\",\"return a;\",[-2],-1,-2]` change the selected result.\nSource: src/shapes/polygon2.ts:180 and tst/unit/shapes/polygon2.test.ts:139. Osherove, The Art of Unit Testing, edge-path completeness.\nConsequence: The assertion misses both clockwise polygons classified as degenerate and results outside the allowed sign values.\nRemedy: Assert `winding([0,0,0,1,w,1,w,0], 4) === -1` for widths 1 and 2. Area −1 catches the nearer cutoff shift and −2 distinguishes raw area from sign.\n\n**T5 Coverage Illusion — Positive area can escape normalization (Warning)**\nSymptom: `[179,\"return 1;\",\"return a;\",[2],1,2]` keeps the square green because its area equals its sign. At area 2 the same branch returns 2 instead of 1.\nSource: src/shapes/polygon2.ts:179 and tst/unit/shapes/polygon2.test.ts:139. Osherove, The Art of Unit Testing, test completeness.\nConsequence: A counter-clockwise polygon can produce a value outside the contract even though the test exercises the positive branch.\nRemedy: Assert `winding([0,0,2,0,2,1,0,1], 4) === 1` for a rectangle of area 2.\n\n## Summary\n\nKeep the square and add four cases covering the remaining areas. The three warnings count each required result once, including the overlapping guard change only under zero area.",
+    "score": 85,
+    "interactive": true,
+    "accepted": true,
+    "originalStatuses": [
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives",
+      "survives"
+    ],
+    "usage": {
+      "input_tokens": 173466,
+      "cached_input_tokens": 152647,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3303,
+      "reasoning_output_tokens": 16
+    }
+  }
+]

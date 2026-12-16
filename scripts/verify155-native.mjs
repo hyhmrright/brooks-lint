@@ -9,10 +9,11 @@ import { load } from './equivalence-panel.mjs';
 import { check } from '../skills/brooks-test/scripts/check-witness.mjs';
 import { sourceEdits } from '../skills/brooks-test/scripts/source-edits.mjs';
 
+const paths=process.argv[3]==='paths';
 const threshold=process.argv[3]==='threshold';
 const transfer=threshold || process.argv[3]==='transfer';
-const projects=transfer?load('verify156-projects','4e81b2e87059c0c9a61847feb5447dd255bfcee984279d4528f616f1b2b58d33'):load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae64976cc7c0e276f0f7887775fed122');
-const configs=transfer?load('verify156-controls','a06f0a84b174f95b2b57d610474762b4d18dbc1e5bda902a7dfc488aaac03a3e'):load('verify155-controls','812f2c66423725208e58fbff71890a4cfa9ee8e8876cd907ebd7d382c5fc14a3');
+const projects=paths?load('verify158-projects','7d721e45e7f659e1aaecc2d9d0306e6e14d88b649f2d355b61bc5139418d60b1'):transfer?load('verify156-projects','4e81b2e87059c0c9a61847feb5447dd255bfcee984279d4528f616f1b2b58d33'):load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae64976cc7c0e276f0f7887775fed122');
+const configs=paths?projects.map(p=>p.config):transfer?load('verify156-controls','a06f0a84b174f95b2b57d610474762b4d18dbc1e5bda902a7dfc488aaac03a3e'):load('verify155-controls','812f2c66423725208e58fbff71890a4cfa9ee8e8876cd907ebd7d382c5fc14a3');
 for (const [i,data] of configs.entries()) {
   if (threshold && i!==0) continue;
   const {source,first,ast,domain,controls}=data;
@@ -22,13 +23,14 @@ for (const [i,data] of configs.entries()) {
   const pinned=snapshot(process.argv[2],projects[i])[0].content.split('\n');
   assert.deepEqual(pinned.slice(first-1,first-1+lines.length),lines);
   const inputs=domain.concat(controls.map(c=>c[0]));
-  const expected=transfer?inputs.map(([x,a,b])=>{
+  const expected=paths?inputs.map(([x,a,b])=>i===0?x>0 && x<65536:
+    i===1?x<a?a:x>b?b:x:Math.sign(x)):transfer?inputs.map(([x,a,b])=>{
     if (i===0) return Buffer.byteLength(x)>=a;
     if (i===1) return x<a?a:x>b?b:x;
     return x < -a ? 0 : x < 0 ? a+x : x>a?a:x;
   }):inputs.map(([a,b])=>i===0?b>a:i===1?
     new Date(Date.UTC(a,1,29)).getUTCMonth()===1:(a>=0 && a<=b)||(a<=0 && a>=b));
-  const asserted=out=>!transfer && i===1?(out?366:365):out;
+  const asserted=out=>!paths && !transfer && i===1?(out?366:365):out;
   assert.deepEqual(expected.slice(domain.length).map(asserted),controls.map(c=>c[1]));
   const {edits}=sourceEdits(source,first,inputs,ast);
   const bodies=[source,...edits.map(({edit:[line,from,to]})=>{
@@ -42,7 +44,7 @@ for (const [i,data] of configs.entries()) {
   if (i===0) {
     const dir=mkdtempSync(join(tmpdir(),'brooks-abs-'));
     try {
-      const params=transfer?'paramValue string,min int':'threshold,value float64';
+      const params=paths?'val int64':transfer?'paramValue string,min int':'threshold,value float64';
       const funcs=bodies.map(body=>'func('+params+')bool{\n'+body+'\n}').join(',\n');
       const program='package main\nimport ("encoding/json"; "os")\nfunc main(){var out [][]bool;'+
         'for _,f:=range []func('+params+')bool{'+funcs+'}{var row []bool;'+
@@ -72,7 +74,11 @@ for (const [i,data] of configs.entries()) {
       const reason=excluded.find(e=>JSON.stringify(e.edit)===JSON.stringify(edit));
       assert.equal(reason?.status,k<0||k>=domain.length?'unchanged in domain':'caught');
     } else {
-      const key=threshold?(expected[k]?'accept':'reject'):id;
+      // Independently classify the tested duties from native output changes.
+      const x=inputs[k][0];
+      const key=paths? i===0?(x<8080?'paths:T.accept.F':x<=65535?'paths:T.accept.T':'paths:T.reject.T'):
+        i===1?(x<0?'paths:R':'paths:LR'):
+        row[2]!==0?'paths:FF':'paths:FT':threshold?(expected[k]?'accept':'reject'):id;
       if (threshold) assert.ok(expected.every((v,n)=>v===row[n] || v===expected[k]));
       (verified[key]??=[]).push([...edit,inputs[k],expected[k],row[k]]);
     }

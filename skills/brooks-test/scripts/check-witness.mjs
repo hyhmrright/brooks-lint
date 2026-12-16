@@ -234,6 +234,44 @@ function outcome(row,domain) {
   return [...directions][0];
 }
 
+// Partition by the original short-circuit route and selected numeric operand.
+// A changed Boolean result also records where evaluation stopped in the edit,
+// distinguishing rejection at the lower bound from rejection at the upper one.
+function route(tree,args) {
+  let path='';
+  while (Array.isArray(tree)) {
+    const [op,a,b,c]=tree;
+    if (op==='if') {
+      // Left-associated chains can short-circuit inside the guard itself.
+      // The lowering of != to if(eq, false, true) is a single comparison.
+      if (Array.isArray(a) && a[0]==='if' && !(a[2]===false && a[3]===true))
+        path+='('+route(a,args)+')';
+      const yes=compute(a,args);
+      path+=yes?'T':'F';
+      tree=yes?b:c;
+    } else if (['min','max','jsMin','jsMax'].includes(op)) {
+      const x=compute(a,args), y=compute(b,args);
+      const left=op==='min' || op==='jsMin'?x<=y:x>=y;
+      path+=left?'L':'R';
+      tree=left?a:b;
+    } else break;
+  }
+  return path;
+}
+
+function affectedPaths({before,after},domain) {
+  const paths=new Set();
+  for (const args of domain) {
+    const expected=compute(before,args);
+    if (equal(expected,compute(after,args))) continue;
+    const suffix=typeof expected==='boolean'?
+      (expected?'.accept.':'.reject.')+route(after,args):'';
+    paths.add(route(before,args)+suffix);
+  }
+  requireThat(paths.size,'no changed paths');
+  return 'paths:'+[...paths].sort().join('|');
+}
+
 function discover(data) {
   const {source,first,range,ast,history}=data;
   const {inputs,domain,controls}=prepare(data);
@@ -268,16 +306,17 @@ function discover(data) {
     excluded.push({id:row.id,edit:row.tuple.slice(0,3),status});
     return false;
   });
-  if (ast?.probes==='threshold') {
-    for (const row of surviving) row.id=outcome(row,domain);
+  if (ast?.probes==='threshold' || ast?.probes==='paths') {
+    const classify=ast.probes==='paths'?affectedPaths:outcome;
+    for (const row of surviving) row.id=classify(row,domain);
     if (data.markdown || history!==undefined) {
       // Recheck open edits from prior receipts before matching a new draft.
       // They stay mandatory while valid. Stale evidence blocks delivery.
       const raw=source.replace(/\r?\n$/,'').split(/\r?\n/);
-      const known=new Set(edits.map(e=>identity(lines,e.edit)));
+      const known=new Set(edits.map(e=>identity(lines,e.edit,ast)));
       function include(tuple) {
         requireThat(list(tuple).length===6,'invalid threshold evidence');
-        const key=identity(lines,tuple);
+        const key=identity(lines,tuple,ast);
         if (known.has(key)) return;
         requireThat(edits.length<64 && (edits.length+1)*inputs.length<=50000,'too many probes');
         const [line,from,to]=tuple;
@@ -290,7 +329,7 @@ function discover(data) {
           excluded.push({id:row.id,edit:tuple.slice(0,3),status});
         } else {
           requireThat(status==='survives',status);
-          row.id=outcome(row,domain);
+          row.id=classify(row,domain);
           surviving.push(row);
         }
         edits.push({...pair,id:row.id,edit:tuple.slice(0,3)});
@@ -302,10 +341,21 @@ function discover(data) {
       if (data.markdown) rendered(data.markdown,null,null,include);
     }
   }
+  if (ast?.probes==='paths') {
+    // A broad edit is supporting evidence when every affected route
+    // already has an independent witness. Never infer a missing anchor.
+    const anchors=new Set(surviving.map(row=>row.id));
+    for (const row of surviving) {
+      const paths=row.id.slice('paths:'.length).split('|');
+      if (paths.length>1 && paths.every(path=>anchors.has('paths:'+path))) {
+        row.id='paths:'+paths[0];
+      }
+    }
+  }
   // Only an explicitly enumerated integer range supports this comparison.
   // Keep the more specific group when a singleton duplicates one of its edits.
   const equivalents=[];
-  if (range!==undefined) {
+  if (range!==undefined && ast?.probes!=='paths') {
     const counts=new Map();
     for (const row of surviving) counts.set(row.id,(counts.get(row.id)??0)+1);
     const anchors=surviving.filter(row=>counts.get(row.id)>1);
@@ -428,23 +478,30 @@ export function check(data) {
 
 // Only accept another spelling of the very same source change. Reuse the
 // generated expression pair and replay the actual input before matching.
-function identity(lines,[line,from,to]) {
+function identity(lines,[line,from,to],ast) {
   const source=lines[line];
   requireThat(typeof source==='string' && source.includes(from) &&
     source.indexOf(from)===source.lastIndexOf(from),'unmatched T5 evidence');
-  return JSON.stringify([line,source.replace(from,()=>to)]);
+  let changed=source.replace(from,()=>to);
+  if (ast?.probes==='paths' && ast.language==='typescript') {
+    // Canonicalize only generated literal +/- one returns. Leave the guard,
+    // delimiters and all other expressions intact. No finite-sample aliases.
+    changed=changed.replace(/\breturn \((0|-?[1-9]\d{0,14})\) ([+-]) 1(;?)$/,
+      (_,literal,op,end)=>'return '+(Number(literal)+(op==='+'?1:-1))+end);
+  }
+  return JSON.stringify([line,changed]);
 }
 
-function typedEvidence(rows,lines,domain) {
+function typedEvidence(rows,lines,domain,ast) {
   const legal=new Map(domain.map(args=>[JSON.stringify(args),args]));
   const edits=new Map();
   for (const [index,row] of rows.entries()) {
-    const key=identity(lines,row.tuple);
+    const key=identity(lines,row.tuple,ast);
     edits.set(key,edits.has(key)?null:{index,row});
   }
   const used=new Set();
   return tuples=>tuples.map(tuple=>{
-    const entry=edits.get(identity(lines,tuple));
+    const entry=edits.get(identity(lines,tuple,ast));
     requireThat(entry && !used.has(entry),'unmatched T5 evidence');
     used.add(entry);
     requireThat(equal(legal.get(JSON.stringify(tuple[3])),tuple[3]),'outside domain');
@@ -461,7 +518,7 @@ function inspect(data,generated,normalize) {
     const previous=data.previous===undefined?[]:list(data.previous).map(key=>
       equivalents.find(e=>e.from===key)?.group??key);
     const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true,
-      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain) : undefined);
+      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain,data.ast) : undefined);
     const pending=retention.filter(r=>!['survives','caught'].includes(r.status));
     if (pending.length) {
       result.issues.push(['recheck prior evidence',pending]);

@@ -25,7 +25,9 @@ target files where possible. Apply configuration first. Reuse prior
 reads and fetch only missing evidence.
 
 1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
+2. `../_shared/source-coverage.md` — batch Review Discipline and test sources
+   (lines 24–32 and 183–273) with setup. Fetch other books for relevant
+   citations or tradeoffs only.
 3. `../_shared/test-decay-risks.md` — test-space symptom definitions and sources
 4. `test-guide.md` (this directory) — the test quality review framework
 
@@ -67,7 +69,12 @@ Scope Detection (`../_shared/common.md`) first.
    rows. For a single integer threshold comparison returning a Boolean with a
    parameter on the right, use "probes":"threshold" inside ast in both
    --block and --joint. Keep one T5 per surviving outcome (accept or
-   reject), including all edits for that outcome. For other scalar
+   reject), including all edits for that outcome. For compound Boolean
+   returns, nested min/max bounds and consecutive early returns use
+   "probes":"paths" in ast for discovery and delivery. Keep one finding
+   per returned group with every tuple. Check for other duties beyond
+   generated edits. For TypeScript, a numeric branch may return its
+   input instead of a constant. For other scalar
    decisions start with "probes":"extended" inside ast.
    Keep every surviving tuple in its returned group, including equivalent
    edits. Never replace this replay with a smaller handpicked subset.

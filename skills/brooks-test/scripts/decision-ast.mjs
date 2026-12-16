@@ -135,11 +135,16 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     new Set(params).size===params.length && Array.isArray(types) && types.length===params.length &&
     types.every(t=>typeof t==='string' && Object.hasOwn(valid,t)) && inputs.every(args=>args.length===params.length &&
       args.every((x,i)=>valid[types[i]](x) && !Object.is(x,-0))));
-  const extended=spec.probes==='extended';
+  const paths=spec.probes==='paths';
+  const extended=paths || spec.probes==='extended';
   const threshold=spec.probes==='threshold';
   expect(extended || threshold || spec.probes===undefined);
   // A literal return or consecutive guarded returns followed by a fallback.
   const py=language==='python',ts=language==='typescript';
+  // TypeScript has one number return type. Keep integer arithmetic checks
+  // inside each expression even when a different arm returns a fraction.
+  const compatible=(a,b)=>a===b || (paths && ts &&
+    ['int','float'].includes(a) && ['int','float'].includes(b));
   function parse(lines) {
     const parts=[];
     let i=0;
@@ -162,6 +167,20 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     }
     let nested=false;
     while (lines[i]?.trim().startsWith('if ')) {
+      // Preserve the physical line and both token offsets for TS early returns.
+      const inline=paths && ts && lines[i].trim().match(/^if (\(.+\)) return (.+?);?$/);
+      if (inline) {
+        const line=lines[i].trim();
+        const pair=[inline[1],inline[2]].map((text,k)=>{
+          const tree=expression(text,params,language,types);
+          if (!k) expect(tree.type==='bool');
+          parts.push({i,line,start:k?line.lastIndexOf(text):3,text,tree,role:k?'result':'guard'});
+          return lower(tree,language);
+        });
+        arms.push(pair);
+        i++;
+        continue;
+      }
       let first=true;
       do {
         level(false);
@@ -184,7 +203,7 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     level(nested);
     const fallback=ret();
     if (nested && !py) expect(lines[i++]?.trim()==='}');
-    expect(i===lines.length && parts.filter(p=>p.role==='result').every(p=>p.tree.type===parts.at(-1).tree.type));
+    expect(i===lines.length && parts.filter(p=>p.role==='result').every(p=>compatible(p.tree.type,parts.at(-1).tree.type)));
     return {parts,tree:arms.reduceRight((tail,[g,r])=>['if',g,r,tail],fallback)};
   }
   const {parts,tree}=parse(raw);
@@ -203,7 +222,7 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     changed[index]=raw[index].replace(from,()=>to);
     const parsed=parse(changed);
     expect(parsed.parts.length===parts.length && parsed.parts.every((p,k)=>
-      p.i===parts[k].i && p.role===parts[k].role && p.tree.type===parts[k].tree.type));
+      p.i===parts[k].i && p.role===parts[k].role && compatible(p.tree.type,parts[k].tree.type)));
     return {before:tree,after:parsed.tree};
   }
   let count=0;

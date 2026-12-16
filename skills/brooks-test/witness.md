@@ -56,6 +56,23 @@ numeric min/max (Go 1.21+, Python, TS Math.min/Math.max), string len
 (Go/Python) and TS string parameter .length. Confirm the bindings and
 types first. For example use `"ast":{"language":"python","params":["s"],"types":["string"]}`
 with `return len(s) > 2` and `"domain":[[""],["ab"],["abc"]]`.
+Use `"probes":"paths"` for compound Boolean returns, nested min/max
+and consecutive early returns. It includes extended probes and accepts
+single-line TypeScript `if (x < 0) return -1;` guards. Replay over the
+whole declared domain. Each group names the set of affected original
+routes (T/F branches and L/R selected min/max operands, ties left).
+Boolean results include acceptance or rejection and the edited route.
+One Symptom contains all surviving edits with the same set, including
+additional verified inline proposals. When each affected route already
+has a separate witness, attach a multi-route edit once to the first
+sorted route. Explain all its effects without charging it again. Check overlapping sets for distinct
+contract duties. If routes and obligations disagree, stop for manual
+review and disclose the mismatch. Keep the domain and controls fixed.
+In TypeScript paths mode integer and fractional returns both have type
+number. A generated integer literal plus or minus one in a return can
+also be reported as its exact integer result. Keep the rest of the line
+unchanged. Never substitute a different edit based on equal sample outputs.
+
 Use braces on the guard line and closing braces on separate lines for
 Go and TS. Keep Python indentation. Unmodeled syntax needs explicit rows.
 
