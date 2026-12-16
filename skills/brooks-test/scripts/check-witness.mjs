@@ -159,8 +159,13 @@ function discover({source,first,domain,controls,caller}) {
 // Strict English template. Read the actual Markdown rather than a second,
 // separately typed severity and evidence inventory.
 function rendered(text,groups) {
+  const seen=new Set();
   const scores=[...string(text).matchAll(/^\*\*Health Score:\*\* (\d+)\/100 *$/gm)];
   const sections=text.split(/^## (?:Findings|Summary) *$/m);
+  const header=sections[0];
+  requireThat(/^\*\*Mode:\*\* Test Quality Review *$/m.test(header) &&
+    /^\*\*Scope:\*\* +\S/m.test(header) && scores[0]?.index<header.length &&
+    (text.match(/^\*\*Health Score:/gm)||[]).length===1,'expected test mode, scope and one header score');
   requireThat(![sections[0],sections.at(-1)].some(s=>/^\*\*\[?T[1-6]\b/m.test(s)),'finding outside Findings');
   requireThat(scores.length===1 && sections.length===3 && text.indexOf('## Findings')<text.indexOf('## Summary'),
     'expected one score, Findings and Summary');
@@ -190,11 +195,32 @@ function rendered(text,groups) {
   const entries=report.map(({fields,code,severity,tuples})=>{
     requireThat(fields.join()==='Symptom,Source,Consequence,Remedy','incomplete finding');
     if (code!=='T5') return {severity};
-    const match=[...groups].find(([,values])=>equal(values,tuples.map(t=>JSON.parse(t))));
+    requireThat(tuples.length,'missing T5 evidence');
+    const parsed=tuples.map(t=>{
+      requireThat(t.startsWith('[') && t.endsWith(']'),'copy exact inline JSON without padding or hidden prefixes');
+      const tuple=JSON.parse(t);
+      const [line,from,to,args,before,after]=list(tuple);
+      requireThat(tuple.length===6 && integer(line)>0 && string(from).length &&
+        string(to)!==from && !/[\r\n]/.test(from+to) && Array.isArray(args) &&
+        !equal(before,after),'invalid rendered counterexample');
+      const key=JSON.stringify(tuple);
+      requireThat(!seen.has(key),'duplicate rendered counterexample');
+      seen.add(key);
+      return tuple;
+    });
+    if (!groups) return {severity};
+    const match=[...groups].find(([,values])=>equal(values,parsed));
     requireThat(match && tuples.length,'unmatched T5 evidence');
     return {severity,id:match[0],tuples};
   });
   return {report:entries,score:Number(scores[0][1])};
+}
+
+// For unsupported expressions, check the template without implying a replay.
+export function formatOnly(markdown,preset) {
+  const {report,score}=rendered(markdown);
+  const computed=scoreFindings(report,preset).score;
+  return {replayed:false,findings:report.length,issues:score===computed?[]:[['expected score',computed]]};
 }
 
 export function check(data) {
@@ -277,7 +303,10 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
       input+=chunk;
       requireThat(input.length<=65536,'input too long');
     }
-    const result=check(JSON.parse(input));
+    const data=JSON.parse(input);
+    const format=process.argv[2]==='--format';
+    if (format) fields(data,['markdown','preset']);
+    const result=format?formatOnly(data.markdown,data.preset):check(data);
     console.log(JSON.stringify(result));
     if (result.issues.length) process.exitCode=1;
   } catch (error) {

@@ -14,6 +14,7 @@ const controls=[
   [[[0],1,caller],[[2**24],['+',16777220,'$out'],caller],[[4294967285],4294967295,caller]],
   [[['/'],['literal',['']]],[['/hello'],['literal',['hello']]]],
 ];
+const inventories=[];
 for (const [j,[first,last]] of [[141,146],[132,148],[8,14]].entries()) {
   const design=j===2?web:go,i=j===2?1:j+1;
   const p=design.projects[i],inputs=design.domain(i),expected=inputs.map(x=>design.oracle(i,x));
@@ -55,5 +56,7 @@ for (const [j,[first,last]] of [[141,146],[132,148],[8,14]].entries()) {
     }
   });
   assert.deepEqual(survivors,Object.values(groups).flat());
-  console.log(p.entry,rows.length,'edits',survivors.length,'survivors',Object.keys(groups).length,'groups');
+  inventories.push(groups);
+  console.error(p.entry,rows.length,'edits',survivors.length,'survivors',Object.keys(groups).length,'groups');
 }
+console.log(JSON.stringify(inventories,null,2));

@@ -45,7 +45,7 @@ switch to explicit rows for the complete inventory.
 
 ## Final Markdown check
 
-For the English template, add `markdown` containing the entire proposed
+For the English template include Mode and Scope. Add `markdown` containing the entire proposed
 report to the same input (source mode or rows with lines). Omit `report`
 and `score`. Include one **Health Score:** NN/100 line, ## Findings,
 severity headings, bold T-code titles ending in (Warning) or the appropriate
@@ -55,8 +55,13 @@ its own inline code span. Reserve bracketed code there for tuples.
 Fix errors and replay before copying the checked text. This compares
 structured evidence, severity and total. It cannot detect a false statement
 in prose, verify manual judgments or establish coverage of unseen tests.
-For other formats or unsupported claims use the inventory check below and
-disclose the limits of manual inspection.
+When some edits cannot be replayed, run
+`node scripts/check-witness.mjs --format` with only `markdown` and `preset`
+in the JSON object. This checks structure, repeated or invalid tuples and
+arithmetic only. It returns `replayed:false`. Keep the actual control checks
+separate. For other formats use the inventory check below. Disclose the
+limits of manual inspection. After any correction replace the failed span
+and check the exact final text again. Never append a correction or placeholder.
 
 ## Explicit rows
 
