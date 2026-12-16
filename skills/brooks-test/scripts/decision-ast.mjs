@@ -136,7 +136,8 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     types.every(t=>typeof t==='string' && Object.hasOwn(valid,t)) && inputs.every(args=>args.length===params.length &&
       args.every((x,i)=>valid[types[i]](x) && !Object.is(x,-0))));
   const extended=spec.probes==='extended';
-  expect(extended || spec.probes===undefined);
+  const threshold=spec.probes==='threshold';
+  expect(extended || threshold || spec.probes===undefined);
   // A literal return or consecutive guarded returns followed by a fallback.
   const py=language==='python',ts=language==='typescript';
   function parse(lines) {
@@ -187,6 +188,11 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     return {parts,tree:arms.reduceRight((tail,[g,r])=>['if',g,r,tail],fallback)};
   }
   const {parts,tree}=parse(raw);
+  if (threshold) {
+    const root=parts[0].tree;
+    expect(parts.length===1 && ['<','<=','>','>='].includes(root.op) &&
+      root.left.type==='int' && root.right.type==='int' && typeof root.right.value==='string');
+  }
   if (proposal!==undefined) {
     const [index,from,to]=proposal;
     const part=parts.find(p=>p.i===index);
@@ -217,6 +223,17 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     function wrap(suffix,key) {
       const clause='('+text+') '+suffix;
       emit(line.slice(0,start)+(ts && role==='guard'?'('+clause+')':clause)+line.slice(start+text.length),key);
+    }
+    if (threshold) {
+      // Toggle the tie, move the opposite edge and pin a configurable
+      // limit. Outcome grouping is computed later over all legal inputs.
+      const flip={'<':'<=','<=':'<','>':'>=','>=':'>'};
+      const token=root.right.token;
+      const axis=params.indexOf(token[0]);
+      replace(root.token,flip[root.op],'tie');
+      replace(token,token[0]+(['>=','<'].includes(root.op)?' - 1':' + 1'),'neighbor');
+      replace(token,String(Math.min(...inputs.map(args=>args[axis]))),'fixed');
+      continue;
     }
     // A Python chain shares its middle token. Moving that token would
     // change two comparisons, so only mutate the operator at such sites.

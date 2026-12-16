@@ -9,11 +9,14 @@ import { load } from './equivalence-panel.mjs';
 import { check } from '../skills/brooks-test/scripts/check-witness.mjs';
 import { sourceEdits } from '../skills/brooks-test/scripts/source-edits.mjs';
 
-const transfer=process.argv[3]==='transfer';
+const threshold=process.argv[3]==='threshold';
+const transfer=threshold || process.argv[3]==='transfer';
 const projects=transfer?load('verify156-projects','4e81b2e87059c0c9a61847feb5447dd255bfcee984279d4528f616f1b2b58d33'):load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae64976cc7c0e276f0f7887775fed122');
 const configs=transfer?load('verify156-controls','a06f0a84b174f95b2b57d610474762b4d18dbc1e5bda902a7dfc488aaac03a3e'):load('verify155-controls','812f2c66423725208e58fbff71890a4cfa9ee8e8876cd907ebd7d382c5fc14a3');
 for (const [i,data] of configs.entries()) {
+  if (threshold && i!==0) continue;
   const {source,first,ast,domain,controls}=data;
+  if (threshold) ast.probes='threshold';
   if (process.argv[3]==='repeat') ast.probes='extended';
   const lines=source.split('\n');
   const pinned=snapshot(process.argv[2],projects[i])[0].content.split('\n');
@@ -68,7 +71,11 @@ for (const [i,data] of configs.entries()) {
     if (k<0 || k>=domain.length || caught) {
       const reason=excluded.find(e=>JSON.stringify(e.edit)===JSON.stringify(edit));
       assert.equal(reason?.status,k<0||k>=domain.length?'unchanged in domain':'caught');
-    } else (verified[id]??=[]).push([...edit,inputs[k],expected[k],row[k]]);
+    } else {
+      const key=threshold?(expected[k]?'accept':'reject'):id;
+      if (threshold) assert.ok(expected.every((v,n)=>v===row[n] || v===expected[k]));
+      (verified[key]??=[]).push([...edit,inputs[k],expected[k],row[k]]);
+    }
   }
   assert.deepEqual(verified,groups);
   console.log(projects[i].entry,domain.length,edits.length,Object.values(verified).flat().length);

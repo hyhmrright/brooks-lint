@@ -59,6 +59,21 @@ with `return len(s) > 2` and `"domain":[[""],["ab"],["abc"]]`.
 Use braces on the guard line and closing braces on separate lines for
 Go and TS. Keep Python indentation. Unmodeled syntax needs explicit rows.
 
+For one Boolean return comparing an integer expression against an
+integer parameter on the right with <, <=, > or >=, use
+`"probes":"threshold"` inside ast when the contract has one cutoff.
+Include lengths measured in the contract's units. Use the complete
+finite domain. Replay probes the tie, neighboring cutoff and a fixed
+limit. Group by required original outcome across all changed inputs.
+One T5 protects required acceptance and one protects required rejection
+when both survive. A constant limit and a shifted limit breaking rejection
+belong in the same Symptom. Include each surviving tuple exactly once.
+Additional supported substitutions may appear alongside these in the
+same inline format. Joint replay reparses them, checks the controls and
+both outputs and rejects changes affecting both directions. Resolve mixed
+or independent duties separately before scoring. Do not use this mode
+for multiple decisions. Keep the same probes setting through delivery.
+
 Use `"probes":"extended"` inside `ast` to also perturb variable min/max
 arguments, double positive Python modulus constants, and check the
 opposite ordering and signed ties for strict comparisons. Inspect every
@@ -106,7 +121,10 @@ the identical edited line, a different distinguishing input from the
 declared domain, or reordered tuples. Include every surviving edit once
 in its original group. The checker verifies both outputs and all controls
 before matching. Keep exact tuples and order for other replay modes.
-Only a clean joint result prints a SHA-256 digest of the trimmed draft.
+A clean joint result prints a SHA-256 digest of the trimmed draft.
+If the host only permits JSON, pass the same source configuration plus
+`markdown` on stdin without flags. This complete source replay also
+returns a digest. Discovery and format checks cannot attest a draft.
 Do not append that receipt to the answer. Recheck even small prose edits.
 
 ## Compound decisions

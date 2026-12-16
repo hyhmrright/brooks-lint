@@ -222,6 +222,18 @@ export function verifyProposal(config,tuple,{fingerprint=false}={}) {
   return result;
 }
 
+// A threshold contract has two duties. Classify on the entire frozen
+// domain, never on the one example chosen by the report author.
+function outcome(row,domain) {
+  const directions=new Set();
+  for (const args of domain) {
+    const before=compute(row.before,args), after=compute(row.after,args);
+    if (before!==after) directions.add(before?'accept':'reject');
+  }
+  requireThat(directions.size===1,'ambiguous threshold outcome');
+  return [...directions][0];
+}
+
 function discover(data) {
   const {source,first,range,ast,history}=data;
   const {inputs,domain,controls}=prepare(data);
@@ -256,6 +268,40 @@ function discover(data) {
     excluded.push({id:row.id,edit:row.tuple.slice(0,3),status});
     return false;
   });
+  if (ast?.probes==='threshold') {
+    for (const row of surviving) row.id=outcome(row,domain);
+    if (data.markdown || history!==undefined) {
+      // Recheck open edits from prior receipts before matching a new draft.
+      // They stay mandatory while valid. Stale evidence blocks delivery.
+      const raw=source.replace(/\r?\n$/,'').split(/\r?\n/);
+      const known=new Set(edits.map(e=>identity(lines,e.edit)));
+      function include(tuple) {
+        requireThat(list(tuple).length===6,'invalid threshold evidence');
+        const key=identity(lines,tuple);
+        if (known.has(key)) return;
+        requireThat(edits.length<64 && (edits.length+1)*inputs.length<=50000,'too many probes');
+        const [line,from,to]=tuple;
+        const pair=decisionEdits(raw,inputs,null,ast,[line-first,from,to]);
+        const row={...pair,controls,tuple};
+        requireThat(domain.some(args=>equal(args,tuple[3])),'outside domain');
+        const {status}=replay(row,tuple);
+        if (status==='caught') {
+          row.id='supplement';
+          excluded.push({id:row.id,edit:tuple.slice(0,3),status});
+        } else {
+          requireThat(status==='survives',status);
+          row.id=outcome(row,domain);
+          surviving.push(row);
+        }
+        edits.push({...pair,id:row.id,edit:tuple.slice(0,3)});
+        known.add(key);
+      }
+      if (history && typeof history==='object') {
+        for (const tuples of Object.values(history)) for (const tuple of list(tuples)) include(tuple);
+      }
+      if (data.markdown) rendered(data.markdown,null,null,include);
+    }
+  }
   // Only an explicitly enumerated integer range supports this comparison.
   // Keep the more specific group when a singleton duplicates one of its edits.
   const equivalents=[];
@@ -302,7 +348,7 @@ function discover(data) {
 
 // Strict English template. Read the actual Markdown rather than a second,
 // separately typed severity and evidence inventory.
-function rendered(text,groups,normalize) {
+function rendered(text,groups,normalize,collect) {
   const seen=new Set();
   const scores=[...string(text).matchAll(/^\*\*Health Score:\*\* (\d+)\/100 *$/gm)];
   const sections=text.split(/^## (?:Findings|Summary) *$/m);
@@ -357,6 +403,7 @@ function rendered(text,groups,normalize) {
       const key=JSON.stringify(tuple);
       requireThat(!seen.has(key),'duplicate rendered counterexample');
       seen.add(key);
+      collect?.(tuple);
       return tuple;
     });
     if (!groups) return {severity};
@@ -381,22 +428,23 @@ export function check(data) {
 
 // Only accept another spelling of the very same source change. Reuse the
 // generated expression pair and replay the actual input before matching.
+function identity(lines,[line,from,to]) {
+  const source=lines[line];
+  requireThat(typeof source==='string' && source.includes(from) &&
+    source.indexOf(from)===source.lastIndexOf(from),'unmatched T5 evidence');
+  return JSON.stringify([line,source.replace(from,()=>to)]);
+}
+
 function typedEvidence(rows,lines,domain) {
   const legal=new Map(domain.map(args=>[JSON.stringify(args),args]));
-  function identity([line,from,to]) {
-    const source=lines[line];
-    requireThat(typeof source==='string' && source.includes(from) &&
-      source.indexOf(from)===source.lastIndexOf(from),'unmatched T5 evidence');
-    return JSON.stringify([line,source.replace(from,()=>to)]);
-  }
   const edits=new Map();
   for (const [index,row] of rows.entries()) {
-    const key=identity(row.tuple);
+    const key=identity(lines,row.tuple);
     edits.set(key,edits.has(key)?null:{index,row});
   }
   const used=new Set();
   return tuples=>tuples.map(tuple=>{
-    const entry=edits.get(identity(tuple));
+    const entry=edits.get(identity(lines,tuple));
     requireThat(entry && !used.has(entry),'unmatched T5 evidence');
     used.add(entry);
     requireThat(equal(legal.get(JSON.stringify(tuple[3])),tuple[3]),'outside domain');
@@ -539,9 +587,13 @@ function run(input,mode) {
   const format=mode==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
   if (format) fields(data,['markdown','preset']);
   const result=format?formatOnly(data.markdown,data.preset):check(data);
+  // A full source replay can also arrive as literal JSON on stdin.
+  // Preserve its normal output and attest only the checked Markdown.
+  if (data.source && data.markdown && !result.issues.length && Number.isInteger(result.score))
+    result.sha256=createHash('sha256').update(data.markdown.trim()).digest('hex');
   if (joint && !result.issues.length) {
     requireThat(Number.isInteger(result.score),'missing checked score');
-    const sha256=createHash('sha256').update(data.markdown.trim()).digest('hex');
+    const {sha256}=result;
     console.log(JSON.stringify({groups:result.groups,score:result.score,issues:[],sha256}));
   } else if (block && !embedded && (data.product!==undefined || data.ast!==undefined)) {
     const {baseline,groups,excluded,issues,lost,decisions,retention}=result;

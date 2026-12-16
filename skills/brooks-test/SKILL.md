@@ -20,7 +20,9 @@ metadata:
 
 ## Setup
 
-Read in order:
+Batch the following reads with the project configuration and known
+target files where possible. Apply configuration first. Reuse prior
+reads and fetch only missing evidence.
 
 1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
 2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
@@ -54,13 +56,19 @@ Scope Detection (`../_shared/common.md`) first.
    Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input
    and the assertion that catches it or the gap that survives.
-3. **Before drafting any T5 finding**, read `witness.md`. When allowed,
+3. **Before drafting any T5 finding**, read the opening, Decision AST and
+   Final Markdown sections of `witness.md` together. Load other sections
+   only for the selected fallback or host filter. When allowed,
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
    JSON on stdin. Use `--block` for source discovery. Start with the
    decision AST in witness.md for returns and guarded decisions
    (including chained comparisons and signed remainder). For a single
    Boolean return with multiple comparisons, run the AST before trying
-   rows. Start with "probes":"extended" inside ast for scalar decisions.
+   rows. For a single integer threshold comparison returning a Boolean with a
+   parameter on the right, use "probes":"threshold" inside ast in both
+   --block and --joint. Keep one T5 per surviving outcome (accept or
+   reject), including all edits for that outcome. For other scalar
+   decisions start with "probes":"extended" inside ast.
    Keep every surviving tuple in its returned group, including equivalent
    edits. Never replace this replay with a smaller handpicked subset.
    Declare ast.types in parameter order for fractional inputs
