@@ -57,10 +57,13 @@ Scope Detection (`../_shared/common.md`) first.
 3. **Before drafting any T5 finding**, read `witness.md`. When allowed,
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
    JSON on stdin. Use `--block` for source discovery. Start with the
-   decision AST in witness.md for integer returns and guarded decisions
+   decision AST in witness.md for returns and guarded decisions
    (including chained comparisons and signed remainder). For a single
    Boolean return with multiple comparisons, run the AST before trying
-   rows. Check the explicit connective with exactly one side true. For short files,
+   rows. Declare ast.types in parameter order for fractional inputs
+   ("float") and printable ASCII ("string"). Use the full ordered domain,
+   including any fractional values. Keep min/max calls and len intact.
+   Check the explicit connective with exactly one side true. For short files,
    paste the exact file prefix and `---BODY---` as in witness.md so the
    calculator derives line numbers. Always compare returned anchors with
    independently numbered source before reporting. Use its specialized
@@ -81,7 +84,9 @@ Scope Detection (`../_shared/common.md`) first.
    proven serious impact and exposure.
 4. Apply any project severity override and use the Report Template (Step 5 of the guide).
    Include Mode and Scope in the header. Write the severity word in each finding title.
-5. **Last action before sending an English source replay report** — run
+5. If the host supports a final response filter, register the gate in
+   witness.md before drafting. Only release its accepted Markdown.
+   **Last action before sending an English source replay report** — run
    `node <this-skill>/scripts/check-witness.mjs --joint` using the same
    block, then `---REPORT---` and the entire proposed answer in that
    stdin. Preserve every character, including trailing spaces. Use

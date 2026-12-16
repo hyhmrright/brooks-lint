@@ -34,7 +34,23 @@ function decimal(s) {
   requireThat(/^-?(0|[1-9]\d{0,6})%?$/.test(string(s)),'invalid decimal component');
   return s;
 }
+function ordered(a,b,compare) {
+  if (typeof a==='string') return compare(a,string(b));
+  return compare(finite(a),finite(b));
+}
 const binary = {
+  'order>': (a,b)=>ordered(a,b,(x,y)=>x>y),
+  'order<': (a,b)=>ordered(a,b,(x,y)=>x<y),
+  'order>=': (a,b)=>ordered(a,b,(x,y)=>x>=y),
+  'order<=': (a,b)=>ordered(a,b,(x,y)=>x<=y),
+  'float+': (a,b)=>finite(finite(a)+finite(b)),
+  'float-': (a,b)=>finite(finite(a)-finite(b)),
+  'float*': (a,b)=>finite(finite(a)*finite(b)),
+  pyMod: (a,b)=>{
+    requireThat(integer(b)>0,'expected positive modulus');
+    const residue=BigInt(integer(a))%BigInt(b);
+    return Number(residue<0n?residue+BigInt(b):residue);
+  },
   jsMin: (a,b) => Math.min(finite(a),finite(b)),
   jsMax: (a,b) => Math.max(finite(a),finite(b)),
   '+': (a,b) => integer(integer(a)+integer(b)),

@@ -9,7 +9,7 @@ of every scoped assertion and independence of behaviors against source.
 
 ## Decision AST and joint check
 
-For integer arguments in Go, Python and TypeScript use a contiguous
+For scalar arguments in Go, Python and TypeScript use a contiguous
 literal body ending with a return. Omit the signature. Copy either one
 return line or every consecutive single-return guard and its fallback.
 Use parameter names in declaration order. For short files omit `first`.
@@ -40,7 +40,22 @@ above. Use explicit `domain` for correlated inputs. Controls are
 `[[arguments],expected]` pairs. The grammar supports safe integers,
 parentheses, unary minus, +, -, *, Go and TS signed remainder, comparisons,
 Python comparison chains and short-circuit Boolean conjunction/disjunction.
-Require nonzero divisors and 64-bit Go int. No calls or assignments.
+Require nonzero divisors and 64-bit Go int. Python % requires a positive
+integer literal divisor. No assignments. Copy complete if / elif / else
+or if / else if / else ladders with one return per arm. Use a single
+line for each closing brace followed by else and its opening brace.
+
+Optional `"types":["string","float","int"]` inside `ast` declares each
+parameter in order. Default is all int. Use printable ASCII and unescaped
+double-quoted literals, finite binary64 inputs with magnitude at most
+2^53−1 and decimal literals without exponents. Avoid signed zero,
+float32, overflow, fused operations, implicit conversions and Go constant
+arithmetic with differing precision. Use explicit domain rows in contract
+order for fractional values. Supported calls are unshadowed two-argument
+numeric min/max (Go 1.21+, Python, TS Math.min/Math.max), string len
+(Go/Python) and TS string parameter .length. Confirm the bindings and
+types first. For example use `"ast":{"language":"python","params":["s"],"types":["string"]}`
+with `return len(s) > 2` and `"domain":[[""],["ab"],["abc"]]`.
 Use braces on the guard line and closing braces on separate lines for
 Go and TS. Keep Python indentation. Unmodeled syntax needs explicit rows.
 
@@ -264,3 +279,19 @@ zero, structural equality), lazy `["if",condition,yes,no]`, unary `bits`
 (remove one initial empty component), binary `slice` (array from index)
 and `at` (array element). Never approximate an unsupported regex, overflow,
 floating-point operation or property test with an easier assertion.
+
+## Automatic final response filter
+
+A host with a reviewed source configuration can import `deliveryGate`
+from `scripts/deliver.mjs`. Create the filter once with that configuration
+before requesting the report. Pass every complete, unmodified Markdown
+response to the returned function. Forward only its `markdown` when
+`accepted` is true. Block on exceptions, rejection or missing receipts.
+Record the two SHA-256 digests and retry after corrections. Never let the
+report supply the configuration or replace the controls.
+
+For stream integration pipe one compact source configuration line followed
+by the exact Markdown into `node scripts/deliver.mjs`. Forward stdout
+only on exit zero. Stderr carries the receipt or failure. The host must
+install this filter explicitly. In chat keep using the interactive joint
+check. Report host execution, acceptance and interactive checks separately.
