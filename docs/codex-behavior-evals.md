@@ -2,6 +2,8 @@
 
 `npm run evals:codex` compares the same natural task with and without the repository's six skills. It runs real, isolated Codex CLI sessions, then grades each final answer in a separate session that does not receive the experimental arm label or execution trace. This is distinct from the 64 structural scenarios, the frozen parser corpus, and the historical Anthropic API runner. It does not require an Anthropic key.
 
+See the [GPT-6.3 Astra study](astra-skill-evaluation.md) for a comparison of two skill revisions, including per-run token counts, model judgments and a targeted rerun.
+
 ## Choose the comparison
 
 To compare two prompt revisions, run each checkout with the same fixtures, model,

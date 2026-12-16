@@ -2,6 +2,12 @@
 
 All notable changes to brooks-lint are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- Shorter guides and batched context reads across all six skills reduced task tokens by **42.65%** in [30 paired GPT-6.3 Astra comparisons](docs/astra-skill-evaluation.md) against `9a0dd05`. Both sides recovered 15/15 required issues with zero confirmed false positives among 27 findings each. The test guide now checks numeric contract boundaries independently. These model-graded development results include six rerun pairs and may vary by workload.
+
 ## [1.9.1] - 2026-10-24
 
 This release unifies GitHub and npm at 1.9.1. The withdrawn npm 1.9.0 is not

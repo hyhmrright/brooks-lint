@@ -196,6 +196,8 @@ New to the decay risks? The [**Decay Risk Field Guide**](https://hyhmrright.gith
 
 ## Benchmark
 
+[GPT-6.3 Astra evaluation](docs/astra-skill-evaluation.md) · Across 30 paired runs, the optimized skills used **42.65% fewer task tokens**. Both versions found 15/15 required issues. The model judge confirmed no false positives in either version.
+
 Tested across 3 real-world scenarios (PR review, architecture audit, tech debt assessment):
 
 | Criterion | brooks-lint | Claude alone |

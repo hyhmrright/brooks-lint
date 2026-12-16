@@ -196,6 +196,8 @@ La [Galería completa](docs/gallery.md) contiene salida real de brooks-lint en P
 
 ## Benchmark
 
+[Evaluación con GPT-6.3 Astra](docs/astra-skill-evaluation.md) · En 30 pares de ejecuciones, las habilidades optimizadas consumieron **un 42,65 % menos de tokens de tarea**. Ambas versiones detectaron 15/15 problemas esperados. El modelo evaluador no confirmó falsos positivos en ninguna versión.
+
 Probado en 3 escenarios del mundo real (revisión de PR, auditoría de arquitectura, evaluación de deuda técnica):
 
 | Criterio | brooks-lint | Claude solo |

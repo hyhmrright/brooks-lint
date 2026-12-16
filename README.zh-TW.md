@@ -196,6 +196,8 @@ graph TD
 
 ## 基準測試
 
+[GPT-6.3 Astra 實測紀錄](docs/astra-skill-evaluation.md) · 在 30 對任務中，最佳化後的技能**減少了 42.65% 的任務 token 用量**。兩個版本均檢出 15/15 個必檢問題，模型評審均未確認誤報。
+
 在 3 個真實情境（PR 審查、架構審查、技術債評估）上測試：
 
 | 評估項 | brooks-lint | 僅用 Claude |
