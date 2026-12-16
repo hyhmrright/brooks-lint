@@ -11,22 +11,11 @@ assignees: ''
 
 ## Proposed change
 
-<!-- Which file(s) would need to change? Rough idea of what to add/modify. -->
-
-| File | Change |
-|------|--------|
-| `skills/_shared/common.md` | |
-| `skills/_shared/decay-risks.md` | |
-| `skills/_shared/test-decay-risks.md` | |
-| `skills/brooks-review/` | |
-| `skills/brooks-audit/` | |
-| `skills/brooks-debt/` | |
-| `skills/brooks-test/` | |
-| Other: | |
+<!-- Give one example request, the expected result and a similar case that should remain unchanged. Identify affected modes or files if known. -->
 
 ## Book citation (if applicable)
 
-<!-- If this idea comes from one of the six books (or a book not yet covered), cite it here. -->
+<!-- If this idea comes from a covered book (or a book not yet covered), cite it here. -->
 
 ## Would you be willing to contribute this?
 

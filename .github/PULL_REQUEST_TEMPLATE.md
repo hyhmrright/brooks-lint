@@ -13,7 +13,10 @@
 
 ## Testing
 
-<!-- How did you verify the change? Running the skill manually counts. -->
+<!-- Include observed results and explain skipped checks. Remove secrets and private paths. -->
+
+- [ ] `npm run validate`, `npm test`, `npm run evals`
+- [ ] Parser benchmark or offline Codex fixture checks when applicable
 
 - [ ] Ran the affected mode manually and confirmed the finding appears / disappears
 - [ ] Added an eval scenario in `evals/evals.json`

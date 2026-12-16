@@ -1,8 +1,19 @@
 # Getting Started — brooks-lint on any agent
 
-brooks-lint is six [Agent Skills](https://agentskills.io) (`SKILL.md` + Markdown guides) plus a
-shared `_shared/` framework folder. **Any coding agent that loads Agent Skills can run all six modes
-with no conversion** — you just place the `skills/` directory where that agent looks for skills.
+Choose an installer below, then open a fresh session in the project you want to review.
+For Codex, run `npx brooks-lint install codex` and try a [scoped review](prompting.md).
+For another host, check its [invocation syntax](#per-platform-guides).
+
+## Check the installation
+
+Stage a small change in a disposable project and ask the agent to review only the
+staged diff without writing files. Confirm that it reads `brooks-review/SKILL.md`
+and `../_shared/common.md`, identifies the staged change and leaves the tree intact.
+A clean review is valid. An empty diff cannot establish that a review ran.
+
+If the skill is missing, check the active project and installation directory.
+If shared files are missing, check the layout below. If the response uses the
+wrong scope, specify the exact diff or paste the snippet in a fresh session.
 
 ## The one thing that matters: flat layout
 
@@ -68,13 +79,16 @@ two require (Gemini discovers skills only one level deep).
 
 ## Any other agent
 
-If your agent accepts a skills folder or an instruction file, brooks-lint works:
+If your agent only reads project instructions, keep your existing project rules.
+Point it at the installed skill using a path it can read. For example, with
+the `agents --project` layout, add this text to your own instruction file.
 
-- **Loads `SKILL.md`?** Point it at a flat `skills/` folder (use `install.sh agents` for the neutral
-  `~/.agents/skills`).
-- **Only reads an instructions file** (`AGENTS.md` / `CLAUDE.md` / a system prompt)? Add the repo's
-  `AGENTS.md` so the agent learns the Iron Law and scoring, then have it read the relevant
-  `skills/<mode>/SKILL.md` on demand.
+> For a requested PR review, read `.agents/skills/brooks-review/SKILL.md`,
+> resolve its Setup files relative to that skill, and follow its Process.
+> If the skill or diff is unavailable, say what is missing. Do not edit files.
+
+Keep brooks-lint's own `AGENTS.md` in its checkout. It contains maintainer
+policies for committing and pushing changes to this repository.
 
 ## Verification status
 

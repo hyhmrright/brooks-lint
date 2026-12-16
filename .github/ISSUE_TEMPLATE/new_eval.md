@@ -7,7 +7,7 @@ assignees: ''
 
 ## Scenario
 
-**Review mode:** <!-- PR Review / Architecture Audit / Tech Debt / Test Quality — Health Dashboard aggregates the other four and has no dedicated eval scenarios -->
+**Review mode:** <!-- review / audit / debt / test / health / sweep (interactive only) -->
 
 **Decay risk targeted:** <!-- R1 Cognitive Overload / R2 Change Propagation / R3 Knowledge Duplication / R4 Accidental Complexity / R5 Dependency Disorder / R6 Domain Model Distortion / T1-T6 for test risks -->
 
@@ -19,7 +19,9 @@ assignees: ''
 <!-- code or description -->
 ```
 
-## Expected finding
+## Expected behavior
+
+<!-- For a clean case, explain why no finding is warranted. For a targeted exclusion, list the forbidden codes and what other findings remain possible. -->
 
 <!-- What should brooks-lint flag here? Describe the symptom, which book/principle it maps to, and the severity (🔴/🟡/🟢). -->
 

@@ -7,12 +7,12 @@ installer reads those mappings as data without executing the shell script.
 
 ## Publication authorization and version history
 
-The user approved the unified 1.9.1 GitHub/npm release and DSH market publication, conditional on
-all remote CI jobs passing for the exact release commit. Complete the gates below before publishing.
-Approval covers publication after those gates, so preparation does not require another confirmation.
+The approval for 1.9.1 applied only to that release. Confirm the requested version
+and authorized destinations from the current release request. A successful CI run
+does not grant permission to publish to GitHub, npm or the DSH market.
 
-npm 1.9.0 was withdrawn and npm forbids reusing that version. Keep GitHub, npm, and the repository's
-single-source version aligned for this release and use a new version for every subsequent npm release.
+npm 1.9.0 was withdrawn. Use a fresh version for each release and keep GitHub,
+npm and `package.json` aligned.
 
 The npm CLI requires Node.js 20+ and npm. It covers 13 named coding tools plus the generic `agents`
 target. These are Agent Skills installations, not native IDE extensions. Installation checks validate

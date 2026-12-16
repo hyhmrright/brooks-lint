@@ -39,12 +39,13 @@ For explicit invocation on v2, each `SKILL.md` opts into the slash menu with
 Two alternatives work regardless: `/skills` lists every discovered skill so you can pick one, and
 typing `@brooks-review` attaches that skill to your prompt instead of running it standalone.
 
-On OpenCode 1.x (still what npm `latest` installs — the 1.18.x line) the opt-in flag is ignored, so use
+On OpenCode 1.x the opt-in flag is ignored, so use
 `/skills` → pick, or type `/brooks-review` **followed by a space** — a bare `/brooks-review` plus
 Enter is swallowed by the `/` popup.
 
-The repo's `AGENTS.md` carries the Iron Law (Symptom → Source → Consequence → Remedy) and the Health
-Score rules.
+The skill reads scoring and evidence rules from `../_shared/common.md`.
+
+[Check the opencode installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

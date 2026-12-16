@@ -26,11 +26,12 @@ Classify each finding after writing the enhanced Remedy:
 | Guided fix | Requires a design choice: where to split, what interface shape | `[guided]` |
 | Manual | Cross-module, needs domain knowledge or team discussion | `[manual]` |
 
-Append the label to the finding title: `**R1 — Long function in OrderService [quick-fix]**`
+Keep the severity in the bold title when appending the fixability label, as in
+`**R1 — Long function in OrderService (Warning) [quick-fix]**`.
 
 ## Output Addition
 
-After the standard report, add a **Fix Summary** section:
+Add a **Fix Summary** after the findings. For dashboards include it in the score-free draft before finalization.
 
 | Finding | Tier | Target File | Action |
 |---------|------|------------|--------|
@@ -39,5 +40,5 @@ After the standard report, add a **Fix Summary** section:
 
 ## What NOT to do
 - Do NOT modify any files. Diagnosis + actionable plan is the whole deliverable.
-- Do NOT generate diffs or code blocks. The Remedy text IS the deliverable.
+- Describe the repair in prose. Omit patch diffs and replacement code from Remedy. Preserve required report artifacts such as Mermaid graphs.
 - Do NOT re-score. The Health Score reflects current state, not projected state.

@@ -25,6 +25,8 @@ Cursor also loads `.agents/skills/` / `~/.agents/skills/` and existing Claude/Co
 Ask naturally ("review this PR", "audit the architecture") and Cursor selects the matching skill from
 its `description`, or use the `/brooks-review` slash form once the skill is discovered.
 
+[Check the cursor installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
+
 ## Notes
 
 - **Flat layout** is mandatory (the installer guarantees it): `../_shared/` only resolves when

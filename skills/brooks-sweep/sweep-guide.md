@@ -41,6 +41,7 @@ this sweep's patch. Do not commit or push implicitly because the skill was invok
 follow the user's and repository's explicit standing commit/push instructions.
 High-risk or ambiguous repairs remain residuals unless separately authorized.
 
+Apply project configuration from `common.md` before setting the budget.
 Resolve a finite round cap (default 3, or a positive integer
 `sweep.max_iterations` in configuration; warn and use 3 for an invalid value). It bounds **all** repair rounds,
 including critical-only rounds. A user time or tool budget also bounds execution.
@@ -53,10 +54,9 @@ Stop and report the remainder on exhaustion rather than claiming convergence.
 1a. Apply Auto Scope Detection from `../_shared/common.md` if the user did not
    specify files or a directory. Otherwise honor the user's explicit scope.
 
-1b. Read `.brooks-lint.yaml` from the project root if present. Apply `disable`,
-   `severity`, `ignore`, `focus`, and `custom_risks` per common.md. Record the
-   applied config values and reuse them across all iteration rounds — do not
-   re-read the file in Step 6 even if files were modified.
+1b. Record the resolved configuration from Step 0, including `disable`,
+   `severity`, `ignore`, `focus`, and `custom_risks`. Reuse it across rounds.
+   Do not re-read the file in Step 6 just because files were modified.
 
 1c. Initialize pipeline state (persists across all rounds):
 

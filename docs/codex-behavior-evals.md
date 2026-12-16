@@ -2,6 +2,14 @@
 
 `npm run evals:codex` compares the same natural task with and without the repository's six skills. It runs real, isolated Codex CLI sessions, then grades each final answer in a separate session that does not receive the experimental arm label or execution trace. This is distinct from the 64 structural scenarios, the frozen parser corpus, and the historical Anthropic API runner. It does not require an Anthropic key.
 
+## Choose the comparison
+
+To compare two prompt revisions, run each checkout with the same fixtures, model,
+reasoning setting and repetition count. Keep separate output directories. Compare
+the two skill arms case by case and check whether their baselines also moved.
+The isolated runner excludes project `AGENTS.md`. Verify [project rules](prompting.md#project-instructions)
+in fresh sessions from the same working directory.
+
 ## Run
 
 Use a file-backed ChatGPT login from `codex login` and a CLI supporting `--no-daemon`, `--ignore-user-config`, `--ignore-rules`, `debug prompt-input`, and `--output-schema` (initial pilot: 0.166.0). Keychain-only credentials and custom API providers are not currently supported. Model access depends on the logged-in account.

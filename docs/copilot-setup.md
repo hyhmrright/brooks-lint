@@ -26,8 +26,9 @@ is shared with Cursor and pi.
 ## Invoke
 
 Ask naturally in Copilot Chat / CLI ("review this PR", "audit the architecture") — Copilot loads the
-matching skill on demand from its `description`. `AGENTS.md` (or `.github/copilot-instructions.md`)
-carries the Iron Law and Health Score rules.
+matching skill on demand from its `description`. The skill reads scoring and evidence rules from `../_shared/common.md`.
+
+[Check the copilot installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

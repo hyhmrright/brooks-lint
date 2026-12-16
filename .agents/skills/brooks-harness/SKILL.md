@@ -41,7 +41,7 @@ own only the files assigned by the orchestrator.
                             trigger-boundary-auditor   (only if a description changed)
                                               ▼
                                       release-manager  (only if release requested)
-   Phase 3  report + collect feedback
+   Phase 3  handoff
 ```
 
 ## Phase 0 — Context check
@@ -50,8 +50,8 @@ Determine the run mode before doing anything:
 
 - `_workspace/brooks-harness/` exists + maintainer asks to redo part of a prior run →
   **partial re-run**: invoke only the affected stage(s), reusing prior notes.
-- `_workspace/brooks-harness/` exists + a fresh request → **new run**: move the old
-  folder to `_workspace/brooks-harness_prev/`, start clean.
+- `_workspace/brooks-harness/` exists + a fresh request → **new run**: archive the old
+  folder under a unique `_workspace/brooks-harness_prev_<timestamp>/` and start clean.
 - No `_workspace/brooks-harness/` → **initial run**: create it.
 
 Run notes and the QA report live under `_workspace/brooks-harness/`. The *real*
@@ -98,12 +98,12 @@ contract and (b) the previous stage's summary. Agents write their summaries to
 5. **release-manager** — run **only if a release was requested**, and **only after QA
    PASS**. Cuts the release via the `release` skill.
 
-## Phase 3 — Report & feedback
+## Phase 3 — Handoff
 
-Report: stages run, files changed, QA verdict, trigger-audit findings (if any), and the
-release URL (if any). Then offer the maintainer a feedback opening: "Anything to adjust
-in the result, the agent roles, or the pipeline order?" Record accepted changes in the
-AGENTS.md harness change-log table.
+Report the affected files, checks and verdict, plus any unresolved trigger
+collisions or skipped verification. Include commit and push status for edits.
+For an authorized release, include the verified SHA and published URL or the
+exact step still blocked. Keep run notes in the workspace.
 
 ## Conventions this harness enforces
 
@@ -111,9 +111,9 @@ AGENTS.md harness change-log table.
 - **consistency-qa must be `general-purpose`** (it runs npm scripts); the
   trigger-boundary-auditor is read-only.
 - **No command wrappers are created** — Codex discovers `.agents/skills/`.
-- **Direct-to-main releases** follow AGENTS.md. Commit, push, tag, or publish only
-  when requested. Run the explicit validate/test/evals gate; Claude global rules
-  and hooks do not execute in Codex.
+- Follow AGENTS.md for routine commits and pushes to the current branch.
+  Only an explicit release request enables the release stage. Require the
+  remote Validate matrix and `npm run release:ci` before publishing.
 
 ## Error handling
 

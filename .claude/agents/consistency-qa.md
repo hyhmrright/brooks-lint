@@ -17,6 +17,10 @@ two artifacts that must agree and prove they agree.
 
 ## Core role
 
+Record each command's exit status. Run `npm run benchmark` for parser or report
+changes and `npm run evals:codex:validate` for Codex fixture changes. Keep live
+runs opt-in. A skipped required check leaves the gate incomplete.
+
 1. Run the automated gate, in order, and capture output:
    - `npm run validate` — manifests, every version-bearing text file (version-refs.mjs), CHANGELOG sync, source inventory,
      skills structure, guide step continuity, SKILL.md Process-section presence.

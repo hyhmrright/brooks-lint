@@ -64,21 +64,19 @@ For the full source-to-skill mapping, including exceptions and false-positive gu
 
 ## Quick Start
 
-```bash
-# Claude Code
-/plugin marketplace add hyhmrright/brooks-lint
-/plugin install brooks-lint@brooks-lint-marketplace
+**Codex · Node.js 20+**
 
-# Any other Agent Skills platform — Cursor · Codex · Gemini · Copilot · Windsurf · OpenCode · Kiro · Bob …
-curl -fsSL https://raw.githubusercontent.com/hyhmrright/brooks-lint/main/scripts/install.sh | bash -s -- <platform>
+```bash
+npx brooks-lint install codex
 ```
 
-Then just ask ("review this PR", "audit the architecture"), or run one of the six commands —
-`/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`, `/brooks-sweep`
-([what each one does](#slash-commands)).
+> `$brooks-review` Review only the staged diff. Do not write files. Cite the changed line and explain the consequence of each finding. If the diff is empty, say so and skip scoring.
 
-Every finding comes back as **Symptom → Source → Consequence → Remedy** with a book citation and a
-0–100 Health Score. Full install options (10 more platforms) and CI/CD setup are [below](#installation).
+A completed review has one report score. Each finding uses the four fields below. For a read-only overview use `$brooks-health`. **`$brooks-sweep` can edit files.**
+
+**Symptom → Source → Consequence → Remedy**
+
+[Installation and other agents](docs/getting-started.md) · [Codex](docs/prompting.md)
 
 ## The Twelve Books
 
@@ -259,7 +257,7 @@ Because the parser is deterministic and the corpus is frozen, `npm run benchmark
 
 Short-form commands (`/brooks-review`) are auto-installed on first session start — or run
 `bash hooks/session-start` yourself. To skip the marketplace:
-`mkdir -p ~/.claude/skills/brooks-lint && cp -r skills/* ~/.claude/skills/brooks-lint/`.
+`npx brooks-lint install claude`.
 
 ### Gemini CLI · Codex CLI
 

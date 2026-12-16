@@ -64,22 +64,19 @@
 
 ## クイックスタート
 
-```bash
-# Claude Code
-/plugin marketplace add hyhmrright/brooks-lint
-/plugin install brooks-lint@brooks-lint-marketplace
+**Codex · Node.js 20+**
 
-# その他あらゆる Agent Skills プラットフォーム — Cursor · Codex · Gemini · Copilot · Windsurf · OpenCode · Kiro · Bob …
-curl -fsSL https://raw.githubusercontent.com/hyhmrright/brooks-lint/main/scripts/install.sh | bash -s -- <platform>
+```bash
+npx brooks-lint install codex
 ```
 
-あとは話しかけるだけ（「この PR をレビューして」「アーキテクチャを監査して」）、あるいは六つのコマンドの
-いずれかを実行します——`/brooks-review`、`/brooks-audit`、`/brooks-debt`、`/brooks-test`、
-`/brooks-health`、`/brooks-sweep`（[それぞれの機能](#スラッシュコマンド)）。
+> `$brooks-review` ステージ済みの差分だけをレビューしてください。ファイルは変更せず、各指摘に変更行と影響を示してください。差分が空ならその旨を伝え、採点は省いてください。
 
-すべての指摘は **症状 → 根源 → 結果 → 対策** の形式で、書籍の出典と 0〜100 の健全性スコアとともに
-返されます。完全なインストール方法（さらに 10 のプラットフォーム）と CI/CD のセットアップは
-[以下](#インストール)を参照してください。
+レビュー完了時にレポート全体にスコアが付きます。各指摘には以下の 4 項目を使います。読み取り専用の概要には `$brooks-health` を使います。**`$brooks-sweep` はファイルを変更することがあります。**
+
+**Symptom → Source → Consequence → Remedy**
+
+[インストールと他のプラットフォーム](docs/getting-started.md) · [Codex](docs/prompting.md)
 
 ## 十二冊の書籍
 
@@ -260,7 +257,7 @@ graph TD
 
 短縮コマンド（`/brooks-review`）は最初のセッション開始時に自動インストールされます——自分で
 `bash hooks/session-start` を実行しても構いません。マーケットプレイスを使わない場合：
-`mkdir -p ~/.claude/skills/brooks-lint && cp -r skills/* ~/.claude/skills/brooks-lint/`。
+`npx brooks-lint install claude`。
 
 ### Gemini CLI · Codex CLI
 

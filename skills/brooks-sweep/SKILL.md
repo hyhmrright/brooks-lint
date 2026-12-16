@@ -33,13 +33,13 @@ Read in order:
 
 ## Process
 
-**Scope:** if the user did not specify a project or directory, apply Auto Scope Detection
-(`../_shared/common.md`) first.
+**Deliverable:** For an explicitly requested repair artifact, follow the guide's
+Runner and output contract. For workspace repairs, use the sequence below.
 
-1. Confirm scope and existing edit authorization; obtain approval only if missing (Step 0 of the guide)
-2. Enumerate scope and initialize pipeline state (Step 1 of the guide)
+1. Confirm scope, authorization and round cap. Obtain edit approval only if missing (Step 0 of the guide)
+2. Enumerate scope, preserve the starting state and record baseline checks (Step 1 of the guide)
 3. Run the four dimensions in sequence — review, test, debt, audit — each scanning, classifying, fixing, and verifying (Steps 2–5 of the guide)
-4. Iterate over modified files and their consumers until a clean round or the cap (Step 6 of the guide)
+4. Iterate over modified files and their consumers until clean, stalled or out of budget (Step 6 of the guide)
 5. Aggregate residuals, run the health dashboard from the final snapshot, and output the Full Sweep Report (Steps 7–8 of the guide)
 
 **Mode line in report:** `Full Sweep`

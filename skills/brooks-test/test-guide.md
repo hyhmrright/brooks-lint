@@ -23,7 +23,8 @@ For protection/brittleness claims, make the test's discrimination explicit:
 
 Use the compact comparison only where it proves the finding. Cite the affected
 assertion and mark results as executed or statically predicted. Keep this witness
-in the final report. A useful extra test is not itself evidence of an existing defect.
+in the final report. If the original test already fails, identify the failing
+assertion before attributing failure to the change. A useful extra test is not itself evidence of an existing defect.
 
 ## Analysis Process
 

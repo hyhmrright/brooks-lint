@@ -66,17 +66,25 @@ and every version-bearing text file.
    checklist is judgment and is not enforced. A green audit is not proof of a
    complete changelog: a bare `#N` anywhere in the section clears the gate, a
    rebase-merged PR leaves nothing to match, and anything staged into the
-   release bump itself is never audited. See CLAUDE.md's Release Process.
+   release bump itself is never audited. See docs/maintenance.md.
 
-4. **Validate.** `npm run validate` — fails if any manifest, any version-bearing
-   text file, or the CHANGELOG entry is out of sync. Fix and re-run until clean.
-   Then `npm test`.
-5. **Commit & push.** Stage everything `npm run bump` rewrote plus `CHANGELOG.md` —
-   read `git status` rather than naming files, because the version-bearing set is
-   discovered from disk and is more than one README; commit
-   with a conventional message (`chore(release): bump version to <version>`); push
-   to `main` (direct-to-main repo — no PR).
-6. **Tag & publish.** Create the GitHub release:
-   `gh release create v<version> --title "v<version>" --notes "<changelog section>"`.
+4. **Verify the release tree.** Run `npm run validate`, `npm test`,
+   `npm run evals` and `npm run benchmark`. Reconcile all README translations,
+   manifests, site, installation guides and Action examples. Keep unrelated
+   fixes out of the exempt bump commit.
+5. **Commit and push.** Inspect the diff. Stage only release changes from the
+   bump, synchronized docs and CHANGELOG. Commit as
+   `chore(release): bump version to <version>` on main and push without force.
+6. **Verify publication gates.** Synchronize managed metadata with
+   `npm run github:metadata -- --apply` and `npm run github:metadata -- --check`.
+   Preserve unrelated labels. Match the remote Validate run to `git rev-parse HEAD`,
+   wait with `gh run watch <run-id> --exit-status`, then run `npm run release:ci`.
+   Require every matrix job to pass. After any fix repeat verification on the new SHA.
+7. **Publish only as requested.** Honor holds. Never reuse withdrawn npm versions.
+   For an authorized GitHub release, use the verified SHA as the tag target.
+   `gh release create v<version> --target <sha> --title "v<version>" --notes-file <section-file>`
+   takes the audited changelog section from a temporary file outside the checkout.
+   For npm or DSH follow [the publishing checklist](../../../docs/npm-publishing.md).
 
-Report the released version and the GitHub release URL when done.
+Return the version, verified SHA, CI result and published URLs. If blocked,
+identify completed steps and remaining work without repeating the bump.

@@ -1,7 +1,8 @@
 # Runner Contracts
 
-The six interactive skills and the API runners share diagnostic rules, but they do
-not have the same execution capabilities. The canonical executable mode registry
+Choose a runner by the evidence it can access. Use an interactive session for
+repository discovery or edits. For diff-only CI, include every input needed to
+justify the finding and keep tool-dependent requests out of the prompt. The canonical executable mode registry
 is used by prompt assembly, scenario validation, and runner admission checks.
 
 | Entry point | Supported modes | Evidence and execution |

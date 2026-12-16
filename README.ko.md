@@ -64,21 +64,19 @@
 
 ## 빠른 시작
 
-```bash
-# Claude Code
-/plugin marketplace add hyhmrright/brooks-lint
-/plugin install brooks-lint@brooks-lint-marketplace
+**Codex · Node.js 20+**
 
-# Any other Agent Skills platform — Cursor · Codex · Gemini · Copilot · Windsurf · OpenCode · Kiro · Bob …
-curl -fsSL https://raw.githubusercontent.com/hyhmrright/brooks-lint/main/scripts/install.sh | bash -s -- <platform>
+```bash
+npx brooks-lint install codex
 ```
 
-설치한 뒤에는 그냥 요청하거나("이 PR을 리뷰해줘", "아키텍처를 감사해줘"), 여섯 명령 중 하나를 실행하세요
-— `/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`,
-`/brooks-sweep`（[각각 하는 일](#슬래시-명령)）.
+> `$brooks-review` 스테이징된 변경 사항만 검토해 주세요. 파일을 수정하지 말고 각 지적 사항에 변경된 줄과 그 영향을 명시해 주세요. 변경 사항이 없으면 그 사실을 알리고 채점은 생략하세요.
 
-모든 진단은 도서 출처와 0–100 건강 점수와 함께 **증상 → 근원 → 결과 → 처방** 형태로 돌아옵니다. 전체
-설치 옵션（추가 10개 플랫폼）과 CI/CD 설정은 [아래](#설치)를 참고하세요.
+검토가 끝나면 보고서 전체에 점수 하나가 부여됩니다. 각 지적 사항은 아래 네 항목으로 구성됩니다. 읽기 전용 요약에는 `$brooks-health`를 사용하세요. **`$brooks-sweep`는 파일을 수정할 수 있습니다.**
+
+**Symptom → Source → Consequence → Remedy**
+
+[설치 및 다른 플랫폼](docs/getting-started.md) · [Codex](docs/prompting.md)
 
 ## 열두 권의 책
 
@@ -259,7 +257,7 @@ graph TD
 
 짧은 명령（`/brooks-review`）은 첫 세션 시작 시 자동으로 설치됩니다 — 직접
 `bash hooks/session-start`를 실행해도 됩니다. 마켓플레이스를 건너뛰려면:
-`mkdir -p ~/.claude/skills/brooks-lint && cp -r skills/* ~/.claude/skills/brooks-lint/`.
+`npx brooks-lint install claude`.
 
 ### Gemini CLI · Codex CLI
 

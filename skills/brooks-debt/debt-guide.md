@@ -1,14 +1,15 @@
 # Tech Debt Assessment Guide — Mode 3
 
-**Purpose:** Identify, classify, and prioritize technical debt across the entire codebase.
+**Purpose:** Identify, classify, and prioritize technical debt within the requested boundary.
 Every finding must follow the Iron Law: Symptom → Source → Consequence → Remedy.
 
 ---
 
 ## Evidence Gathering
 
-If you have insufficient evidence to assess the codebase, ask the user ONE question —
-choose the single question most relevant to what you already know:
+Inspect the selected modules and available change history first. If evidence is
+still insufficient and interaction is available, ask the one question most likely
+to change prioritization.
 
 1. "Which part of the codebase takes the longest to modify for a typical feature?"
 2. "Which module do developers avoid touching, and why?"
@@ -16,7 +17,7 @@ choose the single question most relevant to what you already know:
 4. "Is there a module that only one person fully understands?"
 
 After one answer, proceed. Do not ask more than one question.
-If the user declines or says they don't know, proceed with available evidence and note
+If no answer is available, proceed with available evidence and note
 which areas could not be assessed.
 
 ---
@@ -27,8 +28,8 @@ Work through these four steps in order.
 
 ### Step 1: Full Decay Risk Scan
 
-Scan for all six decay risks across the entire codebase. List every finding before scoring
-any of them. This prevents anchoring on early findings and missing systemic patterns.
+Scan for all six decay risks in scope. Use the whole project only for an unbounded
+assessment. List every finding before scoring any of them. This prevents anchoring on early findings and missing systemic patterns.
 
 For each risk, look for:
 
@@ -63,7 +64,9 @@ policies merely to remove visually similar code.
 
 ### Step 2: Score Each Finding with Pain × Spread
 
-After listing all findings, score each one:
+For each finding, cite the evidence for each factor. Distinguish observed
+coordination costs from estimates. When history or team context is missing,
+state the assumption behind the estimate and what would change it.
 
 **Pain score (1–3):** How much does this slow down development today?
 - 3: Developers actively avoid touching this area; it causes bugs on most changes
@@ -101,9 +104,9 @@ After scoring, classify each finding as intentional or accidental:
 of paying it back. The team knows about it. It may be legitimate (a strategic prototype,
 a known temporary workaround during a migration).
 
-**Accidental debt** — degradation that accumulated without a deliberate decision: the team
-did not choose it and may not even know it exists. This is the kind Ward Cunningham's
-original definition warned against — not a tactical trade-off, but structural erosion.
+**Accidental debt** — degradation that accumulated without a deliberate decision.
+If intent is unknown, label the classification as a prioritization assumption.
+Avoid attributing motives to the team.
 
 Mark each finding with `[intentional]` or `[accidental]` in the Debt Summary Table.
 Intentional debt with no visible payback plan — no linked ticket, no code comment, no
@@ -123,7 +126,10 @@ Grouping by risk reveals systemic patterns:
 
 Use the standard Report Template from `../_shared/common.md`. Mode: Tech Debt Assessment.
 
-After Findings, append a Debt Summary Table:
+After Findings, append a Debt Summary Table. Compute each average from the
+individual priorities in that group. For zero findings, use a dash for the
+average, classification and intent. List both labels for mixed intent and
+omit a repair recommendation when there are no supported findings.
 
 ```
 ## Debt Summary

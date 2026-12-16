@@ -75,8 +75,9 @@ for a semantically inconsistent ledger is still an invalid assessment.
 
 ## Tool-enabled finalization (required when permitted and available)
 
-Resolve the helper from this skill's directory, not from an assumed project-relative
-installation path. Save the adjudicated ledger once. Write the complete diagnosis,
+Resolve the helper from this skill's directory. Replace the example paths with
+the helper's actual path and a fresh work directory for this run's artifacts.
+Save the adjudicated ledger once. Write the complete diagnosis,
 graph and recommendations as a **score-free draft**, placing exactly one
 `<!-- BROOKS_HEALTH_SCORE -->` line below the scope/configuration lines. Do not
 include provisional totals, dimension scores, or score arithmetic elsewhere.

@@ -64,22 +64,19 @@ Para el mapeo completo de fuente a skill, incluyendo excepciones y protecciones 
 
 ## Inicio rápido
 
-```bash
-# Claude Code
-/plugin marketplace add hyhmrright/brooks-lint
-/plugin install brooks-lint@brooks-lint-marketplace
+**Codex · Node.js 20+**
 
-# Cualquier otra plataforma de Agent Skills — Cursor · Codex · Gemini · Copilot · Windsurf · OpenCode · Kiro · Bob …
-curl -fsSL https://raw.githubusercontent.com/hyhmrright/brooks-lint/main/scripts/install.sh | bash -s -- <platform>
+```bash
+npx brooks-lint install codex
 ```
 
-Luego solo pide ("revisa este PR", "audita la arquitectura"), o ejecuta uno de los seis comandos —
-`/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`, `/brooks-sweep`
-([qué hace cada uno](#comandos-de-barra)).
+> `$brooks-review` Revisa solo los cambios preparados para el commit. No escribas archivos. Cita la línea modificada y explica la consecuencia de cada hallazgo. Si no hay cambios preparados, indícalo y omite la puntuación.
 
-Cada hallazgo se devuelve como **Síntoma → Origen → Consecuencia → Remedio** con una cita de libro y
-una puntuación de salud de 0 a 100. Las opciones completas de instalación (10 plataformas más) y la
-configuración de CI/CD están [más abajo](#instalación).
+Cada revisión completa recibe una puntuación global. Cada hallazgo usa los cuatro campos siguientes. Para un resumen de solo lectura usa `$brooks-health`. **`$brooks-sweep` puede modificar archivos.**
+
+**Symptom → Source → Consequence → Remedy**
+
+[Instalación y otras plataformas](docs/getting-started.md) · [Codex](docs/prompting.md)
 
 ## Los doce libros
 
@@ -260,7 +257,7 @@ Como el parser es determinista y el corpus está congelado, `npm run benchmark` 
 
 Los comandos cortos (`/brooks-review`) se instalan solos al iniciar la primera sesión — o ejecuta
 `bash hooks/session-start` tú mismo. Para saltarte el marketplace:
-`mkdir -p ~/.claude/skills/brooks-lint && cp -r skills/* ~/.claude/skills/brooks-lint/`.
+`npx brooks-lint install claude`.
 
 ### Gemini CLI · Codex CLI
 

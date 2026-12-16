@@ -27,6 +27,7 @@ Do this:
 4. Sanity-check each "Do NOT trigger for:" clause actually carves the skill away
    from its siblings, not just from unrelated topics.
 
-Report as a short list of concrete findings, each in the form:
-**Skill(s) → Symptom → Why it mis-routes → Suggested clause edit.**
+For each collision provide a minimal ambiguous request, the competing clauses
+with file and line numbers, the intended route and a nearby negative control.
+Use **Symptom → Source → Consequence → Remedy** for each finding.
 If a skill is clean, say so. Do not edit any files; recommendations only.

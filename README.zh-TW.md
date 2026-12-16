@@ -64,20 +64,19 @@
 
 ## 快速上手
 
-```bash
-# Claude Code
-/plugin marketplace add hyhmrright/brooks-lint
-/plugin install brooks-lint@brooks-lint-marketplace
+**Codex · Node.js 20+**
 
-# 其他任意 Agent Skills 平台 —— Cursor · Codex · Gemini · Copilot · Windsurf · OpenCode · Kiro · Bob …
-curl -fsSL https://raw.githubusercontent.com/hyhmrright/brooks-lint/main/scripts/install.sh | bash -s -- <平台>
+```bash
+npx brooks-lint install codex
 ```
 
-裝好後直接開口（「審查這個 PR」「稽核架構」），或執行六個命令之一——`/brooks-review`、`/brooks-audit`、
-`/brooks-debt`、`/brooks-test`、`/brooks-health`、`/brooks-sweep`（[各自的作用](#斜線命令)）。
+> `$brooks-review` 只審查已暫存的變更，不寫入檔案。每項發現都要引用變更行並說明後果。若無已暫存的變更，請說明並略過評分。
 
-每條診斷都以 **症狀 → 根源 → 後果 → 對策** 回傳，附書目出處和 0–100 健康分。完整安裝方式（另外 10 個
-平台）和 CI/CD 設定見[下文](#安裝)。
+審查完成後，整份報告會有一個分數。每項發現使用下方四個英文字段。唯讀概覽請用 `$brooks-health`。**`$brooks-sweep` 會修改檔案。**
+
+**Symptom → Source → Consequence → Remedy**
+
+[安裝與其他平台](docs/getting-started.md) · [Codex](docs/prompting.md)
 
 ## 十二本書
 
@@ -257,7 +256,7 @@ graph TD
 ```
 
 短命令（`/brooks-review`）會在首次工作階段啟動時自動安裝——也可以自己跑 `bash hooks/session-start`。
-不想走市集：`mkdir -p ~/.claude/skills/brooks-lint && cp -r skills/* ~/.claude/skills/brooks-lint/`。
+不想走市集：`npx brooks-lint install claude`。
 
 ### Gemini CLI · Codex CLI
 

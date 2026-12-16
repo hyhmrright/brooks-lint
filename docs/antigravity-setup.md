@@ -21,7 +21,9 @@ Prefer a manual copy? Clone the repo and `cp -r skills/* .agent/skills/` — the
 ## Invoke
 
 Ask naturally ("review this PR", "audit the architecture") — the agent selects the matching skill from
-its `description`. `AGENTS.md` / `GEMINI.md` carry the Iron Law and Health Score rules.
+its `description`. The skill reads scoring and evidence rules from `../_shared/common.md`.
+
+[Check the antigravity installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

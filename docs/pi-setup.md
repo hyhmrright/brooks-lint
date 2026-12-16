@@ -28,7 +28,9 @@ pi can also reuse other tools' skill folders the same way, e.g. `{ "skills": ["~
 ## Invoke
 
 Ask naturally ("review this PR", "audit the architecture"), or use the auto-registered command form
-`/skill:brooks-review`. `AGENTS.md` carries the Iron Law and Health Score rules.
+`/skill:brooks-review`. The skill reads scoring and evidence rules from `../_shared/common.md`.
+
+[Check the pi installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

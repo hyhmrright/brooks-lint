@@ -25,7 +25,9 @@ Droid discovers skills from `~/.factory/skills` (personal), `.factory/skills` (p
 
 Ask naturally ("review this PR", "audit the architecture") — Droid auto-loads the matching skill from
 its `description` — or use the slash form `/brooks-review` (Droid registers each skill as a command).
-`AGENTS.md` carries the Iron Law and Health Score rules.
+The skill reads scoring and evidence rules from `../_shared/common.md`.
+
+[Check the factory-droid installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

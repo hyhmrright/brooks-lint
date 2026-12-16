@@ -39,9 +39,10 @@ Just ask — Bob routes to a skill from its `description`:
 
 For explicit invocation, type `/` followed by the skill token in the chat prompt, or type it by
 hand: `/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`,
-`/brooks-sweep`. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source →
-Consequence → Remedy) and the Health Score rules; Bob also loads `~/.bob/AGENTS.md` plus every
+`/brooks-sweep`. The skill reads scoring and evidence rules from `../_shared/common.md`. Bob also loads `~/.bob/AGENTS.md` plus every
 `AGENTS.md` from the project root down to your working directory.
+
+[Check the bob installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

@@ -81,9 +81,10 @@ Just ask — dsh routes to a skill from its `description`:
 For explicit invocation, type `/` in the Web UI prompt and pick the skill, or type the token by hand:
 `/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`, `/brooks-sweep`.
 dsh recognises a whitespace-bounded `/name` anywhere in a message and injects that skill's body
-deterministically. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source → Consequence →
-Remedy) and the Health Score rules; dsh also loads `$DSH_HOME/AGENTS.md` plus every `AGENTS.md` from
+deterministically. The skill reads scoring and evidence rules from `../_shared/common.md`. DSH also loads `$DSH_HOME/AGENTS.md` plus every `AGENTS.md` from
 the project root down to your working directory.
+
+[Check the dsh installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

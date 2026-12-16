@@ -24,7 +24,9 @@ pick a local folder (Kiro copies it into your skills folder).
 ## Invoke
 
 Ask naturally ("review this PR", "audit the architecture"), or use the auto-registered slash command
-`/brooks-review`. `AGENTS.md` is always-included and carries the Iron Law and Health Score rules.
+`/brooks-review`. The skill reads scoring and evidence rules from `../_shared/common.md`.
+
+[Check the kiro installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

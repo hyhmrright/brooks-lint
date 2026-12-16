@@ -37,8 +37,8 @@ process:
 - Include custom risk findings in the Health Score (same deduction rules as R/T codes)
 - In the report, custom findings appear after standard findings under a
   `### Project-Specific Risks` sub-heading. Include the `C<number>` code in each
-  bold finding title and all four non-empty Iron Law fields.
-- Give every custom finding an explicit severity: use a nested standard heading
+  bold finding title alongside the English severity word. Supply all four non-empty Iron Law fields.
+- Also mark the tier with a nested standard heading
   (`#### 🔴 Critical`, `#### 🟡 Warning`, or `#### 🟢 Suggestion`), or put the
   severity emoji immediately before its bold title. The project-specific heading
   itself has no severity; never inherit or guess a severity from a preceding
@@ -51,7 +51,7 @@ Example:
 
 #### 🟡 Warning
 
-**C1 Project Risk Name — Concrete finding title**
+**C1 Project Risk Name — Concrete finding title (Warning)**
 Symptom: [observed evidence and file location]
 Source: [Project-defined risk] — Project Risk Name
 Consequence: [specific impact]

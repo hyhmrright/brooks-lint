@@ -17,7 +17,8 @@ books:
 # Source Coverage Matrix
 
 Use this file after selecting a mode and before writing findings.
-It exists to prevent shallow "book-name citation" reviews.
+Match the observed mechanism to a principle below. In Source, name the book
+and principle. In Consequence, explain the local effect using project evidence.
 
 ## Review Discipline
 

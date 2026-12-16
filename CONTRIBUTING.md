@@ -99,22 +99,23 @@ npm test             # unit tests for the validator helpers
 npm run evals        # eval structural validation
 npm run benchmark    # parser fidelity against the frozen corpus
 
-bash hooks/session-start                        # local branch
-CLAUDE_PLUGIN_ROOT=1 bash hooks/session-start   # Claude Code platform install path
+npm run evals:codex:validate  # offline fixture validation
 ```
 
-The hook should print a JSON object with an `additionalContext` or `hookSpecificOutput` key.
+For Codex, start a session in this checkout. The links under `.agents/skills/`
+point at the working tree. Try a positive example and a nearby case where the
+finding should disappear. Record the inputs, observed evidence and any unexpected
+edits. See [prompt examples](docs/prompting.md) and [maintenance notes](docs/maintenance.md).
 
-To test the skill itself, copy the *contents* of `skills/` — `cp -r skills/ <dest>` would nest a
-second `skills/` inside an existing destination and `../_shared/` would stop resolving:
+Maintainer verification covers Codex. Other hosts welcome community checks.
+For Claude hook changes, use a temporary HOME so the hook cannot replace your commands.
 
-```bash
-mkdir -p ~/.claude/skills/brooks-lint
-cp -r skills/* ~/.claude/skills/brooks-lint/
+```sh
+HOME="$(mktemp -d)" bash hooks/session-start
+HOME="$(mktemp -d)" CLAUDE_PLUGIN_ROOT="$PWD" bash hooks/session-start
 ```
 
-Then run any of `/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`,
-`/brooks-health`, `/brooks-sweep` (or their `/brooks-lint:`-prefixed full forms).
+Inspect the JSON for `additionalContext` or `hookSpecificOutput`.
 
 ## PR Conventions
 

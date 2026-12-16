@@ -108,6 +108,8 @@ findings unless each has an independently supported consequence and remedy.
 ## Output
 
 Use the Report Template from `../_shared/common.md`, Mode: PR Review. Scope names
-the reviewed files and limitations. Rank retained findings by evidenced severity;
-if more than five remain, give a short fix order. Prefer a few complete causal
+the reviewed files and limitations. For a diff, distinguish newly introduced
+behavior from pre-existing conditions. If the baseline is unavailable, state what
+the current code establishes and leave attribution open. Rank retained findings by evidenced severity.
+If more than five remain, give a short fix order. Prefer a few complete causal
 findings over a checklist of unproved smells.

@@ -20,8 +20,9 @@ Prefer a manual copy? Clone the repo and `cp -r skills/* ~/.codeium/windsurf/ski
 ## Invoke
 
 Ask naturally ("review this PR", "audit the architecture") — Cascade selects the matching skill from
-its `description`. The repo's `AGENTS.md` is read by Windsurf's rules engine and carries the Iron Law
-and Health Score rules. (`@skill-name` also references a discovered skill.)
+its `description`. The skill reads scoring and evidence rules from `../_shared/common.md`. (`@skill-name` also references a discovered skill.)
+
+[Check the windsurf installation](getting-started.md#check-the-installation) with a staged diff before trying automatic fixes.
 
 ## Notes
 

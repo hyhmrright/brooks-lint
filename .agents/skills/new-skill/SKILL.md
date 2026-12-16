@@ -17,7 +17,8 @@ description: >
 Skill name comes from the user request (kebab-case, e.g. `brooks-security`). If empty,
 ask for the name and a one-line purpose first.
 
-Follow the repo's "Adding a New Skill" checklist exactly:
+Follow [Adding a New Skill](../../../docs/maintenance.md#adding-a-new-skill).
+Check that the new mode is distinct from its closest sibling before scaffolding.
 
 1. **Create `skills/{name}/SKILL.md`** with frontmatter — `name`, a `description`
    that ends with a `Do NOT trigger for:` clause (validate-enforced for shipped
@@ -38,10 +39,10 @@ Follow the repo's "Adding a New Skill" checklist exactly:
    `no_risk_codes: true`. Each scenario needs `id`, `name`, `prompt`,
    `expected_output`, `mode`, `files`.
 5. **Validate.** `npm run validate` (structure + step continuity + Process-section
-   presence) and `npm run evals` (eval schema). Fix until both pass.
+   presence), `npm test` and `npm run evals` (eval schema). Recheck after fixes.
 6. **Local-test.** Link the new skill folder from `skills/` into
    `.agents/skills/` alongside the `_shared` symlink, then invoke it with
    `$<skill-name>` in a Codex session and verify the Iron Law output.
 
 Codex discovers repository skills directly; no command wrapper is needed.
-Report the files created and the validate/evals results.
+Report the files created and the results of all three checks and any unverified host behavior.

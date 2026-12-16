@@ -40,7 +40,7 @@ parallel team.
                             trigger-boundary-auditor   (only if a description changed)
                                               ▼
                                       release-manager  (only if release requested)
-   Phase 3  report + collect feedback
+   Phase 3  handoff
 ```
 
 ## Phase 0 — Context check
@@ -96,12 +96,12 @@ contract and (b) the previous stage's summary. Agents write their summaries to
 5. **release-manager** — run **only if a release was requested**, and **only after QA
    PASS**. Cuts the release via the `release` skill.
 
-## Phase 3 — Report & feedback
+## Phase 3 — Handoff
 
-Report: stages run, files changed, QA verdict, trigger-audit findings (if any), and the
-release URL (if any). Then offer the maintainer a feedback opening: "Anything to adjust
-in the result, the agent roles, or the pipeline order?" Record accepted changes in the
-CLAUDE.md harness change-log table.
+Report the affected files, checks and verdict, plus any unresolved trigger
+collisions or skipped verification. Include commit and push status for edits.
+For an authorized release, include the verified SHA and published URL or the
+exact step still blocked. Keep run notes in the workspace.
 
 ## Conventions this harness enforces
 

@@ -211,7 +211,8 @@ claim the bundled helper ran. This fallback is complete within this guide.
 
 ### Step 3: Output Dashboard
 
-Treat delivery as a final state transition, not another drafting pass:
+Apply checks 1–2 to every dashboard. For the text-only fallback, deliver the
+checked block from Step 2. Checks 3–4 require a successful tool result.
 
 1. Reconcile the draft with the ledger: every scored finding ID appears once in
    its owning dimension; every prose claim of a scored finding has a matching

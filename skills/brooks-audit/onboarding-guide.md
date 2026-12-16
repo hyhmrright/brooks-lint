@@ -9,7 +9,7 @@ report — no Health Score, no Iron Law findings. Focus on explanation and orien
 
 ### Step 1: Map the Territory
 
-- Read top-level structure (same as architecture-guide Step 0)
+- Read the entry points and module boundaries in scope (architecture-guide Step 0). Trace one typical request or command so the newcomer can follow it through real files.
 - Output: a plain-language overview of what each top-level module does (one sentence each)
 - Group into layers: "Things users interact with", "Business logic", "Infrastructure"
 
@@ -50,13 +50,14 @@ Do NOT use Iron Law format — use plain warnings. This is orientation, not diag
 
 ### Step 5: Build a Domain Glossary
 
-Extract 10-15 key domain terms from code (class names, method names, constants) and map
-them to plain-language definitions. This applies Evans's Ubiquitous Language as documentation.
+Define up to 15 key domain terms in plain language. Link each term to its use
+in a class, method or constant. Flag ambiguous meanings for confirmation.
 
 ### Step 6: Suggest First Tasks
 
 Based on the dependency map, suggest 2-3 low-risk areas where a new developer could make
-their first contribution: modules with good test coverage, clear boundaries, low coupling.
+their first contribution. For each, name a starting file and a relevant test or
+observable check. Offer fewer tasks if the evidence supports fewer.
 
 ---
 
@@ -78,12 +79,12 @@ their first contribution: modules with good test coverage, clear boundaries, low
 [Bullet list of patterns this codebase follows]
 
 ## Danger Zones
-[Bullet list of areas to be careful with, or "None identified" if the codebase is clean]
+[Bullet list of areas to be careful with, or "None identified in the inspected scope"]
 
 ## Domain Glossary
 | Term | Meaning |
 |------|---------|
 
 ## Suggested First Tasks
-[2-3 concrete suggestions for a new developer's first PR]
+[Suggested first changes with starting files and checks]
 ```

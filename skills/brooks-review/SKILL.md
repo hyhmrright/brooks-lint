@@ -33,9 +33,9 @@ Read in order:
 **Scope:** if the user did not specify files or paste code, apply Auto Scope Detection
 (`../_shared/common.md`) first.
 
-1. Understand the review scope, then scan for each decay risk in the order specified (Steps 1–6 of the guide)
+1. Establish the contract, trace relevant behavior or maintenance consequences, and scan applicable risks (Steps 1–6b of the guide)
 2. Run the Quick Test Check (Step 7 of the guide) — skip for docs-only or non-production changes
-3. Apply the Iron Law to every finding
-4. Output using the Report Template from common.md
+3. Apply the Iron Law to each supported finding. Keep unresolved obligations unscored.
+4. Use the Report Template from `common.md`. Retain the decisive input or change, its consequence and a check for the remedy.
 
 **Mode line in report:** `PR Review`

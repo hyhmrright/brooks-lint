@@ -5,13 +5,15 @@ labels: bug
 assignees: ''
 ---
 
+Remove secrets and private code. Report security concerns privately using SECURITY.md.
+
 ## What happened
 
 <!-- Describe the incorrect behavior. What did brooks-lint do? What did you expect? -->
 
 ## How to reproduce
 
-**Review mode:** <!-- PR Review / Architecture Audit / Tech Debt / Test Quality / Health Dashboard -->
+**Review mode:** <!-- PR Review / Architecture Audit / Tech Debt / Test Quality / Health Dashboard / Full Sweep -->
 
 **Input (code snippet or description):**
 ```
@@ -31,7 +33,8 @@ assignees: ''
 - [ ] Claude Code
 - [ ] Codex CLI
 - [ ] Gemini CLI
+- [ ] Other host or CI runner (specify)
 
 ## Version
 
-<!-- Paste the brooks-lint version (shown in the README badge, or run `/plugin list` in Claude Code). -->
+<!-- Include installed version or commit, host version, model, install method and relevant project settings. -->

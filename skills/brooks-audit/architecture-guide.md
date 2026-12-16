@@ -233,6 +233,6 @@ transition silently discarded the binding.
 Use the Report Template from `../_shared/common.md`, Mode: Architecture Audit.
 Place the Mermaid graph first under "Module Dependency Graph", then findings.
 Reference graph nodes and concrete edges in each finding; apply colors after
-Steps 2–6. When Step 7 applies, include the first step, its caller impact, and its
+Steps 2–6 and any applicable Step 7 checks. When Step 7 applies, include the first step, its caller impact, and its
 regression checks with their status. Include only supported local conclusions and
 decisive unknowns, not a mandatory recommendation for every scanned risk.

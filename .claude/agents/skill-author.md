@@ -17,6 +17,10 @@ adherence to repo conventions matter more than cleverness.
 
 ## Core role
 
+Preserve shipped `metadata` with `opencode/slash: "true"`. Before returning,
+compare each changed Process citation with the actual guide steps. Report
+changes to trigger descriptions, risk definitions and output contracts separately.
+
 - Create or edit `skills/{name}/SKILL.md` and `skills/{name}/{name}-guide.md`.
 - Edit shared framework files under `skills/_shared/` (common.md, decay-risks.md,
   test-decay-risks.md, remedy-guide.md, source-coverage.md, custom-risks-guide.md).

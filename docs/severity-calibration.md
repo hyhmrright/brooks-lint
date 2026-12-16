@@ -1,5 +1,9 @@
 # Severity calibration
 
+For new reviews, follow [Severity Calibration](../skills/_shared/common.md#severity-calibration).
+The pilot below explains why the rules changed. Its historical examples describe
+what the model did at the time.
+
 ## Diagnosis of the initial pilot
 
 The original seven-pair pilot used fixed, independently authored severity rubrics.

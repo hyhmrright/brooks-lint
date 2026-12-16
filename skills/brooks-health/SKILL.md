@@ -33,8 +33,8 @@ Read in order:
 **Scope:** if the user did not specify a project or directory, apply Auto Scope Detection
 (`../_shared/common.md`) first.
 
-1. Run abbreviated scans across all four dimensions (Step 1 of the guide)
-2. Complete one score ledger and finalize the score-free draft with the bundled scoring tool when execution is permitted (Step 2 of the guide)
-3. Verify the final artifact against that same ledger and output it unchanged (Step 3 of the guide)
+1. Run abbreviated scans across all four dimensions. Record evidence for each status, including clean scans (Step 1 of the guide)
+2. Complete one ledger. Use the scoring tool when available and permitted. Follow the guide's distinct rules for text-only work, tool failure and missing evidence (Step 2 of the guide)
+3. Reconcile findings and scores with the same ledger. On the tool path, verify the final artifact and output it unchanged (Step 3 of the guide)
 
 **Mode line in report:** `Health Dashboard`

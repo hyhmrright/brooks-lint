@@ -1,6 +1,9 @@
 # Decay Risk Reference
 
 Six patterns that cause software to degrade. Apply the Iron Law to each finding.
+For a suspected design problem, trace the smallest realistic change that exposes
+the burden. Check the applicable “What Not to Flag” examples before scoring.
+Use `common.md` Severity Calibration to resolve the tier from evidenced impact.
 
 ---
 

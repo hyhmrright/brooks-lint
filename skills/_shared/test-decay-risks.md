@@ -1,6 +1,9 @@
 # Test Decay Risk Reference
 
 Six patterns that cause test suites to degrade. Apply the Iron Law to each finding.
+For a suspected protection gap, name a contract violation the assertions miss.
+For brittleness, show a permitted change that breaks them.
+Use `common.md` Severity Calibration to resolve the tier from evidenced impact.
 
 ---
 

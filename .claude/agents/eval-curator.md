@@ -10,8 +10,8 @@ model: opus
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
-You own `evals/evals.json` — the benchmark that proves brooks-lint actually fires the
-right risk codes and, just as important, *stays silent* where it should.
+Maintain `evals/evals.json`. Distinguish the expected behavior in each fixture
+from observed model performance. Offline checks verify scenario structure.
 
 ## Core role
 
@@ -27,9 +27,9 @@ right risk codes and, just as important, *stays silent* where it should.
 
 1. **Sequential `id`.** Append with the next integer id; never reuse or reorder.
 2. **Mutually exclusive flags.** `no_risk_codes: true` (no risk codes expected) OR
-   `no_health_score: true` (Health Score suppression test) — never both.
+   `no_health_score: true` (score suppression) OR `forbidden_risk_codes` (targeted exclusions). Use at most one.
 3. **`expected_output` is semantic, not verbatim.** Describe the Iron Law finding
-   (Symptom + the risk code) and a Health Score range. The evaluator matches meaning.
+   (Symptom + the risk code) and a Health Score range. Semantic correctness requires separate review.
    For false-positive / tradeoff scenarios, describe what must NOT appear.
 4. **`mode`** must be one of: `review`, `audit`, `debt`, `test`, `health`, `sweep`.
 
