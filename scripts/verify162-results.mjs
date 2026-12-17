@@ -1,3 +1,4 @@
+import { instruction } from './verify165-panel.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,7 +23,8 @@ export function collect(root,arms=originalArms,panel=development) {
       const events=raw.trim().split('\n').map(JSON.parse);
       assert.equal(events.at(-1).type,'turn.completed');
       assert.equal(events.filter(e=>e.type==='turn.completed').length,1);
-      assert.ok(read('prompt-input.json').includes(JSON.stringify(request(p)).slice(1,-1)));
+      const prompt=instruction(request(p),arm);
+      assert.equal(JSON.parse(read('prompt-input.json')).at(-1).content.at(-1).text,prompt);
       const answer=read('answer.txt');
       const checks=observed(events,answer);
       const {markdown,...receipt}=gate(answer,checks);
@@ -30,7 +32,7 @@ export function collect(root,arms=originalArms,panel=development) {
         assert.deepEqual(receipt,JSON.parse(read('receipt.json')));
         if (receipt.accepted) assert.equal(read('accepted.md'),answer);
       }
-      records.push({arm,i,round,prompt:digest(request(p)),trace:digest(raw),usage:events.at(-1).usage,answer,checks});
+      records.push({arm,i,round,prompt:digest(prompt),trace:digest(raw),usage:events.at(-1).usage,answer,checks});
     }
   }
   return {locks,records};
@@ -44,7 +46,7 @@ export function summarize({locks,records},arms=originalArms,panel=development) {
   return records.map(({arm,i,round,prompt,usage,answer,checks},n)=>{
     assert.deepEqual([arm,i,round],[arms[Math.floor(n/size)],Math.floor(n/3)%panel.length,n%3+1]);
     const p=panel[i];
-    assert.equal(prompt,digest(request(p)));
+    assert.equal(prompt,digest(instruction(request(p),arm)));
     const gate=prepareDelivery(p.config,locks[i]);
     const host=gate(answer);
     const receipt=strictDelivery(p.config,locks[i])(answer,checks);

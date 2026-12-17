@@ -9,6 +9,7 @@ import { request } from './verify134-design.mjs';
 import { panel as development,originals } from './verify162-panel.mjs';
 import { holdouts,expanded } from './verify163-panel.mjs';
 import { fresh,ranges,remaining } from './verify164-panel.mjs';
+import { republican,instruction } from './verify165-panel.mjs';
 import { strictDelivery } from '../skills/brooks-test/scripts/confirm-delivery.mjs';
 
 // Recognize the two observed CLI pipelines conservatively. A shell trace
@@ -45,7 +46,7 @@ export function observed(events,answer) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [, ,root,arm,suite]=process.argv;
-  const panels={holdouts,expanded,fresh,ranges,remaining};
+  const panels={holdouts,expanded,fresh,ranges,remaining,republican};
   assert.ok(!suite || Object.hasOwn(panels,suite));
   const panel=suite ? panels[suite] : development;
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));
@@ -57,7 +58,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   async function run(i,r) {
     const destination=join(root,arm,i+'-'+r);
     mkdirSync(destination);
-    const {answer}=await session({c:{files:files[i]},arm:'with',prompt:request(panel[i]),options,destination});
+    const {answer}=await session({c:{files:files[i]},arm:'with',prompt:instruction(request(panel[i]),arm),options,destination});
     const events=readFileSync(join(destination,'events.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
     const {markdown,...receipt}=gates[i](answer,observed(events,answer));
     writeFileSync(join(destination,'receipt.json'),JSON.stringify(receipt));
