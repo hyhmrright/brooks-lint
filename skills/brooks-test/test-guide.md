@@ -38,6 +38,11 @@ scenario/outcome names, hidden fixture state, oversized setup and failures that
 cannot be localized. Show the actual interpretability cost. Multiple assertions
 or no message strings are not inherently obscure when failure output is precise.
 
+For T1, check whether the failure location and local literals already
+identify the scenario and expected result. A generic name alone in a
+single self-explanatory assertion needs evidence of actual ambiguity
+before scoring. Retain findings when setup or competing scenarios hide intent.
+
 ### Step 2a: Scan for Test Brittleness
 
 Identify a concrete behavior-preserving transformation that fails an existing

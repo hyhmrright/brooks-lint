@@ -72,7 +72,18 @@ Scope Detection (`../_shared/common.md`) first.
    reject), including all edits for that outcome. For compound Boolean
    returns, nested min/max bounds and consecutive early returns use
    "probes":"paths" in ast for discovery and delivery. Keep one finding
-   per returned group with every tuple. Check for other duties beyond
+   per returned group with every tuple. For a single Boolean return
+   with a finite ordered contract of up to 64 distinct inputs, use
+   "probes":"cases" instead if each input is independently required.
+   Confirm the corrective assertions are independent before scoring.
+   For guarded numeric ranges
+   returning the input as fallback use "probes":"interval" instead
+   when min/max bindings are available. Check both endpoints and a
+   noncentral interior point when legal. Preserve the fallback group.
+   TypeScript interval mode defaults to float for number. Use int
+   for explicitly integer contracts. For TypeScript AST discovery
+   use --brief with the same block to omit excluded edits, then
+   --joint with every surviving tuple. Check for other duties beyond
    generated edits. For TypeScript, a numeric branch may return its
    input instead of a constant. For other scalar
    decisions start with "probes":"extended" inside ast.

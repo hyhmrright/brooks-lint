@@ -122,7 +122,8 @@ function lower(tree,language) {
 
 export function decisionEdits(raw,inputs,add,spec,proposal) {
   expect(spec && typeof spec==='object' && !Array.isArray(spec));
-  const {language,params,types=Array.isArray(params)?params.map(()=>'int'):[]}=spec;
+  const defaultType=spec.language==='typescript' && spec.probes==='interval'?'float':'int';
+  const {language,params,types=Array.isArray(params)?params.map(()=>defaultType):[]}=spec;
   const valid={
     int:Number.isSafeInteger,
     float:x=>Number.isFinite(x) && Math.abs(x)<=Number.MAX_SAFE_INTEGER,
@@ -135,7 +136,8 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     new Set(params).size===params.length && Array.isArray(types) && types.length===params.length &&
     types.every(t=>typeof t==='string' && Object.hasOwn(valid,t)) && inputs.every(args=>args.length===params.length &&
       args.every((x,i)=>valid[types[i]](x) && !Object.is(x,-0))));
-  const paths=spec.probes==='paths';
+  const interval=spec.probes==='interval';
+  const paths=interval || spec.probes==='paths' || spec.probes==='cases';
   const extended=paths || spec.probes==='extended';
   const threshold=spec.probes==='threshold';
   expect(extended || threshold || spec.probes===undefined);
@@ -207,6 +209,7 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     return {parts,tree:arms.reduceRight((tail,[g,r])=>['if',g,r,tail],fallback)};
   }
   const {parts,tree}=parse(raw);
+  if (spec.probes==='cases') expect(parts.length===1 && parts[0].tree.type==='bool');
   if (threshold) {
     const root=parts[0].tree;
     expect(parts.length===1 && ['<','<=','>','>='].includes(root.op) &&
@@ -332,6 +335,29 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
     }
     if (root.type==='int' || root.type==='float') {
       for (const delta of ['+ 1','- 1']) wrap(delta,role+'.'+i);
+    }
+    // Narrow each guarded edge independently on the unchanged return path.
+    // A constant offset alone gets caught by any tested interior point.
+    if (interval && i===parts.at(-1).i && role==='result' &&
+        typeof root.value==='string' && ['int','float'].includes(root.type)) {
+      const seen=new Set();
+      for (const {tree:g,role} of parts) {
+        if (role!=='guard' || !['<','>','<=','>='].includes(g.op)) continue;
+        const left=g.left.value===root.value;
+        if (!left && g.right.value!==root.value) continue;
+        const edge=left?g.right:g.left;
+        if (edge.value===undefined || !edge.token || edge.value===root.value) continue;
+        if (edge.type!==root.type && !(root.type==='float' && typeof edge.value==='number')) continue;
+        const lower=left===g.op.startsWith('<');
+        const fn=ts?'Math':lower?'max':'min';
+        if (params.includes(fn)) continue;
+        const call=(ts?'Math.':'')+(lower?'max':'min');
+        const step=root.type==='float'?'0.5':'1';
+        const expr=call+'('+text+', '+edge.token[0]+(lower?' + ':' - ')+step+')';
+        if (seen.has(expr)) continue;
+        seen.add(expr);
+        emit(line.slice(0,start)+expr+line.slice(start+text.length),'interval.'+i);
+      }
     }
     // A sign guard can accidentally select only some residue classes of integer inputs.
     if (role==='guard' && !py && root.left?.type==='int' && typeof root.left.value==='string' && root.right.value===0) {

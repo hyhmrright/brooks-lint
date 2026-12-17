@@ -259,6 +259,19 @@ function route(tree,args) {
   return path;
 }
 
+const pathMode=ast=>['paths','interval','cases'].includes(ast?.probes);
+
+// Only for an explicit finite Boolean contract with independently specified
+// rows. Equal failure sets mean the same corrective assertions catch the edits.
+function affectedCases({before,after},domain) {
+  const indices=[];
+  for (const [index,args] of domain.entries()) {
+    if (compute(before,args)!==compute(after,args)) indices.push(index);
+  }
+  requireThat(indices.length,'no changed cases');
+  return 'cases:'+indices.join('|');
+}
+
 function affectedPaths({before,after},domain) {
   const paths=new Set();
   for (const args of domain) {
@@ -306,8 +319,11 @@ function discover(data) {
     excluded.push({id:row.id,edit:row.tuple.slice(0,3),status});
     return false;
   });
-  if (ast?.probes==='threshold' || ast?.probes==='paths') {
-    const classify=ast.probes==='paths'?affectedPaths:outcome;
+  if (ast?.probes==='threshold' || pathMode(ast)) {
+    const cases=ast.probes==='cases';
+    if (cases) requireThat(Array.isArray(data.domain) && domain.length<=64 &&
+      new Set(domain.map(row=>JSON.stringify(row))).size===domain.length,'expected distinct finite Boolean cases');
+    const classify=cases?affectedCases:pathMode(ast)?affectedPaths:outcome;
     for (const row of surviving) row.id=classify(row,domain);
     if (data.markdown || history!==undefined) {
       // Recheck open edits from prior receipts before matching a new draft.
@@ -341,21 +357,22 @@ function discover(data) {
       if (data.markdown) rendered(data.markdown,null,null,include,true);
     }
   }
-  if (ast?.probes==='paths') {
+  if (pathMode(ast)) {
     // A broad edit is supporting evidence when every affected route
     // already has an independent witness. Never infer a missing anchor.
+    const prefix=ast.probes==='cases'?'cases:':'paths:';
     const anchors=new Set(surviving.map(row=>row.id));
     for (const row of surviving) {
-      const paths=row.id.slice('paths:'.length).split('|');
-      if (paths.length>1 && paths.every(path=>anchors.has('paths:'+path))) {
-        row.id='paths:'+paths[0];
+      const paths=row.id.slice(prefix.length).split('|');
+      if (paths.length>1 && paths.every(path=>anchors.has(prefix+path))) {
+        row.id=prefix+paths[0];
       }
     }
   }
   // Only an explicitly enumerated integer range supports this comparison.
   // Keep the more specific group when a singleton duplicates one of its edits.
   const equivalents=[];
-  if (range!==undefined && ast?.probes!=='paths') {
+  if (range!==undefined && !pathMode(ast)) {
     const counts=new Map();
     for (const row of surviving) counts.set(row.id,(counts.get(row.id)??0)+1);
     const anchors=surviving.filter(row=>counts.get(row.id)>1);
@@ -487,7 +504,7 @@ function identity(lines,[line,from,to],ast) {
   requireThat(typeof source==='string' && source.includes(from) &&
     source.indexOf(from)===source.lastIndexOf(from),'unmatched T5 evidence');
   let changed=source.replace(from,()=>to);
-  if (ast?.probes==='paths' && ast.language==='typescript') {
+  if (pathMode(ast) && ast.language==='typescript') {
     // Canonicalize only generated literal +/- one returns. Leave the guard,
     // delimiters and all other expressions intact. No finite-sample aliases.
     changed=changed.replace(/\breturn \((0|-?[1-9]\d{0,14})\) ([+-]) 1(;?)$/,
@@ -616,9 +633,10 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
 }
 
 function run(input,mode) {
-  requireThat([undefined,'--final','--format','--block','--joint','--proposal'].includes(mode),'unknown mode');
+  requireThat([undefined,'--final','--format','--block','--brief','--joint','--proposal'].includes(mode),'unknown mode');
   const joint=mode==='--joint';
-  const block=joint || mode==='--block';
+  const brief=mode==='--brief';
+  const block=joint || brief || mode==='--block';
   const final=mode==='--final';
   const split=input.indexOf('\n');
   const data=JSON.parse((block||final) && split>0 ? input.slice(0,split) : input);
@@ -645,6 +663,7 @@ function run(input,mode) {
     if (pieces.length===2) data.markdown=pieces[1].replace(/^\r?\n/,'');
   }
   const embedded=Object.hasOwn(data,'markdown');
+  if (brief) requireThat(data.ast && !embedded,'--brief requires AST discovery without a report');
   if (joint) requireThat(embedded && data.markdown.trim(),'--joint requires ---REPORT--- and the full draft');
   if (final) {
     if (embedded) requireThat(split<0 || !input.slice(split+1).trim(),'unexpected text after report');
@@ -666,7 +685,11 @@ function run(input,mode) {
     console.log(JSON.stringify({groups:result.groups,score:result.score,issues:[],sha256}));
   } else if (block && !embedded && (data.product!==undefined || data.ast!==undefined)) {
     const {baseline,groups,excluded,issues,lost,decisions,retention}=result;
-    console.log(JSON.stringify({baseline,groups,excluded,issues,lost,decisions,retention}));
+    if (brief) {
+      const excludedCounts={};
+      for (const {status} of excluded) excludedCounts[status]=(excludedCounts[status]??0)+1;
+      console.log(JSON.stringify({baseline,groups,excludedCounts,issues,lost,retention}));
+    } else console.log(JSON.stringify({baseline,groups,excluded,issues,lost,decisions,retention}));
   } else console.log(JSON.stringify(result));
   if (result.issues.length) process.exitCode=1;
 }

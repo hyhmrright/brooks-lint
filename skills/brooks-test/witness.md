@@ -28,6 +28,12 @@ instead. An incorrect offset can otherwise pass every arithmetic check. Verify o
 body on any probe or control. Include all controls even outside the search
 domain. Never omit an assertion to fit this mode.
 
+For compact AST discovery, `--brief` accepts the same input as
+`--block` without a draft. It keeps every surviving tuple, baseline,
+issue, lost group and retention record. It summarizes exclusions by
+status and omits the decision list. Rerun `--block` for individual
+exclusions or disputed groups. Only joint replay checks delivery.
+
 Run twice with a quoted heredoc. First use `--block` through the last
 source line only. Then use `--joint` with the identical input plus the
 separator and actual complete English draft. For example, discovery on
@@ -52,7 +58,7 @@ or if / else if / else ladders with one return per arm. Use a single
 line for each closing brace followed by else and its opening brace.
 
 Optional `"types":["string","float","int"]` inside `ast` declares each
-parameter in order. Default is all int. Use printable ASCII and unescaped
+parameter in order. Default is all int except TypeScript interval mode (float for number). Use printable ASCII and unescaped
 double-quoted literals, finite binary64 inputs with magnitude at most
 2^53−1 and decimal literals without exponents. Avoid signed zero,
 float32, overflow, fused operations, implicit conversions and Go constant
@@ -78,6 +84,21 @@ In TypeScript paths mode integer and fractional returns both have type
 number. A generated integer literal plus or minus one in a return can
 also be reported as its exact integer result. Keep the rest of the line
 unchanged. Never substitute a different edit based on equal sample outputs.
+
+Only when the contract defines each input as an independent Boolean
+obligation, use `"probes":"cases"` for a single predicate with an explicit,
+fixed ordered domain of up to 64 distinct rows. Group edits by all changed
+zero-based row indices. If each changed row has its own isolated witness,
+attach the broad edit once to the first affected row and explain every
+effect. Preserve the domain order for history. Never infer independent
+duties from samples of a larger contract.
+
+For numeric guards followed by a direct parameter return, use
+`"probes":"interval"` with unshadowed min/max (Go 1.21+, Python,
+TypeScript Math). This extends paths with a tighter lower or upper
+bound on the fallback alone. Verify both the unchanged interior and
+changed endpoint. Keep distinct surviving edits together on that route.
+No extra domain inputs are implied. Probe other legal values separately.
 
 Use braces on the guard line and closing braces on separate lines for
 Go and TS. Keep Python indentation. Unmodeled syntax needs explicit rows.
