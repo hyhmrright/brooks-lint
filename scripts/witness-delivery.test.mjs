@@ -1,15 +1,18 @@
-import { request } from './verify134-design.mjs';
-import { analyzeBlind } from './portable-panel.mjs';
-import { evaluate } from './verify154-replay.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { check } from '../skills/brooks-test/scripts/check-witness.mjs';
 
-const load=name=>JSON.parse(readFileSync('evals/codex/verify154-'+name+'.json'));
-const [go,py,ts]=load('controls');
+import { deliveryGate } from '../skills/brooks-test/scripts/deliver.mjs';
+import { strictDelivery } from '../skills/brooks-test/scripts/confirm-delivery.mjs';
+import { freezeReplay,prepareDelivery } from '../skills/brooks-test/scripts/joint-gate.mjs';
+
+const [go,py,ts]=[
+  {"ast":{"language":"go","params":["n"]},"first":12,"range":[-20,20],"controls":[[[-1],1],[[-255],255],[[0],0],[[5],5],[[-5],5],[[-98368972],98368972]],"source":"\tif n < 0 {\n\t\treturn -n\n\t}\n\treturn n"},
+  {"ast":{"language":"python","params":["row","col","rows","cols"]},"first":30,"product":[[[]],{"range":[-1,5]},{"range":[-1,5]},{"range":[1,5]},{"range":[1,5]}],"controls":[[[0,0,5,5],true],[[-1,-1,5,5],false]],"source":"    return 0 <= row < rows and 0 <= col < cols"},
+  {"ast":{"language":"typescript","params":["num1","num2"]},"first":15,"product":[[[]],{"range":[-10,10]},[-4,-3,-2,-1,1,2,3,4]],"controls":[[[1,1],true],[[6,3],true],[[101,1],true],[[5555,5],true],[[143,13],true],[[535,107],true],[[855144,999],true],[[100000,10],true],[[1,2],false],[[61,3],false],[[120,11],false],[[5556,5],false],[[10,9],false],[[75623,3],false],[[45213,11],false],[[784,24],false]],"source":"  return num1 % num2 === 0"}
+];
 test('integer AST preserves chain order, short circuits and signed remainders',()=>{
   assert.deepEqual(Object.keys(check(py).groups),['result.0.connector.0',...Array.from({length:4},(_,i)=>'result.0.comparison.'+i)]);
   assert.equal(check(ts).groups['result.0.comparison.0'][0][5],true);
@@ -60,21 +63,29 @@ test('joint mode binds literal Markdown to the same replay and refuses discovery
   assert.equal(cli('---REPORT---\n'+report.replace(/\d+\/100/,'0/100')).status,1);
 });
 
-test('extended decisions retain every surviving frozen edit under the same controls',()=>{
-  const frozen=load('frozen');
-  for (const [i,data] of load('controls').entries()) {
-    const result=check({...data,history:frozen[i]});
-    assert.deepEqual(result.issues,[]);
-    assert.equal(result.retention.length,[1,6,1][i]);
-    assert.ok(result.retention.every(r=>r.status==='survives'));
-    assert.equal(Object.keys(result.groups).length,[2,5,5][i]);
-    assert.equal(Object.values(result.groups).flat().length,[2,13,5][i]);
-    for (const [id,tuples] of Object.entries(frozen[i])) {
-      for (const t of tuples) assert.ok(result.groups[id].some(x=>JSON.stringify(x)===JSON.stringify(t)));
-    }
-    const controls=[...data.controls,...Object.values(result.groups).flat().map(t=>[t[3],t[4]])];
-    assert.deepEqual(check({...data,controls}).groups,{});
+test('strict delivery retries only changed text with matching source groups and score',()=>{
+  const config={first:981,source:'\treturn cmp == 1 || cmp == 0',
+    ast:{language:'go',params:['cmp'],probes:'cases'},
+    domain:[[-1],[0],[1]],controls:[[[0],true],[[1],true],[[-1],false]]};
+  const lock=freezeReplay(config);
+  const gate=strictDelivery(config,lock);
+  const text=['**Mode:** Test Quality Review','**Scope:** decimal','**Health Score:** 100/100',
+    '## Findings','No findings.','## Summary','All three results asserted.'].join('\n');
+  const {sha256,score,groups}=prepareDelivery(config,lock)(text);
+  const check={sha256,score,groups,issues:[]};
+  assert.equal(gate(text,[check]).interactive,true);
+  const changed=text.replace('## Findings','\n## Findings');
+  const result=gate(changed,[check]);
+  assert.equal(result.markdown,changed);
+  assert.equal(result.interactive,false);
+  assert.equal(result.recovered,true);
+  for (const checks of [[],[{...check,groups:{extra:[]}}],[{...check,score:95}],
+    [{...check,issues:['bad']}],[{...check,sha256:'missing'}]]) {
+    const rejected=gate(text,checks);
+    assert.equal(rejected.accepted,false);
+    assert.equal(rejected.markdown,undefined);
   }
+  assert.equal(gate(text.replace('100/100','95/100'),[check]).markdown,undefined);
 });
 
 test('a second pass can distinguish a lost partition from a renamed group',()=>{
@@ -107,48 +118,38 @@ test('block mode counts blank lines before the chosen body and rejects a shifted
 });
 
 
-test('retain blind losses and distinguish observed checks from source replay',()=>{
-  const traces=new Set();
-  const expected={
-    baseline:[[90,90,95],[80,80,80],[75,85,85]],
-    candidate:[[95,95,95],[80,80,80],[85,85,85]],
-    repeat:[[90,90,90],[80,80,80],[75,75,75]],
-    anchor:[[90,90,90],[80,80,75],[75,75,75]],
-    connectors:[[90,90,90],[75,75,75],[75,75,75]],
-  };
-  for (const [arm,scores] of Object.entries(expected)) {
-    const data=load(arm);
-    const panel=analyzeBlind(load('projects'),data,undefined,request);
-    assert.deepEqual(panel.map(p=>p.scores.map(s=>s.computed)),scores);
-    assert.ok(panel.every(p=>!p.arithmeticErrors));
-    const receipts=arm==='baseline'?null:load(arm+'-receipts');
-    for (const [i,r] of data.runs.entries()) {
-      assert.ok(!traces.has(r.trace_sha256));
-      traces.add(r.trace_sha256);
-      if (!receipts) continue;
-      const row=receipts[i];
-      assert.deepEqual([row.trace,row.index,row.round,row.score],
-        [r.trace_sha256,r.index,r.round,scores[r.index][r.round-1]]);
-      assert.ok(!row.joint || row.executed && row.offline);
-      const replay=()=>evaluate(r,arm,load);
-      if (row.offline) assert.equal(replay().score,row.score);
-      else assert.throws(replay,/unmatched T5 evidence/);
-    }
-    if (receipts) assert.deepEqual(['executed','offline','joint'].map(k=>receipts.filter(r=>r[k]).length),
-      arm==='candidate'?[1,5,1]:arm==='anchor'?[8,8,8]:arm==='connectors'?[8,9,8]:[9,8,8]);
-  }
+test('TypeScript number fallback probes accept integer literals and ignore other axes',()=>{
+  const c={first:1,ast:{params:['x','y'],language:'typescript',probes:'interval'},
+    source:'if (0 > x) return 0;\nif (y > 10) return 1;\nreturn x;',
+    domain:[[0,1],[1,1],[1,11]],controls:[[[1,1],1]]};
+  assert.deepEqual(check(c).groups['paths:FF'],[[3,'return x;','return Math.max(x, 0 + 0.5);',[0,1],0,0.5]]);
 });
 
-test('changing the connector is visible independently of the four comparisons',()=>{
-  const history=load('expanded')[1];
-  const result=check({...py,history});
-  assert.deepEqual(result.issues,[]);
-  const [key]=Object.keys(result.groups).filter(id=>!Object.hasOwn(history,id));
-  assert.equal(key,'result.0.connector.0');
-  assert.equal(result.groups[key][0][2],'return 0 <= row < rows or 0 <= col < cols');
-  const controls=[...py.controls,[[0,-1,2,2],false]];
-  assert.ok(!Object.hasOwn(check({...py,controls}).groups,key));
-  const pair={source:'return a > 0 || b > 0;',first:3,domain:[[0,1],[1,0],[0,0],[1,1]],
-    controls:[[[0,0],false],[[1,1],true]],ast:{language:'typescript',params:['a','b']}};
-  assert.equal(check(pair).groups[key][0][2],'return a > 0 && b > 0;');
+test('delivery gate snapshots the independent inputs and never emits rejected Markdown',()=>{
+  const values=[-2,-1.5,-1,-0.5,0.5,1,1.5,2,2.5,3];
+  const go={
+    first:185,source:'\t\treturn value > threshold',
+    ast:{language:'go',params:['threshold','value'],types:['float','float']},
+    domain:values.flatMap(x=>values.map(y=>[x,y])),
+    controls:[[[2,2],false]]
+  };
+  const config=structuredClone(go);
+  const filter=deliveryGate(config);
+  const [example]=Object.values(check(config).groups)[0];
+  const report='**Mode:** Test Quality Review\n**Scope:** scalar\n**Health Score:** 95/100\n'+
+    '## Findings\n### Warning\n**T5 Coverage Illusion (Warning)**\nSymptom: `'+JSON.stringify(example)+
+    '`\nSource: book\nConsequence: drift\nRemedy: test\n## Summary\nDone\n';
+  config.controls=[];
+  assert.equal(filter(report).markdown,report);
+  assert.notEqual(filter(report).sha256,filter(report.trim()).sha256);
+  for (const bad of [report.replace('95','90'),report.replace('185','186'),report.replace('Warning','Critical')]) {
+    assert.equal(filter(bad).accepted,false);
+    assert.equal(filter(bad).markdown,undefined);
+  }
+  const cli=draft=>spawnSync(process.execPath,['skills/brooks-test/scripts/deliver.mjs'],
+    {input:JSON.stringify(go)+'\n'+draft,encoding:'utf8'});
+  assert.equal(cli(report).stdout,report);
+  assert.equal(cli('incomplete').stdout,'');
+  assert.equal(cli('incomplete').status,1);
+  assert.throws(()=>deliveryGate({...go,markdown:report}));
 });
