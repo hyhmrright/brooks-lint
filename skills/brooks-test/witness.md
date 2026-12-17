@@ -418,3 +418,12 @@ Pass the prepared gate and successful calculator JSON results captured by
 the host from this session only. Withhold Markdown on rejection and rerun
 the exact final text through source replay, including blank lines. Never
 construct the interactive record from the host receipt or reviewer prose.
+
+For a host with a local Node runtime, call `strictDelivery(config, savedLock)`
+from the same module before the session. Pass the final text and this
+session's successful source receipts to the returned function. Require
+matching groups as well as score and digest. Only forward returned
+`markdown` when `accepted` is true. A stale digest with matching groups
+and score triggers one separate calculator process on the exact final
+text. Count `recovered` separately from `interactive`. Missing checks,
+changed evidence and failed host replay cannot authorize delivery.
