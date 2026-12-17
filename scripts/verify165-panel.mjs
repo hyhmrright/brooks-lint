@@ -23,6 +23,14 @@ export const republican=[
 // Keep the original request intact. Clarify the two outputs without
 // revealing any expected groups, controls, scores or witnesses.
 export function instruction(prompt,arm) {
+  if (arm==='block') return instruction(prompt,'separate').replace(
+    ' Discover your own minimal, type-correct single-line substitutions inside this function.',
+    '\nEnd of input. Verify the supplied edits and generated paths independently.')+
+    " Use three calls if possible. Batch required reads and relevant numbered lines. Pipe the two input lines exactly (JSON then literal source) via printf '%s' single-quoted to node .agents/skills/brooks-test/scripts/check-witness.mjs --brief. Repeat with two more parts on new lines: ---REPORT--- then full draft for --joint. Copy verbatim. Limit prose to 120 words plus tuples.";
+  if (arm==='early') return instruction(prompt,'separate').replace(
+    'Discover your own minimal, type-correct single-line substitutions inside this function.',
+    'Independently check the supplied substitutions and generated paths.')+
+    " Batch required reads with relevant numbered lines. Pipe single-quoted JSON via printf '%s' to node .agents/skills/brooks-test/scripts/check-witness.mjs --brief then --joint with markdown. Copy the verified draft verbatim. Limit prose to 120 words plus tuples.";
   if (arm==='brief') return instruction(prompt,'fixed')+
     " Batch required reads with only relevant numbered project lines. Avoid repeated file dumps. Pipe single-quoted JSON via printf '%s' directly to node .agents/skills/brooks-test/scripts/check-witness.mjs --brief then --joint. Copy the verified Markdown exactly, including whitespace. Use at most 120 prose words plus tuples.";
   if (arm==='lean') return instruction(prompt,'fixed')+

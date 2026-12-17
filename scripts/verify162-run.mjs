@@ -51,6 +51,10 @@ export function observed(events,answer) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [, ,root,arm,suite]=process.argv;
   const panels={blind,identifiers,routing,holdouts,expanded,fresh,ranges,remaining,republican,supplemental,luxon};
+  if (suite==='trial') {
+    const {trial}=await import('./verify169-panel.mjs');
+    panels.trial=trial(arm);
+  }
   if (suite==='assisted') panels.assisted=assistedPanel(discover);
   assert.ok(!suite || Object.hasOwn(panels,suite));
   const panel=suite ? panels[suite] : development;
