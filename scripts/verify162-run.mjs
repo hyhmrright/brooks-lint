@@ -9,6 +9,7 @@ import { request } from './verify134-design.mjs';
 import { panel as development,originals } from './verify162-panel.mjs';
 import { holdouts,expanded } from './verify163-panel.mjs';
 import { fresh,ranges,remaining } from './verify164-panel.mjs';
+import { supplemental,luxon } from './verify166-panel.mjs';
 import { republican,instruction } from './verify165-panel.mjs';
 import { strictDelivery } from '../skills/brooks-test/scripts/confirm-delivery.mjs';
 
@@ -46,7 +47,7 @@ export function observed(events,answer) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [, ,root,arm,suite]=process.argv;
-  const panels={holdouts,expanded,fresh,ranges,remaining,republican};
+  const panels={holdouts,expanded,fresh,ranges,remaining,republican,supplemental,luxon};
   assert.ok(!suite || Object.hasOwn(panels,suite));
   const panel=suite ? panels[suite] : development;
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));

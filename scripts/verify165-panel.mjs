@@ -23,6 +23,10 @@ export const republican=[
 // Keep the original request intact. Clarify the two outputs without
 // revealing any expected groups, controls, scores or witnesses.
 export function instruction(prompt,arm) {
+  if (arm==='fixed') return instruction(prompt,'separate')+
+    ' In this controlled arm use only the calculator-generated paths --brief substitutions for the report. A separate host explores extra edits after delivery. Batch the reads, run one discovery, then verify the exact draft. Keep output short.';
+  if (arm==='host') return instruction(prompt,'separate')+
+    ' Use a single batched read and a single paths --brief discovery pass. A separate host will independently explore additional substitutions after delivery. Keep every discovered example. Minimize repeated tool output.';
   if (arm==='boundary') return instruction(prompt,'separate')+
     ' For compound predicates also try removing each conjunct or disjunct in turn and moving each remainder comparison past its first reachable positive residue. Batch supplemental edits with history before drafting. Retain every surviving edit.';
   return arm==='separate' ? prompt+' For source replay, report exactly one T5 per calculator group key with all its tuples, even when multiple keys share a remedy. Give the standard score as provisional. Reconcile shared assertions separately in the suite map. Never merge or split calculator groups or switch to explicit rows. Be concise. Batch reads, use --brief for paths and finish with the exact joint Markdown check.' : prompt;
