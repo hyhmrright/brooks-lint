@@ -1,0 +1,3057 @@
+{
+  "python": {
+    "locks": [
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "169618a92c3c495463753b502fcf66b216f5231a6e70abb898c48749eddf4640"
+      },
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "b9278be12f91fa50d2355991b960cc236fbb6f0fcb1b7c88bb280b49007d7bf4"
+      },
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "88060b2fe44313b96d4d336e96a1253919f55f16efe884a3569958ea9e8a2f20"
+      }
+    ],
+    "records": [
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 1,
+        "prompt": "ac97b6930f4cc509c149a9626195b2cbbb298b2f0720b2d7735d1ebc784d9740",
+        "trace": "a556b63fa777770de5c75a9ddedf1e12ee03e527146064927debd9ef22df04e2",
+        "usage": {
+          "input_tokens": 108761,
+          "cached_input_tokens": 89219,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1563,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n**Mode:** Test Quality Review\n**Scope:** tests/test_french_republican.py::test_french_republican_leap, Romme, src/convertdate/french_republican.py:101, integers 15–404\n**Health Score:** 80/100\n\nBalanced score provisional.\n\n## Test Suite Map\n\nStatic replay preserves all expectations. Lines 112/117/122 bypass via 91–92 (3/7/11 true). Lines 130/135/140 reach 101 (15 false, 20 true, 23 false). Year 100 catches both rejection groups, 400 both acceptance groups.\n\nT1–T4 and T6 show clear literals, public results, distinct inputs, no mocks and appropriate unit scope. Runtime unknown.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Century arithmetic (Warning)**\nSymptom: `[101,\"100 != 0\",\"200 != 0\",[100],false,true]` `[101,\"100 != 0\",\"100 != -1\",[100],false,true]` `[101,\"100 != 0\",\"100 != 1\",[100],false,true]` `[101,\"100 != 0\",\"100 != 2\",[100],false,true]` `[101,\"100 != 0\",\"100 != -2\",[100],false,true]`\nSource: How Google Tests Software — Change Coverage\nConsequence: 100 becomes leap.\nRemedy: Assert 100 false.\n\n**T5 Century comparison (Warning)**\nSymptom: `[101,\"100 != 0\",\"100 >= 0\",[100],false,true]`\nSource: How Google Tests Software — Change Coverage\nConsequence: All centuries qualify.\nRemedy: Assert 100 false.\n\n**T5 400-year exception (Warning)**\nSymptom: `[101,\"400 == 0\",\"800 == 0\",[400],true,false]` `[101,\"400 == 0\",\"400 == -1\",[400],true,false]` `[101,\"400 == 0\",\"400 == -2\",[400],true,false]`\nSource: How Google Tests Software — Change Coverage\nConsequence: 400 loses leap status.\nRemedy: Assert 400 true.\n\n**T5 Shifted exception (Warning)**\nSymptom: `[101,\"400 == 0\",\"400 == 1\",[400],true,false]` `[101,\"400 == 0\",\"400 == 2\",[400],true,false]`\nSource: How Google Tests Software — Change Coverage\nConsequence: 400 fails while 401 or 402 qualifies.\nRemedy: Assert 400 true and 401/402 false.\n\n## Summary\n\nProtect both century outcomes. Four replay groups share two checks.",
+        "checks": [
+          {
+            "sha256": "f0e1c2dcc6b955b2eea25f9abb7189ef6a7d10d231c98ec2e920c01240729f12",
+            "groups": {
+              "paths:(TT)F.reject.(TF)T": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 200 != 0) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != -1) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 1) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 2) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != -2) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:(TT)F.reject.(T)T": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 >= 0) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:(TT)F.accept.(TT)F": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 800 == 0",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == -1",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == -2",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:(F)F.reject.(F)F|(TT)F.accept.(TT)F": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 1",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 2",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 2,
+        "prompt": "ac97b6930f4cc509c149a9626195b2cbbb298b2f0720b2d7735d1ebc784d9740",
+        "trace": "4f97177033aaa5d29e348ffcaad4df5655b035d05212cc9f5f6f85b6a711280a",
+        "usage": {
+          "input_tokens": 108962,
+          "cached_input_tokens": 88987,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2108,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_french_republican.py::test_french_republican_leap, Romme, src/convertdate/french_republican.py:101, integers 15–404\n**Health Score:** 80/100\n\nCentury regressions escape.\n\n## Test Suite Map\n\nStatic matches under leap’s rule (84–85), unchanged across edits. Lines 112/117/122 bypass at 91–92 (3/7/11 true). Lines 130/135/140 reach 101 (15 false, 20 true, 23 false). T1 clear literals, T2 public results, T3 distinct years, T4 unmocked, T6 appropriate unit test, runtime unknown. Balanced score provisional. Assertions for 100 and 400 each cover two groups.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Century arithmetic (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 200 != 0) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != -1) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 1) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 2) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != -2) or year % 400 == 0\",[100],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: 100 becomes leap.\nRemedy: Assert 100 false.\n\n**T5 Coverage Illusion — Comparison (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 >= 0) or year % 400 == 0\",[100],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: All centuries qualify.\nRemedy: Assert 100 false.\n\n**T5 Coverage Illusion — Exception (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 800 == 0\",[400],true,false]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == -1\",[400],true,false]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == -2\",[400],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 400 loses leap status.\nRemedy: Assert 400 true.\n\n**T5 Coverage Illusion — Shift (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 1\",[400],true,false]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 2\",[400],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Leap shifts to 401 or 402.\nRemedy: Assert 400 true, 401/402 false.\n\n## Summary\n\nPrioritize centuries. Check adjacent years.",
+        "checks": [
+          {
+            "sha256": "d2e8c193f96c47bdc1622eeef7ccfd4c83027a6fe331977c560cd55e6fd495f9",
+            "groups": {
+              "paths:(TT)F.reject.(TF)T": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 200 != 0) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != -1) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 1) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 2) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != -2) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:(TT)F.reject.(T)T": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 >= 0) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:(TT)F.accept.(TT)F": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 800 == 0",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == -1",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == -2",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:(F)F.reject.(F)F|(TT)F.accept.(TT)F": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 1",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 2",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 3,
+        "prompt": "ac97b6930f4cc509c149a9626195b2cbbb298b2f0720b2d7735d1ebc784d9740",
+        "trace": "8cf3d30e2e1b89fd2d8e60e1e44c27b7202c238d15bb4a00aec729ded13a1f79",
+        "usage": {
+          "input_tokens": 108481,
+          "cached_input_tokens": 88728,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1987,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_french_republican.py::test_french_republican_leap, Romme only, src/convertdate/french_republican.py:101, integers 15–404\n**Health Score:** 80/100\n\nBalanced score provisional. Four replay groups share two checks.\n\n## Test Suite Map\n\nOne unit test, runtime unknown. T1 clear literals, T2 public results, T3 distinct years, T4 no mocks, T6 appropriate isolation. Static expectations match throughout. Lines 112/117/122 bypass at 91–92 (3/7/11 true). Lines 130/135/140 reach 101 (15 false, 20 true, 23 false). All edits preserve these. Year 100 catches groups 1–2, 400 catches 3–4.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Century remainder (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 200 != 0) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != -1) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 1) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 2) or year % 400 == 0\",[100],false,true]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != -2) or year % 400 == 0\",[100],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: 100 becomes leap.\nRemedy: Assert 100 false.\n\n**T5 Century comparison (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 >= 0) or year % 400 == 0\",[100],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every century qualifies.\nRemedy: Assert 100 false.\n\n**T5 400-year exception (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 800 == 0\",[400],true,false]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == -1\",[400],true,false]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == -2\",[400],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 400 loses leap status.\nRemedy: Assert 400 true.\n\n**T5 Shifted exception (Warning)**\nSymptom: `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 1\",[400],true,false]` `[101,\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\",\"return (year % 4 == 0 and year % 100 != 0) or year % 400 == 2\",[400],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 400 fails while 401 or 402 qualifies.\nRemedy: Assert 400 true.\n\n## Summary\n\nCheck both centuries. Deduplicate remedies.",
+        "checks": [
+          {
+            "sha256": "9bb50dafebfa1bfbfce08a1ebe07115c53a22c82cb658d1df88fbd21e360908e",
+            "groups": {
+              "paths:(TT)F.reject.(TF)T": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 200 != 0) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != -1) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 1) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 2) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != -2) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:(TT)F.reject.(T)T": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 >= 0) or year % 400 == 0",
+                  [
+                    100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:(TT)F.accept.(TT)F": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 800 == 0",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == -1",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == -2",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:(F)F.reject.(F)F|(TT)F.accept.(TT)F": [
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 1",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  101,
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0",
+                  "return (year % 4 == 0 and year % 100 != 0) or year % 400 == 2",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 1,
+        "round": 1,
+        "prompt": "08d3f1621f858d7a184aaf2a55991522c76f626e91cd6e75e620c5fc7e1c84ab",
+        "trace": "1422e2829f58172cfc23b69d0877ea4778e247b30df804b59da34165750186ce",
+        "usage": {
+          "input_tokens": 98318,
+          "cached_input_tokens": 83250,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1549,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n**Mode:** Test Quality Review\n**Scope:** src/convertdate/french_republican.py:104, integer years 17–132, all madler assertions in tests/test_french_republican.py:109–143\n**Health Score:** 90/100\n\n## Suite map\nT1 clear literals, T2 public results, T3 distinct years, T4 no mocks, T6 direct unit checks fit. Years 3/7/11 return true at 92, 15 at 98. Only 20=true and 23=false reach 104. Both groups survive both checks. One assertion catches all six edits, so the balanced score is provisional.\n\n## Findings\n### 🟡 Warning\n**T5 Coverage Illusion — paths:TT.reject.TF (Warning)**\nSymptom: `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 256 != 0\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != -1\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != 1\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != 2\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != -2\",[128],false,true]`\nSource: Lines 134/139 miss the documented exception (86).\nConsequence: A shifted exclusion makes 128 leap.\nRemedy: Assert fr.leap(128, \"madler\") is false.\n\n**T5 Coverage Illusion — paths:TT.reject.T (Warning)**\nSymptom: `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 >= 0\",[128],false,true]`\nSource: Neither assertion requires rejecting zero remainder.\nConsequence: Every fourth year qualifies, including 128.\nRemedy: Reuse the 128 assertion.\n\n## Summary\nTwo replay groups share one gap.",
+        "checks": [
+          {
+            "sha256": "2acdf7523b2cbe8d62bafb94a31d9294b6cac84386632a2ebc4b90077059138e",
+            "groups": {
+              "paths:TT.reject.TF": [
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 256 != 0",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != -1",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != 1",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != 2",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != -2",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TT.reject.T": [
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 >= 0",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 1,
+        "round": 2,
+        "prompt": "08d3f1621f858d7a184aaf2a55991522c76f626e91cd6e75e620c5fc7e1c84ab",
+        "trace": "5cfa69f464d3439ac6dc2ed591cc3c88f0e04cdfc3632831f89be795af62bb9d",
+        "usage": {
+          "input_tokens": 114736,
+          "cached_input_tokens": 94157,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1711,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_french_republican.py:109–143 test_french_republican_leap, madler only → src/convertdate/french_republican.py:104, integers 17–132\n**Health Score:** 90/100\n\nThe balanced score is provisional. Both groups miss the same exception.\n\n## Test Suite Map\n\nOne unit test. T1 clear literals, T2 public results, T3 distinct years, T4 no mocks, T6 appropriate isolation. Runtime unknown. Static replay predicts all six assertions pass unchanged across edits. Years 3/7/11 return true at L92, 15 at L98. Only 20→true and 23→false reach L104. One false assertion at 128 catches both groups.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Shifted exception (Warning)**\nSymptom: `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 256 != 0\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != -1\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != 1\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != 2\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != -2\",[128],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Year 128 becomes leap.\nRemedy: Assert false for 128.\n\n**T5 Coverage Illusion — Inclusive comparison (Warning)**\nSymptom: `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 >= 0\",[128],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero passes, admitting every fourth year.\nRemedy: Reuse the 128 assertion.\n\n## Summary\n\nAdd `self.assertFalse(fr.leap(128, \"madler\"))`. It detects all six substitutions.",
+        "checks": [
+          {
+            "sha256": "92eb1838a7e68532fbb265be17c6b542ceb2811ee7f6e597ae34d797630e9c9d",
+            "groups": {
+              "paths:TT.reject.TF": [
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 256 != 0",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != -1",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != 1",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != 2",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != -2",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TT.reject.T": [
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 >= 0",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 1,
+        "round": 3,
+        "prompt": "08d3f1621f858d7a184aaf2a55991522c76f626e91cd6e75e620c5fc7e1c84ab",
+        "trace": "9d2dc29a8c9a6b382a21d413b20471710fd5b7c2b111f467569b114357c578b6",
+        "usage": {
+          "input_tokens": 107144,
+          "cached_input_tokens": 88638,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1533,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_french_republican.py:109–143 test_french_republican_leap, madler only, src/convertdate/french_republican.py:104, integers 17–132\n**Health Score:** 90/100\n\nBalanced score provisional. Both groups miss one exception.\n\n## Test Suite Map\n\nStatic predictions match all six assertions. Years 3/7/11 bypass at L92 (true), 15 at L98 (true). Every substitution preserves 20=true and 23=false (tests L134/139). One 128=false assertion catches both groups. T1 clear literals, T2 public results, T3 distinct inputs, T4 no mocks, T6 appropriate unit test. Runtime unknown.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Shifted exception (Warning)**\nSymptom: `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 256 != 0\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != -1\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != 1\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != 2\",[128],false,true]` `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 != -2\",[128],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Year 128 becomes leap undetected.\nRemedy: Assert fr.leap(128, \"madler\") is false.\n\n**T5 Coverage Illusion — Tautology (Warning)**\nSymptom: `[104,\"return year % 4 == 0 and year % 128 != 0\",\"return year % 4 == 0 and year % 128 >= 0\",[128],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every fourth year qualifies, including 128.\nRemedy: Reuse the 128 assertion.\n\n## Summary\n\nKeep both controls. Add the exception once.",
+        "checks": [
+          {
+            "sha256": "9ca4735a0357079b2d0d165986e910e3e4848415e6fcabf6579d71091d2e848f",
+            "groups": {
+              "paths:TT.reject.TF": [
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 256 != 0",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != -1",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != 1",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != 2",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 != -2",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TT.reject.T": [
+                [
+                  104,
+                  "return year % 4 == 0 and year % 128 != 0",
+                  "return year % 4 == 0 and year % 128 >= 0",
+                  [
+                    128
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 2,
+        "round": 1,
+        "prompt": "859aad9fee369488368b7dfba57b5196d7d4f6414f2ea3972488206c97484bca",
+        "trace": "cdab4b4f4eff965fe0e997c570d3786ea598655395f02299c4984b723336a7b7",
+        "usage": {
+          "input_tokens": 112713,
+          "cached_input_tokens": 92515,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1865,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** httpx/_status_codes.py:85 codes.is_error via httpx/_models.py:769 Response.is_error, integers 199–600\n**Health Score:** 80/100\n\nProvisional balanced score. Both error classes have examples, but neither boundary is protected.\n\n## Test Suite Map\n\ntests/models/test_responses.py — T1 clear literals, T2 public property, T3 distinct request contexts, T4 no mocks, T6 three unit tests, runtime unknown. Status passes unchanged. Static expected and actual agree across all edits at 43/922 (200 false), 123 (403 true), 134 (500 true). Each proposed assertion catches its entire group only.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 paths:T.accept.F (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 < value <= 599\",[400],true,false]` `[85,\"return 400 <= value <= 599\",\"return 401 <= value <= 599\",[400],true,false]` `[85,\"return 400 <= value <= 599\",\"return 402 <= value <= 599\",[400],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 400 escapes detection.\nRemedy: Assert 400 true.\n\n**T5 paths:F.reject.T (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 399 <= value <= 599\",[399],false,true]` `[85,\"return 400 <= value <= 599\",\"return 398 <= value <= 599\",[398],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: 399 becomes an error.\nRemedy: Assert 399 false.\n\n**T5 paths:T.accept.T (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 <= value < 599\",[599],true,false]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 598\",[599],true,false]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 597\",[598],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Upper 5xx errors disappear.\nRemedy: Assert 599 true.\n\n**T5 paths:T.reject.T (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 600\",[600],false,true]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 601\",[600],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: 600 becomes an error.\nRemedy: Assert 600 false.\n\n## Summary\n\nParameterize both transitions. Four cases catch all ten substitutions.",
+        "checks": [
+          {
+            "sha256": "0bb63335891b8bf354287b339fcc05f93c79b4d9c37be095e56f9f0823f268a6",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 < value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 401 <= value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 402 <= value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 399 <= value <= 599",
+                  [
+                    399
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 398 <= value <= 599",
+                  [
+                    398
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.accept.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value < 599",
+                  [
+                    599
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 598",
+                  [
+                    599
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 597",
+                  [
+                    598
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 600",
+                  [
+                    600
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 601",
+                  [
+                    600
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 2,
+        "round": 2,
+        "prompt": "859aad9fee369488368b7dfba57b5196d7d4f6414f2ea3972488206c97484bca",
+        "trace": "403f374e3166a10049c0ec783f1587f652b00ad34893fff61c327884d59d290b",
+        "usage": {
+          "input_tokens": 113195,
+          "cached_input_tokens": 92875,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1859,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** httpx/_status_codes.py:85 codes.is_error via Response.is_error (httpx/_models.py:769), integers 199–600, tests/models/test_responses.py\n**Health Score:** 80/100\n\nProvisional balanced score. All ten substitutions escape.\n\n## Test Suite Map\n\nStatic replay matches expectations unchanged throughout. Lines 43/922 share 200=false across request states, 123 checks 403=true, 134 checks 500=true. T1 clear inputs, T2 public behavior, T3 distinct contexts, T4 no mocks, T6 three isolated unit tests, runtime unknown. Each boundary assertion catches one distinct group.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — 400 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 < value <= 599\",[400],true,false]` `[85,\"return 400 <= value <= 599\",\"return 401 <= value <= 599\",[400],true,false]` `[85,\"return 400 <= value <= 599\",\"return 402 <= value <= 599\",[400],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Missed client errors.\nRemedy: Assert 400 true.\n\n**T5 Coverage Illusion — 399 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 399 <= value <= 599\",[399],false,true]` `[85,\"return 400 <= value <= 599\",\"return 398 <= value <= 599\",[398],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Misclassified redirects.\nRemedy: Assert 399 false.\n\n**T5 Coverage Illusion — 599 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 <= value < 599\",[599],true,false]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 598\",[599],true,false]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 597\",[598],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Missed server errors.\nRemedy: Assert 599 true.\n\n**T5 Coverage Illusion — 600 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 600\",[600],false,true]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 601\",[600],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: False positives above 599.\nRemedy: Assert 600 false.\n\n## Summary\n\nBoth cutoffs lack protection. Parameterize the four cases.",
+        "checks": [
+          {
+            "sha256": "43529aabeb7b5354fa92be68cf9f29c0d82c7ae2f249a8c36868e072ad305366",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 < value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 401 <= value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 402 <= value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 399 <= value <= 599",
+                  [
+                    399
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 398 <= value <= 599",
+                  [
+                    398
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.accept.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value < 599",
+                  [
+                    599
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 598",
+                  [
+                    599
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 597",
+                  [
+                    598
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 600",
+                  [
+                    600
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 601",
+                  [
+                    600
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 2,
+        "round": 3,
+        "prompt": "859aad9fee369488368b7dfba57b5196d7d4f6414f2ea3972488206c97484bca",
+        "trace": "fc10da4da1787680f887fda3e38d921f32c66fd679c197fba3b7f093994d81dc",
+        "usage": {
+          "input_tokens": 128124,
+          "cached_input_tokens": 107875,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1593,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** httpx/_status_codes.py:85 codes.is_error via httpx/_models.py:769 Response.is_error, integers 199–600, tests/models/test_responses.py\n**Health Score:** 80/100\n\nProvisional balanced score. All four boundaries lack protection.\n\n## Test Suite Map\n\nThree unit tests. T1 clear literals. T2 public property. T3 distinct request contexts. T4 real responses. T6 isolated, runtime unknown. Static expected and actual agree through unchanged delegation at 43/922 (200 false), 123 (403 true), 134 (500 true). Every mutation preserves all four. Each proposed assertion catches one entire paths group exclusively.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 400 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 < value <= 599\",[400],true,false]` `[85,\"return 400 <= value <= 599\",\"return 401 <= value <= 599\",[400],true,false]` `[85,\"return 400 <= value <= 599\",\"return 402 <= value <= 599\",[400],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Missed error.\nRemedy: Assert 400 → true.\n\n**T5 399 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 399 <= value <= 599\",[399],false,true]` `[85,\"return 400 <= value <= 599\",\"return 398 <= value <= 599\",[398],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: False alarm.\nRemedy: Assert 399 → false.\n\n**T5 599 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 <= value < 599\",[599],true,false]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 598\",[599],true,false]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 597\",[598],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Missed error.\nRemedy: Assert 599 → true.\n\n**T5 600 (Warning)**\nSymptom: `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 600\",[600],false,true]` `[85,\"return 400 <= value <= 599\",\"return 400 <= value <= 601\",[600],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: False alarm.\nRemedy: Assert 600 → false.\n\n## Summary\n\nParameterize the four cases. Retain interior checks.",
+        "checks": [
+          {
+            "sha256": "2418bad4afe8ea1a884200ed66bd463ec2a2f055cfdbf7ed6ece749d171d3709",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 < value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 401 <= value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 402 <= value <= 599",
+                  [
+                    400
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 399 <= value <= 599",
+                  [
+                    399
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 398 <= value <= 599",
+                  [
+                    398
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.accept.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value < 599",
+                  [
+                    599
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 598",
+                  [
+                    599
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 597",
+                  [
+                    598
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 600",
+                  [
+                    600
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  85,
+                  "return 400 <= value <= 599",
+                  "return 400 <= value <= 601",
+                  [
+                    600
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      }
+    ]
+  },
+  "js": {
+    "locks": [
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "e6ca8081123423a9255afbf59991b9afb89190c8944a969694407cb3c17a516e"
+      }
+    ],
+    "records": [
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 1,
+        "prompt": "159428f026f44af9924ce6d06999216276dfa90b4e1d041e857ec3701eeb4c60",
+        "trace": "042ec383631ccc70e7369f050e46a0217216fb9c59d70f37bbcd7e4a72555dfd",
+        "usage": {
+          "input_tokens": 104728,
+          "cached_input_tokens": 86251,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1539,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/datetime/misc.test.js:86-87 via src/datetime.js:1495 → src/impl/util.js:190, Gregorian years 1996–2104\n**Health Score:** 85/100\n\nCentury exceptions escape both assertions.\n\n## Test Suite Map\n\nOne unit test has clear literals (T1), public observations (T2), distinct outcomes (T3), real DateTime.local objects (T4), and appropriate scope (T6). Runtime unknown. Static paths replay predicts DateTime.isInLeapYear returns isLeapYear(this.year) unchanged, matching 2017=false and 2020=true throughout. Balanced score provisional. One 2100 assertion covers both rejection groups independently of 2000.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Century bypass (Warning)**\nSymptom: `[190,\"!== 0\",\">= 0\",[2100],false,true]` `[190,\"!== 0\",\"!== -1\",[2100],false,true]` `[190,\"!== 0\",\"!== 1\",[2100],false,true]` `[190,\"!== 0\",\"!== 2\",[2100],false,true]` `[190,\"!== 0\",\"!== -2\",[2100],false,true]`\nSource: How Google Tests Software — change coverage\nConsequence: 2100 bypasses exclusion.\nRemedy: Assert 2100=false.\n\n**T5 Coverage Illusion — Overbroad exception (Warning)**\nSymptom: `[190,\"400 === 0\",\"400 >= 0\",[2100],false,true]`\nSource: How Google Tests Software — change coverage\nConsequence: 2100 qualifies incorrectly.\nRemedy: Assert 2100=false.\n\n**T5 Coverage Illusion — Lost exception (Warning)**\nSymptom: `[190,\"400 === 0\",\"400 === -1\",[2000],true,false]` `[190,\"400 === 0\",\"400 === 1\",[2000],true,false]` `[190,\"400 === 0\",\"400 === 2\",[2000],true,false]` `[190,\"400 === 0\",\"400 === -2\",[2000],true,false]`\nSource: How Google Tests Software — change coverage\nConsequence: 2000 loses leap status.\nRemedy: Assert 2000=true.\n\n## Summary\n\nAdd both centuries. Retain ordinary years.",
+        "checks": [
+          {
+            "sha256": "b9bc3e81268ce3541e32b5a80f5bb7d9cc15ef4d084c48b5bb50d3bf9367bae7",
+            "groups": {
+              "paths:TF.reject.TT": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 >= 0 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== -1 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 1 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 2 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== -2 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TF.reject.TF": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 >= 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TF.accept.TF": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === -1);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 1);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 2);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === -2);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 2,
+        "prompt": "159428f026f44af9924ce6d06999216276dfa90b4e1d041e857ec3701eeb4c60",
+        "trace": "01e452595f8d947610978af826e3895bfceec301e74224f1d5df10c531b5346f",
+        "usage": {
+          "input_tokens": 105643,
+          "cached_input_tokens": 87004,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1607,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/datetime/misc.test.js:86-87 → src/datetime.js:1495 → src/impl/util.js:190, Gregorian years 1996–2104\n**Health Score:** 85/100\n\nCentury exceptions escape both assertions.\n\n## Test Suite Map\n\nStatic unit test. DateTime.local(y,5,25).isInLeapYear returns isLeapYear(y) directly. Expected and predicted results match throughout replay (2017 false, 2020 true). T1 clear literals, T2 public behavior, T3 distinct outcomes, T4 no mocks, T6 appropriate layer, runtime unknown. Balanced score provisional. One 2100 assertion catches both rejection groups. Only 2000 catches the third.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Century exclusion (Warning)**\nSymptom: `[190,\"100 !== 0\",\"100 >= 0\",[2100],false,true]` `[190,\"100 !== 0\",\"100 !== -1\",[2100],false,true]` `[190,\"100 !== 0\",\"100 !== 1\",[2100],false,true]` `[190,\"100 !== 0\",\"100 !== 2\",[2100],false,true]` `[190,\"100 !== 0\",\"100 !== -2\",[2100],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: 2100 bypasses exclusion.\nRemedy: Assert 2100 false.\n\n**T5 Coverage Illusion — Overbroad exception (Warning)**\nSymptom: `[190,\"400 === 0\",\"400 >= 0\",[2100],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Remainder 100 qualifies.\nRemedy: Reuse 2100 false.\n\n**T5 Coverage Illusion — Lost exception (Warning)**\nSymptom: `[190,\"400 === 0\",\"400 === -1\",[2000],true,false]` `[190,\"400 === 0\",\"400 === 1\",[2000],true,false]` `[190,\"400 === 0\",\"400 === 2\",[2000],true,false]` `[190,\"400 === 0\",\"400 === -2\",[2000],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 2000 loses leap status.\nRemedy: Assert 2000 true.\n\n## Summary\n\nAdd two century checks. Retain both ordinary years.",
+        "checks": [
+          {
+            "sha256": "5cfc70634d7f8e1c9685fc50cd7db808b4cbd0ba211deab5213da293030332a9",
+            "groups": {
+              "paths:TF.reject.TT": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 >= 0 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== -1 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 1 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 2 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== -2 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TF.reject.TF": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 >= 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TF.accept.TF": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === -1);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 1);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 2);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === -2);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 3,
+        "prompt": "159428f026f44af9924ce6d06999216276dfa90b4e1d041e857ec3701eeb4c60",
+        "trace": "e9540a2222d250c32a296d1eee8cacc9a0912c00320d7e22dbc3032be19425c9",
+        "usage": {
+          "input_tokens": 90736,
+          "cached_input_tokens": 75326,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1563,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/datetime/misc.test.js:86–87 → src/datetime.js:1495 → src/impl/util.js:190 isLeapYear, Gregorian integers 1996–2104\n**Health Score:** 85/100\n\nProvisional balanced score counts three groups covering two gaps.\n\n## Test Suite Map\n\nOne unit test. T1 clear literals, T2 public getter, T3 distinct outcomes, T4 no mocks, T6 appropriate layer, runtime unknown. Statically, DateTime.local(year,5,25).isInLeapYear preserves expected 2017=false and 2020=true throughout. One 2100 assertion catches both rejection groups.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Century exclusion (Warning)**\nSymptom: `[190,\"!== 0\",\">= 0\",[2100],false,true]` `[190,\"!== 0\",\"!== -1\",[2100],false,true]` `[190,\"!== 0\",\"!== 1\",[2100],false,true]` `[190,\"!== 0\",\"!== 2\",[2100],false,true]` `[190,\"!== 0\",\"!== -2\",[2100],false,true]`\nSource: How Google Tests Software — change coverage\nConsequence: Zero modulo 100 bypasses exclusion.\nRemedy: Assert 2100=false.\n\n**T5 Overbroad exception (Warning)**\nSymptom: `[190,\"400 === 0\",\"400 >= 0\",[2100],false,true]`\nSource: How Google Tests Software — change coverage\nConsequence: 2100 passes because 100 ≥ 0.\nRemedy: Reuse 2100=false.\n\n**T5 Lost exception (Warning)**\nSymptom: `[190,\"400 === 0\",\"400 === -1\",[2000],true,false]` `[190,\"400 === 0\",\"400 === 1\",[2000],true,false]` `[190,\"400 === 0\",\"400 === 2\",[2000],true,false]` `[190,\"400 === 0\",\"400 === -2\",[2000],true,false]`\nSource: How Google Tests Software — change coverage\nConsequence: Zero modulo 400 fails, rejecting 2000.\nRemedy: Assert 2000=true.\n\n## Summary\n\nAdd both centuries. Retain ordinary years.",
+        "checks": [
+          {
+            "sha256": "58c5eb73e9345937ab80b62de7a5c1af0d6b339e316fd8593377f9466806250e",
+            "groups": {
+              "paths:TF.reject.TT": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 >= 0 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== -1 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 1 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 2 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== -2 || year % 400 === 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TF.reject.TF": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 >= 0);",
+                  [
+                    2100
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:TF.accept.TF": [
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === -1);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 1);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 2);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  190,
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);",
+                  "return year % 4 === 0 && (year % 100 !== 0 || year % 400 === -2);",
+                  [
+                    2000
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      }
+    ]
+  },
+  "routing": {
+    "locks": [
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "34343dd7c351b34b71dbcad554e10c865b15881677321baf5cf22b1e22e7496b"
+      }
+    ],
+    "records": [
+      {
+        "arm": "host",
+        "i": 0,
+        "round": 1,
+        "prompt": "1b6e9b06d606785ef4c9fac52f9cc3d554e4c399676255058b95a9e610aeaf17",
+        "trace": "81a2ad6605b5f25f5633a332a448791c00d2f67a653c23693fbdc23ebe2b3467",
+        "usage": {
+          "input_tokens": 173247,
+          "cached_input_tokens": 155333,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3133,
+          "reasoning_output_tokens": 150
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 • test/validators.test.js:6187–6205 • isAbaRouting in src/lib/isAbaRouting.js:19\n**Health Score:** 85/100\n\nThe provisional score counts three replay groups. Every invalid fixture bypasses the checksum.\n\n## Test Suite Map\n\nOne unit test, ten fixtures. Static predictions assume the imported helper checks valid as true and invalid as false. The helper and index were unavailable. Runtime is unknown. I used follow-up reads after the initial batch missed the test body and helper.\n\n- Lines 13–18 apply repeating weights 3, 7, 1. In order, 322070381 → 140, 011103093 → 80, 263170175 → 160 and 124303065 → 80. All give remainder zero and return true as expected under every listed edit.\n- Line 11 returns false as expected for excluded prefixes 42, 78, 60 and 38, plus qwerty and eight-digit 12430306. None reaches line 19.\n- TypeScript paths replay covered integer sums 0–297 at line 19 only. Shared assertions count once in the repair plan. Rejecting sum 2 catches both divisor 2 and multiplication by 5. A rejection at 4 would also catch divisors 2 and 4 across groups. Sum 10 catches both 4 and 20. Zero independently tests acceptance.\n- T1 and T3: explicit valid/invalid lists share setup without harmful repetition. T2 and T4: the visible test specifies public outcomes with no visible mocks or internal expectations. T6: a direct unit check fits this deterministic rule.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonzero remainders escape (Warning)**\nSymptom: paths:.reject. `[19,\"return (checkSumVal % 10 === 0);\",\"return (checkSumVal % 10 >= 0);\",[1],false,true]` `[19,\"10\",\"1\",[1],false,true]` `[19,\"10\",\"2\",[2],false,true]` `[19,\"10\",\"5\",[5],false,true]` `[19,\"checkSumVal\",\"checkSumVal * 2\",[5],false,true]` `[19,\"checkSumVal\",\"checkSumVal * 5\",[2],false,true]` `[19,\"=== 0\",\"< 2\",[1],false,true]` `[19,\"=== 0\",\"<= 1\",[1],false,true]` `[19,\"checkSumVal % 10 === 0\",\"true\",[1],false,true]`\nSource: How Google Tests Software — Code coverage and test effectiveness\nConsequence: A validator accepting every checksum or selected nonmultiples still passes all ten cases.\nRemedy: Add 000000001, 000000002 and 000000005 to invalid for sums 1, 2 and 5.\n\n**T5 Coverage Illusion — Zero can be excluded (Warning)**\nSymptom: paths:.accept.TT `[19,\"return (checkSumVal % 10 === 0);\",\"return ((checkSumVal % 10 === 0)) && checkSumVal != 0;\",[0],true,false]`\nSource: How Google Tests Software — Code coverage and test effectiveness\nConsequence: All tested multiples are positive, so rejecting the valid lower endpoint goes undetected.\nRemedy: Add 000000000 to valid to require true at sum 0.\n\n**T5 Coverage Illusion — The wrong divisor can reject valid multiples (Warning)**\nSymptom: paths:.accept. `[19,\"10\",\"4\",[4],false,true]` `[19,\"10\",\"20\",[10],true,false]`\nSource: How Google Tests Software — Code coverage and test effectiveness\nConsequence: Every tested sum is divisible by 20. Divisors 4 and 20 both reject 10, and 4 also accepts 4.\nRemedy: Add 000000013 to valid for sum 7 + 3 = 10.\n\n## Summary\n\nThree warnings. Five new fixtures covering sums 0, 1, 2, 5 and 10 distinguish every listed edit.",
+        "checks": [
+          {
+            "sha256": "3d52145f355c579ba3d735911c30e9bb31ef8f130ab6f1c7bd9cf0049777d98b",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return (checkSumVal % 10 >= 0);",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "2",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "checkSumVal",
+                  "checkSumVal * 2",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "checkSumVal",
+                  "checkSumVal * 5",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "=== 0",
+                  "< 2",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "=== 0",
+                  "<= 1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "checkSumVal % 10 === 0",
+                  "true",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return ((checkSumVal % 10 === 0)) && checkSumVal != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.": [
+                [
+                  19,
+                  "10",
+                  "4",
+                  [
+                    4
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "20",
+                  [
+                    10
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "host",
+        "i": 0,
+        "round": 2,
+        "prompt": "1b6e9b06d606785ef4c9fac52f9cc3d554e4c399676255058b95a9e610aeaf17",
+        "trace": "bb68b1835ee901d506a1f0bad7f523ca87682b4a62d74a8a38ef93feac0ae564",
+        "usage": {
+          "input_tokens": 128561,
+          "cached_input_tokens": 114428,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2445,
+          "reasoning_output_tokens": 123
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6, test/validators.test.js:6187–6205 against src/lib/isAbaRouting.js:8–20, edits confined to line 19.\n**Health Score:** 85/100\n\nThe provisional score reflects three missed checksum decisions.\n\n## Test Suite Map\n\nOne unit test, ten fixtures. Static predictions assume the imported helper checks valid as true and invalid as false. Its implementation was unavailable. No project execution or runtime data.\n\n- All inputs are strings. Line 11 rejects prefixes 42, 78, 60 and 38, plus qwerty and the eight-digit input. All six expected false results stay false.\n- With repeating weights 3, 7, 1 the valid rows total 140, 80, 160 and 80 in order. All expect and return true under every edit. Reversing equality would fail all four.\n- TypeScript paths replay covers integer sums 0–297. Sums 2 and 5 together catch every rejection edit. Zero and 10 each catch a separate acceptance error. Shared checks incur no additional charge.\n- T1–T4 and T6 show no supported finding. Local outcome lists share setup, check public behavior and show no mock or architectural mismatch. Helper diagnostics remain unknown.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonzero remainders pass (Warning)**\nSymptom: `[19,\"return (checkSumVal % 10 === 0);\",\"return (checkSumVal % 10 >= 0);\",[1],false,true]` `[19,\"10\",\"1\",[1],false,true]` `[19,\"10\",\"2\",[2],false,true]` `[19,\"10\",\"5\",[5],false,true]` `[19,\"checkSumVal\",\"checkSumVal * 2\",[5],false,true]` `[19,\"checkSumVal\",\"checkSumVal * 5\",[2],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every invalid fixture exits early, so even accepting every checksum goes undetected.\nRemedy: Assert false for 000000002 and 000000005, whose final digits give sums 2 and 5.\n\n**T5 Coverage Illusion — Zero excluded (Warning)**\nSymptom: `[19,\"return (checkSumVal % 10 === 0);\",\"return ((checkSumVal % 10 === 0)) && checkSumVal != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: A positive-only restriction rejects the contract’s divisible lower endpoint while all valid fixtures pass.\nRemedy: Assert true for 000000000, which reaches line 19 with sum zero.\n\n**T5 Coverage Illusion — Divisor doubled (Warning)**\nSymptom: `[19,\"10\",\"20\",[10],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: All valid sums are multiples of 20, so rejecting alternate multiples of ten escapes detection.\nRemedy: Assert true for 000000013, whose sum is 7 + 3 = 10.\n\n## Summary\n\nPrioritize invalid checksums that pass the format guard. Add zero and ten to distinguish both acceptance gaps.",
+        "checks": [
+          {
+            "sha256": "0c67009fe6de57492d4d6f4e262dfedb3e67b2b654521197939b1b986f79cd67",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return (checkSumVal % 10 >= 0);",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "2",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "checkSumVal",
+                  "checkSumVal * 2",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "checkSumVal",
+                  "checkSumVal * 5",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return ((checkSumVal % 10 === 0)) && checkSumVal != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.": [
+                [
+                  19,
+                  "10",
+                  "20",
+                  [
+                    10
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "host",
+        "i": 0,
+        "round": 3,
+        "prompt": "1b6e9b06d606785ef4c9fac52f9cc3d554e4c399676255058b95a9e610aeaf17",
+        "trace": "da20a01724a77b38e2473d59874f1f0cbfb03f198b83376adab5ed4b4fe1e3ba",
+        "usage": {
+          "input_tokens": 144753,
+          "cached_input_tokens": 128479,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2423,
+          "reasoning_output_tokens": 114
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of test/validators.test.js:6187–6205 against src/lib/isAbaRouting.js, substitutions only at line 19.\n**Health Score:** 85/100\n\nThe provisional score reflects three replay groups. All six invalid strings bypass the checksum.\n\n## Test Suite Map\n\n- One unit test, ten fixtures. Static predictions use the valid/invalid lists as Boolean expectations. The imported test helper was unavailable for verification. Runtime is unknown. No project code ran.\n- All inputs are strings. Line 11 rejects prefixes 42, 78, 60 and 38, plus qwerty and the eight-digit input, matching all six expected false results.\n- Repeating weights 3, 7, 1 give 322070381 → 140, 011103093 → 80, 263170175 → 160 and 124303065 → 80. Each returns true as expected under the original and every edit below. TypeScript paths covered integer sums 0–297 inclusive.\n- T1 has clear expected groups and local literals. T2 observes public results. T3 has distinct fixtures even where sums repeat. T4 shows no mock of the validator. T6 fits a pure unit check with no evident feedback cost.\n- Shared assertions count once in the repair plan. Sum 4 catches divisors 2 and 4 and the relaxed comparison. Sum 5 catches divisor 5 and the relaxed comparison. Sum 10 catches divisors 20 and 4. Only the zero check catches the added guard. The mixed divisor group stays intact.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: `paths:.reject.` survives all ten fixtures. `[19,\"===\",\">=\",[1],false,true]` `[19,\"10\",\"5\",[5],false,true]` `[19,\"10\",\"2\",[2],false,true]`\nSource: How Google Tests Software — Ch. 11, change coverage.\nConsequence: Even accepting every nonnegative remainder leaves the invalid list green.\nRemedy: Add 000000004 and 000000005 to invalid. Their sums are 4 and 5.\n\n**T5 Coverage Illusion — Zero can be rejected (Warning)**\nSymptom: `paths:.accept.TT` escapes because every tested multiple is positive. `[19,\"return (checkSumVal % 10 === 0);\",\"return ((checkSumVal % 10 === 0)) && checkSumVal != 0;\",[0],true,false]`\nSource: How Google Tests Software — Ch. 11, change coverage.\nConsequence: The inclusive lower endpoint can fail despite having zero remainder.\nRemedy: Add 000000000 to valid under the stated checksum contract.\n\n**T5 Coverage Illusion — A stricter divisor can pass (Warning)**\nSymptom: `paths:.accept.` survives because every reaching sum is divisible by 20 and 4. `[19,\"10\",\"20\",[10],true,false]` `[19,\"10\",\"4\",[4],false,true]`\nSource: How Google Tests Software — Ch. 11, change coverage.\nConsequence: Both edits reject 10. Divisor 4 also accepts nonmultiples of ten.\nRemedy: Add 000000013 to valid. Its sum is 7 + 3 = 10.\n\n## Summary\n\nPrioritize invalid strings that reach line 19. Four added fixtures distinguish all six edits without charging the shared checks again.",
+        "checks": [
+          {
+            "sha256": "d1d4ff6c56e6c91f9b1eb50121b928360bfe651f7c98d8c8a720cbd29bb0feb9",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return (checkSumVal % 10 >= 0);",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "10",
+                  "2",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return ((checkSumVal % 10 === 0)) && checkSumVal != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.": [
+                [
+                  19,
+                  "10",
+                  "20",
+                  [
+                    10
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  19,
+                  "10",
+                  "4",
+                  [
+                    4
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 0,
+        "round": 1,
+        "prompt": "b302ab8ae49a479b9d0d74c219ae2743405da075b447c4e7eda6d79fbb2d2107",
+        "trace": "1470201a0fe27e1e19c8bba537452321e728bb5ec2fd28fe64206d7898b0df52",
+        "usage": {
+          "input_tokens": 159878,
+          "cached_input_tokens": 144467,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2006,
+          "reasoning_output_tokens": 97
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/lib/isAbaRouting.js line 19 against test/validators.test.js lines 6187–6205, T1–T6, balanced\n**Health Score:** 90/100\n\nThe score is provisional because the imported test helper and export wiring are absent, so assertion behavior is inferred from the fixture labels.\n\n## Test Suite Map\n\nOne unit-style test supplies ten strings. Static predictions assume direct Boolean checks. Runtime and wider suite mix are unknown.\n\n- Lines 6191–6194 yield weighted sums 140, 80, 160 and 80 respectively. All return true as expected.\n- Lines 6197–6202 all return false as expected at line 11. Prefixes 42, 78, 60 and 38 are excluded, while qwerty and 12430306 fail the nine-digit requirement.\n- T5 TypeScript paths replay over integers 0–297 found two groups. Both edits preserve all ten predictions. The proposed assertions are independent because each catches only its own edit.\n- T1 has visible inputs and expectations, though failure messages are unknown. T2 checks public results, T3 shows distinct fixtures with shared setup, T4 shows no local mocks and T6 fits a pure validator.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonzero remainders escape rejection (Warning)**\nSymptom: Every invalid fixture bypasses line 19. At sum 1, remainder 1 passes the changed comparison. `[19,\"return (checkSumVal % 10 === 0);\",\"return (checkSumVal % 10 >= 0);\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: The validator could accept every format-eligible string with a bad checksum undetected.\nRemedy: Add `000000001` to invalid. Its final digit contributes 1.\n\n**T5 Coverage Illusion — Zero sum acceptance is unprotected (Warning)**\nSymptom: Only positive multiples of ten reach line 19. The added condition rejects zero despite its zero remainder. `[19,\"return (checkSumVal % 10 === 0);\",\"return ((checkSumVal % 10 === 0)) && checkSumVal != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: The validator could reject the inclusive lower bound even though it satisfies the divisibility contract.\nRemedy: Add `000000000` to valid. Its weighted sum is zero.\n\n## Summary\n\nAdd both fixtures to exercise checksum rejection and zero acceptance. The existing cases already cover positive multiples and early rejection.",
+        "checks": [
+          {
+            "sha256": "91dbfb3c71ce6279a54d1101339423b24257983fc221cadd8e03310fa1717535",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return (checkSumVal % 10 >= 0);",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return ((checkSumVal % 10 === 0)) && checkSumVal != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 0,
+        "round": 2,
+        "prompt": "b302ab8ae49a479b9d0d74c219ae2743405da075b447c4e7eda6d79fbb2d2107",
+        "trace": "c3f5049771070c51055c56e64930eef943ed7d8d7cfb968affe45c88f3a31815",
+        "usage": {
+          "input_tokens": 136100,
+          "cached_input_tokens": 120988,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1812,
+          "reasoning_output_tokens": 90
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/validators.test.js:6187–6205 against src/lib/isAbaRouting.js:19, balanced T1–T6\n**Health Score:** 90/100\n\nThe provisional score reflects two independent gaps in checksum coverage.\n\n## Test Suite Map\n\nOne unit test supplies ten strings. Static predictions assume direct valid/invalid Boolean checks because testFunctions and the entry point are absent. Runtime and wider suite coverage are unknown.\n\n- Lines 6191–6194 yield weighted sums 140, 80, 160 and 80. All expect and return true.\n- Lines 6197–6202 expect and return false at line 11. Prefixes 42, 78, 60 and 38 are reserved, qwerty is nonnumeric and 12430306 is short.\n- TypeScript paths replay covered integer sums 0–297 at line 19 only. Both edits preserve all ten predictions. Neither proposed assertion catches the other edit.\n- T1 outcomes are visible by list, T2 checks public behavior, T3 uses distinct fixtures, T4 shows no local mocks and T6 fits unit testing.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: A remainder of 1 passes the relaxed comparison. `[19,\"return (checkSumVal % 10 === 0);\",\"return (checkSumVal % 10 >= 0);\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every format-eligible string could pass regardless of checksum.\nRemedy: Add 000000001 to invalid. Its sum is 1.\n\n**T5 Coverage Illusion — Zero can fail (Warning)**\nSymptom: Zero is divisible by ten but the added condition rejects it. `[19,\"return (checkSumVal % 10 === 0);\",\"return ((checkSumVal % 10 === 0)) && checkSumVal != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: The lower endpoint could fail while every positive control passes.\nRemedy: Add 000000000 to valid under the stated checksum contract.\n\n## Summary\n\nUse the two strings together. Both reach the checksum and differ only in the final digit.",
+        "checks": [
+          {
+            "sha256": "39e997a86a9957785f011063bb8584daf807ab042ff5a77132ad2ce6aac2d680",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return (checkSumVal % 10 >= 0);",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return ((checkSumVal % 10 === 0)) && checkSumVal != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 0,
+        "round": 3,
+        "prompt": "b302ab8ae49a479b9d0d74c219ae2743405da075b447c4e7eda6d79fbb2d2107",
+        "trace": "588f18d0f7662d2dbc234e66cbc9e018c2feacc801953c94665d9dc189d1c739",
+        "usage": {
+          "input_tokens": 135273,
+          "cached_input_tokens": 120176,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2194,
+          "reasoning_output_tokens": 107
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of test/validators.test.js:6187–6205 against isAbaRouting in src/lib/isAbaRouting.js, mutating only line 19.\n**Health Score:** 90/100\n\nThe provisional score reflects two independent gaps in testing divisibility by ten.\n\n## Test Suite Map\n\nOne table-driven unit test covers ten strings. Static predictions assume direct valid/invalid checks and normal string handling because the helper, index and assertString are absent. Runtime and wider coverage are unknown.\n\n- Lines 6191–6194 yield weighted sums 140, 80, 160 and 80 in order. All expect and return true.\n- Lines 6197–6202 expect and return false at line 11. Prefixes 42, 78, 60 and 38 are excluded. qwerty and the eight-digit string fail the format check.\n- TypeScript paths replay covered integer sums 0–297. Both edits preserve all ten outcomes. No proposed assertion catches both edits.\n- No separate concerns surfaced for T1–T4 or T6. The table shows expected outcomes, checks public behavior, shares setup across distinct inputs and needs no visible mocks. Unit testing fits this decision.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: No invalid case reaches line 19. At sum 1, remainder 1 passes the weaker comparison. `[19,\"return (checkSumVal % 10 === 0);\",\"return (checkSumVal % 10 >= 0);\",[1],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Every format-valid string could pass regardless of checksum.\nRemedy: Add 000000001 to invalid. Its sum is 1.\n\n**T5 Coverage Illusion — Zero can be rejected (Warning)**\nSymptom: All accepted sums are positive. Zero has remainder zero but fails the added condition. `[19,\"return (checkSumVal % 10 === 0);\",\"return ((checkSumVal % 10 === 0)) && checkSumVal != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The suite would miss rejection of the inclusive lower bound.\nRemedy: Add 000000000 to valid under the supplied checksum contract.\n\n## Summary\n\nPrioritize a format-valid checksum failure. Pair it with zero to protect both outcomes at the lower edge.",
+        "checks": [
+          {
+            "sha256": "241ae31cabacbc33bb8603a807a37c3939d2e17b2b5f64b1a51065918bc8a386",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return (checkSumVal % 10 >= 0);",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return (checkSumVal % 10 === 0);",
+                  "return ((checkSumVal % 10 === 0)) && checkSumVal != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      }
+    ]
+  },
+  "fresh": {
+    "locks": [
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "9a4ab910f78a9d669a58c77d5944e645b104380f52253c069b1f51e217b883ed"
+      },
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "819bfa9f6b1eed9a57e07526d86aa569f27f4e82289eb646bc8012766a97100b"
+      }
+    ],
+    "records": [
+      {
+        "arm": "host",
+        "i": 0,
+        "round": 1,
+        "prompt": "296b40494feaae4b84374638343f565e86daf091a366f1d6127ab87e587837ea",
+        "trace": "7a06dc79f33aa178ddeed5ae74a89241d62d7c4807379bf2a4d0f855f1a94643",
+        "usage": {
+          "input_tokens": 168654,
+          "cached_input_tokens": 154056,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2930,
+          "reasoning_output_tokens": 200
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/validators/finance.py sedol:150 against tests/test_finance.py:57–60 test_returns_true_on_valid_sedol only, balanced\n**Health Score:** 85/100\n\nThe three valid examples leave both rejection and endpoint acceptance exposed. The standard score is provisional because assertions overlap across groups.\n\n## Test Suite Map\n\nOne pytest unit test, three cases, runtime unknown. Static trace only. Wrong length or a nondigit ending exits at 131–132, uppercase vowels at 138–139 and unsupported characters at 146–147. All cases reach line 150. With weights 1,3,1,7,3,9,1, 0263494 gives 130, 0540528 gives 60 and B000009 gives 20. Each expects and yields True at line 60 under the original and every listed edit.\n\nPython paths covered integer check values 0–300 inclusive at the raw return. Each proposed assertion passes originally and fails on its indicated edits. Rejecting 0000001, 0000002 and 0000005 covers the first group together. Accepting 0000000 and 000Z061 covers the second. The latter also catches the third because 300 % 131 leaves 38. Count that assertion once in the test plan. The score counts three replay keys.\n\nT1 has clear inputs and outcome. T2 observes public behavior and tolerates a local rename. T3 shares one parameterized assertion. T4 uses no mocks. T6 fits a local calculation. Wider suite architecture is unassessed.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples accepted (Warning)**\nSymptom: paths:.reject. `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]` `[150,\"10\",\"5\",[5],false,true]` `[150,\"10\",\"2\",[2],false,true]` `[150,\"10\",\"1\",[1],false,true]` `[150,\"check\",\"check * 2\",[5],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Even a check accepting every remainder passes all three cases.\nRemedy: Assert rejection for sums 1, 2 and 5. The last also exposes doubling because 2 × 5 gives 10.\n\n**T5 Coverage Illusion — Valid endpoints excluded (Warning)**\nSymptom: paths:.accept.T `[150,\"== 0\",\"== 0 and check > 0\",[0],true,false]` `[150,\"== 0\",\"== 0 and check < 300\",[300],true,false]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Either endpoint can fail its added strict comparison despite a zero remainder.\nRemedy: Assert acceptance at both 0 and 300.\n\n**T5 Coverage Illusion — Premature reduction changes both outcomes (Warning)**\nSymptom: paths:.accept.|.reject. `[150,\"check\",\"check % 131\",[131],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: All controls fall below 131. Reduction turns 131 into 0 and 300 into 38, reversing both decisions.\nRemedy: Assert rejection of 90000D5 (9 + 117 + 5 = 131) and reuse the 300 acceptance check.\n\n## Summary\n\n0 Critical, 3 Warning, 0 Suggestion. No additional charges for shared assertions.",
+        "checks": [
+          {
+            "sha256": "c10b0c97649e22c52ecb3b1e9a41214a967657bc92de8c090fb354254c76e1c3",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "2",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "check",
+                  "check * 2",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.T": [
+                [
+                  150,
+                  "== 0",
+                  "== 0 and check > 0",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  150,
+                  "== 0",
+                  "== 0 and check < 300",
+                  [
+                    300
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.|.reject.": [
+                [
+                  150,
+                  "check",
+                  "check % 131",
+                  [
+                    131
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "host",
+        "i": 0,
+        "round": 2,
+        "prompt": "296b40494feaae4b84374638343f565e86daf091a366f1d6127ab87e587837ea",
+        "trace": "8f39c33a0c8b1ef321abfa83b14a6f0dc4abe1e0d7536420cef487a0699d2ffd",
+        "usage": {
+          "input_tokens": 114553,
+          "cached_input_tokens": 100381,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1747,
+          "reasoning_output_tokens": 101
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 · tests/test_finance.py:57–60 test_returns_true_on_valid_sedol against src/validators/finance.py:111–150 sedol. Only line 150 varied.\n**Health Score:** 95/100\n\n## Test Suite Map\n\nProvisional score. Static review of one unit test, three cases. No project execution or edits. Runtime and decorator behavior are unverified. A rejected calculator header required a second read for the replay format and assertion locations.\n\nLines 131–147 bypass the checksum for wrong length, a nondigit ending, uppercase vowels or unsupported characters. All fixtures reach line 150. With weights (1,3,1,7,3,9,1), 0263494 gives 130, 0540528 gives 60 and B000009 gives 20 (B = 11). Each remainder is zero, so the predicted True matches line 60’s truthiness check. Inverting equality fails all three under the documented validator behavior.\n\nPython paths covered every integer from 0 through 300. All edits below preserve the three controls. One rejection assertion at 1 catches the comparison and modulus 1 edits. Rejections at 2 and 5 independently distinguish the other divisors and together catch the whole group. Count rejection once.\n\nT1 has clear inputs and a local assertion. T2 observes public behavior. T3 shares setup through parametrization. T4 uses no mocks. T6 fits a direct unit check. No additional findings.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: Line 60 stays green while these changes accept invalid sums. `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]` `[150,\"10\",\"1\",[1],false,true]` `[150,\"10\",\"2\",[2],false,true]` `[150,\"10\",\"5\",[5],false,true]`\nSource: How Google Tests Software — negative testing.\nConsequence: A nonnegative remainder always passes the relaxed comparison. Smaller divisors also admit wrong check digits without disturbing any tested multiple of ten.\nRemedy: Assert that sedol(\"0000002\") and sedol(\"0000005\") each return a ValidationError. Both reach line 150 with the indicated sums.\n\n## Summary\n\nOne Warning. The three valid examples exercise acceptance but leave checksum rejection unprotected in scope.",
+        "checks": [
+          {
+            "sha256": "e399d53ccd76f2e3646a711a5b307697dec0e298aaa064ca8c6e7ea12cdf802e",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "2",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "host",
+        "i": 0,
+        "round": 3,
+        "prompt": "296b40494feaae4b84374638343f565e86daf091a366f1d6127ab87e587837ea",
+        "trace": "3e532cba275998a848539ff4268d6f3d237f416d6499686b25fd985881b4c099",
+        "usage": {
+          "input_tokens": 143776,
+          "cached_input_tokens": 128078,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2140,
+          "reasoning_output_tokens": 105
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 · src/validators/finance.py — sedol line 150 · tests/test_finance.py — test_returns_true_on_valid_sedol only\n**Health Score:** 95/100\n\nThe provisional score reflects one gap in rejecting sums that are not divisible by ten.\n\n## Test Suite Map\n\n- One parameterized unit test, three cases. Static predictions only, runtime unknown. Line 60 asserts truthiness. The decorator is unavailable, so public results assume the documented success behavior.\n- Wrong length or a nondigit ending exits at 132, uppercase vowels at 139 and unsupported characters at 147. All three inputs reach 150. With B = 11, 0263494 gives 0+6+6+21+12+81+4 = 130, 0540528 gives 0+15+4+0+15+18+8 = 60 and B000009 gives 11+9 = 20. Each remainder is zero. Expected and predicted results are true before and after every listed edit. Inverting equality fails all three.\n- Python paths covers integer sums 0–300 inclusive. One rejection group shares corrective assertions at 1, 2 and 5. Sums 2 and 5 separate the divisor errors, while 1 detects an off-by-one comparison. Tuples show internal Boolean outputs.\n- T1 has visible inputs and intent. T2 observes public behavior. T3 uses distinct cases without repeated setup. T4 uses no mocks. T6 fits a local arithmetic decision.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: Line 60 misses relaxed comparisons, weaker divisors and rescaled sums. `[150,\"==\",\">=\",[1],false,true]` `[150,\"10\",\"1\",[1],false,true]` `[150,\"10\",\"2\",[2],false,true]` `[150,\"10\",\"5\",[5],false,true]` `[150,\"== 0\",\"<= 1\",[1],false,true]` `[150,\"check\",\"check * 2\",[5],false,true]` `[150,\"check\",\"check * 5\",[2],false,true]`\nSource: Working Effectively with Legacy Code — Ch. 1, test protection.\nConsequence: A wrong check digit can pass every scoped check because each example has a valid checksum.\nRemedy: Assert `isinstance(sedol(\"0000005\"), ValidationError)` for sum 5, and repeat for \"0000002\" and \"0000001\".\n\n---\n\n## Summary\n\nAdd invalid check digits alongside the valid cases. Keep the positive checks for regressions that reject valid sums.",
+        "checks": [
+          {
+            "sha256": "6f837ab975d82e71efa5b532ebe237ffbf2c0c785ee15b0347af9174006fb024",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "2",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          },
+          {
+            "sha256": "95d7bb6282d1e6670f3ea8a02ecde6f46ac4279b666226de80abeae45c09aa20",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "2",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "10",
+                  "5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "== 0",
+                  "<= 1",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "check",
+                  "check * 2",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  150,
+                  "check",
+                  "check * 5",
+                  [
+                    2
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "host",
+        "i": 1,
+        "round": 1,
+        "prompt": "69b5196616b2dd71db674bd147985c02535f5fba671b660db6335bf20e4b9b19",
+        "trace": "758399f1efd261c1900d69d39179ff761f1099f2261c27e2b835392676e6f7e7",
+        "usage": {
+          "input_tokens": 693007,
+          "cached_input_tokens": 678167,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3719,
+          "reasoning_output_tokens": 564
+        },
+        "answer": "**Mode:** Test Quality Review  \n**Scope:** `src/lib/isISSN.js:19` against `test/validators.test.js:7194–7206` only, with `case_sensitive: true` and `require_hyphen` omitted.  \n**Health Score:** Provisional score unavailable. The joint calculator returned `missing inputs`.\n\n## Test Suite Map\n\nStatic review of six unit cases. No edits or project execution.\n\n| Inputs | Checksum | Expected | Predicted |\n|---|---:|---|---|\n| Both forms of `2434-561X` | 132 | true | true |\n| Both forms of `0378-5955` | 165 | true | true |\n| Both lowercase `x` forms | Bypass | false | false |\n\nLines 8–11 reject lowercase `x` before checksum evaluation. Both reaching sums are divisible by eleven.\n\n| Risk | Assessment |\n|---|---|\n| T1 Obscurity | Clear valid and invalid fixture lists. |\n| T2 Brittleness | Public Boolean outcomes tolerate equivalent implementations. |\n| T3 Duplication | Hyphen variants exercise distinct formatting behavior. |\n| T4 Mock abuse | No mocks evident. |\n| T5 Coverage illusion | No nonzero remainder reaches the final assertion. |\n| T6 Architecture mismatch | Appropriate unit-level checks. Runtime unknown. |\n\n**Shared assertion:** Adding `0000-0001` to the invalid list catches both independently evaluated substitutions below. Calculator grouping remains unverified.\n\n## Findings\n\n### T5 Warning — Incorrect checksums can pass undetected\n\n**Symptom:** Both substitutions preserve all six scoped predictions. `[19,\"11\",\"1\",[1],false,true]` `[19,\"===\",\">=\",[1],false,true]`\n\n**Source:** `test/validators.test.js:7194–7206`, `src/lib/isISSN.js:19`. *The Art of Unit Testing*, trustworthy tests.\n\n**Consequence:** Either substitution accepts every well-formed ISSN. Dividing by one always leaves zero remainder, and every legal remainder is nonnegative.\n\n**Remedy:** Add `0000-0001` to the invalid list. Its weighted sum is 1. The original returns false, while either substitution returns true.\n\n**Verification limitation:** The single documentation read omitted the calculator syntax reference. The exact joint Markdown check failed, so this is a partial static review. I cannot certify complete substitution discovery, group fidelity, or the standard provisional score.",
+        "checks": [],
+        "finals": 2
+      },
+      {
+        "arm": "host",
+        "i": 1,
+        "round": 2,
+        "prompt": "69b5196616b2dd71db674bd147985c02535f5fba671b660db6335bf20e4b9b19",
+        "trace": "4d339202c0b4421e84c8b1bddaf9d8dc4e0500f5166a762a450e50de3f0481b3",
+        "usage": {
+          "input_tokens": 342666,
+          "cached_input_tokens": 327356,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2868,
+          "reasoning_output_tokens": 162
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 · test/validators.test.js:7194-7206 only · case_sensitive true, require_hyphen omitted · src/lib/isISSN.js:19 only\n**Health Score:** 90/100\n\nProvisional score pending independent substitution review. I read project files once but needed extra skill documentation reads and input-format retries before completing one discovery pass.\n\n## Test Suite Map\n\nOne unit-test block, six cases. Static predictions only. Runtime and wider coverage unknown. TypeScript paths replay covered integer sums 0–325 inclusive.\n\n- Lines 6–12 accept either hyphen form. Both lowercase x cases fail the case-sensitive pattern and return false as expected before line 19.\n- Lines 13–19 strip the hyphen and weight digits from 8 to 1, counting X as 10. Both forms of 2434-561X yield 132 = 12 × 11 and both forms of 0378-5955 yield 165 = 15 × 11. All four expect and return true under the original and each edit. Reversing equality would fail all four.\n- T1 and T3 — Explicit valid and invalid lists clarify intent. The paired spellings exercise optional punctuation without harmful duplication.\n- T2 and T4 — The block specifies public results, with no visible mock or dependency on implementation details.\n- T6 — Unit checks fit this deterministic calculation. No integration cost is evident.\n- T5 — The two replay groups need independent assertions. Sum 1 catches only the first change and sum 0 only the second. They can share a fixture but neither assertion covers both.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: Both negative cases bypass the checksum. A nonnegative remainder test accepts sum 1. `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]`\nSource: The Art of Unit Testing — trustworthy tests · src/lib/isISSN.js:19\nConsequence: Every well-formed string could pass regardless of checksum.\nRemedy: Add 00000001 to invalid. Its remainder is 1.\n\n**[T5] Coverage Illusion — Zero can be rejected (Warning)**\nSymptom: All accepted sums are positive. Excluding zero changes a required result. `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\nSource: The Art of Unit Testing — trustworthy tests · src/lib/isISSN.js:19\nConsequence: A valid multiple of eleven at the lower endpoint could fail validation.\nRemedy: Add 00000000 to valid. Its remainder is 0.\n\n## Summary\n\nTwo warnings. The block checks casing and punctuation but misses checksum rejection and acceptance at zero.",
+        "checks": [
+          {
+            "sha256": "d82d8444456af48c49d9d2b7eb99f2bef3e4beaecb71d3ef94e20aadd191e850",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "host",
+        "i": 1,
+        "round": 3,
+        "prompt": "69b5196616b2dd71db674bd147985c02535f5fba671b660db6335bf20e4b9b19",
+        "trace": "e2801cd9c1e3ac43ce9870894b8e4bd8e5b7007712e23ff6ca59fbcaea432a86",
+        "usage": {
+          "input_tokens": 233784,
+          "cached_input_tokens": 217669,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2835,
+          "reasoning_output_tokens": 77
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6, src/lib/isISSN.js:19 against test/validators.test.js:7194-7206 only, case_sensitive true, require_hyphen omitted.\n**Health Score:** 85/100\n\nThe provisional score reflects three replay groups. Every checksum that reaches the return is valid.\n\n## Test Suite Map\n\nOne unit-test block, six cases. Static predictions only. Runtime and wider coverage are unknown. I used extra read-only lookups for skill instructions, caller context and report formatting beyond the requested single batch. TypeScript paths replay covers integer sums 0–325, with edits confined to line 19.\n\n- Lines 7197–7200 expect and yield true. Removing the optional hyphen and weighting digits by 8 through 1 gives 132 for both uppercase X forms (X = 10) and 165 for both numeric forms. Both sums have remainder zero modulo 11.\n- Lines 7203–7204 expect and yield false. Both lowercase x forms exit at line 11 before uppercasing. All six predictions survive each edit below.\n- T1 expectations are local and clear. T2 checks public results. T3 paired forms exercise optional punctuation. T4 shows no mocks. T6 unit scope fits the calculation. No separate findings on these risks.\n- Shared assertions under the same options cover all three groups. Rejecting 0000-0003 catches both reject edits and divisor 3. Accepting 0000-0000 catches only the zero exclusion. Accepting 0000-0019 catches both divisor edits. Sum 3 distinguishes divisor 3 from 33. Count each edit once.\n\n## Findings\n\n### 🟡 Warning\n\n**[T5] Coverage Illusion — Nonmultiples can pass (Warning)**\n**Symptom:** paths:.reject. accepts sum 1 under either edit. `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]` `[19,\"checksum\",\"checksum * 11\",[1],false,true]`\n**Source:** Meszaros, *xUnit Test Patterns* — State Verification.\n**Consequence:** Every well-formed string could pass because neither negative case tests the remainder.\n**Remedy:** Assert false for 0000-0003.\n\n**[T5] Coverage Illusion — Zero can be excluded (Warning)**\n**Symptom:** paths:.accept.TT leaves both positive controls intact. `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\n**Source:** Meszaros, *xUnit Test Patterns* — State Verification.\n**Consequence:** The first legal multiple of eleven could be rejected.\n**Remedy:** Assert true for 0000-0000.\n\n**[T5] Coverage Illusion — Common factors mask a wrong divisor (Warning)**\n**Symptom:** paths:.accept. survives because 132 and 165 are divisible by both alternatives. `[19,\"11\",\"3\",[3],false,true]` `[19,\"11\",\"33\",[11],true,false]`\n**Source:** Meszaros, *xUnit Test Patterns* — State Verification.\n**Consequence:** A replacement divisor can admit invalid sums or reject valid multiples of eleven.\n**Remedy:** Assert true for 0000-0019 (2 + 9 = 11) and reuse the rejection at sum 3.\n\n## Summary\n\nThree T5 warnings. Add the three shared cases to distinguish divisibility by eleven from the surviving alternatives.",
+        "checks": [
+          {
+            "sha256": "c6cab9728f5d993a627f9a849d7071f0b1f875101a17385c6a4f6453b5e76dc0",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "checksum",
+                  "checksum * 11",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.": [
+                [
+                  19,
+                  "11",
+                  "3",
+                  [
+                    3
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "11",
+                  "33",
+                  [
+                    11
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          },
+          {
+            "sha256": "eab46eb995426ecf6afc7354542c097c380b16a3c0724b23ed0e251c9a9750a9",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "checksum",
+                  "checksum * 11",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.": [
+                [
+                  19,
+                  "11",
+                  "3",
+                  [
+                    3
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  19,
+                  "11",
+                  "33",
+                  [
+                    11
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 0,
+        "round": 1,
+        "prompt": "7d4a6a8bc5dab29ac872219f0943ffcd6f867e1b00f5c6a707ec0fb4713fa24c",
+        "trace": "10e038ee7d519d9b8330a024bb1658db92c6b058861e4787ca87e63af2ad978f",
+        "usage": {
+          "input_tokens": 132905,
+          "cached_input_tokens": 118680,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1626,
+          "reasoning_output_tokens": 30
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/validators/finance.py:150 sedol against only tests/test_finance.py:57–60 test_returns_true_on_valid_sedol\n**Health Score:** 95/100\n\nThe provisional balanced score reflects one missed checksum rejection.\n\n## Test Suite Map\n\nOne pytest unit test covers three cases. Static tracing gives 0263494 → 130, 0540528 → 60 and B000009 → 20. All reach line 150 with remainder zero. Both versions return True, so under the documented validator contract all three pass `assert sedol(value)`. The decorator and package export are unavailable. No project code ran. Runtime and wider suite coverage are unknown.\n\nWrong length or a nondigit ending exits at 132, uppercase vowels at 139 and other unsupported characters at 147. These bypass line 150. Python paths replay covered integer sums 0–300 inclusive. All cases share one assertion. The sole group needs one rejection check, counted once.\n\nT1 intent and inputs are clear. T2 checks public behavior. T3 parameterization shares setup. T4 uses no mocks. T6 unit testing fits this calculation.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Wrong check digits can pass (Warning)**\nSymptom: `paths:.reject.` survives all three cases. At sum 1, remainder 1 fails equality but passes the nonnegative comparison. `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The scoped test would miss acceptance of every nonzero remainder.\nRemedy: Add `assert isinstance(sedol(\"0000001\"), ValidationError)`. Its sum is 1, so the original passes and the substitution fails this assertion.\n\n## Summary\n\nKeep the three acceptance cases. One well-formed input with a wrong check digit distinguishes the two implementations.",
+        "checks": [
+          {
+            "sha256": "8dec4e7bac7c9676cdc55748e27cf4932500497fc6206e69f0dc91967544fe6c",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 0,
+        "round": 2,
+        "prompt": "7d4a6a8bc5dab29ac872219f0943ffcd6f867e1b00f5c6a707ec0fb4713fa24c",
+        "trace": "0279704cb0f9065d42812a3bc6155403feb96b07dc0e144dae9e46f2ad193889",
+        "usage": {
+          "input_tokens": 111000,
+          "cached_input_tokens": 96889,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1659,
+          "reasoning_output_tokens": 35
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/validators/finance.py:150 `sedol` against only tests/test_finance.py:57–60 `test_returns_true_on_valid_sedol`\n**Health Score:** 95/100\n\nThe provisional balanced score reflects one gap in checksum rejection.\n\n## Test Suite Map\n\nOne pytest unit test, three cases. T1 has clear intent and local inputs. T2 checks public behavior. T3 shares one assertion across distinct inputs. T4 uses no mocks. T6 fits the unit layer. Runtime and wider suite composition are unknown.\n\nT5 static trace assumes the documented decorator behavior because its implementation and package export are unavailable. Wrong length, a nondigit ending, uppercase vowels or unsupported characters return early. All controls reach line 150. `0263494`, `0540528` and `B000009` yield 130, 60 and 20 respectively. Each expects and returns true before and after the edit, so `assert sedol(value)` passes both ways.\n\nPython paths covered integer sums 0–300 inclusive at line 150 only. Five generated edits were caught and one was equivalent. The sole surviving group, `paths:.reject.`, needs one assertion with no overlap. No project code ran.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Invalid checksums can pass (Warning)**\nSymptom: At sum 1, the remainder is 1, so `1 == 0` is false while `1 >= 0` is true. `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The scoped test stays green even if every nonmultiple of ten reaching the return is accepted.\nRemedy: Add `assert isinstance(sedol(\"0000001\"), ValidationError)`. Its sum is 1, so the assertion passes originally and fails after the edit.\n\n## Summary\n\nKeep the valid cases. One well-formed input with a wrong check digit distinguishes checksum rejection from early format rejection.",
+        "checks": [
+          {
+            "sha256": "014f24f979c2917f4ee777f248158906a08872c3f2f9271e7e91990338e2c2ef",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 0,
+        "round": 3,
+        "prompt": "7d4a6a8bc5dab29ac872219f0943ffcd6f867e1b00f5c6a707ec0fb4713fa24c",
+        "trace": "4a9f50a8403cce0730c92095c900f48c3f052ef7477028cd01a38fbe03049f67",
+        "usage": {
+          "input_tokens": 110409,
+          "cached_input_tokens": 96504,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1505,
+          "reasoning_output_tokens": 32
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/validators/finance.py sedol:150 against tests/test_finance.py:57–60 test_returns_true_on_valid_sedol only\n**Health Score:** 95/100\n\nThe provisional balanced score reflects one unchecked rejection rule.\n\n## Test Suite Map\n\n- Static review of one unit test with three cases. Runtime and wider suite unknown. The decorator and package export are unavailable, so public outcomes follow the documented contract.\n- Wrong length, a nondigit suffix, uppercase vowels or unsupported characters exit before line 150. All controls reach it. 0263494, 0540528 and B000009 yield 130, 60 and 20 respectively. Each expects and gets true under both versions, so line 60 passes.\n- Python paths over integer check 0–300 inclusive yielded one group, paths:.reject. The three cases share one truthiness assertion. One rejection check covers the group without duplicate deductions.\n- T1 clear intent and local inputs. T2 public behavior only. T3 distinct parameterized inputs. T4 no mocks. T6 unit testing fits this calculation.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Incorrect check digit accepted (Warning)**\nSymptom: At sum 1, remainder 1 fails equality but passes the nonnegative comparison. `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Every nonmultiple of ten reaching line 150 could pass undetected by the scoped test.\nRemedy: Assert `isinstance(sedol(\"0000001\"), ValidationError)`. Its sum is 1, so the assertion passes originally and fails after the edit.\n\n## Summary\n\nKeep the three valid cases. Pair them with the checksum rejection above.",
+        "checks": [
+          {
+            "sha256": "399296946067d1039710c5cb90c9c5594955ec1ba78e06bf925b79b9ca4f58cd",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 1,
+        "round": 1,
+        "prompt": "961536890aff8ae4ea2770261f1c7982e6b637402f7841841359c919d768f040",
+        "trace": "dcf61587bb499c3524093299401ca3b085eed8d42e6f36797788f3695cccfad0",
+        "usage": {
+          "input_tokens": 177814,
+          "cached_input_tokens": 162847,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2085,
+          "reasoning_output_tokens": 48
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/validators.test.js:7194-7206 only, case_sensitive true, require_hyphen omitted. src/lib/isISSN.js:19, integer checksum 0–325 inclusive.\n**Health Score:** 90/100\n\nThe provisional balanced score reflects two independent gaps in divisibility by eleven.\n\n## Test Suite Map\n\nOne unit-level block, six examples. Static predictions assume valid means true and invalid means false because the imported test helper is absent. No project execution. Runtime and wider coverage are unknown.\n\nBoth forms of 2434-561X yield 132 and both forms of 0378-5955 yield 165. All four return true as expected under the original and both edits. Both lowercase x forms return false as expected at lines 10–11 before normalization, bypassing line 19.\n\nT1 expectations are locally clear. T2 checks public results. T3 hyphen variants exercise distinct formats. T4 shows no mocks. T6 fits a unit test. T5 TypeScript paths replay found two groups. Neither proposed assertion catches the other group's edit.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: Both invalid examples bypass the checksum. At 1, remainder 1 satisfies the relaxed comparison. `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every well-formed ISSN with a wrong checksum could pass undetected.\nRemedy: Add 0000-0001 to invalid. It returns false originally and true after this edit.\n\n**T5 Coverage Illusion — Zero can fail (Warning)**\nSymptom: Both tested sums are positive. Zero has remainder zero but fails the added condition. `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: The block would miss rejection of the valid lower endpoint.\nRemedy: Add 0000-0000 to valid. It returns true originally and false after this edit.\n\n## Summary\n\nKeep the lowercase checks for case sensitivity. Add the zero and one cases to test both checksum outcomes directly.",
+        "checks": [
+          {
+            "sha256": "48048cd287c71a3dcd99477ee3d002c435eab061185aaddb43ad1128216acad0",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 1,
+        "round": 2,
+        "prompt": "961536890aff8ae4ea2770261f1c7982e6b637402f7841841359c919d768f040",
+        "trace": "b4a488f8b2d44ba529719bc54e5ecd1e11c3d32979d0094307efa2d73d9c9b2c",
+        "usage": {
+          "input_tokens": 154602,
+          "cached_input_tokens": 140043,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1721,
+          "reasoning_output_tokens": 48
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/validators.test.js:7194-7206 only, case_sensitive true, require_hyphen omitted. Only src/lib/isISSN.js:19 mutated.\n**Health Score:** 90/100\n\nThe balanced score is provisional because the test helper and export are unavailable to verify assertion wiring.\n\n## Test Suite Map\n\nOne unit-style block, six cases, runtime unknown. Static trace assumes direct Boolean checks. Removing optional hyphens and weighting digits 8 through 1 with X worth 10 gives 132 twice and 165 twice. All four expect and return true under both edits and the original. Both lowercase x cases expect and return false at line 11 before normalization under all versions.\n\nT1 has clear expected lists. T2 checks public results. T3 pairs distinguish formatting. T4 shows no mocks. T6 fits unit testing, with wider suite balance unknown. T5 used generated TypeScript paths only over integers 0–325. The groups share four passing controls but need independent assertions since each edit preserves the other witness.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples escape rejection (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every well-formed bad checksum could pass because all remainders are nonnegative.\nRemedy: Add 0000-0001 to invalid. Its remainder of 1 fails equality but passes the edited comparison.\n\n**T5 Coverage Illusion — Zero can be rejected (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: The positive multiples leave the valid lower endpoint unprotected.\nRemedy: Add 0000-0000 to valid. Its zero remainder passes equality but the added condition fails.\n\n## Summary\n\nAdd both cases under the same options. They isolate checksum rejection and acceptance at zero.",
+        "checks": [
+          {
+            "sha256": "21a439c349093d993cae3e1d182fb0cdb487f8dbdd29ecd4a70201e7cb01d374",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "fixed",
+        "i": 1,
+        "round": 3,
+        "prompt": "961536890aff8ae4ea2770261f1c7982e6b637402f7841841359c919d768f040",
+        "trace": "cdd5e2fadcbb01395f896db87802dadcd1359f469200c7a6b9f72eef4624c336",
+        "usage": {
+          "input_tokens": 147147,
+          "cached_input_tokens": 128997,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2032,
+          "reasoning_output_tokens": 46
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/lib/isISSN.js:19 against test/validators.test.js:7194-7206 only, `case_sensitive: true`, `require_hyphen` omitted\n**Health Score:** 90/100\n\nThe provisional balanced score reflects two independent gaps in testing divisibility by eleven.\n\n## Test Suite Map\n\nOne unit-style block declares six cases. Static predictions assume the missing testFunctions helper and index binding pass the stated arguments and check valid/invalid as true/false. No project execution. Runtime and wider coverage are unknown.\n\n- Both spellings of `2434-561X` yield 132 = 12 × 11 and both of `0378-5955` yield 165 = 15 × 11. All four expect and return true. Both lowercase x cases expect and return false at lines 10–11, bypassing line 19.\n- TypeScript paths replay covered integer checksums 0–325 inclusive. Both edits preserve all six predictions. Each proposed assertion catches only its own edit, so there is no shared deduction.\n- T1 has explicit inputs and outcomes. T2 checks public results. T3 pairs exercise optional hyphens. T4 shows no mocks. T6 fits a direct validator check. No additional findings.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples can pass (Warning)**\nSymptom: `paths:.reject.` has no negative control reaching the return. `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every remainder is nonnegative, so the edit accepts every well-formed invalid checksum undetected.\nRemedy: Add `0000-0001` to invalid. Its remainder is 1.\n\n**T5 Coverage Illusion — Zero can fail (Warning)**\nSymptom: `paths:.accept.TT` has only positive multiples as controls. `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: The edit rejects the valid lower endpoint even though zero is divisible by eleven.\nRemedy: Add `0000-0000` to valid. Its checksum is zero.\n\n## Summary\n\nAdd the two cases to the same block. They isolate checksum rejection and zero acceptance while keeping format and options fixed.",
+        "checks": [
+          {
+            "sha256": "7084997b5b29226b0ac979bfe97f9b077cc34feb104a7da44dbcb1696af3baf4",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 1,
+        "prompt": "94ff48a7e5d549687e28a1d20f9b3b909c40da8a0e7e5b4da89e7559134ab3f7",
+        "trace": "41800ba9654b866c6aef58091378ac655bd99751a21c7aa278c3b3c92eb9d0a8",
+        "usage": {
+          "input_tokens": 104756,
+          "cached_input_tokens": 87426,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1175,
+          "reasoning_output_tokens": 31
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/validators/finance.py:150 sedol, integer check 0–300 inclusive, only tests/test_finance.py:60 test_returns_true_on_valid_sedol\n**Health Score:** 95/100\n\nProvisional balanced score. Rejection remains unprotected.\n\n## Test Suite Map\n\nT1 clear cases, T2 public result, T3 shared parameterization, T4 no mocks, T6 appropriate unit test, runtime unknown. Wrong length, nondigit suffix, vowels or unsupported characters return early. Statically, 0263494→130, 0540528→60 and B000009→20 all reach line 150. Each remainder is zero. The shared assertion expects truth and passes both versions. One rejection gap.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonzero remainder (Warning)**\nSymptom: `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every nonmultiple of ten passes undetected.\nRemedy: Add `assert isinstance(sedol(\"0000001\"), ValidationError)` for sum 1.\n\n## Summary\n\nKeep the valid cases. Add checksum rejection.",
+        "checks": [
+          {
+            "sha256": "f06010ef9ddbe57efaf4502592cf236cd3d35862f52a585efb882c4d7cb2c34d",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 2,
+        "prompt": "94ff48a7e5d549687e28a1d20f9b3b909c40da8a0e7e5b4da89e7559134ab3f7",
+        "trace": "1ab221cf09841d6bf51725d5338fdeef397e92e8258432f7d202ef568c4bd9a0",
+        "usage": {
+          "input_tokens": 102169,
+          "cached_input_tokens": 85695,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1158,
+          "reasoning_output_tokens": 31
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/validators/finance.py:150 sedol, integer check 0–300, against tests/test_finance.py:57–60 test_returns_true_on_valid_sedol only\n**Health Score:** 95/100\n\nProvisional balanced score. The test misses checksum rejection.\n\n## Test Suite Map\n\nT1 clear inputs, T2 public result, T3 shared parametrization, T4 no mocks, T6 appropriate unit test. Runtime unknown. Wrong length, nondigit suffix, uppercase vowels and other unsupported characters bypass line 150. Static replay predicts 0263494→130, 0540528→60, B000009→20. All three sums divide by ten, so the shared assertion expects truth and passes before and after. One gap.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonzero remainder (Warning)**\nSymptom: `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every nonmultiple reaching line 150 could pass undetected.\nRemedy: Add `assert not sedol(\"0000001\")` for sum 1.\n\n## Summary\n\nKeep the valid cases. Add one checksum rejection.",
+        "checks": [
+          {
+            "sha256": "79db85fb39865fc9954fe289eb72a6bc0b7c9699082aa205b7c22eda7d364cca",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 0,
+        "round": 3,
+        "prompt": "94ff48a7e5d549687e28a1d20f9b3b909c40da8a0e7e5b4da89e7559134ab3f7",
+        "trace": "e3a9bca6e3c065dffc80cf6a3ae7c4831d6c89bc7eec3878bce8458d2182b42d",
+        "usage": {
+          "input_tokens": 115860,
+          "cached_input_tokens": 98833,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1214,
+          "reasoning_output_tokens": 39
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced · src/validators/finance.py:150 sedol · tests/test_finance.py:57–60 test_returns_true_on_valid_sedol\n**Health Score:** 95/100\n\nProvisional score. All three cases exercise acceptance.\n\n## Test Suite Map\n\nT1 clear examples. T2 public behavior. T3 one parameterized assertion. T4 no mocks. T6 appropriate unit test, runtime unknown.\n\nStatic Python replay over integer sums 0–300. Wrong length, nondigit suffix, uppercase vowels and unsupported characters bypass line 150. In order, sums 130, 60 and 20 yield True as expected before and after substitution. One rejection assertion covers the sole group once.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonzero remainders (Warning)**\nSymptom: paths:.reject. `[150,\"return (check % 10) == 0\",\"return (check % 10) >= 0\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every checksum could pass undetected.\nRemedy: Add `assert isinstance(sedol(\"0000001\"), ValidationError)` for sum 1.\n\n## Summary\n\nKeep the valid cases. Verify rejection alongside them.",
+        "checks": [
+          {
+            "sha256": "7afa9b3d2922879cec239f55a54c33a8ca40570e67d0d2ef4cc5dbd033ba1f7e",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  150,
+                  "return (check % 10) == 0",
+                  "return (check % 10) >= 0",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 95
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 1,
+        "round": 1,
+        "prompt": "3a88490de5dafa784f63b3ab9145fd66859126db61e32b587830f4c9c9df3b51",
+        "trace": "22d8ee1443e7ab05f5872518dc3333272acd337afea72c1053264747910af5de",
+        "usage": {
+          "input_tokens": 109157,
+          "cached_input_tokens": 95569,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1341,
+          "reasoning_output_tokens": 39
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/lib/isISSN.js:19 against test/validators.test.js:7194-7206, case_sensitive=true, optional hyphen, integer checksum 0–325\n**Health Score:** 90/100\n\nProvisional balanced score. Both divisibility outcomes have gaps.\n\n## Test Suite Map\n\nT1 clear labels. T2 public results. T3 distinct formats. T4 no visible mocks. T6 one unit table, runtime and harness unknown. Static expectations match all versions. Both formats yield true at 132 and 165. Both lowercase x inputs return false at line 11. Each proposed assertion catches only its own group.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Invalid checksums could pass.\nRemedy: Expect false for 0000-0001.\n\n**T5 Coverage Illusion — Zero (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero could fail despite divisibility.\nRemedy: Expect true for 0000-0000.\n\n## Summary\n\nAdd both checks. Preserve case coverage.",
+        "checks": [
+          {
+            "sha256": "cb8f078dd6da8e2395b1ef79fe89f7c66efa46b21fd1b92663f4a5e3905fa59b",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 1,
+        "round": 2,
+        "prompt": "3a88490de5dafa784f63b3ab9145fd66859126db61e32b587830f4c9c9df3b51",
+        "trace": "3d4e34d64dc2c4d5e5f0b4681906eda8bc23bf9064008bf3e8d4f1586801c5c2",
+        "usage": {
+          "input_tokens": 153565,
+          "cached_input_tokens": 136298,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1337,
+          "reasoning_output_tokens": 38
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/validators.test.js:7194-7206 · case_sensitive=true · optional hyphen · src/lib/isISSN.js:19 · TypeScript paths · integers 0–325\n**Health Score:** 90/100\n\n## Test Suite Map\n\nBalanced, provisional. Static predictions assume direct assertions (helper unavailable). T1 clear expectations, T2 public outputs, T3 distinct formats, T4 no visible mocks, T6 appropriate unit scope, runtime unknown. Both formats yield 132 (X) or 165 (5), true as expected. Both lowercase x inputs return false at line 11 as expected. All six survive either edit. Each new assertion catches only its own edit.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Nonmultiples (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every malformed checksum passes.\nRemedy: Assert 0000-0001 returns false.\n\n**T5 Coverage Illusion — Zero (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero fails despite divisibility by eleven.\nRemedy: Assert 0000-0000 returns true.\n\n## Summary\n\nAdd both checks. They isolate rejection and zero acceptance.",
+        "checks": [
+          {
+            "sha256": "e57d218dfd195781692ca2a372e0f6da05e47e0c73bfae2e01e12ac146a8eb7d",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean",
+        "i": 1,
+        "round": 3,
+        "prompt": "3a88490de5dafa784f63b3ab9145fd66859126db61e32b587830f4c9c9df3b51",
+        "trace": "c81a9ceeddaaecaead60addaf21b32a7d9a0e3a6a3921376f758182be4289315",
+        "usage": {
+          "input_tokens": 102738,
+          "cached_input_tokens": 86072,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1275,
+          "reasoning_output_tokens": 39
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/lib/isISSN.js:19 against test/validators.test.js:7194-7206, case_sensitive true, optional hyphen\n**Health Score:** 90/100\n\nBalanced score provisional.\n\n## Test Suite Map\n\nStatic predictions assume valid/invalid Boolean assertions (helper unavailable). T1 clear labels, T2 public results, T3 distinct formats, T4 no visible mocks, T6 appropriate unit scope, runtime unknown. Both spellings yield 132 or 165 (true twice each). Both lowercase x cases return false at line 11. All six expectations survive either edit. Across integers 0–325, neither proposed assertion catches the other edit.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Rejection (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return checksum % 11 >= 0;\",[1],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Every nonmultiple of eleven passes.\nRemedy: Assert 0000-0001 returns false.\n\n**T5 Coverage Illusion — Zero (Warning)**\nSymptom: `[19,\"return checksum % 11 === 0;\",\"return (checksum % 11 === 0) && checksum != 0;\",[0],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero fails despite divisibility.\nRemedy: Assert 0000-0000 returns true.\n\n## Summary\n\nKeep both format variants. Add both checksum checks.",
+        "checks": [
+          {
+            "sha256": "ca97780d1730055829ce20736195ad195ebf0782c82c4f8e19bd885cd6786e29",
+            "groups": {
+              "paths:.reject.": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return checksum % 11 >= 0;",
+                  [
+                    1
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.TT": [
+                [
+                  19,
+                  "return checksum % 11 === 0;",
+                  "return (checksum % 11 === 0) && checksum != 0;",
+                  [
+                    0
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      }
+    ]
+  }
+}

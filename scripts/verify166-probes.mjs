@@ -64,7 +64,30 @@ function* substitutions(source,controls,python,lo,hi,extended) {
   }
 }
 
-export function discover(config,{extended=true}={}) {
+// Optional follow-up for a single divisibility decision. Keep the original
+// spelling of the target including parentheses. Do not widen the historical arm.
+function* divisibility({source,controls,ast,range:[lo,hi]}) {
+  const expression=source.replace(/return \((\w+ % \d+ ===? 0)\);?$/,'return $1');
+  const match=expression.match(/^\s*return (\(?)(\w+) % (\d+)(\)?) (===?) 0;?$/);
+  if (!match || Boolean(match[1])!==Boolean(match[4])) return;
+  const [,left,x,raw,right,op]=match;
+  const divisor=Number(raw);
+  assert.ok(divisor>1 && divisor<=1e6);
+  const expr=left+x+' % '+raw+right;
+  const predicate=expr+' '+op+' 0';
+  const positive=controls.flatMap(([[n],ok])=>ok && n>0?[n]:[]);
+  // Test alternative periods shared by the observed successes.
+  for (let d=2;d<=Math.min(hi,512);d++)
+    if (d!==divisor && positive.length && positive.every(n=>n%d===0))
+      yield [expr,x+' % '+d];
+  for (const r of [1,2]) yield [predicate,expr+' <= '+r];
+  const link=ast.language==='python'?' and ':' && ';
+  for (const [cmp,n] of [['>',lo],['<',hi]]) yield [predicate,predicate+link+x+' '+cmp+' '+n];
+  const limit=Math.max(...positive)+1;
+  if (limit>1 && limit<=hi) yield [expr,'('+x+' % '+limit+') % '+raw];
+}
+
+export function discover(config,{extended=true,checksum=false}={}) {
   const {source,first,ast,range:[lo,hi],controls}=config;
   assert.ok(['python','typescript'].includes(ast.language) && ast.params.length===1 && ast.probes==='paths');
   assert.ok(Number.isSafeInteger(lo) && Number.isSafeInteger(hi) && lo>=0 && hi>=lo && hi-lo<512);
@@ -81,7 +104,8 @@ export function discover(config,{extended=true}={}) {
   for (const tuple of Object.values(groups).flat()) retain(tuple);
   const baseline=vectors.size;
   const domain=Array.from({length:hi-lo+1},(_,i)=>[[lo+i],false]);
-  for (const [from,to] of substitutions(source,controls,ast.language==='python',lo,hi,extended)) {
+  const edits=substitutions(source,controls,ast.language==='python',lo,hi,extended);
+  for (const [from,to] of checksum?[...edits,...divisibility(config)]:edits) {
     if (source.indexOf(from)!==source.lastIndexOf(from)) continue;
     const edit=[first,from,to];
     const trial=[...edit,[lo],false,true];

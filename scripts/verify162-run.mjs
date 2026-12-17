@@ -1,4 +1,5 @@
 // Opt-in. Never execute a command from a saved trace.
+import { identifiers,routing } from './verify167-panel.mjs';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
@@ -47,7 +48,7 @@ export function observed(events,answer) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [, ,root,arm,suite]=process.argv;
-  const panels={holdouts,expanded,fresh,ranges,remaining,republican,supplemental,luxon};
+  const panels={identifiers,routing,holdouts,expanded,fresh,ranges,remaining,republican,supplemental,luxon};
   assert.ok(!suite || Object.hasOwn(panels,suite));
   const panel=suite ? panels[suite] : development;
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));

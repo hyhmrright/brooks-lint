@@ -23,6 +23,8 @@ export const republican=[
 // Keep the original request intact. Clarify the two outputs without
 // revealing any expected groups, controls, scores or witnesses.
 export function instruction(prompt,arm) {
+  if (arm==='lean') return instruction(prompt,'fixed')+
+    " Use three shell calls if possible. First batch all required skill and scoped source reads. Then use printf '%s' with single-quoted JSON piped directly to node .agents/skills/brooks-test/scripts/check-witness.mjs --brief and likewise --joint with markdown. No heredocs. Limit prose to 150 words plus tuples. A host will regenerate the T5 section. Keep T1–T4 and T6 in a separate suite map paragraph.";
   if (arm==='fixed') return instruction(prompt,'separate')+
     ' In this controlled arm use only the calculator-generated paths --brief substitutions for the report. A separate host explores extra edits after delivery. Batch the reads, run one discovery, then verify the exact draft. Keep output short.';
   if (arm==='host') return instruction(prompt,'separate')+

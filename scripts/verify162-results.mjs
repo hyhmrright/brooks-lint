@@ -12,7 +12,7 @@ import { prepareDelivery } from '../skills/brooks-test/scripts/joint-gate.mjs';
 
 const originalArms=['base','candidate','followup','batch'];
 
-export function collect(root,arms=originalArms,panel=development) {
+export function collect(root,arms=originalArms,panel=development,{keepRejected=false}={}) {
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));
   const records=[];
   for (const arm of arms) for (const [i,p] of panel.entries()) {
@@ -26,19 +26,23 @@ export function collect(root,arms=originalArms,panel=development) {
       const prompt=instruction(request(p),arm);
       assert.equal(JSON.parse(read('prompt-input.json')).at(-1).content.at(-1).text,prompt);
       const answer=read('answer.txt');
-      const checks=observed(events,answer);
+      const finals=events.filter(e=>e.type==='item.completed' && e.item.phase==='final_answer');
+      const ambiguous=keepRejected && finals.length>1;
+      if (ambiguous) assert.equal(finals.at(-1).item.text.trim(),answer);
+      const checks=ambiguous?[]:observed(events,answer);
       const {markdown,...receipt}=gate(answer,checks);
-      if (arm!=='base') {
+      if (ambiguous) assert.ok(!receipt.accepted);
+      else if (arm!=='base') {
         assert.deepEqual(receipt,JSON.parse(read('receipt.json')));
         if (receipt.accepted) assert.equal(read('accepted.md'),answer);
       }
-      records.push({arm,i,round,prompt:digest(prompt),trace:digest(raw),usage:events.at(-1).usage,answer,checks});
+      records.push({arm,i,round,prompt:digest(prompt),trace:digest(raw),usage:events.at(-1).usage,answer,checks,...(ambiguous?{finals:finals.length}:{})});
     }
   }
   return {locks,records};
 }
 
-export function summarize({locks,records},arms=originalArms,panel=development) {
+export function summarize({locks,records},arms=originalArms,panel=development,{keepRejected=false}={}) {
   const size=panel.length*3;
   assert.equal(locks.length,panel.length);
   assert.equal(records.length,arms.length*size);
@@ -52,8 +56,10 @@ export function summarize({locks,records},arms=originalArms,panel=development) {
     const receipt=strictDelivery(p.config,locks[i])(answer,checks);
     const {examples,truncated}=host.proposals;
     assert.ok(!truncated);
-    const score=Number(answer.match(/\*\*Health Score:\*\* (\d+)\/100/)?.[1]);
-    assert.ok(Number.isInteger(score) && score>=0 && score<=100);
+    const ambiguous=keepRejected && records[n].finals>1;
+    if (ambiguous) assert.ok(!checks.length && !receipt.accepted);
+    const score=ambiguous?null:Number(answer.match(/\*\*Health Score:\*\* (\d+)\/100/)?.[1]);
+    assert.ok(ambiguous || (Number.isInteger(score) && score>=0 && score<=100));
     const tokens=usage.input_tokens+usage.output_tokens;
     assert.ok(tokens>usage.cached_input_tokens && usage.cached_input_tokens>=0);
     return {arm,i,round,score,host:host.accepted,strict:receipt.interactive,recovered:receipt.recovered,
