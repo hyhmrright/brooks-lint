@@ -26,7 +26,7 @@ reads and fetch only missing evidence.
 
 Use this short workflow for one numeric decision with explicit inputs
 or bounded integer axes and scalar controls. Eligible bodies are a
-Boolean return, nested min/max or consecutive single-return guards
+Boolean return, scalar fallback alone, nested min/max or consecutive single-return guards
 with a fallback. Verify caller transformations and all scoped assertions.
 Batch numbered relevant lines, caller definitions, project config and
 these excerpts in one command from the skill directory. Check imports
@@ -46,7 +46,17 @@ independent Boolean inputs (up to 64). For cases, use compact source JSON
 for discovery and repeat with markdown for joint replay. For other
 eligible decisions use --brief and --joint with the same block.
 Keep the full product for independent integer axes. Use named parameter order and
-include controls outside the domain. For nested limits verify the
+include reaching controls outside the domain. For a scoped fallback,
+trace bypasses in prose only. Copy just the requested return as source,
+use paths and pass only controls reaching that line. A simple identity
+fallback still needs double and square probes. Never substitute --final
+or explicit rows for supported source replay.
+For Boolean ranges use paths with --brief. Batch supplemental edits in
+history before drafting. Copy one finding per final group, even for
+multi-route keys. Distinguish replay groups from independent test gaps.
+If one assertion catches every edit across groups, disclose the overlap
+and flag the score for review. Keep every tuple and the standard score.
+Use --joint without output filters as the last command. For nested limits verify the
 unclipped interior as well as both ends. When discovery is empty,
 probe a changed interior result before claiming protection.
 For chained lower bounds try equality alone on each axis, with a
