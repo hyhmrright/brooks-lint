@@ -13,11 +13,11 @@ import { audit } from './verify171-audit.mjs';
 const options={keepRejected:true,httpsFallback:true};
 const arms=['separate','block','lean171'];
 
-export function compare(data,prior=false) {
+export function compare(data,prior=false,extra,selected=arms) {
   const panel=prior?isolation:panel171;
   const probes=panel('separate').map(p=>[...discover(p.config,{checksum:true}).vectors.keys()]);
   const reference=[],seen=new Set();
-  return (prior?['separate','compact170']:arms).flatMap(arm=>{
+  return (prior?['separate','compact170']:selected).flatMap(arm=>{
     const batch=data[arm],projects=panel(arm);
     return summarize(batch,[arm],projects,options).map((row,n)=>{
       const {i,round,strict,behaviors,invalid,score,tokens,uncached}=row;
@@ -35,7 +35,7 @@ export function compare(data,prior=false) {
       const ref=reference[n];
       const lost=(a,b)=>a.filter(x=>!b.has(x)).length;
       const raw=new Set(behaviors);
-      const sidecar=strict && !invalid && arm!=='separate'?audit(config,lock,record,obligation):null;
+      const sidecar=strict && !invalid && arm!=='separate'?audit(config,lock,record,obligation,extra):null;
       const retained=sidecar?.behaviors??raw;
       const isolated=new Set(sidecar?Object.keys(sidecar.labels.isolated):labels);
       return {arm,i,round,strict,invalid,score,tokens,uncached,

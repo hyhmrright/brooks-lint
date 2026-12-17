@@ -1,9 +1,12 @@
+import { check } from '../skills/brooks-test/scripts/check-witness.mjs';
 import { preflight } from './verify169-preflight.mjs';
 
 export function panel171(arm) {
   if (arm==='separate') return projects;
+  if (['guard172','exact172','pair172'].includes(arm)) return panel171('lean171').map((p,i)=>
+    Object.keys(check(p.config).groups).length?p:preflight(projects[i]));
   if (arm==='block') return projects.map(p=>preflight(p));
-  if (arm==='lean171') return projects.map(p=>{
+  if (arm==='lean171' || arm==='batch172') return projects.map(p=>{
     const {source,...header}=p.config;
     return {...p,format:p.format+' Verify controls and use this input for both calls. Input='+JSON.stringify(header)+'\n'+source};
   });

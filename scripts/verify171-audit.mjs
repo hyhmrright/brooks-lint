@@ -36,11 +36,11 @@ function* edges({source,range:[lo,hi],controls,ast}) {
   }
 }
 
-export function audit(config,lock,{answer,checks},obligation) {
+export function audit(config,lock,{answer,checks},obligation,extra) {
   const report=strictDelivery(config,lock)(answer,checks);
   assert.ok(report.interactive,'strict review required');
   const {history,...base}=config;
-  const {vectors}=discover(base,{checksum:true,extra:edges(base)});
+  const {vectors}=discover(base,{checksum:true,extra:extra?[...edges(base),...extra(base)]:edges(base)});
   const submitted=Object.values(report.groups).flat();
   const seen=new Set(submitted.map(t=>verifyProposal(base,t,{fingerprint:true}).behavior));
   const supplement=[...vectors].filter(([key])=>!seen.has(key)).map(([,t])=>t);

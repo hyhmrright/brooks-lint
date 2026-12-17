@@ -23,6 +23,25 @@ export const republican=[
 // Keep the original request intact. Clarify the two outputs without
 // revealing any expected groups, controls, scores or witnesses.
 export function instruction(prompt,arm) {
+  if (arm==='pair172') return instruction(prompt,'exact172').replace(
+    'Use exactly three shell calls where possible. Batch all required reads first.',
+    'Use two calls. Append the supplied input piped to --brief after the reads in call one. Independently verify controls before relying on the output. Call two is only the exact --joint pipeline.');
+  if (arm==='exact172') return instruction(prompt,'guard172')+
+    ' No trailing spaces on any line, including Markdown hard breaks. Use blank lines. Put **Health Score:** N/100 before ## Test Suite Map. Copy the exact successful --joint draft with no edits.';
+  if (arm==='guard172') return instruction(prompt,'batch172').replace(
+    'Use only generated groups in this report.',
+    'Use generated paths and all supplied history. Keep each group and all tuples.');
+  if (arm==='batch172') return instruction(prompt,'lean171').replace(
+    'Verify the supplied edits and generated paths independently.',
+    'Verify generated paths independently. Use only generated groups in this report.')+
+    ` First call: check .brooks-lint.yaml, read numbered relevant source, callers and tests, and include this exact subshell for Setup (no full guide dump):
+(cd .agents/skills/brooks-test && cat SKILL.md
+sed -n '6,21p;59,72p;98,107p;227,255p;271,291p;302,306p;315,327p' ../_shared/common.md
+sed -n '24,32p;204,221p;258,273p' ../_shared/source-coverage.md
+sed -n '7,24p;38,45p;46,64p;79,102p;116,140p;162,186p;195,235p;250,$p' ../_shared/test-decay-risks.md
+sed -n '7,31p;34,87p;118,129p;317,337p;398,412p;421,$p' test-guide.md
+sed -n '1,35p;42,83p;97,105p;155,173p;285,294p' witness.md
+)`;
   if (arm==='lean171') return instruction(prompt,'compact170')+
     ' Use exactly three shell calls where possible. Batch all required reads first. Omit tool narration. A separate host audits additional mutations after delivery.';
   if (arm==='compact170') return instruction(prompt,'block').split(' Use three calls')[0]+
