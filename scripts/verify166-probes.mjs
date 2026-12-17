@@ -87,7 +87,7 @@ function* divisibility({source,controls,ast,range:[lo,hi]}) {
   if (limit>1 && limit<=hi) yield [expr,'('+x+' % '+limit+') % '+raw];
 }
 
-export function discover(config,{extended=true,checksum=false}={}) {
+export function discover(config,{extended=true,checksum=false,extra=[]}={}) {
   const {source,first,ast,range:[lo,hi],controls}=config;
   assert.ok(['python','typescript'].includes(ast.language) && ast.params.length===1 && ast.probes==='paths');
   assert.ok(Number.isSafeInteger(lo) && Number.isSafeInteger(hi) && lo>=0 && hi>=lo && hi-lo<512);
@@ -105,7 +105,7 @@ export function discover(config,{extended=true,checksum=false}={}) {
   const baseline=vectors.size;
   const domain=Array.from({length:hi-lo+1},(_,i)=>[[lo+i],false]);
   const edits=substitutions(source,controls,ast.language==='python',lo,hi,extended);
-  for (const [from,to] of checksum?[...edits,...divisibility(config)]:edits) {
+  for (const [from,to] of checksum?[...edits,...divisibility(config),...extra]:edits) {
     if (source.indexOf(from)!==source.lastIndexOf(from)) continue;
     const edit=[first,from,to];
     const trial=[...edit,[lo],false,true];

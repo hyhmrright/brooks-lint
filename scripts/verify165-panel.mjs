@@ -23,6 +23,8 @@ export const republican=[
 // Keep the original request intact. Clarify the two outputs without
 // revealing any expected groups, controls, scores or witnesses.
 export function instruction(prompt,arm) {
+  if (arm==='lean171') return instruction(prompt,'compact170')+
+    ' Use exactly three shell calls where possible. Batch all required reads first. Omit tool narration. A separate host audits additional mutations after delivery.';
   if (arm==='compact170') return instruction(prompt,'block').split(' Use three calls')[0]+
     " Batch SKILL.md, config check and numbered relevant lines only (grep direct tests and callers). Use the numeric Setup excerpts once. Pipe both exact input lines using printf '%s' single quotes to node .agents/skills/brooks-test/scripts/check-witness.mjs --brief then repeat with newline ---REPORT--- newline full draft for --joint. Copy verbatim. Keep prose under 90 words. No repeated reads.";
   if (arm==='block') return instruction(prompt,'separate').replace(

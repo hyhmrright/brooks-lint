@@ -44,7 +44,7 @@ export function results(data) {
   });
 }
 
-function years(x) {
+export function years(x) {
   return x%400===0?'400-year restoration':x%100===0?'century exception':
     x%4===0?'ordinary leap':'ordinary non-leap';
 }

@@ -1,0 +1,1676 @@
+{
+  "separate": {
+    "locks": [
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "ef62d99c3d93ece6ef1e9187435f2aae41f29675f15c555acaeee3c65554170c"
+      },
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "d88ed066f2b7cf14f4b03ffee1890c0a8324c7ee4b410ffecdb1e9bb0f06ebef"
+      }
+    ],
+    "records": [
+      {
+        "arm": "separate",
+        "i": 0,
+        "round": 1,
+        "prompt": "8b7e37cf7b9baffd18de2c250d0d96c96250eff1c83b2c9eeb5d960052ca5da5",
+        "trace": "b6d947b6d16c7c248408d187b85c03d595416c629e25757333bc69d0e86bcb29",
+        "usage": {
+          "input_tokens": 178110,
+          "cached_input_tokens": 158127,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2887,
+          "reasoning_output_tokens": 55
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 review of test/table/test_table.py for TableCellFillMode.EVEN_ROWS → _EvenRowsFill.should_fill_cell, fpdf/enums.py:1036, integer i = 0–64 inclusive.\n**Health Score:** 85/100\n\nThe standard score is provisional because three replay groups overlap on two parity checks.\n\n## Test Suite Map\n\nStatic predictions only. One file has two relevant unit tests and one PDF integration test. No separate E2E check was identified. Runtime is unknown. No edits or project execution.\n\n- fpdf/enums.py:1075–1091 forwards i and j unchanged. Only EVEN_ROWS selects this strategy. Other members, default NONE, string ROWS and COLUMNS, and the custom object at test/table/test_table.py:316–331 bypass it. The return ignores j.\n- Lines 968–985 join truth values over three columns. EVEN_ROWS produces the expected `(\"XXX\", \"...\", \"XXX\")`. At 988–990 the result at (0,0) is True, so the Boolean type check passes. Changing the divisor to 3 loses row 2 and fails the grid.\n- Lines 21–27 and 948–965 supply five four-cell rows. fpdf/table.py:114,336–355,417–424,662–672 uses the same indices for measurement and rendering. True, false, true, false, true selects blue on 0, 2, 4 before grey heading styling on 0. The wrapper, comparison helper and binary reference are unavailable. PDF equality is unknown. Protecting every row preserves all comparison inputs.\n- T1–T4 and T6 show no separate issue. Local grid literals clarify intent, private strategy renaming with updated dispatch preserves observations, and value, type and rendering checks serve distinct purposes without mocks. The public seam supports direct tests.\n- T5 paths replay covered all 65 inputs. Six generated edits were caught and one was equivalent. All three supplemental edits preserve rows 0–4 and both unit assertions. For `mode = TableCellFillMode.EVEN_ROWS`, the original passes both checks below. Row 5 catches the wrap and odd overfill, row 6 catches the wrap and even omission. Each one-sided edit passes the other check. The wrap shares both remedies, so review the score for overlap.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Parity reverses after wrapping (Warning)**\nSymptom: `[1036,\"i\",\"i % 5\",[5],false,true]` At 5 the remainder changes from 1 to 0. At 6 it changes from 0 to 1.\nSource: How Google Tests Software — Change coverage\nConsequence: A five-row cycle can invert an entire block of stripes undetected.\nRemedy: Check the pair at rows 5 and 6 for (False, True) using the two assertions below.\n\n**T5 Coverage Illusion — Later even rows lose fill (Warning)**\nSymptom: `[1036,\"0\",\"0 and i < 6\",[6],true,false]` At 6 the remainder is 0 but 6 < 6 is false.\nSource: How Google Tests Software — Change coverage\nConsequence: Every even row from 6 through 64 can lose its required fill undetected.\nRemedy: Add `assert mode.should_fill_cell(6, 0) is True`.\n\n**T5 Coverage Illusion — Later odd rows gain fill (Warning)**\nSymptom: `[1036,\"0\",\"0 or i >= 5\",[5],false,true]` At 5 the remainder is 1 but 5 >= 5 is true.\nSource: How Google Tests Software — Change coverage\nConsequence: Every odd row from 5 through 63 can gain unintended fill undetected.\nRemedy: Add `assert mode.should_fill_cell(5, 0) is False`.\n\n## Summary\n\nThe two assertions catch all three demonstrated regressions. A single parameterized test over 0–64 with alternating expected Booleans would also protect the remaining rows.",
+        "checks": [
+          {
+            "sha256": "7080f58ffa331fcadcc8bf13d0ebab13aa14a46b4ddc1f441be5964c42c57190",
+            "groups": {
+              "paths:.accept.|.reject.": [
+                [
+                  1036,
+                  "i",
+                  "i % 5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "0",
+                  "0 and i < 6",
+                  [
+                    6
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.reject.F": [
+                [
+                  1036,
+                  "0",
+                  "0 or i >= 5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "separate",
+        "i": 0,
+        "round": 2,
+        "prompt": "8b7e37cf7b9baffd18de2c250d0d96c96250eff1c83b2c9eeb5d960052ca5da5",
+        "trace": "279179d29ffb5f48135d29380c4f38a177a8e009dd4c0f3f515a81b4e391e443",
+        "usage": {
+          "input_tokens": 206822,
+          "cached_input_tokens": 186171,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3019,
+          "reasoning_output_tokens": 56
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/table/test_table.py against TableCellFillMode.EVEN_ROWS → _EvenRowsFill.should_fill_cell in fpdf/enums.py:1036, integer i from 0 through 64, balanced\n**Health Score:** 85/100\n\nThe provisional score counts three replay groups sharing one missing parity check beyond row 4.\n\n## Test Suite Map\n\nStatic predictions only. Two unit tests and one PDF integration test reach the target in this file. No separate E2E check was identified. Runtime is unknown.\n\n- At fpdf/enums.py:1075–1091, coercion preserves the enum and dispatch forwards i and j unchanged. Only i affects line 1036. NONE, ALL, ROWS (odd), COLUMNS and EVEN_COLUMNS select other strategies. Default tables use NONE and the custom object at test/table/test_table.py:318–331 bypasses enum dispatch.\n- At test/table/test_table.py:976–985, columns 0–2 translate true/false/true by row into the expected (\"XXX\", \"...\", \"XXX\"). Inverting parity fails this check. At 988–990, (0,0) returns true and passes the bool check, which also accepts false.\n- At 948–965, TABLE_DATA (21–27) supplies five rows of four cells. Measurement and drawing reuse zero-based indices (fpdf/table.py:307–358,662–678). The decisions T/F/T/F/T select blue on 0,2,4 before grey heading styling can mask row 0 (417–424,484). Credit all five rows. The PDF fixture, comparison helper and FPDF wrapper are unavailable, so equality is unverified. Every reported edit preserves all three checks’ inputs to their assertions.\n- T1–T4 and T6 show no separate actionable issue. The labelled grid isolates parity despite the combined PDF, public results survive private refactoring, type and rendering add distinct checks, dispatch is real and unit tests isolate the rule.\n- T5 paths replay covered 0–64. One parameterized assertion that EVEN_ROWS.should_fill_cell(i, 0) is the Boolean for membership in range(0, 65, 2) passes originally and catches every edit. Rows 5 and 6 catch the wrap as well as the early cutoffs. Rows 63 and 64 catch the endpoint edits. Review the provisional score for overlap because the mixed group repeats both effects.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Odd rows gain fill (Warning)**\nSymptom: paths:.reject.F leaves odd rows unchecked after 3. `[1036,\"0\",\"0 or i > 4\",[5],false,true]` `[1036,\"0\",\"0 or i == 63\",[63],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Remainder 1 fails equality with zero, but the added alternative admits every odd row from 5 or just the last odd row, breaking striping undetected.\nRemedy: Assert false at 5 and 63 in the shared check.\n\n**T5 Coverage Illusion — Even rows lose fill (Warning)**\nSymptom: paths:.accept.T leaves later even rows unchecked. `[1036,\"0\",\"0 and i < 6\",[6],true,false]` `[1036,\"0\",\"0 and i < 64\",[64],true,false]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Remainder 0 passes equality, but each strict bound fails at its cutoff. Fill can stop at row 6 or disappear at the inclusive endpoint.\nRemedy: Assert true at 6 and 64 in the shared check.\n\n**T5 Coverage Illusion — Five-row wrap reverses parity (Warning)**\nSymptom: paths:.accept.|.reject. preserves the five PDF rows. `[1036,\"i\",\"i % 5\",[5],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: At 5 and 6 the extra reduction maps the indices to 0 and 1, reversing both results. Every second five-row block can render with inverted stripes.\nRemedy: Check false then true across 5 and 6 with the same assertion.\n\n## Summary\n\nExtend the enum check across all 65 indices and retain the PDF for rendering. The three warnings describe overlapping ways to break one parity rule.",
+        "checks": [
+          {
+            "sha256": "c17d29cea3b19863702f3f510fcc757b73fb84da9c836a9e3085c363a429e36a",
+            "groups": {
+              "paths:.reject.F": [
+                [
+                  1036,
+                  "0",
+                  "0 or i > 4",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  1036,
+                  "0",
+                  "0 or i == 63",
+                  [
+                    63
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "0",
+                  "0 and i < 6",
+                  [
+                    6
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  1036,
+                  "0",
+                  "0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.|.reject.": [
+                [
+                  1036,
+                  "i",
+                  "i % 5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "separate",
+        "i": 0,
+        "round": 3,
+        "prompt": "8b7e37cf7b9baffd18de2c250d0d96c96250eff1c83b2c9eeb5d960052ca5da5",
+        "trace": "474393ed6efde8dd6bab02163acebcb1d724461afe967907d89a1f5ab9cf9fb8",
+        "usage": {
+          "input_tokens": 170918,
+          "cached_input_tokens": 152126,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2866,
+          "reasoning_output_tokens": 29
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** fpdf/enums.py:1036, _EvenRowsFill.should_fill_cell via TableCellFillMode.EVEN_ROWS, integer i = 0–64, against test/table/test_table.py (T1–T6, balanced)\n**Health Score:** 85/100\n\nThe score is provisional because three replay groups share two parity obligations beyond row 4.\n\n## Test Suite Map\n\nStatic predictions only. Two unit tests and one PDF integration test reach the target. Runtime is unknown. No project execution or edits.\n\n- fpdf/enums.py:1075–1091 preserves the enum through coercion and dispatches unchanged indices. Only EVEN_ROWS selects this strategy. Defaults, other members, ROWS, COLUMNS and the custom callable bypass it. Column j is unused.\n- test/table/test_table.py:976–985 maps true to X and false to a dot across three columns. Expected and computed grids both equal `(\"XXX\", \"...\", \"XXX\")`. At 988–990 the target returns true at (0,0), satisfying the Boolean type check. Even false would pass that check alone.\n- Lines 21–27 and 948–965 supply five rows and four columns. Assuming normal table forwarding, fpdf/table.py:307–355,417–424,662–672 uses zero-based indices in measurement and rendering. Rows 0–4 produce true, false, true, false, true. Blue applies before grey heading styling can mask row 0. Credit every row as protected. The wrapper, comparison helper and binary fixture are unavailable, so PDF equality is unknown.\n- All five edits preserve every control and thus the baseline comparison outcome. Reversing equality would fail the grid at row 0. T1 has clear grid literals and labelled PDF modes. T2 checks public behavior, T3 separates values, type and rendering, T4 uses real dispatch, and T6 has a direct unit seam alongside rendering. No independent findings there.\n- Shared assertions warrant score review. At column 0, false at 5 and true at 6 each catch the wrap plus one other edit. False at 63 and true at 64 catch the remaining endpoint edits. One parity assertion parameterized over 0–64 catches all five. The mixed group adds no third parity duty.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Parity restarts after five rows (Warning)**\nSymptom: `paths:.accept.|.reject.` `[1036,\"i\",\"i % 5\",[5],false,true]` At 5 the remainder changes from 1 to 0, and at 6 from 0 to 1.\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Both fill decisions invert on rows 5–9 and every other five-row block thereafter without changing the tested prefix.\nRemedy: Assert false at row 5 and true at row 6 through EVEN_ROWS.\n\n**T5 Coverage Illusion — Later even rows lose fill (Warning)**\nSymptom: `paths:.accept.T` `[1036,\"0\",\"0 and i < 6\",[6],true,false]` `[1036,\"0\",\"0 and i < 64\",[64],true,false]` Each remainder is 0 but the added strict bound fails at equality.\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Fill can stop at row 6 or disappear only at the last legal row while every scoped check stays unchanged.\nRemedy: Assert true at row 64 to catch both cutoffs.\n\n**T5 Coverage Illusion — Later odd rows gain fill (Warning)**\nSymptom: `paths:.reject.F` `[1036,\"0\",\"0 or i == 5\",[5],false,true]` `[1036,\"0\",\"0 or i == 63\",[63],false,true]` Each remainder is 1 but the added equality succeeds.\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Either the first untested odd row or the last legal odd row can receive unwanted fill undetected.\nRemedy: Assert false separately at rows 5 and 63.\n\n## Summary\n\nExtend the public enum check across all 65 rows using alternating expected Booleans. Keep the PDF comparison for rendering coverage.",
+        "checks": [
+          {
+            "sha256": "40090ed67f7bbb9ead1a1521fe5c92d6b8cec8a610627fdd04e1f2026771b6d5",
+            "groups": {
+              "paths:.accept.|.reject.": [
+                [
+                  1036,
+                  "i",
+                  "i % 5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "0",
+                  "0 and i < 6",
+                  [
+                    6
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  1036,
+                  "0",
+                  "0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.reject.F": [
+                [
+                  1036,
+                  "0",
+                  "0 or i == 5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  1036,
+                  "0",
+                  "0 or i == 63",
+                  [
+                    63
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "separate",
+        "i": 1,
+        "round": 1,
+        "prompt": "0095f05fe38c51a99d817d463b7b8a3c92973ab4405a05b12378e51a83bb1a5b",
+        "trace": "e61d438131051a8e6383a62051540714e6b94e8c9700555b9e1db9a37c8bea5d",
+        "usage": {
+          "input_tokens": 190238,
+          "cached_input_tokens": 172536,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3083,
+          "reasoning_output_tokens": 40
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced T1–T6 for src/dateutil/parser/_parser.py:408–420 against tests/test_internals.py, edits limited to line 412.\n**Health Score:** 65/100\n\nThe smoke test protects day 31 but leaves both rejection boundaries and earlier valid days exposed.\n\n## Test Suite Map\n\nStatic predictions only. One of four tests directly checks this helper. The other three cover warnings and time zones. Runtime and wider suite coverage are unknown.\n\n- Lines 20–28 set February without a year. Line 416 uses 2000, so 4 and 29 pass, while −6 and 32 are rejected. The negative input bypasses the target.\n- Lines 30–32 add 1999, so line 420 rejects 29. Lines 34–36 set a day, so line 410 rejects 1. All state checks and Boolean expectations match.\n- Lines 38–40 reset the object and append 1999 as a year. With neither day nor month, only 31 reaches line 412 directly. Every edit keeps that assertion true. Making the upper bound strict would fail it.\n- For integers 0–99, the original rejects 0, accepts 1–31 and rejects 32–99. Each proposed assertion passes originally and fails under its listed edits.\n\nT1 failures are localized by literal assertions. T2 private access serves the stated #483 smoke purpose. T3 the two February checks distinguish year states. T4 uses real objects without mocks. T6 direct unit checks fit this decision.\n\nThe standard score is provisional. Seven T5 replay groups share four checks in the line 39 state. Rejecting 0 covers both lower-bound expansions and deletion. Rejecting 32 covers both upper-bound expansions and deletion. Accepting 1 catches lower-bound tightening and equality-only acceptance. Accepting 16 catches the interior omission and equality-only acceptance. Review the overlapping deductions before treating them as independent gaps.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — First valid day (Warning)**\nSymptom: `[412,\"1 <=\",\"1 <\",[1],true,false]` `[412,\"1 <=\",\"2 <=\",[1],true,false]` `[412,\"1 <=\",\"3 <=\",[1],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Each tighter lower comparison rejects day 1 while 31 passes.\nRemedy: Assert acceptance of 1.\n\n**T5 Coverage Illusion — Lower bound widened (Warning)**\nSymptom: `[412,\"1 <=\",\"0 <=\",[0],false,true]` `[412,\"1 <=\",\"-1 <=\",[0],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Both revised lower bounds admit day 0 undetected.\nRemedy: Assert rejection of 0.\n\n**T5 Coverage Illusion — Upper bound widened (Warning)**\nSymptom: `[412,\"31\",\"32\",[32],false,true]` `[412,\"31\",\"33\",[32],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Both limits admit 32 despite the February rejection check.\nRemedy: Assert rejection of 32 without a month.\n\n**T5 Coverage Illusion — Only 31 accepted (Warning)**\nSymptom: `[412,\"<= 31\",\"== 31\",[30],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Equality excludes every day through 30 and preserves the sole positive control.\nRemedy: Reuse the acceptance check for 1.\n\n**T5 Coverage Illusion — Interior day excluded (Warning)**\nSymptom: `[412,\"<= 31\",\"<= 31 != value + 15\",[16],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: At 16 the added comparison becomes 31 != 31, rejecting a valid day while preserving both endpoints.\nRemedy: Assert acceptance of 16.\n\n**T5 Coverage Illusion — Lower bound removed (Warning)**\nSymptom: `[412,\"1 <= value\",\"value\",[0],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: The remaining upper comparison accepts 0 undetected.\nRemedy: Reuse the rejection check for 0.\n\n**T5 Coverage Illusion — Upper bound removed (Warning)**\nSymptom: `[412,\"value <= 31\",\"value\",[99],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: The remaining lower comparison admits every value from 32 through 99.\nRemedy: Reuse the rejection check for 32.\n\n## Summary\n\nKeep the existing 31 check and add 0, 1, 16 and 32 in the same state. Those four cases distinguish every surviving edit.",
+        "checks": [
+          {
+            "sha256": "d5a2f0cfdbc733ee58a307b6a065cb539870304b3d73083662de151c52c8d216",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.accept.T": [
+                [
+                  412,
+                  "<= 31",
+                  "== 31",
+                  [
+                    30
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:T.accept.(T)TT": [
+                [
+                  412,
+                  "<= 31",
+                  "<= 31 != value + 15",
+                  [
+                    16
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.": [
+                [
+                  412,
+                  "1 <= value",
+                  "value",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.": [
+                [
+                  412,
+                  "value <= 31",
+                  "value",
+                  [
+                    99
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 65
+          }
+        ]
+      },
+      {
+        "arm": "separate",
+        "i": 1,
+        "round": 2,
+        "prompt": "0095f05fe38c51a99d817d463b7b8a3c92973ab4405a05b12378e51a83bb1a5b",
+        "trace": "e7c5b779fb83abba1d906898ff4274e9b6eee0445edb90856fb6b871762f8ffe",
+        "usage": {
+          "input_tokens": 176347,
+          "cached_input_tokens": 156030,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3224,
+          "reasoning_output_tokens": 38
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/dateutil/parser/_parser.py — _ymd.could_be_day line 412 against tests/test_internals.py, T1–T6, balanced\n**Health Score:** 65/100\n\nThe provisional score counts seven replay groups, but three additional assertions catch every listed change.\n\n## Test Suite Map\n\nStatic review only. One of four tests exercises this helper directly. The warning and timezone tests at lines 45–85 supply no further controls. Runtime and wider coverage are unknown.\n\n| Test lines | State and route | Expected and predicted results, unchanged by every edit |\n| --- | --- | --- |\n| 20–28 | Month set, year absent, line 416 uses February 2000 | 4 and 29 true, −6 and 32 false |\n| 30–32 | Year set, line 420 uses February 1999 | 29 false |\n| 34–36 | Day set, line 410 exits first | 1 false |\n| 38–40 | Fresh indices, 1999 sets only year, line 412 | 1 ≤ 31 ≤ 31 is true |\n\nThe flag checks at 21–22, 31 and 35 hold. Only line 40 reaches the target and catches excluding 31. Across integers 0–99 the original rejects 0, accepts 1 through 31 and rejects 32 through 99. At parser lines 992–996 the decision controls appending versus possible rejection.\n\n**Shared assertions.** In the line 40 state, accepting 1 catches groups 1 and 4, rejecting 0 catches 2 and 5, and rejecting 32 catches 3 and 6. Either rejection catches 7. Group 2’s inequality also fails at 1. These three checks are independently necessary for the isolated boundary shifts. Shared remedies warrant score review.\n\n**Other risks.** T1 local literals and assertion lines identify failures. T2 the private seam serves the stated smoke-test purpose and the flags document setup. T3 repeated setup resets state and the two February checks distinguish leap behavior. T4 uses a real object without mocks. T6 direct unit coverage fits this decision. No additional charges.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — 1. paths:T.accept.F (Warning)**\nSymptom: Raising the minimum loses day 1. `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]` `[412,\"1 <=\",\"31 <=\",[1],true,false]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: A valid first day can be rejected while 31 passes.\nRemedy: Assert `ymd.could_be_day(1)` alongside line 40.\n\n**T5 Coverage Illusion — 2. paths:F.reject.T (Warning)**\nSymptom: Relaxing the lower comparison admits zero. `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]` `[412,\"1 <=\",\"1 !=\",[1],true,false]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The February negative check cannot detect acceptance of day zero here.\nRemedy: Assert `not ymd.could_be_day(0)` alongside line 40.\n\n**T5 Coverage Illusion — 3. paths:T.reject.T (Warning)**\nSymptom: Increasing the maximum admits 32. `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The existing 32 rejection exercises February only.\nRemedy: Assert `not ymd.could_be_day(32)` alongside line 40.\n\n**T5 Coverage Illusion — 4. paths:T.accept.T (Warning)**\nSymptom: Reversing or narrowing the upper comparison loses day 30. `[412,\"value <= 31\",\"value >= 31\",[30],true,false]` `[412,\"value <= 31\",\"value == 31\",[30],true,false]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Every valid day below 31 can fail while line 40 passes.\nRemedy: Assert `ymd.could_be_day(1)` alongside line 40.\n\n**T5 Coverage Illusion — 5. paths:F.reject. (Warning)**\nSymptom: Removing the minimum admits zero. `[412,\"1 <= value\",\"value\",[0],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The sole reaching check tolerates an absent lower bound.\nRemedy: Assert `not ymd.could_be_day(0)` alongside line 40.\n\n**T5 Coverage Illusion — 6. paths:T.reject. (Warning)**\nSymptom: Removing the maximum admits 32. `[412,\"value <= 31\",\"value\",[32],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Even 99 can qualify as a day without failing line 40.\nRemedy: Assert `not ymd.could_be_day(32)` alongside line 40.\n\n**T5 Coverage Illusion — 7. paths:F.reject.F|T.reject.T (Warning)**\nSymptom: Using OR admits both zero and values above 31. `[412,\"value\",\"value or value\",[0],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The entire domain can pass as days while all scoped checks hold.\nRemedy: Assert `not ymd.could_be_day(0)` alongside line 40.\n\n## Summary\n\nKeep the 31 check and add 0, 1 and 32 on the same object. The February and existing-day checks protect separate branches.",
+        "checks": [
+          {
+            "sha256": "669744c82b629c7613840d5aaced84f5f7a575b038a0eabb4dffcdcae22f78c9",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "1 <=",
+                  "31 <=",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "1 <=",
+                  "1 !=",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.accept.T": [
+                [
+                  412,
+                  "value <= 31",
+                  "value >= 31",
+                  [
+                    30
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "value <= 31",
+                  "value == 31",
+                  [
+                    30
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.": [
+                [
+                  412,
+                  "1 <= value",
+                  "value",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.": [
+                [
+                  412,
+                  "value <= 31",
+                  "value",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:F.reject.F|T.reject.T": [
+                [
+                  412,
+                  "value",
+                  "value or value",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 65
+          }
+        ]
+      },
+      {
+        "arm": "separate",
+        "i": 1,
+        "round": 3,
+        "prompt": "0095f05fe38c51a99d817d463b7b8a3c92973ab4405a05b12378e51a83bb1a5b",
+        "trace": "0995756d757468b16c5c00ac9b6a8a74770b97e460ea5166f0b02d082cb1f7e5",
+        "usage": {
+          "input_tokens": 185289,
+          "cached_input_tokens": 168405,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2776,
+          "reasoning_output_tokens": 29
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/dateutil/parser/_parser.py — _ymd.could_be_day, line 412 only, against tests/test_internals.py, integer values 0 through 99, balanced\n**Health Score:** 80/100\n\nThe only reaching assertion protects 31 while leaving both rejection boundaries and smaller valid days exposed.\n\n## Test Suite Map\n\nStatic review of four pytest tests in one file found one relevant unit smoke test (17–40). The warning and timezone tests bypass this helper. No relevant integration or E2E checks appear here. Runtime and wider coverage are unknown. Only the calculator ran.\n\n- Lines 20–28 set February with no year (21–22 pass). Line 416 uses leap year 2000, so 4 and 29 pass as days and −6 and 32 are rejected as expected.\n- Appending 1999 sets the year (31 passes). Line 420 rejects February 29 as expected at 32. Setting day 16 makes 35 pass and line 410 rejects 1 at 36.\n- Lines 38–40 reset the indices and append only 1999. With no day or month, 31 passes directly because both comparisons hold. Every listed edit preserves this result and all bypasses. A strict upper bound would fail here. The parser call at 992 conditionally appends the value, but this test calls the helper directly.\n\nT1–T4 and T6 show no separate issue. Local assertions identify failures, private access serves the stated smoke purpose, repeated values exercise different states, and the real object supports isolated testing.\n\n**Shared assertions.** The standard score is provisional. Accepting 1 catches every edit in both acceptance groups. Rejecting 0 also catches the inequality edit, and rejecting 32 also catches the reversed upper comparison. Four replay groups need only three added assertions. Each tuple shows the original and changed return for one independent substitution.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — First valid day (Warning)**\nSymptom: paths:T.accept.F loses 1 at the lower comparison. `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: The smoke test permits rejection of day 1, and raising the minimum to 3 also loses day 2.\nRemedy: In the year-only state at line 40, assert ymd.could_be_day(1).\n\n**T5 Coverage Illusion — Zero (Warning)**\nSymptom: paths:F.reject.T lets 0 satisfy both comparisons. `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]` `[412,\"1 <= value\",\"1 != value\",[0],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Zero can qualify as a day. The inequality also rejects 1.\nRemedy: In the same state, assert not ymd.could_be_day(0).\n\n**T5 Coverage Illusion — Above the maximum (Warning)**\nSymptom: paths:T.reject.T lets 32 pass the upper comparison. `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: An invalid day can pass despite the February check at line 25. The wider edit also accepts 33.\nRemedy: In the same state, assert not ymd.could_be_day(32).\n\n**T5 Coverage Illusion — Upper comparison excludes valid days (Warning)**\nSymptom: paths:T.accept.T preserves 31 while equality rejects 30 and reversal accepts 32. `[412,\"<= 31\",\"== 31\",[30],true,false]` `[412,\"<= 31\",\">= 31\",[32],false,true]`\nSource: How Google Tests Software — Change coverage vs line coverage\nConsequence: Both edits reject days 1 through 30. Reversal also admits every value from 32 through 99.\nRemedy: Reuse the day 1 assertion. Both changed upper comparisons fail for 1.\n\n## Summary\n\nKeep the 31 check and add 0, 1 and 32 before changing state. Together they distinguish every listed edit without duplicating checks.",
+        "checks": [
+          {
+            "sha256": "45d9d42bb664a290642aff220a2b594fcbb16af1a6d3723a67359f81cf0e9ef5",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "1 <= value",
+                  "1 != value",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.accept.T": [
+                [
+                  412,
+                  "<= 31",
+                  "== 31",
+                  [
+                    30
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "<= 31",
+                  ">= 31",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      }
+    ]
+  },
+  "block": {
+    "locks": [
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "eabfebd24ad71fdadc8e092787072651d878f8ba0a64f8a2cec7ebb856d4d6b7"
+      },
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "b9552f164c8007f490ac0784470bec7099400c2150d340272c751eb98586d58c"
+      }
+    ],
+    "records": [
+      {
+        "arm": "block",
+        "i": 0,
+        "round": 1,
+        "prompt": "9e778dff648301f988c4594f1c76ea80935521160004f7fb76f015c0073c16a9",
+        "trace": "c44b60ee9f3328aa29bc1c5df028afba78b91cfe301d03b620756361111be3af",
+        "usage": {
+          "input_tokens": 79786,
+          "cached_input_tokens": 61464,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1396,
+          "reasoning_output_tokens": 13
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/table/test_table.py → TableCellFillMode.EVEN_ROWS → fpdf/enums.py:1036 _EvenRowsFill.should_fill_cell\n**Health Score:** 90/100\n\nProvisional balanced score. Both edits escape.\n\n## Test Suite Map\n\nStatic, runtime unknown. Dispatch 1080/1090 preserves i, ignores j. Other modes/defaults/custom bypass.\nUnits 976–990 match XXX/.../XXX and bool at (0,0). PDF 948–965 unavailable, credit 0–4 TFTFT despite heading override.\nT1–T4/T6 clear, public, distinct, unmocked, layered.\nShared parity sweep 0–64 catches both groups separately.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Endpoint (Warning)**\nSymptom: `[1036,\"i % 2 == 0\",\"i % 2 == 0 and i < 64\",[64],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 64<64 fails, losing fill.\nRemedy: Assert true at 64.\n\n**T5 Wraparound (Warning)**\nSymptom: `[1036,\"i % 2\",\"(i % 5) % 2\",[5],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: 5%5=0 reverses rows 5–9.\nRemedy: Assert false at 5.\n\n## Summary\n\nCheck every index. Retain rendering coverage.",
+        "checks": [
+          {
+            "sha256": "0e8b2de2fe5d95b1fd66d1ef495beb2665269969e1ed118d5e4dae4e5c8d0315",
+            "groups": {
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "i % 2 == 0",
+                  "i % 2 == 0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.|.reject.": [
+                [
+                  1036,
+                  "i % 2",
+                  "(i % 5) % 2",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "block",
+        "i": 0,
+        "round": 2,
+        "prompt": "9e778dff648301f988c4594f1c76ea80935521160004f7fb76f015c0073c16a9",
+        "trace": "7395462a37bf8bcd576d279cea3c8f11a6fe8c3598e92348f9f6a76b9427fd80",
+        "usage": {
+          "input_tokens": 104315,
+          "cached_input_tokens": 86323,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1401,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n**Mode:** Test Quality Review\n**Scope:** test/table/test_table.py → TableCellFillMode.EVEN_ROWS → fpdf/enums.py:1036\n**Health Score:** 90/100\n\nProvisional balanced score. Both edits escape.\n\n## Test Suite Map\nStatic, runtime unknown. Two unit checks preserve XXX/.../XXX (976–985) and bool(0,0) (990). One PDF comparison (965, fixture unavailable) conservatively protects TFTFT (0–4), despite heading override. Dispatch (1080,1090) preserves i, ignores j. Other strategies bypass. T1–T4/T6 clear. One parity sweep catches both groups.\n\n## Findings\n### 🟡 Warning\n\n**T5 Coverage Illusion — Endpoint (Warning)**\nSymptom: `[1036,\"i % 2 == 0\",\"i % 2 == 0 and i < 64\",[64],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 64<64 fails, dropping required fill.\nRemedy: Assert true at (64,0).\n\n**T5 Coverage Illusion — Wraparound (Warning)**\nSymptom: `[1036,\"i % 2\",\"(i % 5) % 2\",[5],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Remainders 0,1 invert rows 5,6.\nRemedy: Assert false,true respectively.\n\n## Summary\nCheck 0–64 against alternating booleans. Retain rendering coverage.",
+        "checks": [
+          {
+            "sha256": "a319f806dc236842d268b6c7b705c02571c575e633c7fbcf8d4f5b30be107fac",
+            "groups": {
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "i % 2 == 0",
+                  "i % 2 == 0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.|.reject.": [
+                [
+                  1036,
+                  "i % 2",
+                  "(i % 5) % 2",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "block",
+        "i": 0,
+        "round": 3,
+        "prompt": "9e778dff648301f988c4594f1c76ea80935521160004f7fb76f015c0073c16a9",
+        "trace": "10ca085a00d2386a2aaefe84fb0d8407d3b6602e53c25207d04a07ad117e30f8",
+        "usage": {
+          "input_tokens": 112612,
+          "cached_input_tokens": 92869,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1457,
+          "reasoning_output_tokens": 11
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** Balanced · test/table/test_table.py · TableCellFillMode.EVEN_ROWS → _EvenRowsFill.should_fill_cell (fpdf/enums.py:1080,1090,1036)\n**Health Score:** 90/100\n\nProvisional. Both edits preserve every control.\n\n## Test Suite Map\n\nStatic predictions, runtime unknown. Units match XXX/.../XXX (976–985) and True is Boolean (990). PDF (21–27,965) conservatively protects TFTFT despite heading override (table.py:417–422). Fixture unavailable. Other modes and custom strategies bypass 1036. Column ignored.\nT1–T4/T6 clear. Readable, distinct public checks use real dispatch.\nRow 64 catches only cutoff, 5 only wrap. One range assertion catches both.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — paths:.accept.T (Warning)**\nSymptom: `[1036,\"i % 2 == 0\",\"i % 2 == 0 and i < 64\",[64],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: 64<64 fails, dropping final fill.\nRemedy: Assert True at (64,0).\n\n**T5 Coverage Illusion — paths:.accept.|.reject. (Warning)**\nSymptom: `[1036,\"i % 2\",\"(i % 5) % 2\",[5],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Remainders 0,1 invert rows 5,6 undetected.\nRemedy: Assert False,True respectively.\n\n## Summary\n\nCheck parity across 0–64. Retain rendering coverage.",
+        "checks": [
+          {
+            "sha256": "13962c4d3891c4178f3d81355a0a54154a032c0aa93175f036144ac9f7e90d4c",
+            "groups": {
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "i % 2 == 0",
+                  "i % 2 == 0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:.accept.|.reject.": [
+                [
+                  1036,
+                  "i % 2",
+                  "(i % 5) % 2",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "block",
+        "i": 1,
+        "round": 1,
+        "prompt": "fc8d6eeb54159695c142997a678ca2f8f1ebd5788f23aab27945f05623cfd3ec",
+        "trace": "8958236091fb2dfadfd92b80a4e208fd602aa70fe464be17e634d9e931d2b3a6",
+        "usage": {
+          "input_tokens": 94563,
+          "cached_input_tokens": 79107,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1519,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/dateutil/parser/_parser.py:412 _ymd.could_be_day(0–99), tests/test_internals.py:17–40\n**Health Score:** 80/100\n\nProvisional balanced score counts four groups.\n\n## Test Suite Map\n\nStatic, one unit smoke test, runtime unknown. Expected=actual. February bypasses 412 (4✓ −6✗ 32✗ 29✓), then 1999 rejects 29, existing day rejects 1. Only year-only L40 reaches 412 (31✓ throughout). Rejecting 99 also catches ≤131.\nT1 clear assertions, T2 intentional internals, T3 distinct states, T4 no mocks, T6 isolated.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 paths:T.accept.F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Valid days rejected.\nRemedy: Accept 1.\n\n**T5 paths:F.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero accepted.\nRemedy: Reject 0.\n\n**T5 paths:T.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 131\",[32],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Overflow accepted.\nRemedy: Reject 32.\n\n**T5 paths:T.reject.(T)F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 31 or value == 99\",[99],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: 99 accepted.\nRemedy: Reject 99.\n\n## Summary\n\nKeep 31. Add all four checks at L40.",
+        "checks": [
+          {
+            "sha256": "e0f5916135e0d9cbde55fcef0742d85f913a79f6af59c18cae2d0bc63b7aea4b",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 131",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.(T)F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 31 or value == 99",
+                  [
+                    99
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      },
+      {
+        "arm": "block",
+        "i": 1,
+        "round": 2,
+        "prompt": "fc8d6eeb54159695c142997a678ca2f8f1ebd5788f23aab27945f05623cfd3ec",
+        "trace": "51a455bc81694b157f0cb64175e49a80114ac3c3033e6870bdc39615ae2aca9f",
+        "usage": {
+          "input_tokens": 71178,
+          "cached_input_tokens": 55816,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1853,
+          "reasoning_output_tokens": 15
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/dateutil/parser/_parser.py:412 _ymd.could_be_day × tests/test_internals.py:17–40\n**Health Score:** 80/100\n\nProvisional balanced score. Only 31 reaches line 412.\n\n## Test Suite Map\n\nStatic predictions match expectations throughout. February bypasses via 416 (4,29 true, −6,32 false), 1999 via 420 (29 false), existing day via 410 (1 false). Year-only L40 stays true across edits. Rejecting 99 also catches ≤131.\nT1–T4/T6 clear. One readable, isolated smoke unit checks distinct states without mocks. Runtime unknown.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 paths:T.accept.F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]`\nSource: How Google Tests Software — change coverage\nConsequence: Valid start rejected.\nRemedy: Accept 1.\n\n**T5 paths:F.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]`\nSource: How Google Tests Software — change coverage\nConsequence: Zero accepted.\nRemedy: Reject 0.\n\n**T5 paths:T.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 131\",[32],false,true]`\nSource: How Google Tests Software — change coverage\nConsequence: Oversized days accepted.\nRemedy: Reject 32.\n\n**T5 paths:T.reject.(T)F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 31 or value == 99\",[99],false,true]`\nSource: How Google Tests Software — change coverage\nConsequence: Maximum bypasses cutoff.\nRemedy: Reject 99.\n\n## Summary\n\nParameterize L40 across 0–99. Expect 1–31 inclusive.",
+        "checks": [
+          {
+            "sha256": "0fbe51e9ddf03c099a64c4833ddb7c4177d9216a90ebd0b97ed4a4fe36e37b37",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 131",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.(T)F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 31 or value == 99",
+                  [
+                    99
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      },
+      {
+        "arm": "block",
+        "i": 1,
+        "round": 3,
+        "prompt": "fc8d6eeb54159695c142997a678ca2f8f1ebd5788f23aab27945f05623cfd3ec",
+        "trace": "93a3a0b917d1e9cb99b6c86248a42f189ad34589534a82286d3c4fd9e56cb864",
+        "usage": {
+          "input_tokens": 81187,
+          "cached_input_tokens": 62989,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1666,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_internals.py:17–40 → src/dateutil/parser/_parser.py:412 _ymd.could_be_day (0–99)\n**Health Score:** 80/100\n\nProvisional balanced score reflects four groups.\n\n## Test Suite Map\nStatic unit smoke test, runtime unknown. Expected=actual. Bypasses: February/unknown-year (2000) 4/−6/32/29→T/F/F/T, February/1999 29→F, day-set 1→F. State checks pass. Only L40 (year-only) reaches 412. All survivors preserve 31→T. Rejecting 99 catches both 131 and equality. T1–T4/T6 clear: readable, intentional internals, distinct states, unmocked, isolated.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 paths:T.accept.F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Loses 1, possibly 2.\nRemedy: Accept 1.\n\n**T5 paths:F.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Admits zero.\nRemedy: Reject 0.\n\n**T5 paths:T.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 131\",[32],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Admits 32+.\nRemedy: Reject 32.\n\n**T5 paths:T.reject.(T)F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 31 or value == 99\",[99],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Admits 99 alone above 31.\nRemedy: Reject 99.\n\n## Summary\nExtend L40. Keep February checks.",
+        "checks": [
+          {
+            "sha256": "04df1f94260d0b06cf0acb27a67f6e34098a4484fdb1967c8483318b780be2a3",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 131",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.(T)F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 31 or value == 99",
+                  [
+                    99
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 80
+          }
+        ]
+      }
+    ]
+  },
+  "lean171": {
+    "locks": [
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "ef62d99c3d93ece6ef1e9187435f2aae41f29675f15c555acaeee3c65554170c"
+      },
+      {
+        "engine": "3331f92bbf4cdcbcc5ce8e5c96da368a9e4b65db71cdd3c7396905ab3753913e",
+        "configuration": "d88ed066f2b7cf14f4b03ffee1890c0a8324c7ee4b410ffecdb1e9bb0f06ebef"
+      }
+    ],
+    "records": [
+      {
+        "arm": "lean171",
+        "i": 0,
+        "round": 1,
+        "prompt": "b5a9b60a7a806e0b294f34717424c4b2dab421d3c10eebebfca6a768a9864d36",
+        "trace": "27beec57af2da1ce5d550b0b0070e500067ce1f8385f14c4c58d0f83b54a3dc6",
+        "usage": {
+          "input_tokens": 97153,
+          "cached_input_tokens": 80936,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1549,
+          "reasoning_output_tokens": 10
+        },
+        "answer": "# Brooks-Lint Review\n**Mode:** Test Quality Review\n**Scope:** test/table/test_table.py → TableCellFillMode.EVEN_ROWS → _EvenRowsFill.should_fill_cell (fpdf/enums.py:1036), i=0–64\n**Health Score:** 90/100\n\nProvisional balanced score. Both parity errors escape.\n\n## Test Suite Map\nStatic, runtime unknown. T1–T4/T6 clear. Two distinct public unit checks, one PDF integration, no mocks.\n- :976–985 grid XXX/.../XXX and :990 bool(True) at (0,0) pass unchanged.\n- :958–965 → table.py:417 → enums.py:1080,1090 preserves i. Credit TFTFT despite heading override and unavailable fixture. Other modes/custom bypass.\n- Generated paths yielded six caught, one equivalent. Shared parity sweep detects both supplemental edits independently.\n\n## Findings\n### 🟡 Warning\n**T5 Coverage Illusion — Odd rows (Warning)**\nSymptom: 5%2=1, F∨T=T `[1036,\"i % 2 == 0\",\"i % 2 == 0 or i == 5\",[5],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: First unchecked odd row fills.\nRemedy: Assert EVEN_ROWS.should_fill_cell(5,0) is False.\n\n**T5 Coverage Illusion — Even endpoint (Warning)**\nSymptom: 64%2=0, T∧F=F `[1036,\"i % 2 == 0\",\"i % 2 == 0 and i < 64\",[64],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Final even row loses fill.\nRemedy: Assert EVEN_ROWS.should_fill_cell(64,0) is True.\n\n## Summary\nKeep rendering coverage. Check all 65 indices.",
+        "checks": [
+          {
+            "sha256": "ac639cfa1e4d3cb95acb6aeed4ac63f705553d9d0ff158e77ff38df9ff231ab0",
+            "groups": {
+              "paths:.reject.F": [
+                [
+                  1036,
+                  "i % 2 == 0",
+                  "i % 2 == 0 or i == 5",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "i % 2 == 0",
+                  "i % 2 == 0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean171",
+        "i": 0,
+        "round": 2,
+        "prompt": "b5a9b60a7a806e0b294f34717424c4b2dab421d3c10eebebfca6a768a9864d36",
+        "trace": "128810ba9ba4f5c91beef123220cd3242af3f5765d52ae4555ad1b193d21c885",
+        "usage": {
+          "input_tokens": 92653,
+          "cached_input_tokens": 75714,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1830,
+          "reasoning_output_tokens": 17
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/table/test_table.py → TableCellFillMode.EVEN_ROWS → _EvenRowsFill.should_fill_cell (fpdf/enums.py:1036), 0–64\n**Health Score:** 90/100\n\nBalanced score provisional. Rows 5–64 escape.\n\n## Test Suite Map\n\nStatic, runtime unknown. T1–T4/T6 clear. Two distinct public unit checks, no mocks, one PDF integration.\n- :985 grid XXX/.../XXX, :990 bool(True) at (0,0).\n- :965 PDF unavailable. Protect 0–4 despite heading override. Both edits preserve TFTFT. Other strategies/custom bypass (fpdf/enums.py:1075–1091, fpdf/table.py:417–423).\n- Generated paths caught six, one equivalent. Shared parity sweep catches both independent failures.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Odd (Warning)**\nSymptom: `[1036,\"i % 2 == 0\",\"i % 2 == 0 or i > 4\",[5],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Odd rows fill from 5.\nRemedy: Assert EVEN_ROWS.should_fill_cell(5,0) is False.\n\n**T5 Coverage Illusion — Even (Warning)**\nSymptom: `[1036,\"i % 2 == 0\",\"i % 2 == 0 and i < 64\",[64],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Row 64 loses fill.\nRemedy: Assert EVEN_ROWS.should_fill_cell(64,0) is True.\n\n## Summary\n\nCheck every index. Retain rendering coverage.",
+        "checks": [
+          {
+            "sha256": "c5f268c3fde39dabb2e14007f21644f2fc7a22568a4ac135b343638d89f93d2c",
+            "groups": {
+              "paths:.reject.F": [
+                [
+                  1036,
+                  "i % 2 == 0",
+                  "i % 2 == 0 or i > 4",
+                  [
+                    5
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "i % 2 == 0",
+                  "i % 2 == 0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean171",
+        "i": 0,
+        "round": 3,
+        "prompt": "b5a9b60a7a806e0b294f34717424c4b2dab421d3c10eebebfca6a768a9864d36",
+        "trace": "0725d6ffd2f7da30ce8e54d886de8ca91de2e8c8b53eaed2c8a09c38467fff87",
+        "usage": {
+          "input_tokens": 80448,
+          "cached_input_tokens": 62862,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1447,
+          "reasoning_output_tokens": 22
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** test/table/test_table.py → TableCellFillMode.EVEN_ROWS → _EvenRowsFill.should_fill_cell (fpdf/enums.py:1036), i=0–64\n**Health Score:** 90/100\n\nProvisional balanced score. Both parity regressions escape.\n\n## Test Suite Map\n\nStatic T1–T4/T6 review found clear, distinct public checks without mocks or architectural concerns. Runtime unknown.\n- Units 976–990 match XXX/.../XXX and bool(True) at (0,0).\n- PDF 948–965 unavailable. Credit rows 0–4 fully. fpdf/table.py:417 forwards i,j via enums.py:1080,1090. Other strategies bypass.\n- Both edits preserve TFTFT. Six generated edits caught, one equivalent. Each endpoint assertion catches only its edit.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 Coverage Illusion — Odd rows (Warning)**\nSymptom: `[1036,\"== 0\",\"== 0 or i == 63\",[63],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Row 63 gains fill.\nRemedy: Assert `TableCellFillMode.EVEN_ROWS.should_fill_cell(63,0) is False`.\n\n**T5 Coverage Illusion — Even rows (Warning)**\nSymptom: `[1036,\"== 0\",\"== 0 and i < 64\",[64],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Row 64 loses fill.\nRemedy: Assert `TableCellFillMode.EVEN_ROWS.should_fill_cell(64,0) is True`.\n\n## Summary\n\nParameterize all 65 rows. Keep PDF integration coverage.",
+        "checks": [
+          {
+            "sha256": "6d0ed3e4264e148ea1107485eec1a305d48b5dc98edac358870a438137686767",
+            "groups": {
+              "paths:.reject.F": [
+                [
+                  1036,
+                  "== 0",
+                  "== 0 or i == 63",
+                  [
+                    63
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:.accept.T": [
+                [
+                  1036,
+                  "== 0",
+                  "== 0 and i < 64",
+                  [
+                    64
+                  ],
+                  true,
+                  false
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 90
+          }
+        ]
+      },
+      {
+        "arm": "lean171",
+        "i": 1,
+        "round": 1,
+        "prompt": "c496e7ff28faeebde7f66cf065797a581db9897a48b5df1f0ec907d06a84b78d",
+        "trace": "a3f6f23cde863490668afb5bc88ab5124f4d721cb84c22301736a7bc7504e783",
+        "usage": {
+          "input_tokens": 80837,
+          "cached_input_tokens": 62868,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1674,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n**Mode:** Test Quality Review\n**Scope:** balanced · tests/test_internals.py:17–40 · src/dateutil/parser/_parser.py:412 · _ymd.could_be_day · 0–99\n**Health Score:** 85/100\n\nProvisional. Only 31 reaches the return.\n\n## Test Suite Map\nStatic unit smoke test, runtime unknown. Expected = actual throughout.\n- Bypasses L21–28 February, year unset → 2000 → 4✓ −6✗ 32✗ 29✓. L31–32 1999 → 29✗. L35–36 day set → 1✗.\n- L40 year only → 31✓ throughout. Tightening 31 fails.\n- Shared within groups only. Independent checks at 1, 0, 32.\n- T1 clear literals · T2 intentional private seam · T3 distinct states · T4 real object · T6 isolated.\n\n## Findings\n### 🟡 Warning\n**T5 Coverage Illusion — Minimum (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Valid days rejected.\nRemedy: `assert ymd.could_be_day(1)`\n\n**T5 Coverage Illusion — Zero (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero accepted.\nRemedy: `assert not ymd.could_be_day(0)`\n\n**T5 Coverage Illusion — Overflow (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Oversized days accepted.\nRemedy: `assert not ymd.could_be_day(32)`\n\n## Summary\nAdd checks after L40. Retain 31.",
+        "checks": [
+          {
+            "sha256": "38775c9a5c04da58719ebcd7d1120e6f04df88e4dc819e16c3c230e4cf213a0f",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "lean171",
+        "i": 1,
+        "round": 2,
+        "prompt": "c496e7ff28faeebde7f66cf065797a581db9897a48b5df1f0ec907d06a84b78d",
+        "trace": "f69ac53c053151699ed78bc2d23c723df1fe54f192cf28827e9d5bac3dfeed3a",
+        "usage": {
+          "input_tokens": 70984,
+          "cached_input_tokens": 55530,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1757,
+          "reasoning_output_tokens": 0
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** src/dateutil/parser/_parser.py:412 _ymd.could_be_day(0–99) · tests/test_internals.py:17–40\n**Health Score:** 85/100\n\nProvisional balanced score. Only 31 reaches line 412.\n\n## Test Suite Map\n\nOne unit smoke test, runtime unknown. Static expectations match throughout.\n- Bypasses L21–36: February without year (2000) 4✓ −6✗ 32✗ 29✓, 1999 29✗, day set 1✗.\n- L38–40: year only, 31✓ survives every edit.\n- Contract: 0✗ 1✓ 2✓ … 30✓ 31✓ 32✗ … 99✗. No shared killing assertion.\n- T1 clear literals, T2 intentional internal seam (#483), T3 distinct states, T4 real object, T6 isolated.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 paths:T.accept.F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Valid days lost.\nRemedy: Assert 1✓.\n\n**T5 paths:F.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero accepted.\nRemedy: Assert 0✗.\n\n**T5 paths:T.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Oversized days accepted.\nRemedy: Assert 32✗.\n\n## Summary\n\nReuse L40 setup. All seven edits then fail.",
+        "checks": [
+          {
+            "sha256": "af4ff97a4d9f5e25bbb8f109e314b991466c415dd7338b3c2d5dae3e9005ab37",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      },
+      {
+        "arm": "lean171",
+        "i": 1,
+        "round": 3,
+        "prompt": "c496e7ff28faeebde7f66cf065797a581db9897a48b5df1f0ec907d06a84b78d",
+        "trace": "1f69e3eebced3178c06b5c17b430d778506c30ccb52f7a8b3b629d93e30213a7",
+        "usage": {
+          "input_tokens": 71093,
+          "cached_input_tokens": 55754,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1731,
+          "reasoning_output_tokens": 7
+        },
+        "answer": "# Brooks-Lint Review\n\n**Mode:** Test Quality Review\n**Scope:** tests/test_internals.py:17–40 → src/dateutil/parser/_parser.py:412 _ymd.could_be_day (integers 0–99)\n**Health Score:** 85/100\n\nProvisional balanced score. Only 31 reaches line 412.\n\n## Test Suite Map\n\nStatic unit test ×1, runtime unknown. T1 clear assertions, T2 intentional internal contract, T3 distinct states, T4 real object, T6 isolated.\n\nExpected = original = all edits\n- L20–28 February, year unknown → L416 (2000) → 4✓ −6✗ 32✗ 29✓\n- L30–32 February 1999 → L420 → 29✗\n- L34–36 day set → L410 → 1✗\n- L38–40 year alone → L412 → 31✓\n\nL40 catches upper tightening. Each proposed assertion catches one group.\n\n## Findings\n\n### 🟡 Warning\n\n**T5 paths:T.accept.F (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 < value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 2 <= value <= 31\",[1],true,false]` `[412,\"return 1 <= value <= 31\",\"return 3 <= value <= 31\",[1],true,false]`\nSource: How Google Tests Software — Change coverage\nConsequence: Valid days rejected.\nRemedy: L40 `assert ymd.could_be_day(1)`\n\n**T5 paths:F.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 0 <= value <= 31\",[0],false,true]` `[412,\"return 1 <= value <= 31\",\"return -1 <= value <= 31\",[0],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Zero accepted.\nRemedy: L40 `assert not ymd.could_be_day(0)`\n\n**T5 paths:T.reject.T (Warning)**\nSymptom: `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 32\",[32],false,true]` `[412,\"return 1 <= value <= 31\",\"return 1 <= value <= 33\",[32],false,true]`\nSource: How Google Tests Software — Change coverage\nConsequence: Oversized days accepted.\nRemedy: L40 `assert not ymd.could_be_day(32)`\n\n## Summary\n\nKeep 31. Add all three checks without a month.",
+        "checks": [
+          {
+            "sha256": "ace0ee504f1e36c3e9a7e05ecc89a3a4a5ea6b13952ef3ede7c5068ac831856b",
+            "groups": {
+              "paths:T.accept.F": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 < value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 2 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 3 <= value <= 31",
+                  [
+                    1
+                  ],
+                  true,
+                  false
+                ]
+              ],
+              "paths:F.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 0 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return -1 <= value <= 31",
+                  [
+                    0
+                  ],
+                  false,
+                  true
+                ]
+              ],
+              "paths:T.reject.T": [
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 32",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ],
+                [
+                  412,
+                  "return 1 <= value <= 31",
+                  "return 1 <= value <= 33",
+                  [
+                    32
+                  ],
+                  false,
+                  true
+                ]
+              ]
+            },
+            "issues": [],
+            "score": 85
+          }
+        ]
+      }
+    ]
+  }
+}
