@@ -12,7 +12,7 @@ import { prepareDelivery } from '../skills/brooks-test/scripts/joint-gate.mjs';
 
 const originalArms=['base','candidate','followup','batch'];
 
-export function collect(root,arms=originalArms,panel=development,{keepRejected=false}={}) {
+export function collect(root,arms=originalArms,panel=development,{keepRejected=false,httpsFallback=false}={}) {
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));
   const records=[];
   for (const arm of arms) for (const [i,p] of panel.entries()) {
@@ -25,18 +25,30 @@ export function collect(root,arms=originalArms,panel=development,{keepRejected=f
       assert.equal(events.filter(e=>e.type==='turn.completed').length,1);
       const prompt=instruction(request(p),arm);
       assert.equal(JSON.parse(read('prompt-input.json')).at(-1).content.at(-1).text,prompt);
-      const answer=read('answer.txt');
       const finals=events.filter(e=>e.type==='item.completed' && e.item.phase==='final_answer');
+      // Some CLI versions emit WebSocket errors before successfully
+      // starting HTTPS. Keep the original final event and usage visible.
+      const fallback=httpsFallback && events.some(e=>e.type==='error');
+      if (fallback) {
+        assert.ok(events[0].type==='thread.started' && events[1].type==='turn.started');
+        assert.ok(events.slice(2,6).length===4 && events.slice(2,6).every((e,i)=>
+          e.type==='error' && e.message.startsWith('Reconnecting... '+(i+2)+'/5 (unexpected status 403 Forbidden')));
+        assert.ok(events[6].item.message.startsWith('Falling back from WebSockets to HTTPS transport.'));
+        assert.ok(!events.slice(7).some(e=>e.type==='error' || e.type==='turn.failed' || e.item?.type==='error'));
+        assert.equal(finals.length,1);
+        assert.equal(events.at(-2),finals[0]);
+      }
+      const answer=fallback?finals[0].item.text.trim():read('answer.txt');
       const ambiguous=keepRejected && finals.length>1;
       if (ambiguous) assert.equal(finals.at(-1).item.text.trim(),answer);
       const checks=ambiguous?[]:observed(events,answer);
       const {markdown,...receipt}=gate(answer,checks);
       if (ambiguous) assert.ok(!receipt.accepted);
-      else if (arm!=='base') {
+      else if (!fallback && arm!=='base') {
         assert.deepEqual(receipt,JSON.parse(read('receipt.json')));
         if (receipt.accepted) assert.equal(read('accepted.md'),answer);
       }
-      records.push({arm,i,round,prompt:digest(prompt),trace:digest(raw),usage:events.at(-1).usage,answer,checks,...(ambiguous?{finals:finals.length}:{})});
+      records.push({arm,i,round,prompt:digest(prompt),trace:digest(raw),usage:events.at(-1).usage,answer,checks,...(fallback?{httpsFallback:true}:{}),...(ambiguous?{finals:finals.length}:{})});
     }
   }
   return {locks,records};
