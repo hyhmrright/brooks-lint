@@ -8,7 +8,7 @@ import { reviewOverlap } from '../skills/brooks-test/scripts/range-plan.mjs';
 import { scoreFindings } from '../skills/brooks-health/scripts/score-dashboard.mjs';
 import { discover } from './verify166-probes.mjs';
 
-function render(config,scope,groups,overlap,original,caught) {
+export function render(config,scope,groups,overlap,original,caught) {
   const lines=['# Brooks-Lint Review','','**Mode:** Test Quality Review','**Scope:** '+scope];
   const entries=Object.entries(groups);
   const {score}=scoreFindings(entries.map(()=>({severity:'warning'})),config.preset);

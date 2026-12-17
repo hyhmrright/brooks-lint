@@ -1,3 +1,5 @@
+import { discover } from './verify166-probes.mjs';
+import { blind,assistedPanel } from './verify168-panel.mjs';
 // Opt-in. Never execute a command from a saved trace.
 import { identifiers,routing } from './verify167-panel.mjs';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
@@ -48,7 +50,8 @@ export function observed(events,answer) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [, ,root,arm,suite]=process.argv;
-  const panels={identifiers,routing,holdouts,expanded,fresh,ranges,remaining,republican,supplemental,luxon};
+  const panels={blind,identifiers,routing,holdouts,expanded,fresh,ranges,remaining,republican,supplemental,luxon};
+  if (suite==='assisted') panels.assisted=assistedPanel(discover);
   assert.ok(!suite || Object.hasOwn(panels,suite));
   const panel=suite ? panels[suite] : development;
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));
