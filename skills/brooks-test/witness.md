@@ -68,7 +68,8 @@ numeric min/max (Go 1.21+, Python, TS Math.min/Math.max), string len
 (Go/Python) and TS string parameter .length. Confirm the bindings and
 types first. For example use `"ast":{"language":"python","params":["s"],"types":["string"]}`
 with `return len(s) > 2` and `"domain":[[""],["ab"],["abc"]]`.
-Use `"probes":"paths"` for compound Boolean returns, nested min/max
+For exhaustive finite Boolean obligations use cases below first.
+Otherwise use `"probes":"paths"` for compound Boolean returns, nested min/max
 and consecutive early returns. It includes extended probes and accepts
 single-line TypeScript `if (x < 0) return -1;` guards. Replay over the
 whole declared domain. Each group names the set of affected original
@@ -392,3 +393,28 @@ Each hash covers original and edited outputs over every ordered domain
 input. If two drafts have the same hashes but different charges, compare
 their grouping and severity before delivery. A match on a finite domain
 cannot establish global equivalence or an independent scoring obligation.
+
+### Frozen host replay
+
+For a typed AST review, import `freezeReplay` and `prepareDelivery` from
+`scripts/joint-gate.mjs`. Save `freezeReplay(config)` with the independently
+reviewed inputs before collection. In a fresh process load the same immutable
+skill snapshot used by the reviewer. Call `prepareDelivery(config, savedLock)`
+before starting a session and pass its exact final Markdown to the returned
+function. Stop on preflight failure. Keep rejected receipts and never forward
+a draft without acceptance. The lock covers calculator sources and the exact
+serialized host configuration including property order. Keep it outside the
+reviewer's control. It does not attest to the reviewer's private inputs.
+
+Under the same lock compare accepted receipts by `diagnosis` (risk codes,
+T5 groups and severities) and `evidence` (distinct output fingerprints
+per group), even at equal scores. Review changes in either. These checks
+cannot compare prose or distinguish two non-T5 findings of the same code
+and severity. Continue to measure interactive checks separately.
+
+When both passes are required, import `confirmDelivery` from
+`scripts/confirm-delivery.mjs` and call `confirmDelivery(gate, markdown, checks)`.
+Pass the prepared gate and successful calculator JSON results captured by
+the host from this session only. Withhold Markdown on rejection and rerun
+the exact final text through source replay, including blank lines. Never
+construct the interactive record from the host receipt or reviewer prose.

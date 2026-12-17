@@ -24,6 +24,30 @@ Batch the following reads with the project configuration and known
 target files where possible. Apply configuration first. Reuse prior
 reads and fetch only missing evidence.
 
+For a single numeric Boolean predicate with an exhaustive list of
+up to 64 distinct independent inputs, use this short workflow. Read the numbered target
+files and config alongside these excerpts in one command from the skill
+directory. Expand for project settings, other behavior or missing evidence.
+
+```sh
+sed -n '6,21p;59,72p;98,107p;227,255p;271,291p;302,306p;315,327p' ../_shared/common.md
+sed -n '24,32p;183,273p' ../_shared/source-coverage.md
+sed -n '7,24p;38,45p;46,64p;79,102p;116,140p;162,186p;195,235p;250,$p' ../_shared/test-decay-risks.md
+sed -n '1,89p;118,141p;233,245p;317,350p;398,$p' test-guide.md
+sed -n '1,54p;88,96p;271,302p' witness.md
+```
+
+Apply the process below with cases mode and two calculator calls when
+successful. Use compact JSON stdin with source, first, ast, domain and
+controls, then repeat it with markdown set to the entire answer. Require
+the same checked score, empty issues and sha256. This is the JSON form
+of joint replay. Include any extra supported edits directly in the
+Markdown. The source checker automatically replays them alongside
+generated groups. Do not switch to explicit rows for an extra supported
+edit. Trace callers, test additional gaps and retry errors.
+Reuse these reads. Skip calculator source unless debugging. For all other
+reviews follow the standard setup.
+
 1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
 2. `../_shared/source-coverage.md` — batch Review Discipline and test sources
    (lines 24–32 and 183–273) with setup. Fetch other books for relevant
@@ -64,24 +88,23 @@ Scope Detection (`../_shared/common.md`) first.
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
    JSON on stdin. Use `--block` for source discovery. Start with the
    decision AST in witness.md for returns and guarded decisions
-   (including chained comparisons and signed remainder). For a single
-   Boolean return with multiple comparisons, run the AST before trying
-   rows. For a single integer threshold comparison returning a Boolean with a
-   parameter on the right, use "probes":"threshold" inside ast in both
-   --block and --joint. Keep one T5 per surviving outcome (accept or
-   reject), including all edits for that outcome. For compound Boolean
-   returns, nested min/max bounds and consecutive early returns use
-   "probes":"paths" in ast for discovery and delivery. Keep one finding
-   per returned group with every tuple. For a single Boolean return
-   with a finite ordered contract of up to 64 distinct inputs, use
-   "probes":"cases" instead if each input is independently required.
-   Confirm the corrective assertions are independent before scoring.
+   (including chained comparisons and signed remainder).
+   Select one AST mode in this order for discovery and joint replay.
+   For a single Boolean return over an explicitly exhaustive ordered
+   list of up to 64 distinct, independently required inputs, use
+   "probes":"cases" inside ast, even for compound comparisons. Copy
+   the full domain in contract order. One assertion can catch many
+   edits. Use exactly one T5 per returned group with all its tuples.
+   Never infer exhaustiveness from samples. Otherwise use "threshold"
+   for one integer comparison with a parameter on the right (one
+   finding per surviving outcome), or "paths" for compound predicates,
+   nested min/max and consecutive early returns.
    For guarded numeric ranges
    returning the input as fallback use "probes":"interval" instead
    when min/max bindings are available. Check both endpoints and a
    noncentral interior point when legal. Preserve the fallback group.
    TypeScript interval mode defaults to float for number. Use int
-   for explicitly integer contracts. For TypeScript AST discovery
+   for explicitly integer contracts. For typed AST discovery
    use --brief with the same block to omit excluded edits, then
    --joint with every surviving tuple. Check for other duties beyond
    generated edits. For TypeScript, a numeric branch may return its
@@ -121,7 +144,8 @@ Scope Detection (`../_shared/common.md`) first.
    Include Mode and Scope in the header. Write the severity word in each finding title.
 5. If the host supports a final response filter, register the gate in
    witness.md before drafting. Only release its accepted Markdown.
-   **Last action before sending an English source replay report** — run
+   **Last action before sending an English source replay report** — use
+   the full source JSON check above or run
    `node <this-skill>/scripts/check-witness.mjs --joint` using the same
    block, then `---REPORT---` and the entire proposed answer in that
    stdin. Preserve every character, including trailing spaces. Use

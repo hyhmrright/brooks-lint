@@ -14,12 +14,13 @@ import { projects as finiteProjects, oracle } from './verify159-panel.mjs';
 import { fresh, expected as contract } from './verify160-panel.mjs';
 
 const interval=process.argv[3]==='interval';
-const blind=process.argv[3]==='blind';
+const projected=process.argv[3]==='projected';
+const blind=projected || process.argv[3]==='blind';
 const finite=interval || process.argv[3]==='finite';
 const paths=blind || finite || process.argv[3]==='paths';
 const threshold=process.argv[3]==='threshold';
 const transfer=threshold || process.argv[3]==='transfer';
-const projects=blind?fresh:finite?finiteProjects:paths?load('verify158-projects','7d721e45e7f659e1aaecc2d9d0306e6e14d88b649f2d355b61bc5139418d60b1'):transfer?load('verify156-projects','4e81b2e87059c0c9a61847feb5447dd255bfcee984279d4528f616f1b2b58d33'):load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae64976cc7c0e276f0f7887775fed122');
+const projects=projected?(await import('./verify161-panel.mjs')).sources:blind?fresh:finite?finiteProjects:paths?load('verify158-projects','7d721e45e7f659e1aaecc2d9d0306e6e14d88b649f2d355b61bc5139418d60b1'):transfer?load('verify156-projects','4e81b2e87059c0c9a61847feb5447dd255bfcee984279d4528f616f1b2b58d33'):load('verify155-projects','288698f8242e967a8fbf7e0735194d04ae64976cc7c0e276f0f7887775fed122');
 const configs=paths?projects.map(p=>p.config):transfer?load('verify156-controls','a06f0a84b174f95b2b57d610474762b4d18dbc1e5bda902a7dfc488aaac03a3e'):load('verify155-controls','812f2c66423725208e58fbff71890a4cfa9ee8e8876cd907ebd7d382c5fc14a3');
 for (const [i,data] of configs.entries()) {
   if (interval && i===0) continue;
@@ -29,10 +30,16 @@ for (const [i,data] of configs.entries()) {
   if (threshold) ast.probes='threshold';
   if (process.argv[3]==='repeat') ast.probes='extended';
   const lines=source.split('\n');
-  const pinned=snapshot(process.argv[2],projects[i])[0].content.split('\n');
+  const p=projects[i];
+  if (projected) {
+    const [path,line,hash,statement]=p.origin;
+    const file=snapshot(process.argv[2],{...p,files:{[path]:hash}})[0];
+    assert.equal(file.content.split('\n')[line-1],statement);
+  }
+  const pinned=(projected?p.implementation:snapshot(process.argv[2],p)[0]).content.split('\n');
   assert.deepEqual(pinned.slice(first-1,first-1+lines.length),lines);
   const inputs=domain.concat(controls.map(c=>c[0]));
-  const expected=blind?inputs.map(args=>contract(i,args)):finite?inputs.map(args=>oracle(i,args)):paths?inputs.map(([x,a,b])=>i===0?x>0 && x<65536:
+  const expected=projected?[...p.truth,...controls.map(c=>c[1])]:blind?inputs.map(args=>contract(i,args)):finite?inputs.map(args=>oracle(i,args)):paths?inputs.map(([x,a,b])=>i===0?x>0 && x<65536:
     i===1?x<a?a:x>b?b:x:Math.sign(x)):transfer?inputs.map(([x,a,b])=>{
     if (i===0) return Buffer.byteLength(x)>=a;
     if (i===1) return x<a?a:x>b?b:x;
@@ -53,8 +60,8 @@ for (const [i,data] of configs.entries()) {
   if (i===0) {
     const dir=mkdtempSync(join(tmpdir(),'brooks-abs-'));
     try {
-      const result=blind?'float64':'bool';
-      const params=blind?'value,min,max float64':finite?'a,low,high float64':paths?'val int64':transfer?'paramValue string,min int':'threshold,value float64';
+      const result=blind && !projected?'float64':'bool';
+      const params=projected?'x0,x1,y0,y1 int':blind?'value,min,max float64':finite?'a,low,high float64':paths?'val int64':transfer?'paramValue string,min int':'threshold,value float64';
       const funcs=bodies.map(body=>'func('+params+')'+result+'{\n'+body+'\n}').join(',\n');
       const program='package main\nimport ("encoding/json"; "os")\nfunc main(){var out [][]'+result+';'+
         'for _,f:=range []func('+params+')'+result+'{'+funcs+'}{var row []'+result+';'+

@@ -86,7 +86,9 @@ function expression(text,params,language,types) {
     let left=sum(),chain;
     while (['<','<=','>','>=','==','!=',...(ts?['===','!==']:[])].includes(peek())) {
       const token=take(),right=sum();
-      expect((!chain || py) && (left.type==='string' && right.type==='string' ||
+      const booleanPair=left.type==='bool' && right.type==='bool' &&
+        ['==','!=','===','!=='].includes(token[0]);
+      expect((!chain || py) && (booleanPair || left.type==='string' && right.type==='string' ||
         numeric(left) && numeric(right) && promote(left,right)));
       const term=node(token[0],left,right,token);
       chain=chain?node('and',chain,term):term;
@@ -285,7 +287,8 @@ export function decisionEdits(raw,inputs,add,spec,proposal) {
       // Only explicit connectors have a token. An implicit Python chain
       // must keep its shared operand and cannot be edited as literal 'and'.
       if (n.token && n.left.type==='bool') {
-        const alternate={and:'or',or:'and','&&':'||','||':'&&'};
+        const alternate={and:'or',or:'and','&&':'||','||':'&&',
+          '==':'!=','!=':'==','===':'!==','!==':'==='};
         replace(n.token,alternate[n.op],role+'.'+i+'.connector.'+connector++);
       }
       if (n.type==='bool' && n.left.type!=='bool') {

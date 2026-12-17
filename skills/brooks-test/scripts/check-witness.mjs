@@ -483,7 +483,7 @@ function rendered(text,groups,normalize,collect,allowClean=false) {
     requireThat(match && tuples.length,'unmatched T5 evidence');
     return {severity,id:match[0],tuples:normalize?evidence.map(t=>JSON.stringify(t)):tuples};
   });
-  return {report:entries,score:Number(scores[0][1])};
+  return {report:entries,codes:report.map(r=>r.code),score:Number(scores[0][1])};
 }
 
 // For unsupported expressions, check the template without implying a replay.
@@ -493,8 +493,8 @@ export function formatOnly(markdown,preset) {
   return {replayed:false,findings:report.length,issues:score===computed?[]:[['expected score',computed]]};
 }
 
-export function check(data) {
-  return inspect(data,false);
+export function check(data,{inventory=false}={}) {
+  return inspect(data,false,undefined,false,inventory);
 }
 
 // Only accept another spelling of the very same source change. Reuse the
@@ -532,7 +532,7 @@ function typedEvidence(rows,lines,domain,ast) {
   }).sort((a,b)=>a.index-b.index).map(e=>e.row.tuple);
 }
 
-function inspect(data,generated,normalize,allowClean=false) {
+function inspect(data,generated,normalize,allowClean=false,inventory=false) {
   if (Object.hasOwn(data,'source')) {
     fields(data,['source','first','ast','history','domain','range','product','controls','caller','previous','markdown','preset']);
     const {rows,lines,excluded,baseline,equivalents,retention,decisions}=discover(data);
@@ -547,7 +547,7 @@ function inspect(data,generated,normalize,allowClean=false) {
       return domain.every(args=>direct.has(JSON.stringify(args)));
     })();
     const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true,
-      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain,data.ast) : undefined,Boolean(clean));
+      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain,data.ast) : undefined,Boolean(clean),inventory);
     const pending=retention.filter(r=>!['survives','caught'].includes(r.status));
     if (pending.length) {
       result.issues.push(['recheck prior evidence',pending]);
@@ -612,7 +612,13 @@ function inspect(data,generated,normalize,allowClean=false) {
     if (remaining.size) issues.push(['missing findings',[...remaining.keys()]]);
     const {score}=scoreFindings(data.report,data.preset);
     if (score!==data.score) issues.push(['expected score',score]);
-    if (!issues.length) output.score=score;
+    if (!issues.length) {
+      output.score=score;
+      if (inventory && data.markdown) {
+        output.inventory=data.report.map(({id,severity},i)=>
+          JSON.stringify([data.codes[i],id,severity])).sort();
+      }
+    }
   } else requireThat(!Object.hasOwn(data,'score'),'score requires report');
   return output;
 }
