@@ -38,6 +38,11 @@ scenario/outcome names, hidden fixture state, oversized setup and failures that
 cannot be localized. Show the actual interpretability cost. Multiple assertions
 or no message strings are not inherently obscure when failure output is precise.
 
+For T1, check whether the failure location and local literals already
+identify the scenario and expected result. A generic name alone in a
+single self-explanatory assertion needs evidence of actual ambiguity
+before scoring. Retain findings when setup or competing scenarios hide intent.
+
 ### Step 2a: Scan for Test Brittleness
 
 Identify a concrete behavior-preserving transformation that fails an existing
@@ -67,10 +72,87 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 ### Step 4: Scan for Coverage Illusion and Architecture Mismatch
 
-For **T5 Coverage Illusion**, list the in-scope obligations in contract order.
-For each, walk the implementing decisions in source order and record which
-assertions distinguish correct from broken outcomes. Revisit unchecked decisions
-before reporting. Mark any sampling limits in the map.
+For **T5 Coverage Illusion**, use two passes over the same working inventory.
+
+**Replay before drafting.** When Node and execution are allowed, follow
+[witness.md](witness.md) to run the bundled calculator on supported paths.
+Compare the translation against the source, especially caller constants,
+casts and split delimiters. If unavailable or outside its vocabulary, do
+the same checks manually and disclose the limit. Keep discovering other
+behaviors even when one example fails verification.
+
+**Establish the baseline first.** In the suite map show the original
+expected and actual values for each distinct assertion path used as evidence.
+Start at the test call. Substitute the helper result back into the complete
+caller expression, retaining constants, parentheses, conversions and final
+guards. For example, if a billed amount is `(usage + 4)/4 + fee` with integer
+division, zero usage and zero fee still produce `(0 + 4)/4 + 0 = 1`.
+**Before reporting a failing test**, show the fully reduced arithmetic
+with numbers in place of calls. For integer division, check the result
+backwards. For a nonnegative dividend and positive divisor require
+`dividend = quotient × divisor + remainder` with `0 ≤ remainder < divisor`.
+A dividend equal to the divisor gives one, even when the original input
+was zero. Reconcile this result with the suite map. If the results disagree,
+leave the baseline unresolved and unscored. A failing or unresolved baseline
+cannot prove a surviving change.
+
+1. **Discover in contract order.** For each obligation, visit decisions in
+   source order. Give each guard, update and return its own row keyed by
+   location and observable effect. Keep repeated conditions at different
+   sites separate. Record which assertions protect each row. For a guard,
+   try bypassing it and changing its selected outcome separately. For an
+   update, try skipping it or changing one operand. Keep going after the
+   first gap. Prefer plausible mistakes in existing operators, operands
+   and returns. Avoid inventing special cases to evade individual inputs.
+   Mark sampling limits in the map.
+2. **Recheck in assertion order.** For each proposed change, start from the
+   original source and apply that change alone. Recompute both sides of
+   every relevant assertion, including shared helpers used to build the
+   expected value. Record the first check that catches it. Revisit every
+   row without a disposition before grouping findings in Step 5. Keep
+   surviving examples from both passes. When earlier evidence is available,
+   finish fresh discovery first, then recheck each unmatched witness against
+   today's source and assertions. Record what caught or invalidated it, or
+   retain it under its obligation. Silence in a later pass settles nothing.
+
+**Numeric boundaries.** Work in the implementation's types. For each cutoff,
+write down the nearest reachable value below, at and above it in the allowed
+domain. Calculate the compared expression after conversions, truncation,
+rounding and overflow. For a derived limit, work back to candidate inputs
+and substitute them forward. Mark unreachable equality explicitly. Do not assume every
+result is reachable. For example, consecutive nonnegative integers 5 and 6
+give 8 and 10 for `2 + n + n/3` with integer division. Neither gives 9.
+
+**Prove the branch outcome.** For each reported guard edit, show a short
+trace in the evidence. Substitute the same input into both predicates,
+evaluate the typed operands first, then show truth value, selected arm and
+final result. For example, suppose a queue returns `x` if `x > k` and `k`
+otherwise. Change the condition to `x > k - 1` with `k = 8`.
+
+| x | Original | Changed |
+| --- | --- | --- |
+| 7 | 7 > 8 is false → k = 8 | 7 > 7 is false → k = 8 |
+| 8 | 8 > 8 is false → k = 8 | 8 > 7 is true → x = 8 |
+
+Discard both witnesses. In the integer domain without overflow only equality
+can switch arms here, and the arms agree there. Try moving the threshold
+the other way. At 9, `9 > 8` returns 9 but `9 > 9` returns 8. Recheck the
+scope and tests before claiming a gap.
+
+**Walk a schedule from its first input.** Include early returns, the first
+ordinary band and the default. For each row in the suite map record:
+
+- **Entry and exit.** Start with the last legal input on one side and
+  the first on the other. Move the cutoff one step each way separately.
+  For an isolated equality case, also try widening it to consume its
+  nearest legal neighbor, even if deleting the case fails a test.
+- **Value.** At the first reachable input in each band, hold the guards
+  fixed and change the returned value by one in each legal direction.
+  Check an interior input as well when one exists. Follow shared helpers
+  on both sides of the assertion.
+
+Record caught, equivalent, surviving or unresolved for each direction.
+Keep both surviving witnesses even if they belong in the same finding.
 
 Within each obligation, first check explicit regression warnings in source
 comments and non-obvious guards. Recreate the precise shortcut they warn
@@ -148,16 +230,19 @@ the same? Keep that behavior active and remove neighboring conditions that
 could independently produce the expected result. Check whether the alternate
 path could wrongly require one of those conditions and still pass the suite.
 
-For each candidate, state the smallest plausible change and an input that
-distinguishes it from the original. Trace both versions through all relevant
-tests in scope, including indirect checks. Discard the candidate if an existing
-test catches it. For a surviving regression, show the required and changed
-outcomes and the smallest assertion that passes the original and fails the
-changed version. A missing combination or arbitrary hardcoding to fit examples
-alone proves no gap. Distinguish a current production defect from missing
-protection against a future regression.
+**Final output check.** Replay the exact edit and input written in the
+finding, including the selected source occurrence. Trace both versions to
+the final observable return, error or state. Check the explanation against
+the arithmetic too. For integer division, name the dividend, divisor and
+quotient at the witness and at any test claimed to mask it. For example,
+`7/8` yields zero while `8/8` yields one. Neither divides by zero.
+A later guard can mask a branch difference. If the outputs agree, discard that witness and try the next
+legal input. If the original already violates the contract, separate that
+defect from a future regression. Discard changes caught by any direct or
+indirect check in scope. For each surviving gap, show both outcomes and the
+smallest assertion that passes the original and fails the change. A missing
+combination or hardcoding to fit examples alone proves no gap.
 
-Before quoting an exact result, replay the witness from its stated setup.
 For stateful transformations, trace the state entering each step and what
 that step emits. Check equality at slice boundaries and distinguish the
 original input from already transformed data. Preserve case, empty strings,
@@ -247,16 +332,105 @@ original and changed result, and the assertion that would catch the change
 the inventory against the suite map so a second path cannot disappear when
 examples are grouped.
 
-Split a combined diagnosis when either decision can fail while the other
-still holds, even for symmetric inputs with identical outputs. Conversely,
-when one change breaks several calls, check that the same corrective test
-protects the same obligation before counting it once. Keep each supporting
-witness with its finding. Resolve conflicting grades from impact evidence
-or leave the disputed grouping unscored.
+**Check independence before counting.** For two suspected gaps,
+first identify the contract decisions. Multiple inputs exposing the same
+missing rule with the same fix are examples of one gap. For a schedule,
+use one finding per unprotected transition with its adjacent input pair.
+Attach both shifts to it. Keep a separately changeable band value under
+its own rule when an interior check distinguishes it from the transition. For distinct
+decisions, apply each change alone and check both assertions against it. When
+each change fails its own assertion while the other still passes, write
+two separate findings. For example, suppose a tariff is 3 below 10 units
+and 5 otherwise. Extending the first rate through 10 breaks the check at
+10 but preserves 9. Raising that rate to 4 breaks 9 but preserves 10.
+Report the transition and the rate separately, even in one table-driven
+test. In contrast, two spellings of the same cutoff error that break the
+same checks for the same reason belong together.
 
-Group examples of the same failed obligation with a shared cause and remedy
-into one finding. Keep independently correctable failures separate even when
-they share a risk code. Justify severity in the Consequence with the affected
+**Key compound predicates by the required decision.** For supported
+methods run the compound replay in witness.md before grouping. The
+calculator derives the edge from the comparison and the pair decision
+from the changed component or limit. Compare with the contract. Keep
+every tuple of one supported decision in the same finding, even when
+the edits have different distinguishing inputs. Before counting
+mutations of a multidimensional range check, write one row for each
+axis and side, plus the empty-range rule. For each lower edge substitute
+another origin. For each upper edge change the origin and the extent
+separately. Keep both surviving substitutions on that upper-edge row
+when the contract specifies one endpoint. Equal fixture values can hide
+errors on several edges. A shared fixture does not make them one rule.
+Check zero extent independently on each axis, including the value returned
+on early exit. A removed guard can be redundant even when the return is
+underprotected. Do not charge a row without a surviving counterexample.
+
+For optional limits applied to a pair, check each output component under
+each limit, including limits beyond both components and limits that should
+leave the pair unchanged. Probe replacing zero with a nonzero default as
+well as skipping the operation. When zero and absence are equivalent for
+all legal inputs, describe the observable failure of a wrong default.
+Do not claim omission itself fails. Check crossed bounds separately.
+
+Compare the required behavior, cause and corrective assertion when the
+checks overlap. A shared line, equal output or equal severity alone cannot
+decide grouping. Keep disputed splits unscored. Finally walk the inventory
+in source order. Map every proven gap to one finding, keeping all distinct
+supporting examples there. Check for dropped rows, edits outside the requested scope or format, and duplicate charges
+before totaling.
+
+**Check the entire rule before grouping.** For an indexed selection, probe
+the starting position, stopping condition and stride independently, then
+empty input. For a schedule, try the last legal input even when the last
+band contains a tested point. For a numeric formula, check the starting
+value, growth and rounding separately in every branch. Retain a witness
+for each exposed term. If the contract only requires an exact result per
+branch, group those witnesses under that branch's result. Split distinct
+contract guarantees (such as a separately specified rate and fixed fee)
+when independent checks distinguish them. Never derive the number of
+findings from the number of literals.
+
+For clipping, test each transition from outside and inside, then change
+the in-range return with both guards intact. For periodic outputs test
+reduction across multiple periods, wrap decisions on both sides of each
+cutoff and the unchanged middle return. Preserve signed remainder rules.
+Probe each axis with unequal origins and extents. For optional bounds
+separate zero from absence and test conflicting bounds in both orders.
+
+**Reconcile by behavior.** Keep a stable key for each independent contract
+decision and observable result within this scope. Compare keys in both
+directions across discovery passes, before looking at totals. If a key
+vanishes, retry its earlier witness against all controls. Restore supported
+gaps, record why any others were refuted, and leave unresolved losses visible.
+For supported scalar predicates, use the typed decision AST in `witness.md`. Check
+each comparison independently with the others permitting the path.
+Include both signs for signed operations where legal. Trace the final
+observable return after any threshold move. Check a second step when
+equality masks the first. Compare prior exact tuples via `history`
+even if the decision counts match. Finish source replay with `--joint`.
+For supported functions, start with a fresh source replay over the full
+finite domain. Keep the returned keys and exact tuples for comparison.
+Check both directions at each cutoff, the value within each band, the
+last legal input, comparison width and both return widths where applicable.
+For tokenization, distinguish relative input, empty input, repeated and
+trailing separators and truncation. Compare against the prior keys only
+after this pass. An exclusion for one edit cannot close the entire behavior.
+A new spelling or input for the same failure can replace a witness without
+losing the behavior. Preserve distinct decisions even on one line. Run the
+report check in `witness.md` on supported examples. Resolve every discrepancy
+before copying the findings and single score line into the report.
+
+**Publish only the final witness.** Reconstruct each finding from the checked
+rows. Read each example in isolation, including any structured evidence.
+If the trace disproves a proposed result, delete the entire example from
+the finding. Replace it only with an independently checked edit and its own
+trace. Never leave a stale example followed by a correction. If none survive,
+drop the finding and recompute the total. Keep negative controls in the map
+without formatting them as findings. Preserve requested machine-readable
+syntax exactly, including the first character inside each code span.
+
+When comparing reports, list added and lost obligations
+even if the totals match.
+
+Justify severity in the Consequence with the affected
 behavior and evidence of its reach. For T5, explain which contract boundary a
 regression can cross undetected (normally Warning), or what protection remains
 and why the added check has limited impact (Suggestion). Apply the shared
