@@ -3,16 +3,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { digest } from './codex-eval.mjs';
-import { panel } from './verify162-panel.mjs';
+import { panel as development } from './verify162-panel.mjs';
 import { observed } from './verify162-run.mjs';
 import { request } from './verify134-design.mjs';
 import { strictDelivery } from '../skills/brooks-test/scripts/confirm-delivery.mjs';
 import { prepareDelivery } from '../skills/brooks-test/scripts/joint-gate.mjs';
 
-const arms=['base','candidate','followup','batch'];
-const size=panel.length*3;
+const originalArms=['base','candidate','followup','batch'];
 
-export function collect(root) {
+export function collect(root,arms=originalArms,panel=development) {
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));
   const records=[];
   for (const arm of arms) for (const [i,p] of panel.entries()) {
@@ -37,7 +36,9 @@ export function collect(root) {
   return {locks,records};
 }
 
-export function summarize({locks,records}) {
+export function summarize({locks,records},arms=originalArms,panel=development) {
+  const size=panel.length*3;
+  assert.equal(locks.length,panel.length);
   assert.equal(records.length,arms.length*size);
   assert.equal(new Set(records.map(r=>r.trace)).size,arms.length*size);
   return records.map(({arm,i,round,prompt,usage,answer,checks},n)=>{
@@ -61,21 +62,27 @@ export function summarize({locks,records}) {
 }
 // Compare observed output vectors within the same project and ordered domain.
 // Rejected drafts still contribute their individually replayable examples.
-export function compare(rows) {
-  return arms.flatMap(arm=>panel.map(({repo},i)=>{
+export function compare(rows,arms=originalArms) {
+  return arms.flatMap(arm=>development.map(({repo},i)=>{
     const batch=rows.filter(r=>r.i===i && r.arm===arm);
     const base=rows.filter(r=>r.i===i && r.arm==='base');
+    for (const group of [base,batch]) {
+      assert.deepEqual(group.map(r=>r.round).sort(),[1,2,3],'missing or duplicate round');
+    }
     const sum=key=>batch.reduce((n,r)=>n+Number(r[key]),0);
     const scores=batch.map(r=>r.score);
     const vectors=new Set(batch.flatMap(r=>r.behaviors));
     const reference=new Set(base.flatMap(r=>r.behaviors));
     const retained=[...reference].filter(h=>vectors.has(h)).length;
-    const paired=batch.reduce((n,r,j)=>n+base[j].behaviors.filter(h=>!r.behaviors.includes(h)).length,0);
+    const paired=batch.reduce((n,r)=>{
+      const match=base.find(b=>b.round===r.round);
+      return n+match.behaviors.filter(h=>!r.behaviors.includes(h)).length;
+    },0);
     const distinct=key=>new Set(batch.filter(r=>r.host).map(r=>r[key])).size;
     return {arm,repo,scores:scores.join('/'),spread:Math.max(...scores)-Math.min(...scores),
       strict:sum('strict'),recovered:sum('recovered'),examples:sum('examples'),invalid:sum('invalid'),
       diagnosis:distinct('diagnosis'),evidence:distinct('evidence'),retained,reference:reference.size,
-      pairedLosses:paired,tokens:sum('tokens'),uncached:sum('uncached')};
+      pairedReference:base.reduce((n,r)=>n+r.behaviors.length,0),pairedLosses:paired,tokens:sum('tokens'),uncached:sum('uncached')};
   }));
 }
 

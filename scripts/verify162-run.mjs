@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { session } from './run-codex-evals.mjs';
 import { request } from './verify134-design.mjs';
-import { panel,originals } from './verify162-panel.mjs';
+import { panel as development,originals } from './verify162-panel.mjs';
 import { strictDelivery } from '../skills/brooks-test/scripts/confirm-delivery.mjs';
 
 // Recognize the two observed CLI pipelines conservatively. A shell trace
@@ -42,7 +42,9 @@ export function observed(events,answer) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
-  const [, ,root,arm]=process.argv;
+  const [, ,root,arm,suite]=process.argv;
+  assert.ok(!suite || ['holdouts','expanded'].includes(suite));
+  const panel=suite ? (await import('./verify163-panel.mjs'))[suite] : development;
   const locks=JSON.parse(readFileSync(join(root,'locks.json')));
   const gates=panel.map((p,i)=>strictDelivery(p.config,locks[i]));
   const files=panel.map(p=>originals(root,p));

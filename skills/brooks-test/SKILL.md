@@ -38,23 +38,31 @@ sed -n '6,21p;59,72p;98,107p;227,255p;271,291p;302,306p;315,327p' ../_shared/com
 sed -n '24,32p;204,221p;258,273p' ../_shared/source-coverage.md
 sed -n '7,24p;38,45p;46,64p;79,102p;116,140p;162,186p;195,235p;250,$p' ../_shared/test-decay-risks.md
 sed -n '7,31p;34,87p;118,129p;317,337p;398,412p;421,$p' test-guide.md
-sed -n '1,108p;271,302p' witness.md
+sed -n '1,35p;42,83p;97,105p;155,173p;285,294p' witness.md
 ```
 
 Select the probe mode in Process step 3. Cases requires explicitly
 independent Boolean inputs (up to 64). For cases, use compact source JSON
 for discovery and repeat with markdown for joint replay. For other
 eligible decisions use --brief and --joint with the same block.
-Keep the full
-product for independent integer axes. Use named parameter order and
+Keep the full product for independent integer axes. Use named parameter order and
 include controls outside the domain. For nested limits verify the
 unclipped interior as well as both ends. When discovery is empty,
 probe a changed interior result before claiming protection.
 For chained lower bounds try equality alone on each axis, with a
 positive interior coordinate, independently of shrinking the upper limit.
-For clipping probe a cutoff shifted by one interval width, a reflected
-interior and a rescaled input. Check all controls before retaining edits.
-For paths and interval, verify all additional edits together. Batch tuples
+For clipping, batch these independent probes with discovery when possible.
+For guarded clipping check each item separately in the same batch.
+- Shift each cutoff outward by one interval width and separately
+  replace the guard threshold with the opposite bound.
+- Extend each guard with equality at the opposite endpoint.
+- Reflect the fallback around the midpoint (lower + upper - input),
+  double it and square it as three separate edits.
+
+For nested limits double, square and cube the raw input before clipping.
+Use only type-safe edits on the declared domain and check every control.
+Keep distinct output vectors even when one assertion kills them all.
+For paths and interval, verify all additional edits together. Batch any remaining tuples
 in one more --brief call with "history":{"extra":[...]} in the header.
 This temporary key requests regrouping. Inspect each retention status,
 use the returned groups and drop history for --joint. Include every
@@ -100,7 +108,8 @@ Scope Detection (`../_shared/common.md`) first.
    Check each against the contract, implementation and all tests
    in scope. Map each explicit regression warning to a distinguishing input
    and the assertion that catches it or the gap that survives.
-3. **Before drafting any T5 finding**, read the opening, Decision AST and
+3. **Before drafting any T5 finding**, use the Setup excerpts for eligible
+   numeric decisions. Otherwise read the opening, Decision AST and
    Final Markdown sections of `witness.md` together. Load other sections
    only for the selected fallback or host filter. When allowed,
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
