@@ -16,7 +16,7 @@ const suites=[
   [retry,'retry.json','1cd32b04e99a1c5a92ac4696a47183c7be01ab17ad521aeca1634e8923e1aa69']
 ];
 
-export function collect(root,[{arms,panel,prompt},file,pin]) {
+export function collect(root,[{arms,panel,prompt},file,pin],{keepFailures=false}={}) {
   const manifest=readFileSync(join(root,file),'utf8');
   assert.equal(digest(manifest),pin);
   const records=[];
@@ -25,6 +25,11 @@ export function collect(root,[{arms,panel,prompt},file,pin]) {
     assert.equal(JSON.parse(read('prompt-input.json')).at(-1).content.at(-1).text,prompt(p,arm));
     const raw=read('events.jsonl');
     const events=raw.trim().split('\n').map(JSON.parse);
+    if(keepFailures && events.at(-1).type==='turn.failed'){
+      assert.ok(!events.some(e=>e.type==='turn.completed'));
+      records.push({arm,i,round,trace:digest(raw),failure:events.at(-1).error.message});
+      continue;
+    }
     assert.equal(events.at(-1).type,'turn.completed');
     assert.equal(events.filter(e=>e.type==='turn.completed').length,1);
     const finals=events.filter(e=>e.type==='item.completed' && e.item.phase==='final_answer');
@@ -46,7 +51,7 @@ export function widerLoki(config) {
   return {...config,controls:[...config.controls,...spans.map(args=>[args,false])]};
 }
 
-export function replay({manifest,records},[{arms,panel,prompt,projects=blind.projects},,pin]) {
+export function replay({manifest,records},[{arms,panel,prompt,projects=blind.projects},,pin],{keepFailures=false}={}) {
   assert.equal(digest(JSON.stringify(manifest,null,2)),pin);
   const rows=[];
   const size=projects.length*3*arms.length;
@@ -62,6 +67,10 @@ export function replay({manifest,records},[{arms,panel,prompt,projects=blind.pro
     for (const round of [1,2,3]) {
       const r=records[rows.length];
       assert.deepEqual([r.arm,r.i,r.round],[arm,i,round]);
+      if(keepFailures && r.failure){
+        rows.push({arm,i,round,strict:false,failure:r.failure,score:null,tokens:null,uncached:null});
+        continue;
+      }
       assert.ok(r.finals===1 || !r.checks.length);
       const {examples,truncated}=gate(r.answer).proposals;
       assert.ok(!truncated);
