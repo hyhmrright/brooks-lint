@@ -18,10 +18,10 @@ export function mutations(p) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [root,index,suite='holdout']=process.argv.slice(2);
-  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch','history','paths'].includes(suite));
+  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch','history','paths','compact'].includes(suite));
   let inputs=panel;
-  const paths=suite==='paths'?await import('./verify184-inputs.mjs'):null;
-  if (suite==='paths') inputs=()=>paths.baseline;
+  const paths=suite==='compact'?await import('./verify185-inputs.mjs'):suite==='paths'?await import('./verify184-inputs.mjs'):null;
+  if (paths) inputs=()=>paths.baseline;
   if (suite==='history') inputs=(await import('./verify183-panel.mjs')).panel;
   if (suite==='batch') inputs=(await import('./verify182-panel.mjs')).panel;
   if (suite==='callers') inputs=(await import('./verify181-panel.mjs')).panel;

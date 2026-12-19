@@ -19,7 +19,7 @@ export const screen=JSON.parse(raw);
 
 // Only use the reviewed suite ledger. The second copy and public outputs
 // are reserved for independent preflight and post-delivery adjudication.
-export function screened({projects,screen},i){
+export function screened({projects,screen},i,limit=2){
   const p=projects[i],runs=screen.tests[i];
   const {first:line,source}=p.config;
   const site={repo:p.repo,revision:p.commit,file:Object.keys(p.files)[0],line,source};
@@ -29,7 +29,7 @@ export function screened({projects,screen},i){
     runs[0].line===null && !runs[0].failures.length,
     suite:r.failures.length?'assertion-failed':'passed',assertion:r.failures[0]}));
   const decisions=screenHistory(site,candidates,evidence);
-  const extra=decisions.filter(r=>r.status==='eligible').slice(0,2).map(r=>r.tuple);
+  const extra=decisions.filter(r=>r.status==='eligible').slice(0,limit).map(r=>r.tuple);
   const config={...p.config};
   if(extra.length){
     const {groups}=check({...config,history:{extra}});

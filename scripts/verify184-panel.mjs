@@ -12,9 +12,9 @@ export { projects };
 export const screen=load('verify184-screen','3ffb50e261c25d032d8ef554582cbec99827f0dc4c1af12dab2b52c74c17b817');
 export const arms=['retry173','paths184'];
 
-export function prepare(study,i){
+export function prepare(study,i,sibling,limit){
   const p=study.projects[i];
-  const initial=prior.screened(study,i).project.config;
+  const initial=prior.screened(study,i,limit).project.config;
   const config=structuredClone(initial);
   const reads={...p.reads};
   let scope=p.scope;
@@ -30,6 +30,11 @@ export function prepare(study,i){
     scope+=' plus line 1355 forward and reverse equality (unoptimized#12 and #13)';
     reads['vm_test.go']='1350,1356p;1385,1393p;3292,3294p;3449,3516p';
     reads['vm.go']='45,64p;129,157p;170,191p;270,291p';
+  }
+  if(sibling){
+    config.controls.push(sibling.control);
+    scope+=' plus '+sibling.scope;
+    Object.assign(reads,sibling.reads);
   }
   const site={repo:p.repo,revision:p.commit,file:Object.keys(p.files)[0],line:config.first,source:config.source};
   const runs=study.screen.tests[i];
