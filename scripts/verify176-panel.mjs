@@ -1,0 +1,35 @@
+import { readFileSync } from 'node:fs';
+import { digest } from './codex-eval.mjs';
+import assert from 'node:assert/strict';
+import * as original from './verify173-panel.mjs';
+import { retry } from './verify173-anchors.mjs';
+
+export const projects=JSON.parse(readFileSync(new URL('../evals/codex/verify176-projects.json',import.meta.url)));
+export const arms=['exact172','retry173'];
+export function panel(arm) {
+  assert.ok(arms.includes(arm));
+  return original.panel(arm==='exact172'?arm:'short173',projects);
+}
+export const prompt=(p,arm)=>arm==='exact172'?original.prompt(p,arm):retry.prompt(p);
+
+export { stacksFrom } from './verify175-panel.mjs';
+
+export function controls(chains) {
+  assert.equal(chains.length,projects.length*2);
+  for (const [i,p] of projects.entries()) {
+    const [base,forced]=chains.slice(i*2,i*2+2);
+    assert.deepEqual([base.i,base.force,forced.i,forced.force],[i,false,i,true]);
+    const observed=new Set(base.stacks.map(s=>JSON.stringify(s.args)));
+    const oracle=([a,b])=>i===0?a===b:a<b;
+    assert.deepEqual([...observed].map(k=>JSON.parse(k)).map(args=>[args,oracle(args)]),p.config.controls);
+    assert.ok(forced.stacks.length);
+    for (const s of [...base.stacks,...forced.stacks]) {
+      assert.equal(s.frames[0],'testing.tRunner');
+      assert.equal(s.frames.at(-1),['/proto.(*Field).isValueEqualTo','/vm/runtime.Less'][i]);
+    }
+  }
+}
+
+const raw=readFileSync(new URL('../evals/codex/verify176-screen.json',import.meta.url),'utf8');
+assert.equal(digest(raw),'f410339b5ea860d79fa722a9f773ea61c8ba95408975cca15ea256036b2906cc');
+export const screen=JSON.parse(raw);
