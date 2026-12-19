@@ -13,6 +13,12 @@ import { development,retry } from './verify173-anchors.mjs';
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
 if (suite==='holdout') suites.holdout=await import('./verify174-panel.mjs');
+if (suite==='callers') {
+  suites.callers=await import('./verify181-panel.mjs');
+  const {preflight}=await import('./verify181-reference.mjs');
+  preflight(root);
+  preflight(join(root,'..','confirm'),true);
+}
 if (suite==='structures') {
   suites.structures=await import('./verify179-panel.mjs');
   const {preflight}=await import('./verify179-results.mjs');

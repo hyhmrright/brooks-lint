@@ -18,8 +18,9 @@ export function mutations(p) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [root,index,suite='holdout']=process.argv.slice(2);
-  assert.ok(['holdout','business','screened','mixed','within','structures'].includes(suite));
+  assert.ok(['holdout','business','screened','mixed','within','structures','callers'].includes(suite));
   let inputs=panel;
+  if (suite==='callers') inputs=(await import('./verify181-panel.mjs')).panel;
   if (suite==='business') inputs=(await import('./verify175-panel.mjs')).panel;
   if (suite==='screened') inputs=(await import('./verify176-panel.mjs')).panel;
   if (suite==='mixed') inputs=(await import('./verify177-panel.mjs')).panel;
