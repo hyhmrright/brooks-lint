@@ -2219,3 +2219,12 @@ Inspect `removed`, `blocked` and `unexplained`. Hold the draft unless
 `ready` is true. This checks edited source lines only. Separately verify
 the controls, group coverage, witness inputs and public outputs. A single
 passing run cannot rule out an order-dependent assertion.
+
+For numeric inputs with Boolean results, pass a ready screen's removals
+and surviving tuples to [retainInputs](../scripts/retain-inputs.mjs)
+with a replay callback. Return a verified six-field tuple for the same
+edit on the requested arguments, or return nothing. The planner tries
+duplicates in order and preserves every unique input. Inspect `pending`
+for displaced inputs it could not place. Recheck regenerated groups,
+controls and public outputs before counting a detector. This offline
+helper neither runs projects nor changes scoring.
