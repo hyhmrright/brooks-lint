@@ -2191,3 +2191,20 @@ nonblank output lines with any earlier command. Shared boilerplate can match
 and differently formatted reads can escape detection. Inspect the commands
 before attributing cost to repeated source reads. This diagnostic has no
 effect on scoring.
+
+## Screening historical edits before drafting
+
+Use [screenHistory](../scripts/history-screen.mjs) offline on a reviewed
+suite ledger. Pass a site with `repo`, `revision`, `file`, one-based `line`
+and the original `source` line, a list of `[line, from, to, ...]` tuples,
+and evidence rows. Each row repeats the site and records the full
+`edited` line, `baselinePassed` and `suite`. Record the failing original
+test in `assertion` for an `assertion-failed` result. Verify the original
+checkout, baseline, isolated edit and complete suite logs before assigning
+these fields. The helper trusts those attestations and runs no code.
+
+Only unanimous `passed` rows on a passing baseline make a tuple
+`eligible` for further review. A confirmed sibling assertion can veto
+all spellings of the same edit. Hold both `refuted` and `unresolved`
+tuples out of the draft and keep their decisions in the ledger. Confirm
+caller reachability and public output independently before awarding credit.
