@@ -1,7 +1,7 @@
 // Opt in to executing upstream Go tests. Only use edits from the frozen
 // calculator, never compile text from a report or a model trace.
 import { execFileSync,spawnSync } from 'node:child_process';
-import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
+import { readFileSync,writeFileSync,mkdirSync,renameSync } from 'node:fs';
 import { basename,resolve,join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
@@ -18,9 +18,9 @@ export function mutations(p) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [root,index,suite='holdout']=process.argv.slice(2);
-  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch','history','paths','compact','prefix','focused','concise','guard'].includes(suite));
+  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch','history','paths','compact','prefix','focused','concise','guard','separate'].includes(suite));
   let inputs=panel;
-  const versions={paths:184,compact:185,prefix:186,focused:187,concise:188,guard:189};
+  const versions={paths:184,compact:185,prefix:186,focused:187,concise:188,guard:189,separate:190};
   const paths=Object.hasOwn(versions,suite)?await import(`./verify${versions[suite]}-inputs.mjs`):null;
   if (paths) inputs=()=>paths.baseline;
   if (suite==='history') inputs=(await import('./verify183-panel.mjs')).panel;
@@ -62,6 +62,13 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
     writeFileSync(join(dir,i+'.log'),log);
     const failures=[...log.matchAll(/^--- FAIL: (\S+)/gm)].map(m=>m[1]);
     assert.ok(run.status===0 || (i && run.status===1 && failures.length && !log.includes('[build failed]')));
+    if(suite==='separate' && index==='1'){
+      // Upstream assignment tests download one untracked policy definition.
+      const generated='samples/definitions/downloaded/5e4ee281-95a3-442a-bb2a-5ef68cf5181a_1.0.0-preview.json';
+      assert.equal(git('status','--porcelain'),'?? '+generated);
+      assert.equal(digest(readFileSync(join(cwd,generated),'utf8')),'8896c299eb47d5cc65e5f01e2dc0ac40fa3376cd0f0e1f0c2187a40b70ac15ba');
+      renameSync(join(cwd,generated),join(dir,i+'.download.json'));
+    }
     assert.equal(git('status','--porcelain'),'');
     rows.push({line,failures,sha256:digest(log)});
     console.log(index,i,failures.slice(0,4));

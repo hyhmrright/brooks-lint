@@ -12,6 +12,23 @@ import { development,retry } from './verify173-anchors.mjs';
 
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
+if (suite==='adjacent190') {
+  const {adjacent}=await import('./verify190-candidate.mjs');
+  suites[suite]=adjacent(await import('./verify189-panel.mjs'));
+  const {preflight}=await import('./verify189-reference.mjs');
+  preflight(root);
+  preflight(join(root,'..','confirm'),true);
+}
+if (['blind190','recent190','again190','retain190','delivery190','errors190','preview190'].includes(suite)) {
+  const {separate}=await import('./verify190-candidate.mjs');
+  const {repeat,control}=await import('./verify186-candidate.mjs');
+  const version={blind190:190,recent190:189,again190:188,retain190:187,delivery190:186,errors190:185,preview190:184}[suite];
+  const study=version===185?repeat:version===184?control:await import(`./verify${version}-panel.mjs`);
+  suites[suite]=separate(study,version===190);
+  const {preflight}=await import(`./verify${version}-reference.mjs`);
+  preflight(root);
+  preflight(join(root,'..','confirm'),true);
+}
 if (suite==='isolate189') {
   const {isolated}=await import('./verify189-candidate.mjs');
   suites[suite]=isolated(await import('./verify186-panel.mjs'));
