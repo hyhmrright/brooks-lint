@@ -2208,3 +2208,14 @@ Only unanimous `passed` rows on a passing baseline make a tuple
 all spellings of the same edit. Hold both `refuted` and `unresolved`
 tuples out of the draft and keep their decisions in the ledger. Confirm
 caller reachability and public output independently before awarding credit.
+
+For generated paths, first reproduce the sibling assertion with its real
+arguments, defaults and caller chain. Add those controls and regenerate
+the complete inventory before locking a draft. Pass the original and
+regenerated tuple arrays to [screenPaths](../scripts/path-screen.mjs)
+as `screenPaths(site, initial, regenerated, evidence)` with the same
+reviewed evidence format. Include every mandatory group in both arrays.
+Inspect `removed`, `blocked` and `unexplained`. Hold the draft unless
+`ready` is true. This checks edited source lines only. Separately verify
+the controls, group coverage, witness inputs and public outputs. A single
+passing run cannot rule out an order-dependent assertion.
