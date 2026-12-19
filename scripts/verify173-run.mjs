@@ -12,6 +12,23 @@ import { development,retry } from './verify173-anchors.mjs';
 
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
+if (suite==='focused') {
+  const {focused}=await import('./verify187-candidate.mjs');
+  suites[suite]=focused(await import('./verify187-panel.mjs'),true);
+  const {preflight}=await import('./verify187-reference.mjs');
+  preflight(root);
+  preflight(join(root,'..','confirm'),true);
+}
+if (['delivery187','errors187','preview187'].includes(suite)) {
+  const {focused}=await import('./verify187-candidate.mjs');
+  const {repeat,control}=await import('./verify186-candidate.mjs');
+  const delivery=suite==='delivery187',errors=suite==='errors187';
+  suites[suite]=focused(delivery?await import('./verify186-panel.mjs'):errors?repeat:control);
+  const {preflight}=delivery?await import('./verify186-reference.mjs'):errors?
+    await import('./verify185-reference.mjs'):await import('./verify184-reference.mjs');
+  preflight(root);
+  preflight(join(root,'..','confirm'),true);
+}
 if (suite==='holdout') suites.holdout=await import('./verify174-panel.mjs');
 if (['setup','retain186','preview186','repeat186','control186'].includes(suite)) {
   const {repeat,control,revised}=await import('./verify186-candidate.mjs');
