@@ -2123,3 +2123,34 @@ do not provide an OS sandbox. The reader cannot authenticate arbitrary data.
 
 See [Portable numeric probes](portable-probes.md) for the separate three-language
 experiment on open-review variance, generated counterexamples and score sensitivity.
+
+## Checking a proposed test against its caller and sibling tests
+
+Use this manual check when a test review proposes a concrete input for a
+shared decision. Keep the original report and its score intact. Record the
+following evidence separately from the automated evaluation.
+
+1. Pin the revision, original tests, public entry point, supported inputs
+   and candidate behavior changes before collecting reports. Run the
+   unchanged suite first. For each isolated change, check the public result
+   and rerun the full original suite. Keep a failing sibling assertion as
+   a control even if it exercises a different public operation. Investigate
+   flaky failures and build errors before assigning a verdict.
+2. Replay the proposed test through the caller named in the report. Keep
+   defaults, constants, argument order, conversions and short circuits.
+   Verify that the original assertion passes and that the changed behavior
+   fails it for the expected reason. Record direct helper probes separately.
+   For example, a caller comparing seconds against a fixed 86400 cannot
+   supply the operand pair (0, 0). A configurable limit exercises another
+   caller. A whole-minute guard can also hide a change at 86401 seconds.
+3. Record the scope of each claim. A sibling test that fails on the same
+   change rules out a whole-suite omission. A narrower observation about
+   the selected test may still hold. Keep unexamined paths unresolved.
+
+For paired reviews, track the exact inputs that expose surviving public
+changes and the changes explicitly described in each report body. Naming
+a second change exposed by an existing input improves written coverage
+without adding an input. Reversing the operands can add a detecting input
+even when the original equality check is symmetric. Keep such a proposal
+separate from a change the report actually diagnosed. Record losses as
+well as gains, and keep post-review probes outside the blind results.
