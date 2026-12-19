@@ -2251,3 +2251,16 @@ to distinguish provider failures from missing final messages. It counts
 completed commands containing `--joint` and their zero exits as diagnostics.
 A completed turn with one nonempty final message still requires a separate
 strict report check. Never substitute a command draft for a missing answer.
+
+### Offline compound condition check
+
+For an opt-in experiment with a Boolean AND guard, bind the first finding's
+exact edit and input to two independent public client executions. Pass the
+report and both observations to `guardClaim` in `scripts/guard-claim.mjs`.
+Each observation has `active` and `inactive` pairs in original, edited order.
+A single `Guard=[false,true,false,false]` in Test Suite Map, for example,
+claims that enabling the guard exposes a change from rejection to acceptance
+and disabling it masks the change. The helper distinguishes missing, invalid,
+contradicted and verified claims. It rejects inconsistent references.
+The caller must establish provenance and check other prose independently.
+This check runs offline and has no effect on scoring or delivery.
