@@ -18,9 +18,9 @@ export function mutations(p) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [root,index,suite='holdout']=process.argv.slice(2);
-  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch','history','paths','compact','prefix','focused'].includes(suite));
+  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch','history','paths','compact','prefix','focused','concise'].includes(suite));
   let inputs=panel;
-  const versions={paths:184,compact:185,prefix:186,focused:187};
+  const versions={paths:184,compact:185,prefix:186,focused:187,concise:188};
   const paths=Object.hasOwn(versions,suite)?await import(`./verify${versions[suite]}-inputs.mjs`):null;
   if (paths) inputs=()=>paths.baseline;
   if (suite==='history') inputs=(await import('./verify183-panel.mjs')).panel;

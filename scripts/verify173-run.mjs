@@ -12,6 +12,16 @@ import { development,retry } from './verify173-anchors.mjs';
 
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
+if (['blind188','retain188','delivery188','errors188','preview188'].includes(suite)) {
+  const {concise}=await import('./verify188-candidate.mjs');
+  const {repeat,control}=await import('./verify186-candidate.mjs');
+  const version={blind188:188,retain188:187,delivery188:186,errors188:185,preview188:184}[suite];
+  const study=version===185?repeat:version===184?control:await import(`./verify${version}-panel.mjs`);
+  suites[suite]=concise(study,version===188);
+  const {preflight}=await import(`./verify${version}-reference.mjs`);
+  preflight(root);
+  preflight(join(root,'..','confirm'),true);
+}
 if (suite==='focused') {
   const {focused}=await import('./verify187-candidate.mjs');
   suites[suite]=focused(await import('./verify187-panel.mjs'),true);
