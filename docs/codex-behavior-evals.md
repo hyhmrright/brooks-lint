@@ -2154,3 +2154,27 @@ without adding an input. Reversing the operands can add a detecting input
 even when the original equality check is symmetric. Keep such a proposal
 separate from a change the report actually diagnosed. Record losses as
 well as gains, and keep post-review probes outside the blind results.
+
+### Classifying reviewed evidence
+
+[The offline helper](../scripts/caller-evidence.mjs) classifies a single
+numeric input against a single isolated edit. It assumes a human or a
+trusted runner has already checked the records. It does not execute
+projects, verify provenance, change reports or assign scores.
+
+Pass `classifyClaim(claim, evidence)` the same pinned revision and edit
+identifier on both sides. Include the file, line and exact replacement
+in the edit identifier. Record the caller with its rule, defaults and
+guard state, plus the ordered numeric input. Keep different operations
+or configurations distinct even when they call the same helper.
+
+* Set `baselinePassed` only after the clean suite passes. Use
+  `suite: 'assertion-failed'` for a confirmed original assertion against
+  this edit. This yields `refuted` even through a sibling caller.
+* For `suite: 'passed'`, confirm a supported input and trace the named
+  caller. A demonstrated bypass (`reached: false`) is `unreachable`.
+  If the original assertion passed and the edited assertion still passes,
+  the result is `masked`. Only an observed `expected-difference` through
+  that caller earns `detected`.
+* Leave missing evidence, timeouts, crashes and mismatched inputs
+  `unresolved`. Keep all raw findings and their original scope for review.
