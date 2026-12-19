@@ -2186,6 +2186,15 @@ The tool prints counts only. Total includes input and output across all
 commands and retries in that turn. Uncached subtracts cached input once.
 Separate turns require separate accounting. Missing cache data fails the check.
 
+For one matched project and round, run
+`node scripts/cache-usage.mjs baseline.jsonl candidate.jsonl`.
+Match the traces independently. Each file covers one complete turn.
+Deltas subtract baseline counts from candidate counts. Inspect uncached
+input and output separately. The cached fraction divides cached input
+by all input and is null for zero input. A smaller cached count alone
+cannot establish a change in reuse. `bothLower` requires strict decreases
+in both uncached and total tokens including retries within each turn.
+
 `repeatedOutputs` counts later commands sharing at least four consecutive
 nonblank output lines with any earlier command. Shared boilerplate can match
 and differently formatted reads can escape detection. Inspect the commands
