@@ -13,6 +13,10 @@ import { development,retry } from './verify173-anchors.mjs';
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
 if (suite==='holdout') suites.holdout=await import('./verify174-panel.mjs');
+if (suite==='business') {
+  suites.business=await import('./verify175-panel.mjs');
+  suites.business.controls(JSON.parse(readFileSync(join(root,'stacks','results.json'))));
+}
 assert.ok(Object.hasOwn(suites,suite));
 const {arms,panel,prompt}=suites[suite];
 assert.ok(root && ['freeze','live'].includes(mode));

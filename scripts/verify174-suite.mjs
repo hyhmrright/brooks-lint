@@ -17,8 +17,10 @@ export function mutations(p) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
-  const [root,index]=process.argv.slice(2);
-  const p=panel('retry173')[index];
+  const [root,index,suite='holdout']=process.argv.slice(2);
+  assert.ok(['holdout','business'].includes(suite));
+  const inputs=suite==='business'?(await import('./verify175-panel.mjs')).panel:panel;
+  const p=inputs('retry173')[index];
   const cwd=resolve(root,basename(p.repo));
   const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
   assert.equal(git('rev-parse','HEAD'),p.commit);
@@ -30,7 +32,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   assert.equal(digest(text),p.files[file]);
   const rows=[];
   for (const [i,line] of [null,...mutations(p)].entries()) {
-    const args=['test','-count=1'];
+    const args=['test',suite==='business' && index==='0'?'-count=5':'-count=1'];
     if (line!==null) {
       const lines=text.split('\n');
       assert.equal(lines[p.config.first-1],p.config.source);

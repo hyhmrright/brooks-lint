@@ -17,8 +17,8 @@ export function verifyLog(log,run) {
   assert.ok(!log.includes('[build failed]') && /^(ok\s+|FAIL\s+)/m.test(log));
 }
 
-function archive(root) {
-  const tests=inputs.map((_,i)=>{
+export function archive(root,definition=suite) {
+  const tests=definition[0].projects.map((_,i)=>{
     const dir=join(root,'suite-'+i);
     const runs=JSON.parse(readFileSync(join(dir,'results.json')));
     const clients=JSON.parse(readFileSync(join(root,'public-'+i,'results.json')));
@@ -29,19 +29,20 @@ function archive(root) {
     });
   });
   const chains=JSON.parse(readFileSync(join(root,'stacks','results.json')));
-  return {...collect(root,suite),tests,chains};
+  return {...collect(root,definition),tests,chains};
 }
 
 const edited=(source,[,a,b])=>source.replace(a,()=>b);
-function coverage(p,runs) {
+export function coverage(p,runs,eligible=()=>true) {
   assert.deepEqual(runs.map(r=>r.line),[null,...mutations(p)]);
   assert.deepEqual(runs[0].failures,[]);
   const killed=new Set(runs.filter(r=>r.failures.length).map(r=>r.line));
+  const accepted=new Set(runs.filter(r=>!r.failures.length && eligible(r)).map(r=>r.line));
   const {config}=p;
   const key=t=>verifyProposal(config,t,{fingerprint:true}).behavior;
   // A single domain fingerprint can contain both caught and surviving edits.
   const candidates=[...Object.values(check(config).groups).flat(),...inventory(config).vectors.values()];
-  const available=new Set(candidates.filter(t=>!killed.has(edited(config.source,t))).map(key));
+  const available=new Set(candidates.filter(t=>accepted.has(edited(config.source,t))).map(key));
   return (record,row)=>{
     const examples=[...record.answer.matchAll(/`(\s*\[\s*\d+\s*,\s*"[^\n`]*)`/g)].map(m=>JSON.parse(m[1]));
     const seen=new Set(),caught=new Set(),lines=new Set();
@@ -50,7 +51,7 @@ function coverage(p,runs) {
       assert.ok(runs.some(run=>run.line===line),'missing upstream run');
       lines.add(line);
       if (killed.has(line)) caught.add(line);
-      else if (available.has(key(t))) seen.add(key(t));
+      else if (accepted.has(line) && available.has(key(t))) seen.add(key(t));
     }
     return {...row,edits:lines.size,caught:caught.size,
       surviving:row.strict && !row.invalid?seen.size:0,available:available.size};
