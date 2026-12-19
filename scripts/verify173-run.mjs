@@ -13,6 +13,11 @@ import { development,retry } from './verify173-anchors.mjs';
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
 if (suite==='holdout') suites.holdout=await import('./verify174-panel.mjs');
+if (suite==='mixed') {
+  suites.mixed=await import('./verify177-panel.mjs');
+  const {preflight}=await import('./verify177-results.mjs');
+  preflight(root);
+}
 if (suite==='screened') {
   suites.screened=await import('./verify176-panel.mjs');
   const {preflight}=await import('./verify176-results.mjs');
