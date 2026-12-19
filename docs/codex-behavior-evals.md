@@ -2245,3 +2245,9 @@ observations)` with one entry per complete pair containing `project`,
 Verify their identities separately. Omit incomplete pairs from observations
 and keep them in the schedule. Their comparison stays null. Only a strict
 drop in both counts for every scheduled pair produces `allLower`.
+
+Use [deliveryTrace](../scripts/delivery-trace.mjs) on each parsed turn
+to distinguish provider failures from missing final messages. It counts
+completed commands containing `--joint` and their zero exits as diagnostics.
+A completed turn with one nonempty final message still requires a separate
+strict report check. Never substitute a command draft for a missing answer.
