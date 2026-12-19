@@ -2178,3 +2178,16 @@ or configurations distinct even when they call the same helper.
   that caller earns `detected`.
 * Leave missing evidence, timeouts, crashes and mismatched inputs
   `unresolved`. Keep all raw findings and their original scope for review.
+
+### Inspect one completed turn offline
+
+Run `node scripts/turn-cost.mjs path/to/events.jsonl` on a single Codex turn.
+The tool prints counts only. Total includes input and output across all
+commands and retries in that turn. Uncached subtracts cached input once.
+Separate turns require separate accounting. Missing cache data fails the check.
+
+`repeatedOutputs` counts later commands sharing at least four consecutive
+nonblank output lines with any earlier command. Shared boilerplate can match
+and differently formatted reads can escape detection. Inspect the commands
+before attributing cost to repeated source reads. This diagnostic has no
+effect on scoring.
