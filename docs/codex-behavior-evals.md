@@ -2275,3 +2275,12 @@ public execution arrays to `bodyDetector` in `scripts/body-detector.mjs`.
 The caller must bind both runs to the surviving edit and check provenance.
 The helper checks a single supplemental input in Findings. A Remedy alone
 receives no credit. This optional check leaves scoring and delivery unchanged.
+
+### Offline score stability
+
+Call `scoreStability(rounds, observations)` from `scripts/score-stability.mjs`
+separately for each project. Bind each one-based `round` to the original
+`baseline` and `candidate` integer scores. Use null for a failed delivery.
+The check requires all planned pairs, at least two rounds, at most five
+points between paired scores and at most five points across candidate
+scores. It reports both differences without adjusting any score.
