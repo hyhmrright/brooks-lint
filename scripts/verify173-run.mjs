@@ -13,6 +13,13 @@ import { development,retry } from './verify173-anchors.mjs';
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
 if (suite==='holdout') suites.holdout=await import('./verify174-panel.mjs');
+if (suite==='paths' || suite==='retention') {
+  const study=await import('./verify184-panel.mjs');
+  suites[suite]=suite==='paths'?study:study.retention;
+  const {preflight}=suite==='paths'?await import('./verify184-reference.mjs'):await import('./verify183-reference.mjs');
+  preflight(root);
+  preflight(join(root,'..','confirm'),true);
+}
 if (suite==='history') {
   suites.history=await import('./verify183-panel.mjs');
   const {preflight}=await import('./verify183-reference.mjs');
