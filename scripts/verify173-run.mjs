@@ -1,0 +1,48 @@
+// Explicit opt-in only. Prepare all source and prompt locks before any session.
+import { mkdirSync,writeFileSync,readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { homedir } from 'node:os';
+import assert from 'node:assert/strict';
+import { session } from './run-codex-evals.mjs';
+import { originals } from './verify162-panel.mjs';
+import { freezeReplay } from '../skills/brooks-test/scripts/joint-gate.mjs';
+import { digest } from './codex-eval.mjs';
+import * as blind from './verify173-panel.mjs';
+import { development,retry } from './verify173-anchors.mjs';
+
+const [, ,root,mode,suite='blind']=process.argv;
+const suites={blind,development,retry};
+assert.ok(Object.hasOwn(suites,suite));
+const {arms,panel,prompt}=suites[suite];
+assert.ok(root && ['freeze','live'].includes(mode));
+const jobs=[];
+const manifest=arms.map(arm=>panel(arm).map((p,i)=>{
+  const files=originals(root,p);
+  const text=prompt(p,arm);
+  for (let round=1;round<=3;round++)
+    jobs.push({arm,i,round,files,text});
+  return {repo:p.repo,commit:p.commit,files:p.files,lock:freezeReplay(p.config),prompt:digest(text)};
+}));
+const file=join(root,suite==='blind'?'manifest.json':suite+'.json');
+if (mode==='freeze') writeFileSync(file,JSON.stringify(manifest,null,2),{flag:'wx'});
+else {
+  assert.deepEqual(manifest,JSON.parse(readFileSync(file)));
+  const options={codex:'codex',model:'gpt-6.3-astra',reasoning:'low',timeout:480000,
+    auth:join(process.env.CODEX_HOME||join(homedir(),'.codex'),'auth.json')};
+  for (const arm of arms) mkdirSync(join(root,arm));
+  for (const round of suite==='retry'?[0]:[1,2,3]) {
+    const batch=jobs.filter(j=>!round || j.round===round);
+    if (round%2===0) batch.reverse();
+    const results=await Promise.allSettled(batch.map(async({arm,i,round,files,text})=>{
+      const destination=join(root,arm,i+'-'+round);
+      mkdirSync(destination);
+      await session({c:{files},arm:'with',prompt:text,options,destination});
+      console.log(arm,i,round,'completed');
+    }));
+    for (const result of results) if (result.status==='rejected') {
+      console.error(result.reason);
+      process.exitCode=1;
+    }
+    if (results.every(r=>r.status==='rejected')) break;
+  }
+}
