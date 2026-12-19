@@ -2264,3 +2264,14 @@ and disabling it masks the change. The helper distinguishes missing, invalid,
 contradicted and verified claims. It rejects inconsistent references.
 The caller must establish provenance and check other prose independently.
 This check runs offline and has no effect on scoring or delivery.
+
+### Offline supplemental input check
+
+When a verified finding has one primary tuple and another input for the
+same edit, append plain `Also=[0,-1,false,true]` to the same Symptom line
+after the tuple. The last two values give the original and edited results.
+Pass the report, the independently validated primary tuple and two matching
+public execution arrays to `bodyDetector` in `scripts/body-detector.mjs`.
+The caller must bind both runs to the surviving edit and check provenance.
+The helper checks a single supplemental input in Findings. A Remedy alone
+receives no credit. This optional check leaves scoring and delivery unchanged.
