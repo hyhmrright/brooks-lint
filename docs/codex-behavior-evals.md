@@ -2237,3 +2237,11 @@ duplicates in order and preserves every unique input. Inspect `pending`
 for displaced inputs it could not place. Recheck regenerated groups,
 controls and public outputs before counting a detector. This offline
 helper neither runs projects nor changes scoring.
+
+Use [usageSchedule](../scripts/usage-schedule.mjs) to compare a fixed list
+of projects over rounds 1 through N. Call `usageSchedule(projects, N,
+observations)` with one entry per complete pair containing `project`,
+`round`, `baseline` and `candidate`. Both traces are parsed event arrays.
+Verify their identities separately. Omit incomplete pairs from observations
+and keep them in the schedule. Their comparison stays null. Only a strict
+drop in both counts for every scheduled pair produces `allLower`.
