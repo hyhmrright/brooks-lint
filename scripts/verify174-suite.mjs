@@ -18,11 +18,12 @@ export function mutations(p) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [root,index,suite='holdout']=process.argv.slice(2);
-  assert.ok(['holdout','business','screened','mixed'].includes(suite));
+  assert.ok(['holdout','business','screened','mixed','within'].includes(suite));
   let inputs=panel;
   if (suite==='business') inputs=(await import('./verify175-panel.mjs')).panel;
   if (suite==='screened') inputs=(await import('./verify176-panel.mjs')).panel;
   if (suite==='mixed') inputs=(await import('./verify177-panel.mjs')).panel;
+  if (suite==='within') inputs=(await import('./verify178-panel.mjs')).panel;
   const p=inputs('retry173')[index];
   const cwd=resolve(root,basename(p.repo));
   const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
