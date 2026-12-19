@@ -16,7 +16,7 @@ const suites=[
   [retry,'retry.json','1cd32b04e99a1c5a92ac4696a47183c7be01ab17ad521aeca1634e8923e1aa69']
 ];
 
-function collect(root,[{arms,panel,prompt},file,pin]) {
+export function collect(root,[{arms,panel,prompt},file,pin]) {
   const manifest=readFileSync(join(root,file),'utf8');
   assert.equal(digest(manifest),pin);
   const records=[];
@@ -46,10 +46,10 @@ export function widerLoki(config) {
   return {...config,controls:[...config.controls,...spans.map(args=>[args,false])]};
 }
 
-function replay({manifest,records},[{arms,panel,prompt},,pin]) {
+export function replay({manifest,records},[{arms,panel,prompt,projects=blind.projects},,pin]) {
   assert.equal(digest(JSON.stringify(manifest,null,2)),pin);
   const rows=[];
-  const size=blind.projects.length*3*arms.length;
+  const size=projects.length*3*arms.length;
   assert.equal(records.length,size);
   for (const [a,arm] of arms.entries()) for (const [i,p] of panel(arm).entries()) {
     const {lock,prompt:hash,repo,commit,files}=manifest[a][i];
@@ -57,7 +57,7 @@ function replay({manifest,records},[{arms,panel,prompt},,pin]) {
     assert.equal(digest(prompt(p,arm)),hash);
     const gate=prepareDelivery(p.config,lock);
     const strict=strictDelivery(p.config,lock);
-    const {vectors}=blind.inventory(blind.projects[i].config);
+    const {vectors}=blind.inventory(projects[i].config);
     const wider=p.repo==='grafana/loki'?widerLoki(p.config):null;
     for (const round of [1,2,3]) {
       const r=records[rows.length];

@@ -32,9 +32,9 @@ export function inventory(config) {
   return {baseline,vectors};
 }
 
-export function panel(arm) {
+export function panel(arm,inputs=projects) {
   assert.ok(arms.includes(arm));
-  return projects.map(p=>{
+  return inputs.map(p=>{
     const {baseline,vectors}=inventory(p.config);
     assert.ok(vectors.size);
     const config={...p.config};

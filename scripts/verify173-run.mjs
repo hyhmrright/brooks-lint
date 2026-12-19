@@ -12,6 +12,7 @@ import { development,retry } from './verify173-anchors.mjs';
 
 const [, ,root,mode,suite='blind']=process.argv;
 const suites={blind,development,retry};
+if (suite==='holdout') suites.holdout=await import('./verify174-panel.mjs');
 assert.ok(Object.hasOwn(suites,suite));
 const {arms,panel,prompt}=suites[suite];
 assert.ok(root && ['freeze','live'].includes(mode));

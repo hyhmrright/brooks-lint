@@ -28,12 +28,12 @@ export const development={
   prompt(p) {
     const {config}=p;
     const edits=Object.values(check(config).groups).flat().map(t=>anchor(config.source,t));
-    const slices=[
+    const slices=p.reads?Object.values(p.reads):[
       ['872,926p;1204,1216p','722,752p'],
       ['78,129p;153,164p;215,242p;254,259p','108,130p;286,310p'],
       ['38,44p;169,192p','666,706p']
     ][panel('short173').findIndex(q=>q.repo===p.repo)];
-    const reads=Object.keys(p.files).map((file,i)=>"nl -ba "+file+" | sed -n '"+slices[i]+"'").join('; ');
+    const reads=Object.keys(p.reads??p.files).map((file,i)=>"nl -ba "+file+" | sed -n '"+slices[i]+"'").join('; ');
     return prompt(p,'exact172').replace('Use exactly three shell calls where possible. Batch all required reads first.',
       'Use two shell calls. Combine Setup, project reads and --brief in the first. Verify controls before drafting. Use only the exact printf pipeline for --joint in the second.')+
       ' For project reads use '+reads+'. For each tuple use the following unique [before,after] spelling in --brief order after checking that it gives the identical edited line. '+JSON.stringify(edits);
