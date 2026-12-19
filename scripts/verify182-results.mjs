@@ -9,8 +9,8 @@ import { reference,preflight } from './verify182-reference.mjs';
 
 import { turnCost } from './turn-cost.mjs';
 
-export function archive(root){
-  const data=collect(root,suite,{keepFailures:true});
+export function archive(root,definition=suite){
+  const data=collect(root,definition,{keepFailures:true});
   for(const r of data.records){
     const raw=readFileSync(join(root,r.arm,r.i+'-'+r.round,'events.jsonl'),'utf8');
     const events=raw.trim().split('\n').map(JSON.parse);
@@ -31,8 +31,8 @@ export function archive(root){
 
 const suite=[panel,'batch.json','03ef579d3e4b7ffa05d6e45207360d2e6385896bcc25008d4599470d36e84d55'];
 
-export function audit(answer,i,ref=reference(i)){
-  const {source,domain,first}=panel.projects[i].config;
+export function audit(answer,i,ref=reference(i),projects=panel.projects){
+  const {source,domain,first}=projects[i].config;
   const {tests,tables,verdict}=ref;
   const body=answer.split(/^## Findings\s*$/m)[1].split(/^## Summary/m)[0];
   const caught=new Set(),named=new Set(),points=new Set(),exposed=new Set(),detecting=new Set();
@@ -73,12 +73,12 @@ export function results(data){
   });
 }
 
-export function pairs(rows,left=0,right=2){
-  assert.equal(rows.length,18);
+export function pairs(rows,left=0,right=2,arms=panel.arms){
+  assert.equal(rows.length,arms.length*6);
   return rows.slice(left*6,left*6+6).map((a,j)=>{
     const b=rows[j+right*6];
     const {i,round}=a;
-    assert.deepEqual([a.arm,b.arm,b.i,b.round],[panel.arms[left],panel.arms[right],i,round]);
+    assert.deepEqual([a.arm,b.arm,b.i,b.round],[arms[left],arms[right],i,round]);
     const strict=a.strict && b.strict && !a.invalid && !b.invalid;
     if(a.failure || b.failure) return {i,round,strict:false,gains:null,gap:null,refuted:null,tokens:null,uncached:null};
     const delta=gains(a.verified,b.verified);

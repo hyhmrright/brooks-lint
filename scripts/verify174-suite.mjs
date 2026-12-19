@@ -18,8 +18,9 @@ export function mutations(p) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [root,index,suite='holdout']=process.argv.slice(2);
-  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch'].includes(suite));
+  assert.ok(['holdout','business','screened','mixed','within','structures','callers','batch','history'].includes(suite));
   let inputs=panel;
+  if (suite==='history') inputs=(await import('./verify183-panel.mjs')).panel;
   if (suite==='batch') inputs=(await import('./verify182-panel.mjs')).panel;
   if (suite==='callers') inputs=(await import('./verify181-panel.mjs')).panel;
   if (suite==='business') inputs=(await import('./verify175-panel.mjs')).panel;
@@ -38,7 +39,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const text=readFileSync(join(cwd,file),'utf8');
   assert.equal(digest(text),p.files[file]);
   const rows=[];
-  for (const [i,line] of [null,...mutations(p)].entries()) {
+  const linesToTest=[null,...mutations(p)];
+  if (suite==='history' && index==='0') linesToTest.push(p.config.source.replace('<','>='));
+  for (const [i,line] of linesToTest.entries()) {
     const args=['test',suite==='business' && index==='0'?'-count=5':'-count=1'];
     if (suite==='mixed' && index==='1') args.push('-timeout=30s');
     if (line!==null) {
