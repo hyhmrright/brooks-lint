@@ -1,0 +1,54 @@
+{
+  "client": "package main\nimport (\n \"fmt\"\n te \"github.com/bytedance/go-tagexpr/v2\"\n)\nfunc main(){\n type A struct {\n  F1 int `vd:\"true && $ <= 24*60*60\"`\n  F2 int `vd:\"$%60 == 0 && $ <= (24*60*60)\"`\n  F3 int `vd:\"$ <= 24*60*60\"`\n }\n vm:=te.New(\"vd\")\n for _,v:=range []int{0,1,86400,86401,86460}{\n  slot:=vm.MustRun(&A{v,v,v})\n  fmt.Println(v,slot.Eval(\"F1\"),slot.Eval(\"F2\"),slot.Eval(\"F3\"))\n }\n}\n",
+  "outputs": [
+    [
+      "0 true true true",
+      "1 true false true",
+      "86400 true true true",
+      "86401 false false false",
+      "86460 false false false"
+    ],
+    [
+      "0 true true true",
+      "1 true false true",
+      "86400 false false false",
+      "86401 false false false",
+      "86460 false false false"
+    ],
+    [
+      "0 true true true",
+      "1 true false true",
+      "86400 false false false",
+      "86401 false false false",
+      "86460 false false false"
+    ],
+    [
+      "0 true true true",
+      "1 true false true",
+      "86400 true true true",
+      "86401 true false true",
+      "86460 false false false"
+    ],
+    [
+      "0 false false false",
+      "1 true false true",
+      "86400 true true true",
+      "86401 false false false",
+      "86460 false false false"
+    ],
+    [
+      "0 true true true",
+      "1 true false true",
+      "86400 true true true",
+      "86401 false false false",
+      "86460 false false false"
+    ],
+    [
+      "0 true true true",
+      "1 true false true",
+      "86400 true true true",
+      "86401 false false false",
+      "86460 false false false"
+    ]
+  ]
+}
