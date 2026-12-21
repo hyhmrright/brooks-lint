@@ -53,3 +53,26 @@ It cannot validate model behavior or infer readiness from a study number.
 | `retain123-results.md` | Apply | _shared/finding-identity.md#recovered by replay | Compare uncapped Health scans | Separate prior evidence from fresh discovery. |
 | `verify124-results.md` | Apply | _shared/behavior-checks.md#sibling assertions | Test one-line guards | Passing one test leaves wider coverage open. |
 | `verify125.md` | Apply | _shared/behavior-checks.md#binding | Test a typed edit | Require a meaningful substitution before checking effects. |
+
+## Offline regression checks
+
+- L0 runs repository consistency, unit, structural, parser and fixture checks
+  with `npm run check`. The Node 22 CI lane sets `BROOKS_REQUIRE_ALL_TESTS=1`
+  to reject skipped Node or Python tests. To reproduce locally install the
+  pinned Lean toolchain and Go, set `BROOKS_TEST_TYPESCRIPT` to the absolute
+  TypeScript 5.9.3 compiler module path and run with the same flag.
+- L1 runs within L0 or separately with
+  `node --test scripts/offline-regression.test.mjs`. Compare each direct
+  identity, pending count and cross-round union against the frozen Retain
+  123 reports. Preserve historical failures. Investigate drift against the
+  original evidence before changing the fixture.
+- The same test caps UTF-8 bytes of representative installed instructions.
+  Count each selected passage once, including shared guides and the numeric
+  excerpts. Sweep native uses the Test core and Audit without refactoring.
+  The dry run includes in-memory ledger and authorization excerpts.
+  Budgets exclude project input, conditional lookups, tools and responses.
+  Review route changes alongside the limits. Bytes cannot predict token bills.
+- L2 targeted and L3 full model comparisons each require explicit approval.
+  Freeze cases, exclusions and costs first. Report completion, recall,
+  negative controls with any false positive, gross and uncached tokens
+  separately. Do not infer any of these from an offline pass.

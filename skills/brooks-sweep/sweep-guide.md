@@ -283,7 +283,8 @@ applied (`public API break` / `no test coverage` / `3-retry budget` /
 
 ### Step 8 — Health dashboard and sweep report
 
-Read `../brooks-health/health-guide.md` and complete the fifth pass from the
+For simulation follow SKILL.md's conditional Health reads. For native edits
+read `../brooks-health/health-guide.md`. Complete the fifth pass from the
 **final** source snapshot. Reuse the deduplicated diagnosis ledger and the
 architecture graph/suite map; verify stale entries before reuse. Apply health's
 per-dimension caps to an explicit scoring view; keep all other residuals visible

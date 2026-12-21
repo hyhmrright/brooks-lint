@@ -1,5 +1,6 @@
 // Limit discovery to maintained suites. Frozen research and local checkouts
 // contain executable examples that must never run as part of npm test.
+import { requireComplete } from './test-completeness.mjs';
 import { readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -14,12 +15,23 @@ function files(dir, suffix) {
 }
 
 function run(program, ...args) {
-  const result = spawnSync(program, args, { cwd, stdio: 'inherit' });
+  const strict = process.env.BROOKS_REQUIRE_ALL_TESTS === '1';
+  const runner = program === 'python3' ? 'python' : args[0] === '--test' ? 'node' : null;
+  const inspect = strict && runner;
+  if (inspect && runner === 'node') args.splice(1, 0, '--test-reporter=tap');
+  const result = spawnSync(program, args, {
+    cwd, stdio: inspect ? 'pipe' : 'inherit', encoding: 'utf8', maxBuffer: 32 * 1024 * 1024
+  });
+  if (inspect) {
+    process.stdout.write(result.stdout ?? '');
+    process.stderr.write(result.stderr ?? '');
+  }
   if (result.error) throw result.error;
   if (result.status !== 0) {
     console.error('Failed:', program, ...args, result.signal ?? result.status);
     process.exit(result.status ?? 1);
   }
+  if (inspect) requireComplete(runner, runner === 'node' ? result.stdout : result.stderr);
 }
 
 const standalone = 'scripts/validate-repo.test.mjs';

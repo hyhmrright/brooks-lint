@@ -132,6 +132,13 @@ jobs:
       - name: Replay remaining probe admissions and native observations
         if: matrix.node-version == 22
         run: python3 -I docs/research/logic-lens-coverage/remaining/replay.py _workspace/logic-lens-corpus
+      - name: Prepare complete offline test coverage
+        if: matrix.node-version == 22
+        run: |
+          go version
+          npm install --prefix "$RUNNER_TEMP/compiler" --ignore-scripts --no-audit --no-fund typescript@5.9.3
+          echo "BROOKS_TEST_TYPESCRIPT=$RUNNER_TEMP/compiler/node_modules/typescript/lib/typescript.js" >> "$GITHUB_ENV"
+          echo "BROOKS_REQUIRE_ALL_TESTS=1" >> "$GITHUB_ENV"
       - name: Unit tests
         run: npm test
       - name: Parser benchmark (frozen corpus)
