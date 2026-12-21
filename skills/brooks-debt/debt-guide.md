@@ -43,6 +43,10 @@ extra work, and a counterexample that would make the design reasonable.
 | R5 Dependency Disorder | Trace a forbidden edge or cycle and the concrete substitution, build or test it obstructs. | Check allowed wiring at the composition root. |
 | R6 Domain Model Distortion | Locate an invariant and a path where misplaced ownership forces callers to reconstruct or bypass it. | Check whether another designated owner already enforces it for every path. |
 
+When linking repeated observations across owners or passes, apply
+[finding identity](../_shared/finding-identity.md) before counting findings.
+A shared deadline or intent label cannot establish a shared cause.
+
 For Knowledge Duplication, distinguish multiple owners of the same decision from
 similar mechanics governed by independent policies. A re-export or delegate to one
 authoritative implementation is not another owner. State the shared requirement
