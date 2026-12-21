@@ -43,6 +43,16 @@ change through affected callers, expected versus actual effect and a repair chec
 Label predictions separately from executions. Keep unsupported alternatives and
 decisive unknowns unscored. Finish diagnosis before suggesting fixes.
 
+## Requested detail
+
+Default to the standard report. For a quick answer keep one decisive trace
+per cause and omit repeated rationale. Label a requested partial scan and
+withhold its score. For depth include the strongest rejected explanation
+and the check that separates it. Expand evidence only for unresolved claims.
+For requested machine output follow the supplied schema. Preserve required
+verbatim artifacts and scorer checks. Disclose incompatible requirements
+before claiming compliance. Brevity never changes coverage or edit authority.
+
 ## Report
 
 Follow the mode template. Use common.md for full rules when needed (severity

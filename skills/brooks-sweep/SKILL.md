@@ -41,9 +41,12 @@ permissions and the stop decision separately from dashboard completeness.
    needing further analysis. Merge shared causes once. No writes or rescans
    of hypothetical edits. State the proposed patch or blocker, zero applied
    changes and residuals. Preserve the requested output contract.
-3. For the final dashboard batch `../brooks-health/score-ledger.md` and
+3. For in-memory delivery batch `../brooks-health/score-ledger.md`
+   (lines 1–83, 98–130, 155–159, 165–166, 172 onward) with
    the authorization and output sections of sweep-guide.md
-   (`sed -n '1,52p;284,$p' sweep-guide.md`, reuse earlier reads). Use health-guide.md for assessment
+   (`sed -n '24,38p;284,$p' sweep-guide.md`, reuse earlier reads). Read the full ledger
+   guide for file delivery, text-only fallback or uncertain offsets.
+   Use health-guide.md for assessment
    or cap questions. Skip PR only without a diff. Explain assessed empty
    dimensions and missing evidence. For permitted in-memory checks use
    `finalizeDashboard(ledger, draft)` then `verifyDashboard(ledger, report)`
@@ -55,17 +58,13 @@ permissions and the stop decision separately from dashboard completeness.
 `.brooks-lint.yaml` and numbered target evidence in one read where possible.
 From this skill directory use the equivalent of
 `cat ../_shared/reading-plan.md sweep-guide.md ../_shared/finding-identity.md`.
-Use the checklist for discovery and standard reporting. Batch candidate
-exceptions and sources next. Skip directory listings, heading searches and
-rereads when paths and content are known. Retrieve any missing evidence.
+Batch missing evidence, exceptions and sources next. Avoid rereads.
 
 Read each focused guide at its pass. Use the standard Test selection
-in ../brooks-test/SKILL.md lines 101–113 including applicable additions.
+in `../brooks-test/SKILL.md` lines 45–57 including applicable additions.
 For Audit use `1,103p;239,$p` unless considering refactoring. Expand on
 uncertainty or shifted headings. Load behavior-checks.md once for disputed
-behavior. Reuse the following guides across rounds: `../brooks-review/pr-review-guide.md`,
-   `../brooks-test/test-guide.md`, `../brooks-debt/debt-guide.md`,
-   `../brooks-audit/architecture-guide.md`, then `../brooks-health/health-guide.md`
+behavior. Reuse the guides named in Steps 2–5 and 8 across rounds.
 
 ## Process
 
