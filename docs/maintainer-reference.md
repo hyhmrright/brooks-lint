@@ -2,6 +2,8 @@
 
 Read the section relevant to the task. Paths are relative to the repository root.
 
+See [research transfer](research-transfer.md) for installed checks, controls and offline experiments.
+
 ## Maintainer Reference (Migrated from Claude Code)
 
 - Start a new Codex session if a new skill is missing from discovery. Read the

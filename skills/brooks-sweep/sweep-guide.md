@@ -113,8 +113,12 @@ rules to the authorized scope. Scan production files against all R-series risks 
    | **Residual** | Public API break, cross-service boundary change, no test coverage to fall back on, or remedy ambiguous. NOT applied — carried to the Step 8 residual report. |
 
    Before the first write of a multi-file remedy, enumerate all targets and
-   consumers, check scope, current contents, concurrent edits and verification
-   coverage. Record the failing witness (or structural burden), a protected
+   consumers including config and version records. Check authority, current
+   contents, concurrent edits and verification coverage. Trace a missing or
+   stale later target before applying anything. If preparation itself writes,
+   stage or validate the full set first. Plan a check that success updates
+   every intended target. A zero exit alone cannot distinguish a no-op.
+   Record the failing witness (or structural burden), a protected
    behavior and a way to reverse only this patch. Recheck changed assumptions
    before writing. If any required target or recovery step is unsafe, defer
    the whole remedy as Residual. Do not split it to evade a limit.

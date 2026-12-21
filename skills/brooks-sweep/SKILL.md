@@ -28,7 +28,9 @@ permissions and the stop decision separately from dashboard completeness.
 
 1. Review all enabled R risks. Show one permitted witness per cause.
    Preflight the whole patch for authority, dependencies, compatibility,
-   ambiguity and test protection. A blocked required file blocks the group.
+   ambiguity and test protection. Include config and version records.
+   Trace a stale later target and a successful update without writing.
+   A blocked required file blocks the group.
    An automatic multi-file fix requires relevant passing tests under Sweep
    policy. Distinguish this from project requirements or edit permission. Consult
    sweep-guide.md Steps 0–2 for classification or unresolved constraints.

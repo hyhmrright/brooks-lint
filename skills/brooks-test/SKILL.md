@@ -37,10 +37,11 @@ when a finding needs them. Expand for project settings, other behavior or missin
 sed -n '6,21p;59,72p;98,107p;227,255p;271,291p;302,306p;315,327p' ../_shared/common.md
 sed -n '24,32p;204,221p;258,273p' ../_shared/source-coverage.md
 sed -n '7,24p;38,45p;46,64p;79,102p;116,140p;162,186p;195,235p;250,$p' ../_shared/test-decay-risks.md
-sed -n '7,31p;34,87p;118,135p;323,340p;404,418p;427,$p' test-guide.md
+sed -n '7,31p;34,98p;118,135p;305,340p;404,$p' test-guide.md
 sed -n '1,35p;42,83p;97,105p;155,173p;285,294p' witness.md
 ```
 
+For compact English reports apply Process step 5 settings from discovery onward.
 Select the probe mode in Process step 3. Cases requires explicitly
 independent Boolean inputs (up to 64). For cases, use compact source JSON
 for discovery and repeat with markdown for joint replay. For other
@@ -51,6 +52,9 @@ trace bypasses in prose only. Copy just the requested return as source,
 use paths and pass only controls reaching that line. A simple identity
 fallback still needs double and square probes. Never substitute --final
 or explicit rows for supported source replay.
+When a trusted host supplies reviewed full-suite outcomes for one-line
+paths, follow "Reviewed suite evidence" in witness.md before locking the
+replay. Never infer a suite pass from scoped controls.
 For Boolean ranges use paths with --brief. Batch supplemental edits in
 history before drafting. Copy one finding per final group, even for
 multi-route keys. Distinguish replay groups from independent test gaps.
@@ -94,12 +98,19 @@ Use the checklist for discovery and standard reporting. Batch candidate
 exceptions and sources next. Skip directory listings, heading searches and
 rereads when paths and content are known. Retrieve any missing evidence.
 
-`test-guide.md` — read the guide, deferring two special workflows.
-   Include "Independent verification" through "permission to delegate or run
-   code" for requested verification, execution, repeated runs or reconciliation.
-   Include the opening fixed-inventory paragraph of Step 5 for inventory
-   comparisons. Load these before starting such work. Always keep the excerpt
-   limits, T6 checks, working inventory and final reporting rules.
+For a standard scan batch the core of `test-guide.md` with applicable rows
+below. Expand as soon as new behavior appears. Read the full guide when
+uncertain. The core always includes the baseline, postconditions, T6 and scoring. Use
+`sed -n '1,123p;163,176p;216,224p;239,257p;305,324p;334,355p;379,385p;404,$p' test-guide.md`.
+
+| Add for | Lines |
+| --- | --- |
+| Numbers, schedules, signs, ranges, optional limits or indexed selections | 124–162, 225–238, 356–378, 386–403 |
+| Accumulation or order | 177–182 |
+| Strings, vocabularies, factories, repeated matches | 183–215 |
+| Guards, alternative implementations or options | 225–238, 356–378 |
+| Requested verification, execution, repeat reviews or reconciliation | 258–304 |
+| Fixed inventory comparison | 325–333 |
 
 ## Process
 
@@ -110,24 +121,12 @@ Scope Detection (`../_shared/common.md`) first.
    the allowed scope, inspect the supplied implementation and contract before
    declaring either missing.
 2. Scan for each test decay risk in order (Steps 1–4 of the guide). For T5,
-   first trace the unchanged assertion through its caller, including any
-   arithmetic outside the helper. Then turn regression warnings in comments,
-   unusual guards and changes in how APIs interpret data into concrete
-   counterexamples. Probe interacting
-   conditions, repeated occurrences of the same kind and required state
-   changes or preservation. Reverse unequal inputs to expose missed updates.
-   For text measurements, distinguish counting units at a boundary.
-   For a schedule check the first reachable input after each special
-   case, every transition in both directions and each returned value.
-   Visit the last legal input. Probe each term of a formula before grouping
-   by the required result, and each of start, stop and step for a sequence.
-   For ranges use the guide's compound predicate rows. Check each axis,
-   each edge, empty extents and each component under optional limits.
-   Group by required decision before counting edits or shared fixtures.
-   Show the substituted comparisons and final outputs for changed guards.
-   Check each against the contract, implementation and all tests
-   in scope. Map each explicit regression warning to a distinguishing input
-   and the assertion that catches it or the gap that survives.
+   trace each assertion through its caller. Use the guide's applicable
+   probes for regression warnings, guards, state, order, text and ranges.
+   Check the original baseline and each isolated change against every
+   relevant assertion. Bind any second detector to the same edit. Distinguish
+   another exposed input from a separately broken guarantee. Keep outcomes
+   per decision before grouping. Remove caught examples before scoring.
 3. **Before drafting any T5 finding**, use the Setup excerpts for eligible
    numeric decisions. Otherwise read the opening, Decision AST and
    Final Markdown sections of `witness.md` together. Load other sections
@@ -193,6 +192,11 @@ Scope Detection (`../_shared/common.md`) first.
    Include Mode and Scope in the header. Write the severity word in each finding title.
 5. If the host supports a final response filter, register the gate in
    witness.md before drafting. Only release its accepted Markdown.
+   For compact English source reports use `"compact":{}` in the replay
+   configuration unless the host fixes a different configuration. Put a
+   nonempty `## Test Suite Map` before Findings and use one
+   `Source: Book Title — Principle` per finding. Preserve a host-specified
+   `compact.mapOpener` verbatim as the first nonblank map line.
    **Last action before sending an English source replay report** — use
    the full source JSON check above or run
    `node <this-skill>/scripts/check-witness.mjs --joint` using the same

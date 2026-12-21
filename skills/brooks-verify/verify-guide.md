@@ -486,6 +486,10 @@ contract verification and omit decay risk codes and Health Scores.
 For multi-file CI gates, identify the exact source digest, invocation, contract
 and filesystem assumptions. Require the source-bound Lean proof and replay the
 real CLI on isolated files. Compare exits, ordered target mutations and final
-bytes for failure at each tested position and for a successful update. Keep
+bytes for failure at each tested position and for a successful update.
+Check config and version records too. If the success control cannot update
+the intended files, unchanged failure outputs cannot establish protection.
+Report a blocked replay separately from the kernel verdict. Recheck changed
+arguments, dependencies or environment before reusing an integration result. Keep
 verification optional on new implementations and route `unverified` to native
 tests or review. [Experiment index and replay commands](https://github.com/hyhmrright/brooks-lint/blob/main/docs/research/001-evidence.md).

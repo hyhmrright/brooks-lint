@@ -12,6 +12,14 @@ in the finding and label predictions separately from executed results.
   term decide the result (false for OR, true for AND). Respect short circuits
   and correlated inputs. Follow the selected arm through the final return or
   effect. A different intermediate value can still produce the same result.
+- **Gated callers.** Compare original and changed behavior with the gate
+  active, then inactive on the same input. Separate a skipped call from a
+  masked return. Even when both return false, a write, panic or callback
+  can escape. Claim only effects actually reached by that caller.
+- **State and defaults.** Seed an unrelated member, repeat an accepted
+  operation, then try a rejected one. Inspect both the return and retained
+  state after each. Contrast omitted, explicit default and a distinct valid
+  override where supported. Check aliases through the original reference.
 - **Failure.** If the contract promises atomicity or partial progress, trace
   failure before the first write, after a successful prefix and at the last
   write where applicable. Compare visible state, returned progress and error
