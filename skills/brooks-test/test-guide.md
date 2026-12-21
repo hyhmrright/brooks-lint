@@ -6,14 +6,14 @@ scoring and output, and `test-decay-risks.md` for definitions and sources.
 
 ## Before You Start: Build the Test Suite Map
 
-Map observed unit/integration/E2E files, approximate test counts, protected modules
-and known runtime. Label excerpts and sampled areas; unknown inventory is not zero
-coverage. Ratios and counts describe the supplied scope, not an ideal every project
-must match. Read test bodies and relevant production contracts together. If source
-is inaccessible, ask at most one focused question about the blocking fact; report
-what remains unknown rather than inventing a suite-wide diagnosis.
+Map inspected unit/integration/E2E files, approximate test counts, protected
+modules and known runtime. Label samples. Unknown inventory is not zero
+coverage. Avoid ideal ratios. Read tests with production contracts. If
+source is inaccessible, ask at most one blocking question and bound claims.
 
-For protection/brittleness claims, make the test's discrimination explicit:
+Label execution versus static prediction. Use the comparison below to show
+how a test distinguishes implementations for protection or brittleness.
+
 
 | Check | Original | Relevant changed implementation |
 | --- | --- | --- |
@@ -21,13 +21,13 @@ For protection/brittleness claims, make the test's discrimination explicit:
 | Existing test | Pass/fail and assertion | Pass/fail and assertion |
 | Proposed protection | Expected outcome | Expected outcome |
 
-Use the compact comparison only where it proves the finding. Match the changed
-implementation to the allegation: a contract-breaking production mutation tests
-protection, a behavior-preserving transformation tests brittleness, and an injected
-assertion failure tests runner failure propagation. Equivalent failure injections
-are acceptable for the last claim but do not prove a production coverage gap. Cite the affected
-assertion and mark results as executed or statically predicted. Keep this witness
-in the final report. A useful extra test is not itself evidence of an existing defect.
+Use a contract violation for protection, equivalent behavior for brittleness
+and an injected assertion failure for runner propagation. Equivalent failure
+injections can prove the last claim alone. Cite the affected assertion.
+A useful extra test alone proves no gap.
+
+Separate suite quality from implementation correctness throughout.
+A passing suite can agree with a faulty implementation.
 
 ## Analysis Process
 
@@ -74,27 +74,27 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 For **T5 Coverage Illusion**, use two passes over the same working inventory.
 
-**Replay before drafting.** When Node and execution are allowed, follow
-[witness.md](witness.md) to run the bundled calculator on supported paths.
-Compare the translation against the source, especially caller constants,
-casts and split delimiters. If unavailable or outside its vocabulary, do
-the same checks manually and disclose the limit. Keep discovering other
-behaviors even when one example fails verification.
+**Replay before drafting.** When allowed, use [witness.md](witness.md) and
+Node for supported paths. Check caller constants, casts and delimiters
+against source. Otherwise check manually and disclose limits. Continue
+discovery after individual failures.
 
-**Establish the baseline first.** In the suite map show the original
-expected and actual values for each distinct assertion path used as evidence.
-Start at the test call. Substitute the helper result back into the complete
-caller expression, retaining constants, parentheses, conversions and final
-guards. For example, if a billed amount is `(usage + 4)/4 + fee` with integer
-division, zero usage and zero fee still produce `(0 + 4)/4 + 0 = 1`.
-**Before reporting a failing test**, show the fully reduced arithmetic
-with numbers in place of calls. For integer division, check the result
-backwards. For a nonnegative dividend and positive divisor require
-`dividend = quotient × divisor + remainder` with `0 ≤ remainder < divisor`.
-A dividend equal to the divisor gives one, even when the original input
-was zero. Reconcile this result with the suite map. If the results disagree,
-leave the baseline unresolved and unscored. A failing or unresolved baseline
-cannot prove a surviving change.
+**Establish the baseline first.** Map expected and actual values per assertion
+path. Substitute helpers into the full caller with grouping, casts and guards.
+Before claiming failure reduce calls to numbers. For integer division check
+`dividend = quotient × divisor + remainder` and `0 ≤ remainder < divisor` for
+nonnegative dividend and positive divisor. Even at zero, `(0 + 4)/4 + 0 = 1`.
+A failed or unresolved baseline cannot prove an escape. Reconcile discrepancies
+with the map before scoring.
+
+**Check the original independently**, even after finding a gap. Derive the
+expected result from the contract. Trace legal boundaries through public effects,
+including relevant representable extremes, precision loss and rounding thresholds.
+After the map opener add **Production defect (unscored)** only for proven violations.
+Give location, contract, legal witness, expected vs actual, impact and regression
+check. Keep outside Findings, mutation groups and score. Require separate evidence
+for T5. Missing contracts or reachability leave a question. A caller guard or
+permitted rounding can refute the defect.
 
 1. **Discover in contract order.** For each obligation, visit decisions in
    source order. Give each guard, update and return its own row keyed by

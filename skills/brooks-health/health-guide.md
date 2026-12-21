@@ -91,10 +91,9 @@ Assign each causal finding one scoring owner across the passes; separately
 supported mechanisms remain distinct even if their remedies overlap. Classify by
 the risk definitions, not by convenient code numbers. A local validation failure
 does not establish architectural decay without a boundary/dependency mechanism;
-a test-protection gap belongs to Test. If no dimension has sufficient assessment
-evidence for an established local defect, keep it as an unscored observation. The
-helper does not accept findings on an unassessed dimension. Do not invent a scored
-owner to fit the arithmetic schema.
+only independent protection gaps belong to Test. Keep proven production defects
+with witnesses in Additional observations unless independently owned by an
+assessed dimension. Never score an unassessed dimension.
 
 **PR dimension (if changes exist):**
 - Apply Auto Scope Detection (common.md)

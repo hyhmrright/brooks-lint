@@ -165,10 +165,10 @@ Read the selected sections of `../brooks-test/test-guide.md`, build its suite ma
 excerpt from the full test inventory. Scan test files against T-series risks defined
 in `../_shared/test-decay-risks.md`.
 
-Follow the same sub-steps as Step 2 (classify → apply → verify → summarize),
-using T-prefix risk codes. Missing supplied tests do not prove missing project
-coverage. Record T5 only with evidence of a concrete behavior or risk left
-unprotected; otherwise retain a coverage question without a scored finding.
+Repeat Step 2 (classify → apply → verify → summarize) with T codes.
+T5 needs an independent escape. Missing files alone leave coverage open.
+Keep production witnesses outside Test scores and automatic fixes. Preserve
+them in Additional observations unless already reported by another pass.
 A behavior-based test with an established contract can be Safe; new test
 infrastructure or an unknown intended behavior remains Residual.
 
