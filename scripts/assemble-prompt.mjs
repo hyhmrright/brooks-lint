@@ -43,7 +43,13 @@ export function assembleSystemPrompt(mode, skillsDir) {
   if (!entry) throw new Error(`Unknown mode: ${mode}`);
   const [modeDir, ...guideFiles] = entry;
   for (const guideFile of guideFiles) {
-    sections.push(read(path.join(skillsDir, modeDir, guideFile)));
+    const guide = read(path.join(skillsDir, modeDir, guideFile));
+    sections.push(guide);
+    // Tool-less runners cannot follow direct links to shared Markdown.
+    for (const [, name] of guide.matchAll(/\]\(\.\.\/_shared\/([\w-]+\.md)\)/g)) {
+      const reference = read(path.join(sharedDir, name));
+      if (!sections.includes(reference)) sections.push(reference);
+    }
   }
 
   return sections.join("\n\n---\n\n");
