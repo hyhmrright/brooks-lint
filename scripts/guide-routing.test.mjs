@@ -44,3 +44,20 @@ test('Test core preserves essentials and optional ranges cover the entire guide'
     assert.ok(core.includes(required), required);
   assert.doesNotMatch(core, /Independent verification|For requested comparisons/);
 });
+
+test('Sweep reuses focused routes and keeps authorization and final reporting reachable', () => {
+  const setup = read('sweep', 'SKILL');
+  const guide = read('sweep', 'sweep-guide').split('\n');
+  const testPlan = read('test', 'SKILL').split('\n');
+  const start = testPlan.findIndex(line => line.startsWith('For a standard scan')) + 1;
+  const end = testPlan.indexOf('## Process') - 1;
+  assert.ok(start > 0 && end > start);
+  assert.ok(setup.includes(`${start}–${end}`));
+  assert.ok(setup.includes('1,103p;239,$p'));
+  assert.ok(setup.includes('1,52p;284,$p'));
+  assert.match(guide[52], /^### Step 1 /);
+  assert.match(guide[283], /^### Step 8 /);
+  for (const mode of ['health', 'sweep']) {
+    assert.match(read(mode, mode + '-guide'), /Evidence reuse/);
+  }
+});

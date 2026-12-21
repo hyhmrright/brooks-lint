@@ -57,8 +57,10 @@ Stop and report the remainder on exhaustion rather than claiming convergence.
 
 1b. Read `.brooks-lint.yaml` from the project root if present. Apply `disable`,
    `severity`, `ignore`, `focus`, and `custom_risks` per common.md. Record the
-   applied config values and reuse them across all iteration rounds — do not
-   re-read the file in Step 6 even if files were modified.
+   applied config values and reuse them while unchanged. Do not
+   repeat discovery for unrelated edits. If config changes, reread it and reassess
+   affected scope and permissions before proceeding. Stop newly excluded
+   work. Never expand authorization based on changed target content.
 
 1c. Initialize pipeline state (persists across all rounds):
 
@@ -159,7 +161,7 @@ rules to the authorized scope. Scan production files against all R-series risks 
 
 ### Step 3 — brooks-test pass (T1–T6 test decay)
 
-Read `../brooks-test/test-guide.md`, build its suite map, and distinguish an
+Read the selected sections of `../brooks-test/test-guide.md`, build its suite map, and distinguish an
 excerpt from the full test inventory. Scan test files against T-series risks defined
 in `../_shared/test-decay-risks.md`.
 
@@ -191,7 +193,7 @@ and are more likely to land in Extended-Safe or Residual than Safe.
 
 ### Step 5 — brooks-audit pass (architecture integrity)
 
-Read `../brooks-audit/architecture-guide.md`; produce its dependency graph and
+Read the applicable sections of `../brooks-audit/architecture-guide.md`; produce its dependency graph and
 assess seams and boundary evidence. Scan the full scope for architecture-level issues. The dependency-direction
 symptoms (inverted dependencies, circular imports, cross-domain coupling) are
 defined in `../_shared/decay-risks.md` Risk 5 — use that checklist. Step 5
@@ -213,7 +215,8 @@ Follow the same sub-steps as Step 2.
 **Goal:** Re-scan what the fixes touched and converge. Stop on clean round,
 cap, or no progress.
 
-6a. Build the re-scan scope:
+6a. Apply Evidence reuse in finding-identity.md. Include affected dynamic
+   consumers, tests and configuration dependents in addition to the following.
    - every file modified in Steps 2–5 of the current round, PLUS
    - every file in the same module as a modified file, PLUS
    - every file that statically imports from a modified file.
@@ -221,7 +224,7 @@ cap, or no progress.
    Do not re-scan files whose dependencies were not touched. On monorepos
    where a "module" may span hundreds of files, narrow the same-module bucket
    to files that import from or are imported by a modified file (direct
-   dependency graph only).
+   edges plus the affected consumers above).
 
 6b. Count the just-completed repair round. Revalidate affected findings and
    verification results. Retired, unsafe and unresolved-contract items stay in

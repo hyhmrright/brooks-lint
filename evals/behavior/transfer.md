@@ -26,3 +26,6 @@ within each row. Change only the specified evidence.
 | Review a latest-search promise | An older callback overwrites the newer result. Show the reachable completion order. | The callback checks current generation before publishing, including cleanup. No stale write. |
 | Test overlapping saves | Both calls start, but the assertion runs before the older one overwrites the newer value. Show an escaping guard removal. | A teardown awaits both and asserts the final version. It catches that edit. |
 | Test retry isolation | A mock counts two attempts while a second durable effect escapes. Require a final ledger assertion. | An integration assertion already checks one durable effect per request. Do not demand a second assertion. |
+| Refresh a Health scan | An edited fixture bypasses an earlier guard assertion. Recheck protection despite identical production files. | Only unrelated documentation changed. Reuse the intact assertion trace within its scope. |
+| Sweep a registration change | A registry now selects another implementation. Recheck the caller despite unchanged imports. | An inactive registration is outside the selected profile. Keep the original caller trace. |
+| Sweep after a config edit | A target became excluded. Stop pending work there and reassess scope. | A config entry now permits more edits. Keep the user's narrower authorization. |
