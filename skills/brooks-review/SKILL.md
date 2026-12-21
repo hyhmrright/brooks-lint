@@ -34,7 +34,7 @@ Read in order:
 **Scope:** if the user did not specify files or paste code, apply Auto Scope Detection
 (`../_shared/common.md`) first.
 
-1. Understand the review scope, then scan for each decay risk in the order specified (Steps 1–6 of the guide)
+1. Trace a reachable witness for disputed behavior, then scan for each decay risk in the order specified (Steps 1–6 of the guide)
 2. Run the Quick Test Check (Step 7 of the guide) — skip for docs-only or non-production changes
 3. Apply the Iron Law to every finding. Use `Warning` for a demonstrated, bounded
    correctness defect. Reserve `Critical` for proven serious impact and exposure.

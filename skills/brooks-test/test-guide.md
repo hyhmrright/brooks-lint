@@ -115,6 +115,12 @@ cannot prove a surviving change.
    today's source and assertions. Record what caught or invalidated it, or
    retain it under its obligation. Silence in a later pass settles nothing.
 
+**Before deducting for T5**, apply the caller and sibling checks in
+[behavior checks](../_shared/behavior-checks.md) to the traces above. Keep
+a direct helper obligation separate from public reachability. If a sibling
+catches one edit in a grouped finding, remove that example and reassess the
+remaining evidence. Drop the deduction when no supported escape remains.
+
 **Numeric boundaries.** Work in the implementation's types. For each cutoff,
 write down the nearest reachable value below, at and above it in the allowed
 domain. Calculate the compared expression after conversions, truncation,
