@@ -1,70 +1,46 @@
-# Maintaining brooks-lint
+# brooks-lint
 
-Maintain portable Agent Skills grounded in fourteen classic engineering books.
-Keep internal documentation and configuration in English. VS Code extension
-work is out of scope.
+Portable diagnostics grounded in fourteen classic engineering books.
+Keep internal docs and config in English. Exclude VS Code extension work.
 
-## Working agreement
+## Choose one workflow
 
-- Confirm the active checkout, branch and diff. Preserve unrelated work.
-  For multi-step tasks state the outcome, constraints and verification plan.
-  Choose routine implementation details independently. Revisit the plan when
-  evidence changes and report blockers with their impact.
-- Use `$brooks-harness` from `.agents/skills/brooks-harness/SKILL.md` for
-  repository maintenance. Work in the current session unless delegation is
-  authorized. Optional reviewers inherit the session model and permissions.
-- Edit `skills/` directly. Codex discovers local symlinks in `.agents/skills/`.
-  Read only the relevant sections of [the maintainer reference](docs/maintainer-reference.md)
-  for platform changes, plugin packaging, hooks, star history, eval design
-  or release audits. Use `package.json`, `scripts/version-refs.mjs` and
-  `skills/_shared/source-coverage.md` for version, version references and books.
-- For long investigations keep raw logs in an ignored, unique `_workspace/`
-  directory. At handoff preserve the revision, decisions, evidence paths,
-  open failures and next check. Verify the revision before reusing evidence.
-
-## Analysis
-
-Use the matching local skill for PR review (`$brooks-review`), architecture
-(`$brooks-audit`), debt (`$brooks-debt`), test quality (`$brooks-test`),
-health (`$brooks-health`) or a full sweep (`$brooks-sweep`). For Lean contract
-verification use `$brooks-verify` and [its scope](docs/lean-review.md).
-
-Read the selected SKILL.md, its guide, required shared references and any
-project `.brooks-lint.yaml` before analysis. Diagnose before suggesting fixes.
-Each finding follows **Symptom → Source → Consequence → Remedy**.
-Use `skills/_shared/common.md` for scoring and report format. Apply the
-configured `strict`, `balanced` (default) or `legacy-friendly` preset.
+- Changing this plugin, its prompts, evals or packaging? Use
+  [.agents/skills/brooks-harness/SKILL.md](.agents/skills/brooks-harness/SKILL.md).
+  Check branch, diff and consumers first. Work in-session unless authorized
+  to delegate. Preserve unrelated work. Edit `skills/` through this checkout,
+  never an installed cache. Keep long-run evidence in a unique ignored
+  `_workspace/` directory with its revision and inputs.
+- Diagnosing existing code? Use local `$brooks-review` for diffs, `$brooks-audit`
+  for architecture, `$brooks-debt` for priorities, `$brooks-test` for suites,
+  `$brooks-health` for dashboards or `$brooks-sweep` for a full sweep.
+  Lean contracts use `$brooks-verify` within [scope](docs/lean-review.md).
+  Respect exclusions. Follow the chosen Setup and Process. Apply project
+  configuration first. Diagnose before fixes. Use **Symptom → Source →
+  Consequence → Remedy** and `skills/_shared/common.md` presets `strict`,
+  `balanced` (default) or `legacy-friendly`.
 
 ## Adding a New Skill
 
-1. `skills/{name}/SKILL.md` — frontmatter with `name`, `description` (must include the "Do NOT trigger for:" clause) and `metadata:` › `opencode/slash: "true"`, plus a `Process` section (3–6 bullets citing guide step ranges)
-2. `skills/{name}/{name}-guide.md` — sequentially numbered steps, no gaps; sub-steps like `Step 2a` allowed
-3. Add ≥1 happy-path eval scenario + ≥1 false-positive scenario (`no_risk_codes: true`) to `evals/evals.json`
-4. `npm run validate` (structure + step continuity) and `npm run evals` (eval schema)
-5. Test locally: link the new skill into `.agents/skills/`, invoke it in a Codex session, and verify the output. Keep `_shared` linked alongside the skill folders.
+Follow the [checklist](docs/maintainer-reference.md#adding-a-new-skill).
+Use the same reference for platform mappings, hooks, generated assets and evals.
+Version, references and books come from `package.json`, `scripts/version-refs.mjs`
+and `skills/_shared/source-coverage.md`.
 
 ## Verification
 
-Run `npm run check` on the final tree. It covers doctor, validation, unit
-tests, structural evals (76 scenarios), parser benchmark and offline Codex
-fixtures. Report failures and skipped Lean checks. Parser fidelity alone
-cannot establish diagnostic accuracy.
-
-Live Codex experiments require explicit scope. Freeze rules and controls
-before blind collection, preserve rejected drafts and separate repeat runs
-from independent evidence. Maintainer testing covers Codex only. Preserve
-other integrations without claiming current verification. Do not run
-Anthropic live evals for routine verification.
+Run `npm run check` and inspect `git diff --check`. Report failures and skips.
+Structural evals (76 scenarios) and parser tests cannot establish judgment.
+Only run live comparisons with explicit scope, frozen criteria and controls.
+Keep failed attempts. Separate repeats from independent evidence.
+Maintainer verification covers Codex only. Preserve other integrations.
 
 ## Mandatory Commit and Push
 
-- After completing any code, documentation, or configuration change, run the applicable checks, commit all task-owned changes, and push the commit to the current branch's remote before handing off. This is standing authorization; do not ask for confirmation each time.
-- Preserve unrelated uncommitted changes and exclude them from the commit. Never force-push.
-- If checks, commit, or push fail, report the failure clearly; do not claim completion or bypass checks.
-- Creating tags and publishing releases still require an explicit release request.
-
-Include a `Changelog:` trailer for changes deferred to the next release.
-Report the revision, checks, remaining risks and push status.
+After checks pass, commit only task changes with a `Changelog:` trailer for
+deferred entries and push the current branch without further confirmation.
+Never force-push or bypass protections. Report revision, checks, push status,
+risks and blockers. Tags and publication require an explicit release request.
 
 ## Release Process
 

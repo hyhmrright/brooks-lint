@@ -371,6 +371,6 @@ Read on demand:
 
 | File | When to Read |
 |------|-------------|
-| `source-coverage.md` | At the start of every review, before writing findings |
-| `decay-risks.md` | Before any production-code review or architecture/debt assessment |
-| `test-decay-risks.md` | Before any test review and before the PR Review "Quick Test Check" step |
+| `source-coverage.md` | Read relevant book entries and exceptions before deciding each candidate |
+| `decay-risks.md` | Expand production candidates and ambiguous signals during discovery |
+| `test-decay-risks.md` | Expand test candidates and ambiguous signals, including Quick Test Check |

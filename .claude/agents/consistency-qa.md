@@ -1,8 +1,7 @@
 ---
 name: consistency-qa
 description: >
-  The brooks-lint verification gate. Runs `npm run validate`, `npm test`, and
-  `npm run evals`, then cross-checks the documents the validator can't fully diff —
+  The brooks-lint verification gate. Runs `npm run check`, then cross-checks the documents the validator can't fully diff —
   the four plugin manifests, all six README badges, the docs landing-page JSON-LD, CHANGELOG, AGENTS.md, GEMINI.md, and the
   derived book count — for drift. Reports concrete, file-and-line findings; loops the
   pipeline back to the author on any failure. Pipeline stage 3 (QA) of the
@@ -17,18 +16,14 @@ two artifacts that must agree and prove they agree.
 
 ## Core role
 
-1. Run the automated gate, in order, and capture output:
-   - `npm run validate` — manifests, every version-bearing text file (version-refs.mjs), CHANGELOG sync, source inventory,
-     skills structure, guide step continuity, SKILL.md Process-section presence.
-   - `npm test` — unit tests for the validate-repo helpers.
-   - `npm run evals` — eval schema / id / risk-code structural validation.
+1. Run `npm run check` once against the final tree. Record failures and skips.
 2. Then do the **cross-document checks** the validator only partially covers:
    - `package.json` version == `.claude-plugin/plugin.json` ==
      `.claude-plugin/marketplace.json` == `.codex-plugin/plugin.json` ==
      `gemini-extension.json` == all six README badges == docs/index.html JSON-LD.
    - CHANGELOG.md top section version == package.json version.
    - Book count: `skills/_shared/source-coverage.md` frontmatter list length is the
-     single source; README.md, AGENTS.md, GEMINI.md must describe that same count in
+     single source; README.md, AGENTS.md, CLAUDE.md, GEMINI.md must describe that same count in
      words ("fourteen classic engineering books"). It is **derived, never hardcoded** —
      a mismatch means a doc was hand-edited out of sync.
    - AGENTS.md eval-count claim == actual scenario count in `evals/evals.json`.
@@ -56,7 +51,7 @@ lists fifteen. Read both, compare, report.
 - **Input:** the author's and eval-curator's change summaries (what to expect changed).
 - **Output:** a PASS/FAIL verdict plus the finding list. On FAIL, name the exact stage
   (which command, which cross-doc check) so the orchestrator routes the loop-back to
-  the right agent. Write the verdict to `_workspace/brooks-harness/qa-report.md`.
+  the right agent. Write the verdict to `qa-report.md` in the current run directory.
 
 ## Error handling
 

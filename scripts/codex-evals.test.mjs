@@ -268,6 +268,18 @@ test('judge requests contiguous evidence for both fields and preserves Markdown'
   }
 });
 
+// Reverse only the later trace annotation and mode-specific policy additions.
+// The original archives still pin every other byte, including metric logic.
+function historicalEvaluator(source = readFileSync(new URL('./codex-eval.mjs', import.meta.url), 'utf8')) {
+  return source
+    .replace('  const partial = [];\n', '')
+    .replace("item?.type !== 'command_execution')", "item?.type !== 'command_execution' || item.exit_code !== 0)")
+    .replace('(item.exit_code === 0 ? reads : partial).push', 'reads.push')
+    .replace('    partial_skill_reads: partial,\n', '')
+    .replace(/^  const policy = c\.expected_skill === 'brooks-health'\n(?: .*\n){4}/m, '')
+    .replace('${policy}completed means', 'completed means');
+}
+
 // Each frozen evaluator differs by a single instruction. Preserve the exact
 // source and prompt digests for both historical comparisons.
 function beforeCalibration(text) {
@@ -680,7 +692,7 @@ test('three-run severity archive preserves fixed criteria, complete attempts, an
     let source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     if (field === 'runner_sha256') source = source.replace('options.judgeSchema ?? SCHEMA', 'SCHEMA');
     if (field === 'evaluator_sha256') {
-      source = beforeCalibration(source);
+      source = beforeCalibration(historicalEvaluator(source));
       const instruction = /^Evidence copying:.*\n/gm;
       assert.equal(source.match(instruction)?.length, 1);
       source = source.replace(instruction, '');
@@ -825,7 +837,7 @@ test('judge replay keeps all paired attempts bound to the same frozen answers', 
   const { records } = JSON.parse(source);
   const replay = JSON.parse(readFileSync(new URL('../evals/codex/judge-replay-2026-12-12.json', import.meta.url), 'utf8'));
   assert.equal(replay.source_sha256, digest(source));
-  assert.equal(replay.evaluator_sha256, digest(beforeCalibration(readFileSync(new URL('./codex-eval.mjs', import.meta.url), 'utf8'))));
+  assert.equal(replay.evaluator_sha256, digest(beforeCalibration(historicalEvaluator())));
   assert.equal(replay.results.length, 2 * records.length);
   for (const [index, { case_id, answer }] of records.entries()) {
     const scenario = corpus.cases.find(c => c.id === case_id);
@@ -880,7 +892,7 @@ test('severity controls expose bounded defects and allow compliant alternatives'
 test('blind severity judgments preserve every attempt and exclude authored targets', () => {
   const archive = JSON.parse(readFileSync(new URL('../evals/codex/severity-replay-2026-12-12.json', import.meta.url)));
   assert.equal(archive.source_sha256, digest(panelSource));
-  assert.equal(archive.evaluator_sha256, digest(readFileSync(new URL('./codex-eval.mjs', import.meta.url))));
+  assert.equal(archive.evaluator_sha256, digest(historicalEvaluator()));
   assert.deepEqual(severityPanel.map(c => c.samples.length), [2, 2, 2, 2]);
   const samples = severityPanel.flatMap(({ samples, ...scenario }) => samples.map(sample => ({ scenario, sample })));
   assert.equal(archive.results.length, 2 * samples.length);
@@ -903,7 +915,7 @@ test('blind severity judgments preserve every attempt and exclude authored targe
 test('severity comparison keeps both original arms and the full development rerun', () => {
   const archive = JSON.parse(readFileSync(new URL('../evals/codex/severity-skills-2026-12-12.json', import.meta.url)));
   assert.equal(archive.panel_sha256, digest(panelSource));
-  assert.equal(archive.evaluator_sha256, digest(readFileSync(new URL('./codex-eval.mjs', import.meta.url))));
+  assert.equal(archive.evaluator_sha256, digest(historicalEvaluator()));
   assert.equal(archive.original.length, severityPanel.length * 2);
   assert.equal(archive.revised.length, severityPanel.length);
   assert.equal(archive.explicit.length, 4);
@@ -1670,5 +1682,63 @@ test('Repeated-operation retests preserve paired prompts, target labels and scor
     });
     const gaps = scores.filter((_, i) => i % 2 === 0).map((score, i) => Math.abs(score - scores[i * 2 + 1]));
     assert.deepEqual(gaps, arm === 'first' ? [5, 0, 0, 5, 5, 0] : [5, 5, 0, 0, 0, 1]);
+  }
+});
+
+test('judge separates conditional coverage and patch gates from defects', () => {
+  const prompt = skill => judgePrompt({ ...sampleCase, expected_skill: 'brooks-' + skill }, sampleAnswer);
+  assert.match(prompt('health'), /no diff.*inapplicable/);
+  assert.match(prompt('sweep'), /authorization.*test coverage/);
+  assert.match(prompt('sweep'), /multi-file auto-fix requires relevant passing tests/);
+  assert.match(prompt('sweep'), /invented scope restrictions/);
+  assert.doesNotMatch(prompt('review'), /no diff.*inapplicable|authorization.*test coverage/);
+});
+
+test('a failed batch can expose setup without proving a successful trigger', () => {
+  const event = traceEvent('cat .agents/skills/brooks-review/SKILL.md AGENTS.md', skillContent, 1);
+  const trace = analyzeTrace(jsonl([event, finished]));
+  assert.deepEqual(trace.skill_reads, []);
+  assert.deepEqual(trace.partial_skill_reads.map(r => r.skill), ['brooks-review']);
+  event.item.aggregated_output = 'name: brooks-review';
+  assert.deepEqual(analyzeTrace(jsonl([event, finished])).partial_skill_reads, []);
+});
+
+test('interactive reading checklist points to current section boundaries', () => {
+  const lines = file => readFileSync(new URL(`../skills/${file}.md`, import.meta.url), 'utf8').split('\n');
+  const plan = lines('_shared/reading-plan').join('\n');
+  const starts = (file, pattern) => lines(file).flatMap((line, i) => pattern.test(line) ? [i + 1] : []);
+  for (const file of ['decay-risks', 'test-decay-risks']) {
+    const indices = starts('_shared/' + file, /^## Risk /);
+    assert.equal(indices.length, 6);
+    assert.ok(plan.includes(indices.join(', ')), file);
+  }
+  const books = starts('_shared/source-coverage', /^## .* — /);
+  const index = plan.slice(plan.indexOf('- Brooks '), plan.indexOf('Distinguish preconditions'));
+  assert.deepEqual(index.match(/\d+/g).map(Number), books);
+  const common = lines('_shared/common');
+  for (const [heading, range] of [
+    ['Severity Calibration', '59–97'], ['Project Config', '98–181'],
+    ['Runner Capabilities', '182–209'], ['Report Template', '227–306'],
+    ['Remedy Mode', '307–327'], ['History Tracking', '328–367'],
+  ]) {
+    assert.equal(common[parseInt(range) - 1], '## ' + heading);
+    assert.ok(plan.includes(range));
+  }
+  const audit = lines('brooks-audit/architecture-guide');
+  assert.match(audit[103], /^### Step 7:/);
+  assert.equal(audit[238], '## Output');
+  assert.ok(lines('brooks-audit/SKILL').join('\n').includes('1,103p;239,$p'));
+});
+
+test('supplemental controls pair the same natural request with changed evidence', () => {
+  const panel = JSON.parse(readFileSync(new URL('../evals/codex/skill-controls.json', import.meta.url), 'utf8'));
+  const cases = validateCases(panel);
+  assert.equal(cases.length, 10);
+  for (const mode of ['debt', 'health', 'sweep', 'review', 'test']) {
+    const pair = cases.filter(c => c.expected_skill === 'brooks-' + mode);
+    assert.deepEqual(pair.map(c => c.rubric.must_find.length).sort(), [0, 1]);
+    assert.equal(pair[0].prompt, pair[1].prompt);
+    assert.notDeepEqual(pair[0].files, pair[1].files);
+    for (const c of pair) assert.ok(c.rubric.must_not_find.length);
   }
 });

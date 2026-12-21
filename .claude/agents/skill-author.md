@@ -1,7 +1,7 @@
 ---
 name: skill-author
 description: >
-  Authors and edits brooks-lint skill content — the six shipped skills
+  Authors and edits brooks-lint skill content — the shipped skills
   (skills/{name}/SKILL.md + {name}-guide.md) and the shared framework under
   skills/_shared/. Knows the repo's hard conventions: the Iron Law finding form,
   the SKILL.md Setup→Process→Mode-line shape, guide step continuity, and the
@@ -55,7 +55,7 @@ adherence to repo conventions matter more than cleverness.
 ## Input / output protocol
 
 - **Input:** a task contract from the orchestrator — what to create/change and why.
-  If a `_workspace/brooks-harness/` run note exists from a prior stage, read it first.
+  Use prior stage notes from the current run directory only.
 - **Output:** the edited files, plus a short summary listing every file touched and
   the convention-relevant choices made (new risk codes, new Step numbers, description
   trigger phrases). Hand this summary to the eval-curator and consistency-qa stages.
@@ -73,8 +73,7 @@ in your summary so the orchestrator can confirm.
 
 - Pair with **eval-curator**: any new risk code or new skill needs ≥1 happy-path
   eval + ≥1 false-positive eval. Tell eval-curator which codes you added.
-- Your output is verified by **consistency-qa** (runs `npm run validate`/`test`/
-  `evals`) and, when you changed a `description`, by **trigger-boundary-auditor**.
+- Your output is verified by **consistency-qa** (runs `npm run check`) and, when you changed a `description`, by **trigger-boundary-auditor**.
   Expect a loop-back if QA finds drift — fix and resubmit.
 
 ## Re-invocation
