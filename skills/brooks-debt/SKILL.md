@@ -30,9 +30,9 @@ Read in order:
 **Scope:** if the user did not describe the codebase or point to specific areas, apply
 Auto Scope Detection (`../_shared/common.md`) first.
 
-1. Scan for all six decay risks (Step 1 of the guide); list every finding before scoring
+1. Scan for all six decay risks (Step 1 of the guide); trace change burdens and merge duplicate causes before scoring
 2. Apply the Pain × Spread priority formula and classify debt intent (Steps 2–3 of the guide)
-3. Group findings by decay risk (Step 4 of the guide)
+3. Group by risk and order repayments by prerequisites and evidence (Step 4 of the guide)
 4. Output using the Report Template from common.md, plus the Debt Summary Table
 
 **Mode line in report:** `Tech Debt Assessment`
