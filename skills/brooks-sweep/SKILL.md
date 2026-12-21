@@ -23,7 +23,7 @@ metadata:
 **Read-only simulation.** For an explicit dry run with no edits, use the
 bounded five-pass procedure below instead of loading the native edit loop.
 Batch numbered sources, inventory, configuration, the [checklist](../_shared/reading-plan.md)
-and `../_shared/finding-identity.md`. Keep one snapshot. Record scope,
+and `../_shared/finding-identity.md`. Apply configuration first. Keep one snapshot. Record scope,
 permissions and the stop decision separately from dashboard completeness.
 
 1. Review all enabled R risks. Show one permitted witness per cause.
@@ -42,7 +42,8 @@ permissions and the stop decision separately from dashboard completeness.
    of hypothetical edits. State the proposed patch or blocker, zero applied
    changes and residuals. Preserve the requested output contract.
 3. For the final dashboard batch `../brooks-health/score-ledger.md` and
-   sweep-guide.md from Step 8 onward. Use health-guide.md for assessment
+   the authorization and output sections of sweep-guide.md
+   (`sed -n '1,52p;284,$p' sweep-guide.md`, reuse earlier reads). Use health-guide.md for assessment
    or cap questions. Skip PR only without a diff. Explain assessed empty
    dimensions and missing evidence. For permitted in-memory checks use
    `finalizeDashboard(ledger, draft)` then `verifyDashboard(ledger, report)`
@@ -58,7 +59,11 @@ Use the checklist for discovery and standard reporting. Batch candidate
 exceptions and sources next. Skip directory listings, heading searches and
 rereads when paths and content are known. Retrieve any missing evidence.
 
-Reuse shared evidence while its inputs remain unchanged. Read each focused guide at its pass: `../brooks-review/pr-review-guide.md`,
+Read each focused guide at its pass. Use the standard Test selection
+in ../brooks-test/SKILL.md lines 101–113 including applicable additions.
+For Audit use `1,103p;239,$p` unless considering refactoring. Expand on
+uncertainty or shifted headings. Load behavior-checks.md once for disputed
+behavior. Reuse the following guides across rounds: `../brooks-review/pr-review-guide.md`,
    `../brooks-test/test-guide.md`, `../brooks-debt/debt-guide.md`,
    `../brooks-audit/architecture-guide.md`, then `../brooks-health/health-guide.md`
 

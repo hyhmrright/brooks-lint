@@ -9,6 +9,9 @@ Every finding must follow the Iron Law: Symptom → Source → Consequence → R
 
 ### Step 1: Run Lightweight Scan Across Four Dimensions
 
+Use Evidence reuse in finding-identity.md for source scans. Batch callers,
+test locations and dependency edges once. Reuse a Sweep inventory only
+after checking its final snapshot and filling gaps in the scans below.
 Build the uncapped candidate inventory before choosing the scoring view. Retain
 the most severe supported, independent causes first; break equal-severity ties by
 observed impact, then stable finding ID. Do not let discovery order decide which

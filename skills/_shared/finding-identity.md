@@ -27,3 +27,17 @@ alone cannot establish equivalence. Apply the cause and repair test above.
 
 Keep this comparison in working notes when the output schema is fixed.
 Do not add fields to a scoring ledger or change a supplied adjudication.
+
+## Evidence reuse
+
+In Health and Sweep keep one private inventory per snapshot. Record scope,
+config, source and test revisions (including local edits), and the relevant
+caller, assertion or dependency edges for each witness. Reference the same
+evidence across dimensions. Each dimension must still check its own duties.
+
+After edits invalidate dependent conclusions, including negative checks.
+A changed fixture can invalidate protection for unchanged production code.
+A changed registration can alter callers without changing imports. Follow
+affected edges until the observable contract is unchanged. If inputs cannot
+be matched, recheck the affected scope or leave it unassessed. Recompute
+caps and scores from current causes. Never reuse a previous total.
