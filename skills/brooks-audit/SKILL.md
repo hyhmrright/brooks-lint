@@ -29,6 +29,12 @@ Use the checklist for discovery and standard reporting. Batch candidate
 exceptions and sources next. Skip directory listings, heading searches and
 rereads when paths and content are known. Retrieve any missing evidence.
 
+For a disputed dependency A → B, optionally call `cycleThrough(edges, A, B)`
+from `../_shared/checks.mjs` in Node. Supply directed module name pairs
+from one active configuration and phase. Cite each edge in the returned
+cycle. A null result excludes a return path only in that graph. Establish
+the blocked change separately. Never combine incompatible build variants.
+
 ## Process
 
 **Onboarding mode:** If the user asks for an onboarding report, codebase tour, or

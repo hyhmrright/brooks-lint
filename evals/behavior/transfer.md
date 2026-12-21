@@ -29,3 +29,6 @@ within each row. Change only the specified evidence.
 | Refresh a Health scan | An edited fixture bypasses an earlier guard assertion. Recheck protection despite identical production files. | Only unrelated documentation changed. Reuse the intact assertion trace within its scope. |
 | Sweep a registration change | A registry now selects another implementation. Recheck the caller despite unchanged imports. | An inactive registration is outside the selected profile. Keep the original caller trace. |
 | Sweep after a config edit | A target became excluded. Stop pending work there and reassess scope. | A config entry now permits more edits. Keep the user's narrower authorization. |
+| Audit a proposed cycle | A → B → C → A exists in production and prevents isolated loading. Trace the blocked load. | C → A exists only in a mutually exclusive build. Drop that cycle. |
+| Rank uncertain debts | Products [2, 6] and [4, 4] overlap. Retain a tie. | Products [1, 2] and [4, 4] are separate. Preserve supported priority order. |
+| Reuse a proof result | The source changed after proof. Block reuse. | Metadata matches a trusted kernel run. State the original proof scope only. |
