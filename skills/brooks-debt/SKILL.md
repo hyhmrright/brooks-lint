@@ -26,6 +26,12 @@ Use the checklist for discovery and standard reporting. Batch candidate
 exceptions and sources next. Skip directory listings, heading searches and
 rereads when paths and content are known. Retrieve any missing evidence.
 
+For ties or ranges optionally call `debtEstimate({pain, spread, setup, saved, upkeep})`
+from `../_shared/checks.mjs` in Node. Supply each factor as 1–3 or [low, high].
+Use measured integer units for setup and per-repeat gross savings and upkeep.
+Omit unknowns. Read priority as inclusive bounds and breakEven as whole repeats.
+Null means unknown. Do not order overlapping ranges by payback.
+
 ## Process
 
 **Scope:** if the user did not describe the codebase or point to specific areas, apply

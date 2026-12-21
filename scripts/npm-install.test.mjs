@@ -30,6 +30,8 @@ async function verifySkills(dest) {
     const file = entry === '_shared' ? 'common.md' : 'SKILL.md';
     assert.equal(await readFile(path.join(dest, entry, file), 'utf8'), await readFile(path.join(root, 'skills', entry, file), 'utf8'));
   }
+  assert.deepEqual(await readFile(path.join(dest, '_shared/checks.mjs')),
+    await readFile(path.join(root, 'skills/_shared/checks.mjs')));
   assert.ok((await readFile(path.join(dest, '_shared/common.md'), 'utf8')).length);
 }
 async function verifyInstalledHealthHelper(dest, fixture) {

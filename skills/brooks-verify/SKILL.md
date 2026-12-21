@@ -39,6 +39,12 @@ are unclear. Use its verification result format.
 
 Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory are required to run the checker.
 
+For a checker returning the exact JSON contract, optionally use Node
+`checkRun(result, exit, sourceBytes, contract)` from `../_shared/checks.mjs`
+on trusted checker stdout, observed exit, original Buffer and parsed input.
+Any mismatch blocks reuse. A consistent record only checks metadata and
+certificate presence. Require the actual kernel run for either verdict.
+
 ## Process
 
 1. Identify the exact source file and its governing contract (Step 1 of the guide).

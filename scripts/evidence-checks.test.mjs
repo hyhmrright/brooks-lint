@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { cycleThrough, debtEstimate, checkRun } from '../skills/_shared/checks.mjs';
+
+test('cycle must close through the selected directed edge', () => {
+  const graph = [['a','b'], ['b','c'], ['c','b'], ['c','d'], ['d','a']];
+  assert.deepEqual(cycleThrough(graph, 'a', 'b'), ['a','b','c','d','a']);
+  assert.equal(cycleThrough(graph.slice(0, -1), 'a', 'b'), null);
+  assert.deepEqual(cycleThrough([...graph, ['b','a']], 'a', 'b'), ['a','b','a']);
+  assert.deepEqual(cycleThrough([['a','a']], 'a', 'a'), ['a','a']);
+  assert.throws(() => cycleThrough(graph, 'a', 'd'), /absent/);
+  assert.throws(() => cycleThrough(['ab'], 'a', 'b'), /pair/);
+});
+
+test('priority and measured break-even remain independent', () => {
+  const costs = { setup: 10, saved: 4, upkeep: 1 };
+  assert.deepEqual(debtEstimate(costs), { priority: null, breakEven: 4 });
+  assert.deepEqual(debtEstimate({ ...costs, pain: [1,3], spread: 2, upkeep: 4 }),
+    { priority: [2,6], breakEven: null });
+  assert.deepEqual(debtEstimate({ pain: 3, spread: 3, setup: 1, saved: 2 }),
+    { priority: [9,9], breakEven: null });
+  assert.throws(() => debtEstimate({ pain: [3,1] }), /factor/);
+  assert.throws(() => debtEstimate({ saved: -1 }), /cost/);
+});
+
+test('trusted checker output must match exit, bytes, contract and certificate presence', () => {
+  const bytes = Buffer.from('example\r\n'), contract = { n: 1 };
+  const run = { status: 'verified', contract, lean_certificate: 'fixture only',
+    source_sha256: createHash('sha256').update(bytes).digest('hex') };
+  assert.equal(checkRun(run, 0, bytes, contract), 'consistent');
+  assert.equal(checkRun({ ...run, status: 'counterexample' }, 1, bytes, contract), 'consistent');
+  assert.equal(checkRun({ status: 'unverified', reason: 'unsupported' }, 2), 'incomplete');
+  assert.throws(() => checkRun(run, 1, bytes, contract), /exit/);
+  assert.throws(() => checkRun(run, 0, Buffer.from('example\n'), contract), /source/);
+  assert.throws(() => checkRun(run, 0, bytes, { n: 2 }), /contract/);
+  assert.throws(() => checkRun({ ...run, lean_certificate: ' ' }, 0, bytes, contract), /certificate/);
+});
