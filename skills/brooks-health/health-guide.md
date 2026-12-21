@@ -72,6 +72,18 @@ Architecture and Debt assessments; missing evidence in one dimension does not
 propagate automatically to the others. Any unassessed required dimension still
 suppresses the composite under Step 2.
 
+For overlapping candidates or a supplied baseline, apply
+[finding identity](../_shared/finding-identity.md) to the uncapped evidence before selection.
+Compare only the common assessed scope. Check revisions, obligations, settings,
+scan depth and available inventories. If these differ materially, state the
+limits and omit a trend claim. A capped baseline cannot establish prior absence.
+
+When comparing, put a short account of retained, resolved, newly observed and
+unrechecked causes in Additional observations in the score-free draft. Identify
+cap displacement separately. Equal totals can hide different causes. Describe
+changes without repeating scored rows, adding historical deductions or editing
+the finalized report.
+
 Assign each causal finding one scoring owner across the passes; separately
 supported mechanisms remain distinct even if their remedies overlap. Classify by
 the risk definitions, not by convenient code numbers. A local validation failure

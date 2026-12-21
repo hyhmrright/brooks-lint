@@ -69,6 +69,11 @@ Stop and report the remainder on exhaustion rather than claiming convergence.
      any entry affected by an edit; moving line numbers do not make a new defect.
    - **`fix_log`** (list): each fix with file, line range, risk code, description, and outcome (`applied` / `reverted` / `retired`).
 
+Use [finding identity](../_shared/finding-identity.md) when matching passes
+and rounds. Preserve the initial evidence and each verified transition so
+that a moved finding retains its attempts and an independent cause gets its
+own history.
+
 Before diagnosis or edits, apply common.md's contract-domain check. Put explicit
 input preconditions and required rejection behavior in separate ledger fields.
 Only an in-domain violation or independently established validation duty can
@@ -105,6 +110,13 @@ rules to the authorized scope. Scan production files against all R-series risks 
    | **Extended-Safe** | Multi-file but (a) relevant tests cover the changed behavior and pass pre-fix, AND (b) the change does not rename, remove, or alter the signature of any publicly exported symbol, AND (c) touches ≤ 5 files in this pass. |
    | **Residual** | Public API break, cross-service boundary change, no test coverage to fall back on, or remedy ambiguous. NOT applied — carried to the Step 8 residual report. |
 
+   Before the first write of a multi-file remedy, enumerate all targets and
+   consumers, check scope, current contents, concurrent edits and verification
+   coverage. Record the failing witness (or structural burden), a protected
+   behavior and a way to reverse only this patch. Recheck changed assumptions
+   before writing. If any required target or recovery step is unsafe, defer
+   the whole remedy as Residual. Do not split it to evade a limit.
+
 2c. Skip any finding that matches an entry in the `unresolvable` set.
 
 2d. Finish the pass's Iron Law diagnosis and merge duplicate ledger entries before
@@ -120,6 +132,11 @@ rules to the authorized scope. Scan production files against all R-series risks 
    not mark a finding resolved solely because a patch was applied. After all
    fixes in this dimension, run the project test/lint command if one
    exists (`package.json` scripts, `pytest`, `cargo test`, `go test ./...`, etc.).
+   On a partial write or failed protected check, stop the remedy. Reverse
+   its own applied fragments in reverse order when safe, verify the baseline
+   and record the affected files and residual. If another edit makes recovery
+   uncertain, stop mutations and report the exact remaining changes.
+
    If a new failure appears relative to baseline: revert only this sweep's patches
    from this dimension in reverse order, re-running the relevant command after
    each revert until the baseline is restored. Never use a whole-file checkout to
@@ -204,6 +221,13 @@ cap, or no progress.
    verification results. Retired, unsafe and unresolved-contract items stay in
    the residual set, not an automatic retry queue.
 
+   Replay the original witness and the protected check on the resulting
+   snapshot. Distinguish a still-open cause from a verified fix that recurs
+   and from a newly introduced failure. If repairs alternate between prior
+   states with the same unresolved obligations, stop that cycle and retain
+   the conflicting remedies as residuals. Continue independent safe work
+   within budget. A repeated count alone does not prove a cycle.
+
 6c. Select the stop reason from the evidence, not from the replacement count:
    - Stop on an exhausted round/time/tool budget; report that cap and any blockers.
    - Otherwise, if an unknown governing obligation or missing verification prevents
@@ -262,6 +286,12 @@ leave a dimension unassessed even when a local repair succeeded. Preserve those
 limitations, use health's unassessed status, and suppress the composite rather than
 assigning a clean score. Full-source review without a diff does not invent a PR
 dimension for the health calculation.
+
+In the score-free iteration history, reconcile initial and final causes.
+Report net verified resolutions, recurrences, introduced failures and
+unverified items separately. Exclude reverted or superseded edits from net
+repairs. Keep attempted actions in the fix log. Check the final diff against
+the initial snapshot where available, excluding unrelated work.
 
 Before finalization, reconcile the report and scoring view in both directions:
 each scored finding must have one owning ledger entry and every retained ledger

@@ -1,0 +1,23 @@
+# Matching findings across passes
+
+Use when observations may overlap or a prior inventory is available. Compare
+the responsible owner, obligation, causal mechanism and observable consequence.
+Record the risk and scoring dimension alongside that evidence. Treat IDs,
+paths, lines and labels as lookup aids. A move or reclassification alone
+neither creates a defect nor proves continuity.
+
+- Merge reports when the same cause explains the burden and one correction
+  removes it. Keep all supporting locations, one stable ID and one scoring
+  owner. A broad patch touching two causes does not establish equivalence.
+- Try correcting one cause alone. If another obligation still fails for an
+  independent reason, retain both. For a split or merge, link predecessors
+  and count current causes once. Leave uncertain matches unresolved.
+- Compare in both directions using equivalent scope and evidence. Recheck
+  the earlier witness or an equivalent observable check. Mark resolved only
+  when the cause is gone and the obligation holds. Record changed contracts,
+  excluded scope and missing rechecks separately. Absence from a shortlist
+  proves no fix. Call a newly observed issue introduced only with evidence
+  that it was absent before under comparable checks.
+
+Keep this comparison in working notes when the output schema is fixed.
+Do not add fields to a scoring ledger or change a supplied adjudication.

@@ -51,6 +51,10 @@ Are there modules with no clear layering position?
 **Domain Model Distortion:** Is business logic in the right layer?
 Do code names match business names? Are domain objects anemic?
 
+When linking repeated observations across owners or passes, apply
+[finding identity](../_shared/finding-identity.md) before counting findings.
+A shared deadline or intent label cannot establish a shared cause.
+
 For Knowledge Duplication, distinguish multiple owners of the same decision from
 similar mechanics governed by independent policies. A re-export or delegate to one
 authoritative implementation is not another owner. State the shared requirement

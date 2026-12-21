@@ -33,7 +33,7 @@ Read in order:
 **Scope:** if the user did not specify a project or directory, apply Auto Scope Detection
 (`../_shared/common.md`) first.
 
-1. Run abbreviated scans across all four dimensions (Step 1 of the guide)
+1. Scan four dimensions and compare uncapped causes when a baseline is supplied (Step 1 of the guide)
 2. Complete one score ledger and finalize the score-free draft with the bundled scoring tool when execution is permitted (Step 2 of the guide)
 3. Verify the final artifact against that same ledger and output it unchanged (Step 3 of the guide)
 
