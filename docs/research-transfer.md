@@ -97,3 +97,18 @@ with main at ca6dab2. Keep the research snapshot for provenance.
   the research branch. Their fixtures do not establish general accuracy or
   independent validation. See docs/research/focused-skill-recovery/release-decision.md
   on that snapshot for the original comparison limits.
+
+## Remaining branch evidence
+
+- [Verify197](https://github.com/hyhmrright/brooks-lint/blob/d1b2ab09fa51f9b076c84d5c1a7ec5d25b8a3eca/docs/verify197.md#independent-execution)
+  supplies counterexamples for Test. Check failure status, repeated dispatch,
+  mutable setup and nonfinite values on both reading paths. Only 15 of 26
+  projects met all gates. Keep repository-specific excerpts, runner and
+  candidate scoring experiments isolated.
+- [Stream controls](https://github.com/hyhmrright/brooks-lint/blob/76cba8158aeef66e8d85f8fae79a080ee6474dd9/docs/research/architecture-boundary-witness/transfer.md)
+  distinguish a last read with data and EOF from a later empty read.
+  Review and Test share the conditional probe. Audit Step 7 already covers
+  the refactor branch through extension dispatch and post-transition checks.
+- [Six-skill retest](https://github.com/hyhmrright/brooks-lint/tree/133341003f758c5d0455771e7e6c7053876968c4/evals/research/six-skill-retest)
+  froze synthetic controls against an older baseline. Its offline receipts
+  support fixture design only. Keep the unrun comparison separate.

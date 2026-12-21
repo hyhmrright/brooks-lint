@@ -38,9 +38,15 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
   const testGuide = read('brooks-test/test-guide');
   const numericRanges = parts.find(([, , file]) => file === 'test-guide')[1];
   for (const path of [excerpt('test','test-guide'), select(testGuide, numericRanges)]) {
+    assert.match(path, /fresh and reused mutable/);
+    assert.match(path, /Lost diagnostics alone prove no escape/);
+    assert.match(path, /later assertions, including panics/);
+    assert.match(path, /reachable NaN and both infinities/);
     assert.match(path, /Check the original independently/);
     assert.match(path, /Production defect \(unscored\)/);
   }
+  assert.match(behavior, /stream reads.*runtime[.]md/);
+  assert.match(read('_shared/runtime'), /last nonempty chunk with EOF/);
   const ledger = read('brooks-health/score-ledger');
   const sections = ledger.split('\n');
   assert.ok(setup('sweep').includes('1–83, 98–130, 155–159, 165–166, 172 onward'));

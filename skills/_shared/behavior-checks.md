@@ -1,7 +1,7 @@
 # Choosing a behavioral witness
 
 Select by obligation. Keep the decisive trace and distinguish predictions
-from executions. For timed budgets or shared work use [runtime.md](runtime.md).
+from executions. For stream reads, timed budgets or shared work use [runtime.md](runtime.md).
 
 - **Threshold.** Try the nearest permitted values below, at and above the
   cutoff after casts, rounding and unit conversion. Work back to real inputs
