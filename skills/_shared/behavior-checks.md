@@ -36,3 +36,8 @@ Replay the same isolated edit against sibling assertions, including indirect
 checks and helpers shared with the expected result. One catching assertion
 refutes that escape even with different input. Check any remaining edits
 independently. Missing evidence leaves the wider claim open.
+
+For a proposed substitution, first check binding, type and build constraints.
+A compile failure cannot demonstrate a surviving runtime fault. Compare both
+outputs on the same legal input. If two changes fail at the boundary, try an
+interior value where only one should fail before attributing a common cause.

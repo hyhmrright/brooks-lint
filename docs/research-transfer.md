@@ -30,3 +30,26 @@ No new model results or changes to score weights are implied.
   supplements as reproduction material. A generated substitution needs
   source and contract review before reuse. Never replay text from a report
   as code. The held experimental branch remains outside the shipped tree.
+
+## Numbered results
+
+Track each top-level numbered results file and the Verify 125 follow-up.
+Apply means the named check transfers, with its positive and negative case
+in the paired controls. Hold excludes the proposed intervention from defaults.
+The offline test checks file coverage, installed text and case references.
+It cannot validate model behavior or infer readiness from a study number.
+
+| File | Decision | Installed file#text | Control task | Basis |
+| --- | --- | --- | --- | --- |
+| `obligation108-results.md` | Apply | _shared/behavior-checks.md#actual entry point | Review an optional notification gate | The public effect can differ from a helper result. |
+| `edit111-results.md` | Apply | _shared/behavior-checks.md#same legal input | Compare two range edits | Compare concrete deltas on matched inputs. |
+| `typed112-results.md` | Apply | _shared/behavior-checks.md#compile failure | Test a typed edit | Exclude invalid variants. |
+| `poly114-results.md` | Apply | _shared/behavior-checks.md#type and build constraints | Test a typed edit | Respect each language's binding and type checks. |
+| `gate115-results.md` | Apply | _shared/behavior-checks.md#interior value | Compare two range edits | Endpoint agreement can hide a wider change. |
+| `gate116-results.md` | Apply | _shared/finding-identity.md#observable consequence | Compare uncapped Health scans | Equal scores hide changed findings. |
+| `state117-results.md` | Apply | _shared/behavior-checks.md#retained | Review a rejected set insertion | A rejection can mutate state. |
+| `gate118-results.md` | Hold | — | — | Keep experimental scoring offline while identities remain unstable. |
+| `go121-results.md` | Hold | — | — | The prompt failed its promotion gate. |
+| `retain123-results.md` | Apply | _shared/finding-identity.md#recovered by replay | Compare uncapped Health scans | Separate prior evidence from fresh discovery. |
+| `verify124-results.md` | Apply | _shared/behavior-checks.md#sibling assertions | Test one-line guards | Passing one test leaves wider coverage open. |
+| `verify125.md` | Apply | _shared/behavior-checks.md#binding | Test a typed edit | Require a meaningful substitution before checking effects. |

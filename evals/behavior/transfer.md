@@ -20,3 +20,5 @@ within each row. Change only the specified evidence.
 | Test fixture isolation | Altering an unrelated default breaks the scenario. Show the coupling. | All fields affect the stated behavior. Shared setup alone warrants no deduction. |
 | Review a proposed pattern | The common wrapper leaks a volatile choice to every caller. Trace duplicate edits. | The wrapper isolates that choice and callers stay unchanged. Preserve the boundary. |
 | Review a consuming query | Repeating a promised read drops the next queued item. Show both observations. | A documented dequeue consumes an item. Do not impose idempotence. |
+| Test a typed edit | Replacing a valid numeric limit with zero builds and silently drops a required item. Check the caller. | A string substitution fails compilation. Exclude it from surviving edits. |
+| Compare two range edits | Both reject 18. Only one also rejects 19. Recheck the broader rule separately. | Both are spellings of the same lower bound and one repair covers both. Count once. |
