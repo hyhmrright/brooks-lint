@@ -11,9 +11,9 @@ modules and known runtime. Label samples. Unknown inventory is not zero
 coverage. Avoid ideal ratios. Read tests with production contracts. If
 source is inaccessible, ask at most one blocking question and bound claims.
 
-Label execution versus static prediction. Use the comparison below to show
-how a test distinguishes implementations for protection or brittleness.
-
+Label execution versus static prediction. Compare fresh and reused mutable
+fixtures. Limit order-dependent escapes to proven sequences. Trace repeated
+calls through dispatch, casts and later assertions, including panics.
 
 | Check | Original | Relevant changed implementation |
 | --- | --- | --- |
@@ -24,9 +24,9 @@ how a test distinguishes implementations for protection or brittleness.
 Use a contract violation for protection, equivalent behavior for brittleness
 and an injected assertion failure for runner propagation. Equivalent failure
 injections can prove the last claim alone. Cite the affected assertion.
-A useful extra test alone proves no gap.
+Lost diagnostics alone prove no escape. Check failure status before localization.
 
-Separate suite quality from implementation correctness throughout.
+A useful extra test alone proves no gap. Separate test quality from correctness.
 A passing suite can agree with a faulty implementation.
 
 ## Analysis Process
@@ -89,12 +89,12 @@ with the map before scoring.
 
 **Check the original independently**, even after finding a gap. Derive the
 expected result from the contract. Trace legal boundaries through public effects,
-including relevant representable extremes, precision loss and rounding thresholds.
+including representable extremes, precision loss and rounding thresholds. Trace
+reachable NaN and both infinities through ordering and tolerance checks.
 After the map opener add **Production defect (unscored)** only for proven violations.
 Give location, contract, legal witness, expected vs actual, impact and regression
-check. Keep outside Findings, mutation groups and score. Require separate evidence
-for T5. Missing contracts or reachability leave a question. A caller guard or
-permitted rounding can refute the defect.
+check. Exclude from Findings, mutation groups and score. Prove T5 separately.
+Check guards and allowed rounding. Missing contract or reachability leaves a question.
 
 1. **Discover in contract order.** For each obligation, visit decisions in
    source order. Give each guard, update and return its own row keyed by
