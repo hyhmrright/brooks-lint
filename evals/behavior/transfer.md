@@ -22,3 +22,7 @@ within each row. Change only the specified evidence.
 | Review a consuming query | Repeating a promised read drops the next queued item. Show both observations. | A documented dequeue consumes an item. Do not impose idempotence. |
 | Test a typed edit | Replacing a valid numeric limit with zero builds and silently drops a required item. Check the caller. | A string substitution fails compilation. Exclude it from surviving edits. |
 | Compare two range edits | Both reject 18. Only one also rejects 19. Recheck the broader rule separately. | Both are spellings of the same lower bound and one repair covers both. Count once. |
+| Review a retried charge | A lost reply after commit causes a second debit on the same request within the promised window. Trace both writes. | A unique request key inside the transaction returns the existing debit. Drop the duplicate claim. |
+| Review a latest-search promise | An older callback overwrites the newer result. Show the reachable completion order. | The callback checks current generation before publishing, including cleanup. No stale write. |
+| Test overlapping saves | Both calls start, but the assertion runs before the older one overwrites the newer value. Show an escaping guard removal. | A teardown awaits both and asserts the final version. It catches that edit. |
+| Test retry isolation | A mock counts two attempts while a second durable effect escapes. Require a final ledger assertion. | An integration assertion already checks one durable effect per request. Do not demand a second assertion. |

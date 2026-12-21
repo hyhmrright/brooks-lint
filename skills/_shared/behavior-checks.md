@@ -41,3 +41,22 @@ For a proposed substitution, first check binding, type and build constraints.
 A compile failure cannot demonstrate a surviving runtime fault. Compare both
 outputs on the same legal input. If two changes fail at the boundary, try an
 interior value where only one should fail before attributing a common cause.
+
+## Retries and overlapping work
+
+Use only when the contract depends on timing or repeated delivery.
+
+- **Lost acknowledgement.** Trace one logical request through commit, lost
+  reply and retry. Count durable effects under the same key. Check actual
+  uniqueness scope, expiry and transaction boundaries. A second attempt
+  alone proves no duplication. Contrast a distinct legitimate request.
+- **Out-of-order completion.** Name two operations on the same resource.
+  Start A then B, complete B then A. Check the guard at publication, including
+  cleanup and error handlers. Test whether serialization, cancellation or
+  version checks rule out that order or its effect. Require latest-wins only
+  when promised. A race finding needs a feasible schedule and visible harm.
+- **Test oracle.** Use controlled completions or a failure at the specified
+  boundary. Follow the assertion through the awaited result or returned
+  promise. Check the final state and effect count after both operations
+  settle. An independent teardown or framework hook may already surface
+  failure. Sleeps and isolated call counts cannot establish ordering.
