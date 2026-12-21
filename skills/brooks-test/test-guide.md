@@ -117,7 +117,7 @@ cannot prove a surviving change.
 
 **Before deducting for T5**, apply the caller and sibling checks in
 [behavior checks](../_shared/behavior-checks.md) to the traces above. Keep
-a direct helper obligation separate from public reachability. A sibling veto
+helper and caller duties separate. For retries or overlap check the Test oracle. A sibling veto
 covers every spelling of that edited line at that site and revision. Recheck
 remaining edits. Deduct once per gap with a supported escape, never per input.
 
