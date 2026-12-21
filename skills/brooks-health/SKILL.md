@@ -20,7 +20,8 @@ metadata:
 
 ## Setup
 
-Read in order:
+Use the [shared reading plan](../_shared/reading-plan.md) for the references
+below. Batch the guide, project configuration and known inputs where possible.
 
 1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
 2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs

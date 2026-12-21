@@ -20,14 +20,15 @@ metadata:
 
 ## Setup
 
-Read in order:
+Use the [shared reading plan](../_shared/reading-plan.md) for the references
+below. Batch the guide, project configuration and known inputs where possible.
 
 1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
 2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
 3. `../_shared/decay-risks.md` — production risk symptoms
 4. `../_shared/test-decay-risks.md` — test risk symptoms
 5. `sweep-guide.md` (this directory) — the unified scan and fix process
-6. Read each focused guide at its pass: `../brooks-review/pr-review-guide.md`,
+6. Reuse shared evidence while its inputs remain unchanged. Read each focused guide at its pass: `../brooks-review/pr-review-guide.md`,
    `../brooks-test/test-guide.md`, `../brooks-debt/debt-guide.md`,
    `../brooks-audit/architecture-guide.md`, then `../brooks-health/health-guide.md`
 

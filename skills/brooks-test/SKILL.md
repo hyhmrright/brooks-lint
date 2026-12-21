@@ -84,12 +84,18 @@ After a successful joint check send the literal report section unchanged.
 Reuse these reads. Skip calculator source unless debugging. For all other
 reviews follow the standard setup.
 
-1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — batch Review Discipline and test sources
-   (lines 24–32 and 183–273) with setup. Fetch other books for relevant
-   citations or tradeoffs only.
+Use the [shared reading plan](../_shared/reading-plan.md) for the references
+below. Batch the guide, project configuration and known inputs where possible.
+
+1. `../_shared/common.md` — evidence, configuration, severity and reporting
+2. `../_shared/source-coverage.md` — Review Discipline and relevant books
 3. `../_shared/test-decay-risks.md` — test-space symptom definitions and sources
-4. `test-guide.md` (this directory) — the test quality review framework
+4. `test-guide.md` — read the guide, deferring two special workflows.
+   Include "Independent verification" through "permission to delegate or run
+   code" for requested verification, execution, repeated runs or reconciliation.
+   Include the opening fixed-inventory paragraph of Step 5 for inventory
+   comparisons. Load these before starting such work. Always keep the excerpt
+   limits, T6 checks, working inventory and final reporting rules.
 
 ## Process
 

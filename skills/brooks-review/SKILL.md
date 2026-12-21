@@ -21,12 +21,13 @@ metadata:
 
 ## Setup
 
-Read in order:
+Use the [shared reading plan](../_shared/reading-plan.md) for the references
+below. Batch the guide, project configuration and known inputs where possible.
 
 1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
 2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
 3. `../_shared/decay-risks.md` — symptom definitions and source attributions
-4. `../_shared/test-decay-risks.md` — test risk definitions for the Quick Test Check
+4. `../_shared/test-decay-risks.md` — only for Step 7 when applicable (T5, T4, T1)
 5. `pr-review-guide.md` (this directory) — the analysis process
 
 ## Process

@@ -106,6 +106,14 @@ context without inventing a team structure.
 Use this step when the user asks for a concrete refactoring step or the audit
 proposes one. Apply it only to the boundary the step would move.
 
+For each proposed boundary check, distinguish three facts. Did the caller
+visit the intended implementation? Did that invocation trigger the disputed
+condition? Did the public observation distinguish the outcomes? For example,
+a retry counter proves a second call, but a fallback returning the same value
+can mask which result was used. Use distinct permitted results or a required
+event. Leave the distinction unverified if the observation cannot separate
+the paths. Label predictions separately from executed checks.
+
 **Test the next use after a lifecycle transition.** When the affected
 code or contract preserves a setting or hook, include a regression that
 configures it once with a distinguishable nondefault value. After the
