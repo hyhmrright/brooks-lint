@@ -1,0 +1,30 @@
+# Choosing a behavioral witness
+
+Use the applicable checks for the disputed obligation. Stop once the cause
+and its observable consequence are distinguished. Keep the decisive trace
+in the finding and label predictions separately from executed results.
+
+- **Threshold.** Try the nearest permitted values below, at and above the
+  cutoff after casts, rounding and unit conversion. Work back to real inputs
+  and substitute forward in the implementation's precision. If equality is
+  impossible, a strictness edit alone cannot change the result.
+- **Compound condition.** Hold the other terms at values that let the changed
+  term decide the result (false for OR, true for AND). Respect short circuits
+  and correlated inputs. Follow the selected arm through the final return or
+  effect. A different intermediate value can still produce the same result.
+- **Failure.** If the contract promises atomicity or partial progress, trace
+  failure before the first write, after a successful prefix and at the last
+  write where applicable. Compare visible state, returned progress and error
+  with the promise. Do not infer rollback from an error return or demand
+  atomic external I/O without a guarantee.
+- **Lifetime.** Configure a nondefault value, perform the transition and use
+  the same instance through its next public operation. Contrast retention
+  with a required reset. A fresh instance or a default value can hide loss.
+
+For a proposed regression test, trace the actual entry point through defaults,
+guards, conversions and result handling. A direct helper probe demonstrates
+only its own contract unless that path is reachable from the claimed caller.
+Replay the same isolated edit against sibling assertions, including indirect
+checks and helpers shared with the expected result. One catching assertion
+refutes that escape even with different input. Check any remaining edits
+independently. Missing evidence leaves the wider claim open.

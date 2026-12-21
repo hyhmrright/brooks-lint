@@ -37,7 +37,7 @@ when a finding needs them. Expand for project settings, other behavior or missin
 sed -n '6,21p;59,72p;98,107p;227,255p;271,291p;302,306p;315,327p' ../_shared/common.md
 sed -n '24,32p;204,221p;258,273p' ../_shared/source-coverage.md
 sed -n '7,24p;38,45p;46,64p;79,102p;116,140p;162,186p;195,235p;250,$p' ../_shared/test-decay-risks.md
-sed -n '7,31p;34,87p;118,129p;317,337p;398,412p;421,$p' test-guide.md
+sed -n '7,31p;34,87p;118,135p;323,340p;404,418p;427,$p' test-guide.md
 sed -n '1,35p;42,83p;97,105p;155,173p;285,294p' witness.md
 ```
 

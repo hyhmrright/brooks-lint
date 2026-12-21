@@ -225,3 +225,12 @@ test('flat evals count repeated risk codes independently without a dashboard cap
   const suppressed = '<details><summary>Suppressed</summary>\n### Critical\n' + finding('T2') + '\n</details>';
   assert.equal(classify(scenario, report('T5') + '\n' + suppressed), 'pass');
 });
+
+test('tool-less prompts include linked shared checks once and only where used', () => {
+  const dir = fileURLToPath(new URL('../skills/', import.meta.url));
+  for (const mode of modesForRunner('eval')) {
+    const prompt = assembleSystemPrompt(mode, dir);
+    const matches = prompt.match(/^# Choosing a behavioral witness$/gm) ?? [];
+    assert.equal(matches.length, ['review', 'test'].includes(mode) ? 1 : 0, mode);
+  }
+});

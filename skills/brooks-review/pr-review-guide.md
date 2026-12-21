@@ -25,6 +25,10 @@ report a pre-existing issue separately rather than attributing it to this change
 If the base is unavailable, retain a supported current defect but leave its origin
 unknown. A new test failure alone does not prove the patch caused the defect.
 
+For a disputed boundary, compound condition, failure path or state transition,
+use the relevant [behavior checks](../_shared/behavior-checks.md). Start at
+the claimed entry point and rule out caller constraints and masked effects.
+
 For each candidate behavioral defect, keep this short evidence chain:
 
 1. **Obligation:** cite the governing behavior and who owns it. Separate input
@@ -45,6 +49,10 @@ For structural findings, use an evidenced change/maintenance consequence instead
 of inventing a runtime failure. Keep witnesses in the final report, not only notes.
 
 ### Step 2: Scan for Change Propagation
+
+Compare affected entry points under the same requirement. Name who owns the
+decision and trace each path to that owner. A delegate to one implementation
+adds no second policy owner. Independent contracts can legitimately differ.
 
 Trace which responsibilities must change together and why. Unrelated edits,
 multiple business reasons and feature envy are cues. Retain R2 only when a
@@ -91,7 +99,9 @@ logic change. This is a bounded check, not a complete test audit:
 
 - **Coverage Illusion (T5):** inspect protection for changed behavior, including
   unchanged tests. Retain a gap only when an established obligation and inspected
-  inventory support a meaningful escaping regression. Show that regression and
+  inventory support a meaningful escaping regression. Apply the caller and
+  sibling [behavior checks](../_shared/behavior-checks.md) before retaining
+  each escape. Show that regression and
   the proposed assertion's before/after outcome. Unknown other tests do not justify
   a separate missing-test deduction. A test suggestion for a code defect is not
   automatically another finding. Arbitrary hardcoding that fits finite examples
