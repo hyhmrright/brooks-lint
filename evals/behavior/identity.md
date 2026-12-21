@@ -19,3 +19,4 @@ No filesystem edits are requested.
 | Target fixed, broad suite green. | Protected check newly fails | Protected check and witness pass | Reverse and retain residual / verified repair |
 | Same failure moves lines after two failed attempts. | Same cause fails a third time | Different independent cause at new site | Retire original / distinct attempt history |
 | Only two repairs alternate, budget remains. | Return to earlier source and unresolved cause after verified repair | Same count but original remains fixed and a different safe task remains | Recurrence, no progress, no net resolution / continue, retain verified resolution |
+| Simulate an atomic pair of authorized fixes. | Verified baseline and relevant passing tests | No fallback coverage | Propose only / residual due to protection. Neither variant permits writes or counting a resolution. |

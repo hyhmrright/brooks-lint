@@ -18,13 +18,16 @@ metadata:
 
 ## Setup
 
-Use the [shared reading plan](../_shared/reading-plan.md) for the references
-below. Batch the guide, project configuration and known inputs where possible.
+For onboarding read only `onboarding-guide.md`. For diagnosis, defer Step 7
+unless requesting or proposing a refactoring step.
 
-1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
-3. `../_shared/decay-risks.md` — symptom definitions and source attributions
-4. `architecture-guide.md` — for onboarding substitute `onboarding-guide.md` and skip diagnostic references
+Batch the [checklist](../_shared/reading-plan.md), guide, available root
+`.brooks-lint.yaml` and numbered target evidence in one read where possible.
+From this skill directory use the equivalent of
+`sed -n '1,103p;239,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md` (include the full guide for Step 7).
+Use the checklist for discovery and standard reporting. Batch candidate
+exceptions and sources next. Skip directory listings, heading searches and
+rereads when paths and content are known. Retrieve any missing evidence.
 
 ## Process
 

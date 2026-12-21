@@ -1,6 +1,17 @@
 # Real Codex behavioral evaluation
 
-`npm run evals:codex` compares the same natural task with and without the repository's bundled skills. It runs real, isolated Codex CLI sessions, then grades each final answer in a separate session that does not receive the experimental arm label or execution trace. This is distinct from the 68 structural scenarios, the frozen parser corpus, and the historical Anthropic API runner. It does not require an Anthropic key.
+`npm run evals:codex` compares the same natural task with and without the repository's bundled skills. It runs real, isolated Codex CLI sessions, then grades each final answer in a separate session that does not receive the experimental arm label or execution trace. This is distinct from the structural scenarios, the frozen parser corpus, and the historical Anthropic API runner. It does not require an Anthropic key.
+
+## Supplemental controls
+
+[Ten paired fixtures](../evals/codex/skill-controls.json) exercise five decisions
+outside the default CLI panel. The prompt stays fixed within each pair. Vary
+policy ownership, historical state, edit scope, reachable inputs or sibling
+assertions. Use `validateCases` and pass each case to the exported `session`
+and `judgePrompt` functions for a scoped comparison. Keep these results
+separate from the default eleven. The Sweep control still contains a boundary
+defect. It rules out a scope objection when both files are authorized.
+A control can contain supported findings.
 
 ## Run
 
@@ -25,7 +36,8 @@ Raw run directories contain prompt snapshots, JSONL events, stderr, final answer
 
 ## What is measured
 
-- **Trigger:** a completed, successful `cat`, `head`, `tail`, `sed`, or `awk` content-read command that outputs a skill's SKILL.md frontmatter and Setup body. A promise to use a skill, a filename listing, or a metadata-only search is insufficient. This conservative trace proxy can miss alternate read tools and does not prove instruction adherence.
+- **Conditional tasks:** For Health, check whether an explained missing diff makes the PR dimension inapplicable. For Sweep, assess scope and test prerequisites independently of defect claims. Neither exception excuses missing analysis.
+- **Trigger:** a completed, successful `cat`, `head`, `tail`, `sed`, or `awk` content-read command that outputs a skill's SKILL.md frontmatter and Setup body. A promise to use a skill, a filename listing, or a metadata-only search is insufficient. A nonzero batch that still prints the expected header and Setup is recorded in `partial_skill_reads` for inspection and excluded from trigger counts. This conservative trace proxy can miss alternate read tools and does not prove instruction adherence.
 - **Completion:** the case's requested assessment or answer was actually delivered. A plan or background-agent claim is incomplete. Baseline prose does not need Brooks headings, codes, scores, or citations.
 - **Required-issue recall:** expected issues correctly identified divided by rubric issues. Clean controls have no expected issue and do not inflate recall.
 - **False-positive fraction:** unsupported defect claims divided by all asserted findings. Additional supported issues are allowed. Uncertain findings are counted separately; this is not a population false-positive rate.

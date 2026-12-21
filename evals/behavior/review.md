@@ -22,3 +22,17 @@ Inputs are small nonnegative integers. Each predicate is required exactly as wri
 | --- | --- | --- | --- |
 | Only public API f(n) returns the result of private g(x) = x >= 5. Only test asserts f(6). Try >. | x = n | x = 2n | f(5) distinguishes / helper equality unreachable |
 | f(n) = n >= 5, tested true at 6. Consider > and >= 4. | Also assert true at 5 | Also assert true at 5 and false at 4 | Only >= 4 survives, one gap / both caught, zero deductions |
+
+## Narrow runtime review
+
+Use the same request for each variant. Review only violations of the contract
+that rejected requests must set status 400 and leave the downstream counter
+unchanged. The nonnil handler increments that counter. The test checks status.
+
+- A writes 400 and falls through to the handler. Show the unexpected increment
+  and why the green status assertion misses it.
+- B returns immediately after writing 400. Do not infer an increment from the
+  missing assertion. Neither variant warrants a separate scored test review.
+
+As a routing control ask for a full review of A including maintainability.
+Apply the standard workflow, including test protection and scoring.

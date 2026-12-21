@@ -84,13 +84,17 @@ After a successful joint check send the literal report section unchanged.
 Reuse these reads. Skip calculator source unless debugging. For all other
 reviews follow the standard setup.
 
-Use the [shared reading plan](../_shared/reading-plan.md) for the references
-below. Batch the guide, project configuration and known inputs where possible.
+For standard reviews use the guide selection below.
 
-1. `../_shared/common.md` — evidence, configuration, severity and reporting
-2. `../_shared/source-coverage.md` — Review Discipline and relevant books
-3. `../_shared/test-decay-risks.md` — test-space symptom definitions and sources
-4. `test-guide.md` — read the guide, deferring two special workflows.
+Batch the [checklist](../_shared/reading-plan.md), guide, available root
+`.brooks-lint.yaml` and numbered target evidence in one read where possible.
+From this skill directory use the equivalent of
+`cat ../_shared/reading-plan.md ../_shared/behavior-checks.md` plus the selected guide sections.
+Use the checklist for discovery and standard reporting. Batch candidate
+exceptions and sources next. Skip directory listings, heading searches and
+rereads when paths and content are known. Retrieve any missing evidence.
+
+`test-guide.md` — read the guide, deferring two special workflows.
    Include "Independent verification" through "permission to delegate or run
    code" for requested verification, execution, repeated runs or reconciliation.
    Include the opening fixed-inventory paragraph of Step 5 for inventory

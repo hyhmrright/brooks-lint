@@ -18,11 +18,35 @@ Read the section relevant to the task. Paths are relative to the repository root
 - **Star history is data-first, never hand-drawn:** `assets/star-history.json` (raw `starred_at` timestamps, no usernames) is the source of truth; `assets/star-history.svg` is a pure function of it. Never hand-edit the SVG — `npm run validate` re-renders and fails on any mismatch. `node scripts/gen-star-history.mjs` refetches (needs `GITHUB_TOKEN` or `gh auth`, since GitHub restricted the stargazers API to admins/collaborators on 2026-06-30); `--render-only` redraws offline from the committed data. The render must stay deterministic — anchoring the time axis to the clock would make the weekly workflow commit noise on every run.
 - **Custom risks:** Teams add project-specific risk codes via `custom-risks-guide.md` in their project root. Template lives at `skills/_shared/custom-risks-guide.md`.
 
+## Prompt maintenance
+
+Keep repository-wide rules in the CLI entry files. Put the mode decision,
+inputs and requested output in SKILL.md. Give the agent a short path to
+the relevant evidence and a clear reason to expand it. Preserve decisive
+counterexamples, exceptions, edit boundaries and verification even when
+shortening a report. See [OpenAI prompting guidance](https://learn.chatgpt.com/docs/prompting),
+[skill design](https://learn.chatgpt.com/docs/build-skills) and
+[AGENTS.md guidance](https://developers.openai.com/codex/guides/agents-md/).
+
+When changing headings or line ranges, update the interactive reading index
+and its boundary tests. Test on the same tasks against the previous skills.
+Record input, cached input and output per turn. Report total tokens and total
+less cached input separately. Keep judge usage separate. A shorter file does
+not establish lower session usage. See [Codex evaluation](codex-behavior-evals.md).
+
+## Adding a New Skill
+
+1. `skills/{name}/SKILL.md` — frontmatter with `name`, `description` (must include the "Do NOT trigger for:" clause) and `metadata:` › `opencode/slash: "true"`, plus a `Process` section (3–6 bullets citing guide step ranges)
+2. `skills/{name}/{name}-guide.md` — sequentially numbered steps, no gaps; sub-steps like `Step 2a` allowed
+3. Add ≥1 happy-path eval scenario + ≥1 false-positive scenario (`no_risk_codes: true`) to `evals/evals.json`
+4. `npm run validate` (structure + step continuity) and `npm run evals` (eval schema)
+5. Test locally: link the new skill into `.agents/skills/`, invoke it in a Codex session, and verify the output. Keep `_shared` linked alongside the skill folders.
+
 ## Eval Suite
 
 `evals/evals.json` contains 76 benchmark scenarios covering R1–R6 (code decay) and T1–T6 (test decay), including false-positive / tradeoff cases that must NOT be flagged. Each scenario has `id`, `name`, `prompt`, `expected_output`, `mode`, `files`. Optional boundary settings (mutually exclusive): `no_risk_codes: true` (no findings allowed), `no_health_score: true` (Health Score suppression test), or `forbidden_risk_codes: [R5]` (only those codes are forbidden; other findings are permitted).
 
-To add a scenario: append to the `evals` array with the next sequential `id` and the relevant risk code. Validate structure with `npm run evals`; live-test with `npm run evals:live` (requires `ANTHROPIC_API_KEY`).
+To add a scenario: append to the `evals` array with the next sequential `id` and the relevant risk code. Validate structure with `npm run evals`; use live runs only for an explicitly scoped experiment.
 
 `expected_output` should describe the Iron Law finding (Symptom + risk code) and a Health Score range; it does NOT need to be verbatim. The deterministic evaluator checks report structure and finding risk codes, not semantic truth or whether the evidence establishes the diagnosis. Human or semantic review is still needed for those claims. For entirely clean false-positive / tradeoff scenarios, set `no_risk_codes: true`; use `forbidden_risk_codes` for targeted exclusions.
 

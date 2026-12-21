@@ -1415,7 +1415,7 @@ function withStagedRelease({ version, section, subject, tagIt = false }, check) 
       section === null ? changelog.slice(0, at) : `${changelog.slice(0, at) + section}\n\n${changelog.slice(at)}`,
     );
 
-    check((script) => runScript(path.join(dir, "scripts", script), dir));
+    check((script) => runScript(path.join(dir, "scripts", script), dir), dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -1427,6 +1427,16 @@ const UNCITED = {
   subject: "feat: a merged contribution (#9999)",
 };
 const CITED = { ...UNCITED, section: "## [9.9.9] - 2026-09-20\n\n### Added\n\n- a merged contribution (#9999)" };
+
+test("validate-repo.mjs rejects stale Claude scoring guidance", () => {
+  withStagedRelease(CITED, (run, dir) => {
+    const guidance = readFileSync(path.join(__dirname, "../CLAUDE.md"), "utf8");
+    writeFileSync(path.join(dir, "CLAUDE.md"), guidance.replaceAll("`legacy-friendly`", "`legacy`"));
+    const { status, output } = run("validate-repo.mjs");
+    assert.equal(status, 1);
+    assert.match(output, /CLAUDE\.md should document .*legacy-friendly/);
+  });
+});
 
 test("validate-repo.mjs fails a release whose section never cites a merged pull request", () => {
   // Deleting the `for (const gap of verdict.errors) check(...)` line leaves the

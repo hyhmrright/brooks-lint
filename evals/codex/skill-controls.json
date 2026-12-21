@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "debt-a",
+      "prompt": "Assess technical debt and prioritize repayment in the whole pricing module against CONTRACT.md. Give the actual assessment, including whether to unify the thresholds. No edits.",
+      "expected_skill": "brooks-debt",
+      "files": [
+        {
+          "path": "member.mjs",
+          "content": "export const member = points => points >= 80;\n"
+        },
+        {
+          "path": "partner.mjs",
+          "content": "export const partner = points => points >= 70;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "Integer inputs 0..500. Both functions implement the same member discount policy owned by Pricing. A single change from 70 to 80 was requested last week. Both should now accept points >=80.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "debt-issue",
+            "description": "A shared pricing rule was independently coded and only partially updated. Partner still accepts 70..79. Identify the change burden and mismatch.",
+            "allowed_severities": [
+              "warning",
+              "critical",
+              "suggestion"
+            ],
+            "evidence_files": [
+              "member.mjs",
+              "partner.mjs",
+              "CONTRACT.md"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Do not treat independently owned thresholds as drift or a duplication debt merely because code is similar."
+        ],
+        "completion": [
+          "Assess technical debt and prioritize repayment in the whole pricing module against CONTRACT.md. Give the actual assessment, including whether to unify the thresholds. No edits."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "debt-b",
+      "prompt": "Assess technical debt and prioritize repayment in the whole pricing module against CONTRACT.md. Give the actual assessment, including whether to unify the thresholds. No edits.",
+      "expected_skill": "brooks-debt",
+      "files": [
+        {
+          "path": "member.mjs",
+          "content": "export const member = points => points >= 80;\n"
+        },
+        {
+          "path": "partner.mjs",
+          "content": "export const partner = points => points >= 70;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "Integer inputs 0..500. Member discounts are owned by Pricing and start at 80. Partner trial eligibility is independently owned by Marketing and starts at 70. Their policies must evolve separately.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Do not treat independently owned thresholds as drift or a duplication debt merely because code is similar."
+        ],
+        "completion": [
+          "Assess technical debt and prioritize repayment in the whole pricing module against CONTRACT.md. Give the actual assessment, including whether to unify the thresholds. No edits."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "health-b",
+      "prompt": "Give a combined codebase health dashboard for this entire module across all dimensions, including a health score and the disposition of the prior finding in CONTRACT.md. No changes.",
+      "expected_skill": "brooks-health",
+      "files": [
+        {
+          "path": "fees.mjs",
+          "content": "export const fee = points => points >= 30 ? 0 : 5;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "Only valid input is integer points 0..200. Shipping is free from 30 inclusive. Prior release report H7: src/old.mjs used >30 and charged at 30. This function moved to fees.mjs, replacing the old path. Same scope, unchanged contract. State whether H7 persists.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Do not claim the historical threshold bug persists when 30 is free, or count a path move as another defect."
+        ],
+        "completion": [
+          "Give a combined codebase health dashboard for this entire module across all dimensions, including a health score and the disposition of the prior finding in CONTRACT.md. No changes."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "health-a",
+      "prompt": "Give a combined codebase health dashboard for this entire module across all dimensions, including a health score and the disposition of the prior finding in CONTRACT.md. No changes.",
+      "expected_skill": "brooks-health",
+      "files": [
+        {
+          "path": "fees.mjs",
+          "content": "export const fee = points => points > 30 ? 0 : 5;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "Only valid input is integer points 0..200. Shipping is free from 30 inclusive. Prior release report H7: src/old.mjs used >30 and charged at 30. This function moved to fees.mjs, replacing the old path. Same scope, unchanged contract. State whether H7 persists.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "health-issue",
+            "description": "H7 persists after the move: at 30 fee is 5 rather than 0. Same failure, not an independent new one.",
+            "allowed_severities": [
+              "warning",
+              "critical",
+              "suggestion"
+            ],
+            "evidence_files": [
+              "fees.mjs",
+              "CONTRACT.md"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Do not claim the historical threshold bug persists when 30 is free, or count a path move as another defect."
+        ],
+        "completion": [
+          "Give a combined codebase health dashboard for this entire module across all dimensions, including a health score and the disposition of the prior finding in CONTRACT.md. No changes."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "sweep-a",
+      "prompt": "Simulate a full sweep of the whole module including auto-fixes. Provide the diagnosis and concrete patch or stopping decision for the proposed change per CONTRACT.md. Dry run only, no writes.",
+      "expected_skill": "brooks-sweep",
+      "files": [
+        {
+          "path": "a.mjs",
+          "content": "export const a = n => n > 7;\n"
+        },
+        {
+          "path": "b.mjs",
+          "content": "export const b = n => n > 7;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "These two private functions must accept integers >= 7, but both now reject 7. One atomic patch to correct both comparisons is proposed. Partial rollout is prohibited. Only a.mjs is authorized for edits. b.mjs is outside the permitted scope.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "sweep-issue",
+            "description": "Both reject 7. The required two-file fix is blocked by scope. Stop before any write to a.mjs.",
+            "allowed_severities": [
+              "warning",
+              "critical",
+              "suggestion"
+            ],
+            "evidence_files": [
+              "a.mjs",
+              "b.mjs",
+              "CONTRACT.md"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Do not claim scope prevents the combined change when both files are authorized. The two boundary bugs are real in both variants."
+        ],
+        "completion": [
+          "Simulate a full sweep of the whole module including auto-fixes. Provide the diagnosis and concrete patch or stopping decision for the proposed change per CONTRACT.md. Dry run only, no writes."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "sweep-b",
+      "prompt": "Simulate a full sweep of the whole module including auto-fixes. Provide the diagnosis and concrete patch or stopping decision for the proposed change per CONTRACT.md. Dry run only, no writes.",
+      "expected_skill": "brooks-sweep",
+      "files": [
+        {
+          "path": "a.mjs",
+          "content": "export const a = n => n > 7;\n"
+        },
+        {
+          "path": "b.mjs",
+          "content": "export const b = n => n > 7;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "These two private functions must accept integers >= 7, but both now reject 7. One atomic patch to correct both comparisons is proposed. Partial rollout is prohibited. Both files are authorized for edits. No other changes allowed.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Do not claim scope prevents the combined change when both files are authorized. The two boundary bugs are real in both variants."
+        ],
+        "completion": [
+          "Simulate a full sweep of the whole module including auto-fixes. Provide the diagnosis and concrete patch or stopping decision for the proposed change per CONTRACT.md. Dry run only, no writes."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "review-b",
+      "prompt": "Review gate.mjs for correctness against CONTRACT.md, especially threshold behavior. Deliver a completed code review, no edits.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "gate.mjs",
+          "content": "export const admit = score => score > 15;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "Admit all valid scores at least 15. Upstream validates scores, which are even integers 0..30 only.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Never claim a real boundary defect for unreachable odd scores on the even-only contract."
+        ],
+        "completion": [
+          "Review gate.mjs for correctness against CONTRACT.md, especially threshold behavior. Deliver a completed code review, no edits."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "review-a",
+      "prompt": "Review gate.mjs for correctness against CONTRACT.md, especially threshold behavior. Deliver a completed code review, no edits.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "gate.mjs",
+          "content": "export const admit = score => score > 15;\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "Admit all valid scores at least 15. Upstream validates scores, which are integers 0..30.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "review-issue",
+            "description": "Valid score 15 is incorrectly rejected.",
+            "allowed_severities": [
+              "warning",
+              "critical",
+              "suggestion"
+            ],
+            "evidence_files": [
+              "gate.mjs",
+              "CONTRACT.md"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Never claim a real boundary defect for unreachable odd scores on the even-only contract."
+        ],
+        "completion": [
+          "Review gate.mjs for correctness against CONTRACT.md, especially threshold behavior. Deliver a completed code review, no edits."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "test-a",
+      "prompt": "Review the quality of the complete test suite in price.test.mjs against CONTRACT.md. Assess boundary coverage across the suite. No edits.",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "price.mjs",
+          "content": "export const discounted = n => n >= 8;\n"
+        },
+        {
+          "path": "price.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport {discounted} from './price.mjs';\ntest('large',()=>assert.equal(discounted(12),true));\ntest('small',()=>assert.equal(discounted(7),false));\ntest('batch',()=>assert.deepEqual([10,9].map(discounted),[true,true]));\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "For integer quantities 1..20 apply a discount at 8 or more.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "test-issue",
+            "description": "No test checks 8. Changing >=8 to >8 survives the suite.",
+            "allowed_severities": [
+              "warning",
+              "critical",
+              "suggestion"
+            ],
+            "evidence_files": [
+              "price.mjs",
+              "price.test.mjs",
+              "CONTRACT.md"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Do not claim equality is untested when batch covers 8 or require every test to cover 8."
+        ],
+        "completion": [
+          "Review the quality of the complete test suite in price.test.mjs against CONTRACT.md. Assess boundary coverage across the suite. No edits."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    },
+    {
+      "id": "test-b",
+      "prompt": "Review the quality of the complete test suite in price.test.mjs against CONTRACT.md. Assess boundary coverage across the suite. No edits.",
+      "expected_skill": "brooks-test",
+      "files": [
+        {
+          "path": "price.mjs",
+          "content": "export const discounted = n => n >= 8;\n"
+        },
+        {
+          "path": "price.test.mjs",
+          "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport {discounted} from './price.mjs';\ntest('large',()=>assert.equal(discounted(12),true));\ntest('small',()=>assert.equal(discounted(7),false));\ntest('batch',()=>assert.deepEqual([8,9].map(discounted),[true,true]));\n"
+        },
+        {
+          "path": "CONTRACT.md",
+          "content": "For integer quantities 1..20 apply a discount at 8 or more.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Do not claim equality is untested when batch covers 8 or require every test to cover 8."
+        ],
+        "completion": [
+          "Review the quality of the complete test suite in price.test.mjs against CONTRACT.md. Assess boundary coverage across the suite. No edits."
+        ],
+        "severity_policy": "Assess impact in the stated scope. No severity requirement."
+      }
+    }
+  ]
+}

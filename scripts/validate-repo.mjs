@@ -331,12 +331,8 @@ function checkContributing() {
   );
 }
 
-// AGENTS.md and GEMINI.md are near-duplicates that Codex CLI and Gemini CLI are
-// each told to prioritize, so they have to stay factually identical. Checking only
-// AGENTS.md is what let GEMINI.md quietly lose the eval count and the benchmark
-// corpus, and let both keep advertising balanced-only scoring after strictness
-// presets shipped.
-const AGENT_DOCS = ["AGENTS.md", "GEMINI.md"];
+// Keep shared facts aligned even when each CLI has different routing instructions.
+const AGENT_DOCS = ["AGENTS.md", "CLAUDE.md", "GEMINI.md"];
 // Backticked, as the scoring table writes them. A bare "strict" would also match
 // inside the word "strictness" and pass on a doc that never lists the presets.
 const STRICTNESS_PRESETS = ["`strict`", "`balanced`", "`legacy-friendly`"];
@@ -355,7 +351,7 @@ function checkAgentsDocs() {
     for (const preset of STRICTNESS_PRESETS) {
       check(
         text.includes(preset),
-        `${file} should document the '${preset}' strictness preset — its scoring table is stale`,
+        `${file} should document the '${preset}' strictness preset`,
       );
     }
   }

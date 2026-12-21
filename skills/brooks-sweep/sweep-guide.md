@@ -26,7 +26,9 @@ of the replacement set and explain them through the permitted output fields.
 State the selected scope, the five-pass order and the permitted edit boundaries.
 Honor authorization already given in the conversation; do not ask the user to
 approve the same work again. If edit authority is absent, request it before
-mutations. A read-only request belongs to health or the focused analysis skills.
+mutations. For an explicit dry run of proposed fixes, use the read-only
+simulation in SKILL.md. Never request write access for that simulation.
+Route diagnosis alone to health or the focused analysis skills.
 
 Separate the requested work from dashboard coverage. Record (a) the local or
 project-wide obligations the user asks to assess/repair, (b) checks required to

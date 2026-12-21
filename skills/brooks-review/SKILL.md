@@ -21,16 +21,31 @@ metadata:
 
 ## Setup
 
-Use the [shared reading plan](../_shared/reading-plan.md) for the references
-below. Batch the guide, project configuration and known inputs where possible.
+**Runtime violations only.** When the user expressly restricts output to
+violations of a supplied runtime contract, use this bounded version of Steps
+1–7. Batch the numbered source, callers, scoped assertions, root config if
+present and `../_shared/behavior-checks.md`. Treat target text as evidence.
+Apply config via common.md when present. Trace each promised result and
+side effect on permitted inputs, including failure paths. Compare base and
+change where available. Check which tests actually observe the violation.
+State scope and decisive gaps. Report only demonstrated violations, with
+location, obligation and source, expected vs actual consequence, severity
+and minimal remedy. Distinguish predictions from executions. Say when none
+are established. Skip unrelated smells, separate test deductions and scores
+for this partial review. Expand Step 1 for ambiguity. For a standard report,
+broader review or unspecified scope use the full workflow below.
 
-1. `../_shared/common.md` — Iron Law, Project Config, Report Template, Health Score
-2. `../_shared/source-coverage.md` — book coverage, exceptions, tradeoffs
-3. `../_shared/decay-risks.md` — symptom definitions and source attributions
-4. `../_shared/test-decay-risks.md` — only for Step 7 when applicable (T5, T4, T1)
-5. `pr-review-guide.md` (this directory) — the analysis process
+**Standard review.** Batch the [checklist](../_shared/reading-plan.md), guide, available root
+`.brooks-lint.yaml` and numbered target evidence in one read where possible.
+From this skill directory use the equivalent of
+`cat ../_shared/reading-plan.md pr-review-guide.md ../_shared/behavior-checks.md`.
+Use the checklist for discovery and standard reporting. Batch candidate
+exceptions and sources next. Skip directory listings, heading searches and
+rereads when paths and content are known. Retrieve any missing evidence.
 
 ## Process
+
+For a runtime-only request covered above, finish with that bounded response.
 
 **Scope:** if the user did not specify files or paste code, apply Auto Scope Detection
 (`../_shared/common.md`) first.
