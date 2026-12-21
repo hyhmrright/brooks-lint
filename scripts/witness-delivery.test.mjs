@@ -168,6 +168,12 @@ test('compact replay binds the requested map opening and every source to the che
   const lock=freezeReplay(config);
   const gate=prepareDelivery(config,lock);
   assert.equal(gate(text).markdown,text);
+  const defect='**Production defect (unscored)** ceil.js:3, signed ceiling division. '+
+    'At 2147483647 wrapping addition yields -1073741824 instead of 1073741824. '+
+    'The count becomes negative. Assert the maximum after widening.';
+  const annotated=text.replace(opener,opener+'\n'+defect);
+  assert.equal(gate(annotated).markdown,annotated);
+  assert.equal(gate(annotated.replace(/Score:\*\* (\d+)/,(_,n)=>'Score:** '+(n-5))).accepted,false);
   assert.throws(()=>prepareDelivery(py,lock),/configuration/);
   for (const bad of [text.replace(opener,'Other'),text+'\n'+opener,
     text.replace(citation,'Unknown — Bounds'),text.replace(citation,'Clean Code — ...'),

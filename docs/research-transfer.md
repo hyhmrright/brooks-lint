@@ -76,3 +76,24 @@ It cannot validate model behavior or infer readiness from a study number.
   Freeze cases, exclusions and costs first. Report completion, recall,
   negative controls with any false positive, gross and uncached tokens
   separately. Do not infer any of these from an offline pass.
+
+## Domain research disposition
+
+Compared the 19 skill-changing commits on
+[research/domain-packs at 46e7c37](https://github.com/hyhmrright/brooks-lint/tree/46e7c374d06450a82a43846cc7b4083691998ea5)
+with main at ca6dab2. Keep the research snapshot for provenance.
+
+- Apply de9df43 in Test Step 4 for standard and numeric reads. Carry witnesses
+  through Health and Sweep without charging the suite. The compact map keeps
+  the scored findings and required heading order intact.
+- Adapt the timed and ownership cases from docs/research/runtime-hard-benchmark.md
+  as conditional checks in skills/_shared/runtime.md. See the paired examples
+  in evals/behavior/transfer.md. The examples specify expectations only.
+- Keep current Review caller checks, Debt ownership and change evidence,
+  Audit Step 7 lifecycle, dispatch, partial-result and state checks, Health
+  scoring ledger and Sweep stop rules. Current selective reads supersede
+  the older whole-guide compression. Preserve Verify and its proof gate.
+- Leave the proposed domain packs, runtime runner and historical campaigns on
+  the research branch. Their fixtures do not establish general accuracy or
+  independent validation. See docs/research/focused-skill-recovery/release-decision.md
+  on that snapshot for the original comparison limits.

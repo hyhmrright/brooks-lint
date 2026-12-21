@@ -1,8 +1,7 @@
 # Choosing a behavioral witness
 
-Use the applicable checks for the disputed obligation. Stop once the cause
-and its observable consequence are distinguished. Keep the decisive trace
-in the finding and label predictions separately from executed results.
+Select by obligation. Keep the decisive trace and distinguish predictions
+from executions. For timed budgets or shared work use [runtime.md](runtime.md).
 
 - **Threshold.** Try the nearest permitted values below, at and above the
   cutoff after casts, rounding and unit conversion. Work back to real inputs
