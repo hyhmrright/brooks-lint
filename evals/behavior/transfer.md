@@ -1,0 +1,22 @@
+# Research transfer controls
+
+Manual paired expectations for the installed guides. These are authored
+cases, with no recorded model outcomes. Hold the task and scope fixed
+within each row. Change only the specified evidence.
+
+| Task | Positive case and expected action | Control and expected restraint |
+| --- | --- | --- |
+| Review an integer converter limited to 1–3999 | The guard now admits 4000 and indexes a four-entry thousands table at 4. Trace the exceptional exit. | A later check returns the required range error before indexing. Drop the panic claim. |
+| Review an optional notification gate | Sending precedes the disabled check. The result is false but delivery violates the suppression contract. | The call is skipped and the same false result is returned. No delivery finding. |
+| Review a rejected set insertion | Start with A and B. A repeated insertion of A followed by rejection of C loses B. Identify the first destructive step. | State retains both members through both operations. Ignore unspecified iteration order. |
+| Audit a protocol upgrade | A consumer rejects unknown fields and deployment cannot overlap versions. Cite the first forced migration. | An existing adapter negotiates both formats. Shared release dates alone prove nothing. |
+| Audit a required isolated lookup | Swapping the injected client leaves a captured database function in use. Locate the bypass. | A separate integration test deliberately uses the database. The isolated call uses the substitute. |
+| Prioritize two tied debts | Setup costs 9 hours, each repeat saves 4 hours and adds 1 of upkeep. Break-even is 3 repeats, priority stays tied. | The helper leaves 4 hours of synchronization. No positive savings or finite payback claim. |
+| Compare uncapped Health scans | Equal scores hide an error becoming an unintended write. Reassess the changed effect and cause. | A new input reproduces the same cause and same failure. Keep one finding. |
+| Assess bounded Health protection | A complete suite asserts age 20 only. A change from ≥18 to >18 escapes at 18. | A wrapper assertion at 18 catches the edit. Exclude it even when the unit test misses it. |
+| Sweep a version change | A stale config record would be discovered after the first write. Block the group before mutation. | All targets pass preflight and relevant tests. Apply only within authority and check every target. |
+| Verify an updater integration | A successful control also leaves the expected version unchanged. Mark integration replay blocked and preserve the kernel result. | Success changes every required target and the specified failure leaves all intact. Limit assurance to that profile. |
+| Test one-line guards | An untested substitution lacks reviewed evidence. Block the requested suite screen. | A sibling catches one form of the same edit. Remove all equivalent spellings and keep independently supported survivors. |
+| Test fixture isolation | Altering an unrelated default breaks the scenario. Show the coupling. | All fields affect the stated behavior. Shared setup alone warrants no deduction. |
+| Review a proposed pattern | The common wrapper leaks a volatile choice to every caller. Trace duplicate edits. | The wrapper isolates that choice and callers stay unchanged. Preserve the boundary. |
+| Review a consuming query | Repeating a promised read drops the next queued item. Show both observations. | A documented dequeue consumes an item. Do not impose idempotence. |

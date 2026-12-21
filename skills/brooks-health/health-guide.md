@@ -102,19 +102,23 @@ owner to fit the arithmetic schema.
   points, responsibilities and imports; identify what is complete versus omitted
 - Draw a Mermaid dependency graph (follow standard graph rules from common.md)
 - Scan for R5 (Dependency Disorder): verify cycles and forbidden dependency
-  directions against responsibilities; fan-out > 5 is an inspection cue, not a finding
+  directions against responsibilities. Close a cycle within one relation.
+  Separate import edges from callbacks. Investigate fan-out > 5 without scoring it alone.
 - INCLUDE the Mermaid graph in output
 
 **Debt dimension:**
 - Scan for all six decay risks (R1-R6) across the declared scope, using its
-  supplied ownership and change obligations
+  supplied ownership and change obligations. Exclude generated copies and
+  mechanical migrations from the count of independent policy edits
 - Skip Pain × Spread scoring (use severity tier only)
 
 **Test dimension:**
 - Build the Test Suite Map (unit/integration/E2E counts)
 - Scan for T1 (Test Obscurity) and T2 (Test Brittleness) in test files
 - Check supplied explicit behavior obligations against that inventory for a
-  demonstrated T5 protection gap; distinguish a complete inventory from an excerpt
+  demonstrated T5 gap. Trace one permitted change through the caller and all
+  relevant assertions. A catching sibling rules out that escape. Keep any
+  independent surviving example. Limit excerpt claims to inspected checks.
 
 ### Step 2: Compute Dashboard Scores
 

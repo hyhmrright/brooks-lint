@@ -25,9 +25,11 @@ report a pre-existing issue separately rather than attributing it to this change
 If the base is unavailable, retain a supported current defect but leave its origin
 unknown. A new test failure alone does not prove the patch caused the defect.
 
-For a disputed boundary, compound condition, failure path or state transition,
+For guards, defaults, repeated calls, partial failure or state changes,
 use the relevant [behavior checks](../_shared/behavior-checks.md). Start at
-the claimed entry point and rule out caller constraints and masked effects.
+the public entry. For a widened guard, follow the newly admitted value
+through subsequent indexing or dispatch. Distinguish documented rejection,
+fallback, exceptional exit and success even if all failures look alike upstream.
 
 For each candidate behavioral defect, keep this short evidence chain:
 

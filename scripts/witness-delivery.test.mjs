@@ -153,3 +153,53 @@ test('delivery gate snapshots the independent inputs and never emits rejected Ma
   assert.equal(cli('incomplete').status,1);
   assert.throws(()=>deliveryGate({...go,markdown:report}));
 });
+
+test('compact replay binds the requested map opening and every source to the checked draft',()=>{
+  const opener='Only the listed controls were checked.';
+  const config={...py,compact:{mapOpener:opener}};
+  const groups=Object.values(check(py).groups);
+  const citation='xUnit Test Patterns — Assertion Roulette';
+  const text=['**Mode:** Test Quality Review','**Scope:** grid',
+    '**Health Score:** '+(100-5*groups.length)+'/100','## Test Suite Map',opener,
+    '## Findings','### Warning',...groups.flatMap(tuples=>[
+      '**T5 Coverage Illusion — bounds (Warning)**','Symptom: '+tuples.map(t=>'\x60'+JSON.stringify(t)+'\x60').join(' '),
+      'Source: '+citation,'Consequence: drift','Remedy: assert bounds']),
+    '## Summary','Done'].join('\n');
+  const lock=freezeReplay(config);
+  const gate=prepareDelivery(config,lock);
+  assert.equal(gate(text).markdown,text);
+  assert.throws(()=>prepareDelivery(py,lock),/configuration/);
+  for (const bad of [text.replace(opener,'Other'),text+'\n'+opener,
+    text.replace(citation,'Unknown — Bounds'),text.replace(citation,'Clean Code — ...'),
+    text.replace('## Test Suite Map','## Other'),text.replace('## Findings','## Findings\nSource: '+citation)]) {
+    const result=gate(bad);
+    assert.equal(result.accepted,false);
+    assert.equal(result.markdown,undefined);
+  }
+  assert.equal(check({...py,compact:{},markdown:text}).score,100-5*groups.length);
+  assert.throws(()=>freezeReplay({...py,compact:{mapOpener:'a\nb'}}),/one nonblank/);
+});
+
+test('reviewed suite evidence blocks caught, conflicting and untested paths before delivery',()=>{
+  const config={first:8,source:'return n > 0',ast:{language:'go',params:['n'],probes:'paths'},
+    range:[-2,2],controls:[[[0],false]]};
+  const site={repo:'a/b',revision:'abc',file:'compare.go',line:8,source:config.source};
+  const initial=Object.values(check(config).groups).flat();
+  const pass={...site,edited:'return n > 1',baselinePassed:true,suite:'passed'};
+  const fail={...site,edited:'return n > 2',baselinePassed:true,suite:'assertion-failed',assertion:'TestTwo'};
+  const suite={site,initial,evidence:[pass,fail]};
+  assert.throws(()=>freezeReplay({...config,suite}),/suite screen/);
+  const fixed={...config,controls:[...config.controls,[[2],true]],suite};
+  const lock=freezeReplay(fixed);
+  const gate=prepareDelivery(fixed,lock);
+  const markdown=['**Mode:** Test Quality Review','**Scope:** compare','**Health Score:** 95/100',
+    '## Findings','### Warning','**T5 Coverage Illusion — boundary (Warning)**',
+    'Symptom: \x60[8,"> 0","> 1",[1],true,false]\x60','Source: How Google Tests Software — Change coverage',
+    'Consequence: drift','Remedy: assert the first positive value','## Summary','Done'].join('\n');
+  assert.equal(gate(markdown).markdown,markdown);
+  for (const evidence of [[pass],[fail],[pass,fail,{...pass,suite:'timeout'}],
+    [fail,{...pass,revision:'other'}],[pass,{...fail,assertion:''}]])
+    assert.throws(()=>freezeReplay({...fixed,suite:{...suite,evidence}}),/suite screen/);
+  assert.throws(()=>freezeReplay({...fixed,first:9}),/suite site/);
+  assert.throws(()=>freezeReplay({...fixed,suite:{...suite,initial:[]}}),/initial/);
+});

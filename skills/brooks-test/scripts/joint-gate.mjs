@@ -5,10 +5,12 @@ import { check, verifyProposal } from './check-witness.mjs';
 import { deliveryGate } from './deliver.mjs';
 
 const digest=value=>createHash('sha256').update(value).digest('hex');
-const files=['joint-gate','deliver','check-witness','source-edits','decision-ast',
+const files=['joint-gate','compact-report','path-screen','history-screen',
+  'deliver','check-witness','source-edits','decision-ast',
   'compound-edits','numeric-edits','../../brooks-health/scripts/score-dashboard'];
-const engine=digest(JSON.stringify(files.map(file=>
-  [file,digest(readFileSync(new URL(file+'.mjs',import.meta.url)))])));
+const engine=digest(JSON.stringify([
+  digest(readFileSync(new URL('../../_shared/source-coverage.md',import.meta.url))),
+  ...files.map(file=>[file,digest(readFileSync(new URL(file+'.mjs',import.meta.url)))])]));
 
 export function freezeReplay(config) {
   const configuration=digest(JSON.stringify(config));

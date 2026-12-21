@@ -5,6 +5,8 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { decisionEdits } from './decision-ast.mjs';
 import { sourceEdits } from './source-edits.mjs';
+import { validCitation, validMap, validateOpener } from './compact-report.mjs';
+import { screenPaths } from './path-screen.mjs';
 import { scoreFindings } from '../../brooks-health/scripts/score-dashboard.mjs';
 
 function requireThat(ok, message) {
@@ -415,7 +417,7 @@ function discover(data) {
 
 // Strict English template. Read the actual Markdown rather than a second,
 // separately typed severity and evidence inventory.
-function rendered(text,groups,normalize,collect,allowClean=false) {
+function rendered(text,groups,normalize,collect,allowClean=false,compact) {
   const seen=new Set();
   const scores=[...string(text).matchAll(/^\*\*Health Score:\*\* (\d+)\/100 *$/gm)];
   const sections=text.split(/^## (?:Findings|Summary) *$/m);
@@ -449,6 +451,10 @@ function rendered(text,groups,normalize,collect,allowClean=false) {
     const field=line.match(/^(?:\*\*)?(Symptom|Source|Consequence|Remedy):(?:\*\*)?\s*\S/);
     const entry=report.at(-1);
     requireThat(entry && field,'unsupported finding format');
+    if (compact && field[1]==='Source') {
+      const source=line.replace(/^(?:\*\*)?Source:(?:\*\*)?/, '').trim();
+      requireThat(validCitation(source),'expected canonical book — principle in finding '+report.length);
+    }
     entry.fields.push(field[1]);
     if (field[1]==='Symptom' && entry.code==='T5') {
       const outside=line.replace(/\x60([^\x60]*)\x60/g,(_,span)=>{
@@ -532,9 +538,31 @@ function typedEvidence(rows,lines,domain,ast) {
   }).sort((a,b)=>a.index-b.index).map(e=>e.row.tuple);
 }
 
-function inspect(data,generated,normalize,allowClean=false,inventory=false) {
+// The trusted host attests suite runs. Check literal lines before accepting
+// a draft whose normalized evidence can fold alternate edit spellings.
+function checkSuite(data,rows,reported) {
+  fields(data.suite,['site','initial','evidence']);
+  const {site,initial,evidence}=data.suite;
+  requireThat(data.ast?.probes==='paths' && site?.line===data.first &&
+    site.source===data.source.replace(/\r?\n$/,''),'expected one matching paths suite site');
+  requireThat(list(initial).length,'expected initial suite inventory');
+  const edits=new Map();
+  for (const tuple of [...rows.map(row=>row.tuple),...reported])
+    edits.set(JSON.stringify(tuple.slice(0,3)),tuple);
+  const screen=screenPaths(site,initial,[...edits.values()],list(evidence));
+  requireThat(screen.ready,'suite screen blocked: '+screen.blocked.length+
+    ' unconfirmed edits, '+screen.unexplained.length+' unexplained removals');
+}
+
+function inspect(data,generated,normalize,allowClean=false,inventory=false,options={}) {
   if (Object.hasOwn(data,'source')) {
-    fields(data,['source','first','ast','history','domain','range','product','controls','caller','previous','markdown','preset']);
+    fields(data,['source','first','ast','history','domain','range','product','controls','caller','previous','markdown','preset','compact','suite']);
+    if (Object.hasOwn(data,'compact')) {
+      fields(data.compact,['mapOpener']);
+      if (Object.hasOwn(data.compact,'mapOpener')) validateOpener(data.compact.mapOpener);
+      if (data.markdown!==undefined)
+        requireThat(validMap(data.markdown,data.compact.mapOpener),'invalid Test Suite Map or opening line');
+    }
     const {rows,lines,excluded,baseline,equivalents,retention,decisions}=discover(data);
     const previous=data.previous===undefined?[]:list(data.previous).map(key=>
       equivalents.find(e=>e.from===key)?.group??key);
@@ -546,8 +574,12 @@ function inspect(data,generated,normalize,allowClean=false,inventory=false) {
         ['boolean','number'].includes(typeof c[1])).map(c=>JSON.stringify(c[0])));
       return domain.every(args=>direct.has(JSON.stringify(args)));
     })();
+    const reported=[];
+    const suite=Object.hasOwn(data,'suite');
+    const options={compact:data.compact,collect:suite ? tuple=>reported.push(tuple) : undefined};
     const result=inspect({rows,lines,previous,markdown:data.markdown,preset:data.preset},true,
-      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain,data.ast) : undefined,Boolean(clean),inventory);
+      data.ast && data.markdown ? typedEvidence(rows,lines,prepare(data).domain,data.ast) : undefined,Boolean(clean),inventory,options);
+    if (suite) checkSuite(data,rows,reported);
     const pending=retention.filter(r=>!['survives','caught'].includes(r.status));
     if (pending.length) {
       result.issues.push(['recheck prior evidence',pending]);
@@ -591,7 +623,7 @@ function inspect(data,generated,normalize,allowClean=false,inventory=false) {
   const output={results,groups:Object.fromEntries(groups),added,lost,issues};
   if (data.markdown!==undefined) {
     requireThat(anchored && !Object.hasOwn(data,'report') && !Object.hasOwn(data,'score'),'use numbered lines and Markdown alone');
-    data={...data,...rendered(data.markdown,groups,normalize,undefined,allowClean)};
+    data={...data,...rendered(data.markdown,groups,normalize,options.collect,allowClean,options.compact)};
   }
   if (Object.hasOwn(data,'report')) {
     const remaining=new Map(groups);

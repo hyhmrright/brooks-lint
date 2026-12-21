@@ -117,9 +117,9 @@ cannot prove a surviving change.
 
 **Before deducting for T5**, apply the caller and sibling checks in
 [behavior checks](../_shared/behavior-checks.md) to the traces above. Keep
-a direct helper obligation separate from public reachability. If a sibling
-catches one edit in a grouped finding, remove that example and reassess the
-remaining evidence. Drop the deduction when no supported escape remains.
+a direct helper obligation separate from public reachability. A sibling veto
+covers every spelling of that edited line at that site and revision. Recheck
+remaining edits. Deduct once per gap with a supported escape, never per input.
 
 **Numeric boundaries.** Work in the implementation's types. For each cutoff,
 write down the nearest reachable value below, at and above it in the allowed

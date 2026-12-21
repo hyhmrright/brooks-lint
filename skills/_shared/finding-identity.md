@@ -19,5 +19,11 @@ neither creates a defect nor proves continuity.
   proves no fix. Call a newly observed issue introduced only with evidence
   that it was absent before under comparable checks.
 
+For repeated scans distinguish independent discovery from a prior example
+recovered by replay. Compare affected inputs and observed outcomes separately.
+A new input can reproduce a known failure. A changed error or side effect on
+the same input can expose a different one. Equal results on sampled inputs
+alone cannot establish equivalence. Apply the cause and repair test above.
+
 Keep this comparison in working notes when the output schema is fixed.
 Do not add fields to a scoring ledger or change a supplied adjudication.

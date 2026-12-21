@@ -93,7 +93,13 @@ For the leading items, separate priority from execution order. Link any
 prerequisite to the finding it unlocks and explain why it must go first.
 Give the smallest independently verifiable repayment, the remaining owners
 afterward and a repeat of the traced change that would prove the burden fell.
-Use supported effort estimates only. Leave cost unknown when evidence is absent.
+For tied options compare one real change before and after each remedy.
+Count independent decisions still edited and checks still coordinated,
+including migration, compatibility and ongoing synchronization. Moving the
+same edits behind a helper saves nothing. Prefer a smaller reversible step
+when it removes the same burden. Give a break-even count only for comparable
+measured costs and positive net savings per recurrence (round setup cost
+divided by net savings up). Otherwise leave payback unknown. Keep Pain × Spread unchanged.
 
 ---
 

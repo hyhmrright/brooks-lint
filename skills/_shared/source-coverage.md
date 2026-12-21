@@ -44,7 +44,7 @@ It exists to prevent shallow "book-name citation" reviews.
 
 **Do not over-flag**
 - Large systems are not automatically second systems
-- Multi-module designs are acceptable when they preserve conceptual integrity
+- Keep coherent modules. Compare handoffs for one change before proposing consolidation.
 
 ---
 
@@ -61,7 +61,7 @@ It exists to prevent shallow "book-name citation" reviews.
 - Whether missing error handling makes failure modes invisible to maintainers
 
 **Do not over-flag**
-- Small, explicit guard clauses are not cognitive overload
+- Keep guards at trust boundaries. Trace which invalid input can still reach a repeated check.
 - A long routine may be acceptable when it is linear, well-named, and single-purpose
 
 ---
@@ -80,7 +80,7 @@ It exists to prevent shallow "book-name citation" reviews.
 - Whether a refactoring target has a natural home in the model
 
 **Do not over-flag**
-- Temporary duplication during an active extraction is not always debt
+- During extraction, check the cutover and divergence window before charging temporary duplication.
 - A data-focused structure is acceptable when it is intentionally a DTO or boundary record
 
 ---
@@ -100,7 +100,7 @@ It exists to prevent shallow "book-name citation" reviews.
 
 **Do not over-flag**
 - Composition roots may depend on concrete infrastructure by design
-- Thin adapter layers can import both directions when they are explicitly boundary glue
+- Preserve boundary glue. Split responsibilities only when independent changes collide.
 
 ---
 
@@ -118,7 +118,7 @@ Chapter references follow the second edition (2025).
 - Whether a side effect is visible in the function's name and contained by its owner
 
 **Do not over-flag**
-- Command Query Separation is a strong default with practical exceptions, not an absolute rule
+- For a query that consumes state, check the promised result on retry before recommending a split.
 - A state change that is the function's stated purpose is not a hidden side effect
 - Function length alone is already covered by Code Complete and Refactoring; do not count it twice
 
@@ -136,7 +136,7 @@ Chapter references follow the second edition (2025).
 - Whether coupling is accidental or a deliberate local simplification
 
 **Do not over-flag**
-- Similar code in different bounded contexts is not automatically a DRY violation
+- Change one policy alone. Preserve similar implementations when bounded contexts must diverge.
 - Direct object access inside a cohesive aggregate is not always a Demeter problem
 
 ---
@@ -157,7 +157,7 @@ Chapter references follow the second edition (2025).
 
 **Do not over-flag**
 - CRUD-heavy workflows may legitimately use transaction scripts
-- Thin entities are acceptable when the domain itself is simple
+- Keep simple records when the transaction owns every write. Check for bypasses before moving invariants.
 
 ---
 
@@ -176,7 +176,7 @@ Chapter references follow the second edition (2025).
 
 **Do not over-flag**
 - Internal implementation complexity is fine when the interface stays simple
-- A small wrapper is acceptable when it meaningfully absorbs volatility
+- Keep a small wrapper if removing it spreads a volatile decision to callers.
 
 ---
 
@@ -197,7 +197,7 @@ Chapter references follow the second edition (2025).
 
 **Do not over-flag**
 - A stable public API is not a liability if it is intentionally supported
-- Fan-out alone is not disorder when dependency policy is explicit and governed
+- For high fan-out, test one compatible upgrade before claiming forced migration.
 
 ---
 
@@ -215,7 +215,7 @@ Chapter references follow the second edition (2025).
 
 **Do not over-flag**
 - Multiple assertions are acceptable when they express one behavior with one failure story
-- Shared fixtures are acceptable when every field is relevant to the scenario
+- Keep shared fixtures when all fields matter. Vary an irrelevant default to expose hidden coupling.
 
 ---
 
@@ -232,7 +232,7 @@ Chapter references follow the second edition (2025).
 - Whether seams are used to simplify tests, or production code is being contorted for testability
 
 **Do not over-flag**
-- A mock is acceptable when the dependency is nondeterministic and the assertion still verifies behavior
+- Keep doubles for nondeterminism. Check whether the assertion survives an equivalent call sequence.
 - Naming conventions are guidance; clarity is the goal
 
 ---
@@ -251,7 +251,7 @@ Chapter references follow the second edition (2025).
 
 **Do not over-flag**
 - Untested code is not automatically legacy if it is stable and not under active change
-- Characterization tests are most important before modifying unclear existing behavior
+- Characterize unclear behavior before change. Separate observed output from the intended contract.
 
 ---
 
@@ -267,7 +267,7 @@ Chapter references follow the second edition (2025).
 
 **Do not over-flag**
 - A non-70:20:10 ratio can be healthy when justified by platform constraints or product risk
-- High coverage is useful when paired with meaningful branch and change protection
+- Before moving an expensive test down a level, name the failure only the integrated path detects.
 
 ---
 
@@ -284,7 +284,7 @@ Chapter references follow the second edition (2025).
   grows into a monolith, Visitor over element types that keep changing
 
 **Do not over-flag**
-- Do not recommend a pattern only because the code resembles one; name the variation it would isolate
+- Name the current variation and the edits a pattern saves. Prefer direct code for hypothetical variants.
 - Inheritance and composition work together; a subclass that honors its parent's interface is fine
 - The book presents Singleton as an improvement over global variables; question whether exactly one
   instance is required instead of citing the book against Singleton itself

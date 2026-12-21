@@ -1,7 +1,4 @@
-import { readFileSync } from 'node:fs';
-
-const matrix = readFileSync(new URL('../skills/_shared/source-coverage.md', import.meta.url), 'utf8');
-const titles = new Set(matrix.split('---')[1].split(/\r?\n/).filter(s => s.startsWith('  - ')).map(s => s.slice(4).trim()));
+import { validCitation } from '../skills/brooks-test/scripts/compact-report.mjs';
 
 // Offline diagnostic for compact English test reports with one Source line
 // per finding. This checks form only. Review principle relevance separately.
@@ -27,8 +24,7 @@ export function reportCitations(text) {
   if (!blocks.length || state !== 'end') throw new Error('incomplete compact report');
   const invalid = [];
   for (const [i, sources] of blocks.entries()) {
-    const [title, ...principle] = (sources[0] ?? '').split(' — ');
-    if (sources.length !== 1 || !titles.has(title) || !/\p{L}/u.test(principle.join(' '))) invalid.push(i + 1);
+    if (sources.length !== 1 || !validCitation(sources[0])) invalid.push(i + 1);
   }
   return { findings: blocks.length, invalid };
 }

@@ -52,13 +52,13 @@ For each retained finding, provide a small **edge-and-change witness**:
 - specify where an interface/value should be owned, who supplies its implementation,
   and which edges change under the smallest remedy. Preserve required calls/effects.
 
-This is the audit's value beyond listing suspicious imports. A domain module
-importing transport differs from a composition root importing both and injecting a
-function. A database-like name alone proves neither. If responsibility or binding
-would change the verdict, give both interpretations as unscored investigation
-items. When a source rule is explicit, score the local violation without inventing
-production exposure. High fan-out and lack of a formal layering document alone
-are not findings.
+For a claimed upgrade blocker, change one provider behavior or version.
+Trace consumers forced to move together through actual bindings, including
+callbacks and configuration. Try a compatible adapter or staged rollout.
+Identify the first consumer still blocked and why. A common release train,
+fan-out or composition-root wiring alone proves no forced coordination.
+Score explicit source violations locally. If ownership or runtime binding
+decides the verdict and remains unknown, keep both interpretations unscored.
 
 ### Step 3: Scan for Domain Model Distortion
 
@@ -86,11 +86,11 @@ A seam permits substituting behavior without editing the subject (Feathers,
 *Working Effectively with Legacy Code*, Ch. 4: The Seam Model). Trace the actual
 replacement path at database, filesystem and network boundaries.
 
-If a required isolated check cannot substitute the collaborator, identify the
-blocked check and the smallest injection/configuration point that enables it.
-Distinguish a collapsed seam from a valid composition root or an intentionally
-integrated test. Missing interfaces alone do not prove harm. Calibrate severity
-from the evidenced testing/change burden; no finding when existing seams suffice.
+For an isolated check, vary the supplied collaborator and follow the next
+public call. A captured original or a later lookup can bypass the seam.
+Name the blocked observation and the smallest usable binding point. A real
+integration check may require the concrete service. Preserve that coverage
+and score only demonstrated isolation costs. No interface is required.
 
 ### Step 6: Conway's Law Check
 

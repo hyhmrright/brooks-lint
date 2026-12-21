@@ -365,6 +365,15 @@ floating-point operation or property test with an easier assertion.
 
 ## Automatic final response filter
 
+For compact English source replay, add `"compact":{}` to the source
+configuration before discovery. This requires exactly the level-two sections
+`Test Suite Map`, `Findings`, `Summary` in order, map content and one canonical
+book title followed by ` — ` and a named principle per finding. A host can
+pin a required first nonblank map line with `"compact":{"mapOpener":"..."}`.
+Keep it unique. Use the host's frozen configuration throughout. The checker
+verifies form only. Check principle relevance and map claims independently.
+Omit this option for other layouts or legacy replays.
+
 A host with a reviewed source configuration can import `deliveryGate`
 from `scripts/deliver.mjs`. Create the filter once with that configuration
 before requesting the report. Pass every complete, unmodified Markdown
@@ -427,3 +436,28 @@ matching groups as well as score and digest. Only forward returned
 and score triggers one separate calculator process on the exact final
 text. Count `recovered` separately from `interactive`. Missing checks,
 changed evidence and failed host replay cannot authorize delivery.
+
+## Reviewed suite evidence
+
+For a single-line `paths` replay only, a trusted host with independent
+suite records may add `suite: {site, initial, evidence}` to its source
+configuration. Capture `initial` as `Object.values(check(config).groups).flat()`
+before adding sibling controls. Keep a nonempty initial inventory, the same
+source and the same revision. Add real sibling controls and regenerate
+before freezing. Use the same reviewed inputs for joint replay and delivery.
+
+- `site` contains repo, revision, file, one-based line equal to first, and
+  source (the exact original line without a newline).
+- Each evidence row repeats these fields plus `edited` (the complete changed
+  line), `baselinePassed` (Boolean) and `suite` (`passed` or `assertion-failed`).
+  Include the original failing test in `assertion` for a caught edit.
+  The host must verify provenance, isolation, passing baseline and logs.
+  Never supply attestations from the draft or execute text from a finding.
+- Every generated and reported edit needs unanimous passing evidence.
+  Every removed edit needs unanimous assertion failure. A conflict, missing
+  run, unexplained removal or empty result blocks this route. Investigate
+  the evidence before retrying. A blocked screen cannot certify a clean suite.
+
+A pass here permits consideration only. Trace the public caller separately.
+For other scopes check these conditions manually where records exist.
+Keep verified local evidence scoped when full-suite results are unavailable.
