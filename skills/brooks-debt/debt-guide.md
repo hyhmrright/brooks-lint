@@ -31,25 +31,17 @@ Scan for all six decay risks within the requested scope; label sampling and omit
 areas. List every finding before scoring
 any of them. This prevents anchoring on early findings and missing systemic patterns.
 
-For each risk, look for:
+For each candidate, trace one real or required change. Name its owner, the
+extra work, and a counterexample that would make the design reasonable.
 
-**Cognitive Overload:** Are there widespread naming problems, deeply nested logic, or
-excessively long functions spread across many modules?
-
-**Change Propagation:** Which modules cause the most ripple effects when changed?
-Are there modules that everyone must modify when adding a new feature?
-
-**Knowledge Duplication:** How many times is the same concept implemented independently?
-Is the domain vocabulary consistent across the codebase?
-
-**Accidental Complexity:** Are there architectural layers or abstractions that add no value?
-Is the infrastructure overhead proportional to the problem being solved?
-
-**Dependency Disorder:** Are there dependency cycles? Does domain logic depend on infrastructure?
-Are there modules with no clear layering position?
-
-**Domain Model Distortion:** Is business logic in the right layer?
-Do code names match business names? Are domain objects anemic?
+| Risk | Evidence to seek | Check before retaining |
+| --- | --- | --- |
+| R1 Cognitive Overload | Reconstruct a change that requires tracking hidden state or distant ordering assumptions. | Can the local contract already explain the order? Length alone proves little. |
+| R2 Change Propagation | Follow one requirement through owners forced to coordinate, or independent changes through one overloaded owner. | Exclude necessary consumer updates and mechanical regeneration. |
+| R3 Knowledge Duplication | Change one copy of a shared decision and trace the resulting disagreement. | Check for independent policies and delegation below. |
+| R4 Accidental Complexity | Sketch removal of a layer and identify the maintenance step saved. | Preserve required isolation, compatibility and migration duties. |
+| R5 Dependency Disorder | Trace a forbidden edge or cycle and the concrete substitution, build or test it obstructs. | Check allowed wiring at the composition root. |
+| R6 Domain Model Distortion | Locate an invariant and a path where misplaced ownership forces callers to reconstruct or bypass it. | Check whether another designated owner already enforces it for every path. |
 
 For Knowledge Duplication, distinguish multiple owners of the same decision from
 similar mechanics governed by independent policies. A re-export or delegate to one
@@ -62,7 +54,18 @@ divergence alone do not establish debt; keep optional consolidation unscored whe
 its maintenance obligation or benefit is not established. Do not couple unrelated
 policies merely to remove visually similar code.
 
+Before scoring, merge symptoms that follow from one decision and disappear
+with the same repair. Keep one primary risk and link the other evidence.
+Keep independently reproducible burdens separate even at the same location.
+
 ### Step 2: Score Each Finding with Pain × Spread
+
+If relevant history is available, inspect the patches behind co-changes.
+Exclude formatting, renames, generated output and bulk migrations as signals
+of recurring coordination unless the underlying obligation is demonstrated.
+Cite a representative revision and the decision tying the edits together.
+Commit frequency alone cannot establish Pain. Missing history does not
+invalidate a burden demonstrated in the current source.
 
 After listing all findings, score each one using observed change history, supplied
 maintenance evidence or a concrete traced change obligation. Cite the basis for
@@ -126,9 +129,11 @@ Report findings grouped by risk type, not by file or module.
 Use risk grouping for navigation, not scheduling: an average across a risk category
 can hide the highest-impact individual item. Order the actionable findings first;
 keep unknown priorities visible with the one fact needed to compare them.
-Grouping by risk reveals systemic patterns:
-- "Change Propagation is systemic" → architectural intervention needed
-- "Cognitive Overload is isolated" → localized refactoring sufficient
+For the leading items, separate priority from execution order. Link any
+prerequisite to the finding it unlocks and explain why it must go first.
+Give the smallest independently verifiable repayment, the remaining owners
+afterward and a repeat of the traced change that would prove the burden fell.
+Use supported effort estimates only. Leave cost unknown when evidence is absent.
 
 ---
 
