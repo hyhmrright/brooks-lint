@@ -32,7 +32,7 @@ const audit = guide('audit', 'architecture-guide');
 const health = guide('health');
 const ledger = guide('health', 'score-ledger').split('## File commands')[0];
 const core = sed(setup('test'), 'test-guide');
-const scan = [setup('test'), plan, behavior];
+const scan = [setup('test'), plan];
 const numeric = guide('test', 'numeric');
 const replay = guide('test', 'replay');
 const witness = guide('test', 'witness');
@@ -57,10 +57,10 @@ const routes = {
   'health.source': [setup('health'), plan, identity, health, ledger],
   'health.ledger': [setup('health'), health.slice(health.indexOf('### Step 2')), ledger],
   'test.standard': [...scan, select(guide('test'), core)],
-  'test.stateful': [...scan, guide('test', 'business'), select(guide('test'), core + ' ' + setup('test').match(/\| Accumulation.*/)[0])],
-  'test.numeric': [...scan, numeric, replay, select(read('_shared/test-decay-risks'), '170–216'),
-    select(guide('test'), sed(numeric, 'test-guide')), select(witness, sed(numeric, 'witness'))],
-  'test.replay': [...scan, select(guide('test'), core), replay, select(witness, '1–174 271–302')],
+  'test.stateful': [...scan, behavior, guide('test', 'business'), select(guide('test'), core + ' ' + setup('test').match(/\| Accumulation.*/)[0])],
+  'test.numeric': [...scan, behavior.split('## Retries')[0], numeric, replay, select(read('_shared/test-decay-risks'), '170–216'),
+    select(guide('test'), sed(numeric, 'test-guide')), select(witness, sed(numeric, 'witness') + ' 71–88 97–105')],
+  'test.replay': [...scan, behavior, select(guide('test'), core), replay, select(witness, '1–8 18–29 42–70 107–121 285–294')],
   'verify.go': [...verify, contract('Go handles')],
   'verify.predicate': [...verify, contract('Python predicate')],
   'verify.batch': [...verify, guide('verify', 'batch'), contract('Batch updates')]

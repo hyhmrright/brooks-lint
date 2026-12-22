@@ -49,6 +49,9 @@ contract and the test rejects it, correct the expectation alone. Report
 oracle errors in the map. Score only independently established enabled risks.
 Unknown contract or reach leaves a question. A failed or unresolved baseline
 cannot establish escape. A catching assertion refutes that edit alone.
+Keep the original defect visible even if a sibling catches it. Recheck a
+corrected baseline before claiming any escape. Separate independent gaps
+only when repairing one leaves the other exposed.
 
 Visit guards, updates and returns in source order. Try bypass and changed
 outcome separately, omitted updates and plausible operand changes. Avoid
@@ -57,29 +60,11 @@ including indirect callers and shared expectations. Record first detector.
 **Before deducting for T5** apply [behavior checks](../_shared/behavior-checks.md). Distinguish helper
 duties from caller duties. Recheck other edits even after a veto.
 
-**Numeric boundaries.** Work in the implementation's types. For each cutoff,
-write down the nearest reachable value below, at and above it in the allowed
-domain. Calculate the compared expression after conversions, truncation,
-rounding and overflow. For a derived limit, work back to candidate inputs
-and substitute them forward. Mark unreachable equality explicitly. Do not assume every
-result is reachable. For example, consecutive nonnegative integers 5 and 6
-give 8 and 10 for `2 + n + n/3` with integer division. Neither gives 9.
-
-**Prove the branch outcome.** For each reported guard edit, show a short
-trace in the evidence. Substitute the same input into both predicates,
-evaluate the typed operands first, then show truth value, selected arm and
-final result. For example, suppose a queue returns `x` if `x > k` and `k`
-otherwise. Change the condition to `x > k - 1` with `k = 8`.
-
-| x | Original | Changed |
-| --- | --- | --- |
-| 7 | 7 > 8 is false → k = 8 | 7 > 7 is false → k = 8 |
-| 8 | 8 > 8 is false → k = 8 | 8 > 7 is true → x = 8 |
-
-Discard both witnesses. In the integer domain without overflow only equality
-can switch arms here, and the arms agree there. Try moving the threshold
-the other way. At 9, `9 > 8` returns 9 but `9 > 9` returns 8. Recheck the
-scope and tests before claiming a gap.
+**Numeric boundaries.** Find the nearest legal values below, at and above
+each derived cutoff. Substitute forward after conversion, rounding, overflow
+and truncation. Record unreachable equality. **Prove the branch outcome.** Trace typed operands, truth,
+arm and public effect for the same input before and after. For integer max(x,k), switching arms at equality returns k either
+way. At k-1 neither arm changes. Discard both witnesses. Move the cutoff the other way and retry at k+1 if legal.
 
 **Walk a schedule from its first input.** Include early returns, the first
 ordinary band and the default. For each row in the suite map record:
@@ -288,34 +273,20 @@ cutoff and the unchanged middle return. Preserve signed remainder rules.
 Probe each axis with unequal origins and extents. For optional bounds
 separate zero from absence and test conflicting bounds in both orders.
 
-**Reconcile by behavior.** Finish fresh discovery first. Recheck lost keys
-and prior tuples in both directions even at equal totals. Restore supported
-gaps, explain exclusions and mark unresolved losses. For scalar replay
-check each comparison independently, both signs, widths, cutoff directions,
-interiors and last legal inputs. Try a second step if equality masks the first.
-For tokenization check relative, empty, repeated, trailing and truncated input.
+**Reconcile by behavior.** For repeat work recheck old and new tuples both
+ways despite equal counts. Restore omissions, explain exclusions and flag
+unresolved losses. For scalars check signs, widths, interiors, both sides,
+last legal values and a second step past masking equality. For tokenization
+try empty, relative, repeated, trailing and truncated inputs.
 
-**Publish only the final witness.** Drop refuted examples and superseded edits.
-Show each obligation, original vs changed effect, reach and smallest check
-passing the original and failing the edit. Preserve requested syntax. Keep
-controls in the map. Recompute after changes. A missing required guarantee
-normally warrants Warning. Use Suggestion for limited added protection.
-Require a contract for subtype claims. Apply shared severity and overrides.
+**Publish only the final witness.** Give duty, reach, original vs changed effect
+and smallest distinguishing assertion. Keep controls in Test Suite Map
+immediately before Findings. Use standard headers and title severities.
+A missing guarantee normally warrants Warning, limited protection Suggestion.
+Require a subtype contract. Apply overrides.
 
-Use the standard template with Mode, Scope, score when complete and Test Suite
-Map immediately before Findings. Include severity in each title.
-
-Omit the score for onboarding, skipped runs and incomplete reviews. For a
-completed review, use the bundled read-only scorer when available and permitted:
-
-```text
-node <skills-root>/brooks-health/scripts/score-dashboard.mjs score <preset> [severity ...]
-```
-
-Resolve `<skills-root>` to the parent of this skill directory. Pass the configured
-strictness (default `balanced`), then one lowercase title severity per active
-finding in final report order. For a clean review, stop after the preset and
-state that no findings remain. Copy the returned `**Health Score:** N/100`
-line unchanged after Scope and the optional Config line. If execution is
-unavailable or disallowed, subtract the same deductions in `common.md` from
-100 with a floor of zero. Recompute whenever findings or severities change.
+Omit scores for incomplete, skipped or onboarding work. Outside joint
+delivery run `node ../brooks-health/scripts/score-dashboard.mjs score <preset> [severity ...]`
+from this skill when permitted. Pass lowercase severities in report order,
+none if clean. Copy its score after Scope or Config. Otherwise use common.md.
+Recompute after edits.
