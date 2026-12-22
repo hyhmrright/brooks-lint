@@ -21,7 +21,12 @@ function select(source, ranges) {
   assert.ok(selected.size, ranges);
   return lines.filter((_, i) => selected.has(i + 1)).join('');
 }
-const sed = (text, file) => text.split("' " + file + '.md')[0].split("sed -n '").at(-1);
+function sed(text, file) {
+  const matches = [...text.matchAll(/sed -n '([^']+)' ([\w-]+)[.]md/g)]
+    .filter(([, , name]) => name === file);
+  assert.equal(matches.length, 1, file);
+  return matches[0][1];
+}
 const review = [setup('review'), plan, behavior, guide('review', 'pr-review-guide')];
 const audit = guide('audit', 'architecture-guide');
 const health = guide('health');
@@ -32,7 +37,14 @@ const numeric = guide('test', 'numeric');
 const replay = guide('test', 'replay');
 const witness = guide('test', 'witness');
 const verify = [setup('verify'), select(read('_shared/common'), '6–20')];
-const contract = range => select(guide('verify'), '1–16 432–485 ' + range);
+const verifyPlan = setup('verify');
+const commonRanges = verifyPlan.match(/verify-guide.md lines (.*) and the selected/)[1];
+const contract = label => {
+  const range = label === 'Batch updates'
+    ? guide('verify', 'batch').match(/Field match .*/)[0] + ' ' + verifyPlan.match(/Add lines (\d+)/)[1] + '–$'
+    : verifyPlan.split('\n').find(line => line.startsWith('| ' + label + ' |'));
+  return select(guide('verify'), commonRanges + ' ' + range);
+};
 const routes = {
   'review.quick': [...review.slice(0, 3), review[3].replace(/### Step 2[\s\S]*?(?=### Step 7)/, '')],
   'review.standard': review,
@@ -48,10 +60,12 @@ const routes = {
   'test.numeric': [...scan, numeric, replay, select(read('_shared/test-decay-risks'), '170–216'),
     select(guide('test'), sed(numeric, 'test-guide')), select(witness, sed(numeric, 'witness'))],
   'test.replay': [...scan, select(guide('test'), core), replay, select(witness, '1–174 271–302')],
-  'verify.go': [...verify, contract('298–319')],
-  'verify.predicate': [...verify, contract('17–37')],
-  'verify.batch': [...verify, guide('verify', 'batch'), contract('61–76 486–$')]
+  'verify.go': [...verify, contract('Go handles')],
+  'verify.predicate': [...verify, contract('Python predicate')],
+  'verify.batch': [...verify, guide('verify', 'batch'), contract('Batch updates')]
 };
+// Reviewed at the end of the six changes. Budget increases need a reason
+// in the PR explaining the mandatory evidence added to that route.
 const budgets = JSON.parse(readFileSync(new URL('route-cost.json', import.meta.url)));
 test('bounded instruction reads stay within 5% of reviewed bytes', () => {
   const bytes = Object.fromEntries(Object.entries(routes).map(([key, parts]) =>
@@ -66,4 +80,42 @@ test('active scenarios avoid unsupported score targets and automatic Critical', 
   const { evals } = JSON.parse(readFileSync(new URL('../evals/evals.json', import.meta.url)));
   for (const { id, expected_output: rubric } of evals)
     assert.doesNotMatch(rubric, /as Critical \(|\d+[-–]\d+\/100|Composite Score [<>]=/, String(id));
+});
+
+test('short routes retain decisive evidence and avoid repeated long passages', () => {
+  const required = {
+    'review.quick': ['compatibility duty','unknown origin','passing baseline'],
+    'review.runtime': ['failure effects','No scores'],
+    'audit.standard': ['active configuration','framework teardown','one build and phase'],
+    'debt.standard': ['shared migration','tie or reversal','unknown'],
+    'health.source': ['a catching sibling','one scoring owner','verifyDashboard'],
+    'health.ledger': ['suppliedCappedLedger','verifyDashboard','terminal newline'],
+    'test.standard': ['wrong oracle','passing baseline','Check independence'],
+    'test.numeric': ['Production defect (unscored)','--joint','---REPORT---','empty issues and digest'],
+    'test.stateful': ['Stateful test evidence','reused mutable'],
+    'test.replay': ['--final','--joint','controls'],
+    'verify.go': ['verify_handles','open-handle','unverified'],
+    'verify.predicate': ['bounded search','all integers','lean_review'],
+    'verify.batch': ['verify_batch','multi-file CI gates','failure']
+  };
+  for (const [name, parts] of Object.entries(routes)) {
+    const source = parts.join('\n').replace(/\s+/g,' ').toLowerCase();
+    for (const cue of required[name] ?? [])
+      assert.ok(source.includes(cue.toLowerCase()), name + ' lost ' + cue);
+    const paragraphs = parts.flatMap(part => part.split(/\n\s*\n/))
+      .map(p => p.replace(/\s+/g,' ').trim()).filter(p => p.length >= 180);
+    assert.equal(new Set(paragraphs).size, paragraphs.length, name + ' duplicates a passage');
+  }
+});
+
+test('each diagnostic control has supporting, protected, uncertain and refuting cases', () => {
+  const data = readFileSync(new URL('../evals/behavior/decision-controls.md', import.meta.url),'utf8');
+  const rows = data.split('## Reading budgets')[0].split('\n').filter(line => line.startsWith('| ')).slice(2);
+  assert.equal(rows.length,10);
+  for (const row of rows) {
+    const cases = row.split('|').slice(2,-1).map(field => field.trim());
+    assert.equal(cases.length,4);
+    assert.ok(cases.every(Boolean));
+    assert.equal(new Set(cases).size,4);
+  }
 });

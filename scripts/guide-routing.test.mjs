@@ -1,4 +1,4 @@
-import { batchIndex, testIndex, numericIndex } from './guide-index.mjs';
+import { batchIndex, testIndex, numericIndex, verifyIndex } from './guide-index.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,19 +10,22 @@ function read(mode, file) {
 test('Verify contract selection covers Step 2 without omitting a profile', () => {
   const setup = read('verify', 'SKILL');
   const guide = read('verify', 'verify-guide').split('\n');
-  const starts = [...setup.split('| Contract |')[1].split('## Process')[0].matchAll(/(\d+)–(\d+)/g)];
-  const labels = ['integer predicates', 'standalone typed Python', 'multi-file update',
-    'Bash worker', 'Go batch', 'Go 1.22', 'memoized', 'Java formatter', 'JavaScript'];
-  assert.equal(starts.length, labels.length);
-  let next = 17;
-  for (const [i, [, from, to]] of starts.entries()) {
-    assert.equal(Number(from), next);
-    assert.ok(guide[next - 1].includes(labels[i]), labels[i]);
-    next = Number(to) + 1;
+  assert.equal(verifyIndex(guide.join('\n'), setup), setup);
+  assert.throws(() => verifyIndex(guide.join('\n') + '\nFor a Go batch',setup), /ambiguous/);
+  const rows = [...setup.matchAll(/^\| [^|]+ \| (\d+)–(\d+) \| (\w+) \|$/gm)];
+  assert.equal(rows.length, 9);
+  let next = Number(setup.match(/verify-guide.md lines 1–(\d+)/)[1])+1;
+  for (const [,from,to,script] of rows) {
+    assert.equal(+from,next);
+    const body = guide.slice(+from-1,+to).join('\n');
+    assert.ok(readFileSync(new URL('../skills/brooks-verify/scripts/'+script+'.py',import.meta.url)).length);
+    if (script !== 'lean_review') assert.ok(body.includes(script), script);
+    assert.equal(body.includes('bounded search'), +from === +rows[0][1]);
+    next = +to+1;
   }
-  assert.match(guide[485], /^For multi-file CI gates/);
-  assert.match(guide[next - 1], /^### Step 3:/);
-  assert.ok(setup.includes(`1,16p;298,319p;${next},485p`));
+  assert.match(guide[next-1], /^### Step 3:/);
+  assert.match(guide[Number(setup.match(/Add lines (\d+)/)[1])-1], /^For multi-file CI gates/);
+  assert.match(setup, /writable temporary storage[\s\S]+unverified[\s\S]+Never adapt source/);
 });
 
 test('Test core preserves essentials and optional ranges cover the entire guide', () => {
@@ -55,7 +58,7 @@ test('generated routes track section movement and reject missing or duplicated a
   const guide = read('verify', 'verify-guide');
   const index = read('verify', 'batch');
   assert.equal(batchIndex(guide), index);
-  assert.match(index, /ssort \| 159–176, 177–188/);
+  assert.match(index, /ssort \| \d+–\d+, \d+–\d+/);
   assert.throws(() => batchIndex(guide.replace('For ssort', 'Unknown')), /ambiguous profile/);
   const source = read('test', 'test-guide');
   const setup = read('test', 'SKILL');
@@ -123,4 +126,22 @@ test('repayment order distinguishes evidence, shared cost and uncertain rank', (
   for (const term of ['observed changes','required changes','hypotheticals as unscored',
     'tie or reversal','shared migration','remaining edits','unsupported factors'])
     assert.ok(debt.includes(term),term);
+});
+
+test('guide generator can run as a CLI in an isolated copy', async t => {
+  const { cpSync, mkdirSync, mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { execFileSync } = await import('node:child_process');
+  const root = mkdtempSync(join(tmpdir(), 'brooks-routes-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'scripts'));
+  cpSync(new URL('guide-index.mjs', import.meta.url), join(root, 'scripts/guide-index.mjs'));
+  for (const mode of ['test', 'verify']) {
+    const name = 'skills/brooks-' + mode;
+    cpSync(new URL('../' + name, import.meta.url), join(root, name), {recursive: true});
+  }
+  execFileSync(process.execPath, ['scripts/guide-index.mjs', '--write'], { cwd: root });
+  for (const [mode, file] of [['test','SKILL'], ['test','numeric'], ['verify','SKILL'], ['verify','batch']])
+    assert.equal(readFileSync(join(root, 'skills/brooks-' + mode, file + '.md'), 'utf8'), read(mode, file));
 });
