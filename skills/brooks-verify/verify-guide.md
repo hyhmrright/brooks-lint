@@ -11,7 +11,7 @@ endpoints. Ask for missing decisions. Copying implementation proves no intent.
 For integer predicates, the checker accepts a module containing one plain function with one positional
 parameter and one return statement. Module and function docstrings and plain
 `int` and `bool` annotations are allowed. Compare either the parameter or `parameter % divisor`
-with an integer literal on the right. The divisor must be a positive or negative
+with a literal on the right. Chains like `2 <= n < 5` allow only integer literals and the parameter. Use a nonzero
 integer literal. Zero and variable divisors yield `unverified`. Use Python floor
 remainder semantics. A nonzero remainder has the sign of the divisor. Combine
 comparisons with Boolean constants, parentheses, and `and`, `or` and `not`. The mathematical domain is all plain
@@ -430,7 +430,7 @@ result concerns Boolean acceptance only. Matching cost remains unverified.
 ### Step 3: Run the installed checker
 
 Run `node scripts/run.mjs CHECKER SOURCE CONTRACT.json` from this skill.
-Expect consistent + replayExit 0 for certification. Cite the returned path.
+Require consistent + replayExit 0. Cite certificate path. Inspect scripts only on failure or ambiguity.
 Without Node run `python3 -I scripts/CHECKER.py SOURCE CONTRACT.json`
 and replay decoded lean_certificate via `lean Review.lean` in a fresh temp dir.
 Record failures. Retry unchanged with writable temp storage when allowed.
