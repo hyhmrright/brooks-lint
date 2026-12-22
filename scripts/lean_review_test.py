@@ -138,6 +138,23 @@ class LeanReviewTest(unittest.TestCase):
         line = next(i for i, text in enumerate(source.splitlines(), 1) if text.startswith("    for "))
         self.check(source, dict(contract, parameter="names"), 0, line=line)
 
+    @unittest.skipUnless(LEAN, "Lean 4 unavailable on PATH")
+    def test_chained_integer_boundaries(self):
+        contract = dict(POLICY, predicate="subtotal >= 2 and subtotal <= 5")
+        report = self.check(implementation("2 <= subtotal < 5"), contract, 1)
+        self.assertEqual(report["input"], 5)
+        self.assertIs(report["actual"], False)
+        self.check(implementation("5 >= subtotal >= 2"), contract, 0)
+        self.check(implementation("subtotal >= -2 and subtotal != 0"),
+                   dict(POLICY, predicate="-3 < -2 <= subtotal == subtotal != 0"), 0)
+
+    def test_reject_unsafe_chain_operands_even_when_short_circuited(self):
+        for expr in ("3 < 2 < f()", "1 < other < subtotal", "True < subtotal < 4",
+                     "1 < subtotal is 2", "1 < subtotal % 3 < 4"):
+            with self.subTest(expr=expr):
+                self.check(implementation(expr), POLICY, 2)
+                self.check(implementation("True"), dict(POLICY, predicate=expr), 2)
+
     def test_zero_and_variable_divisors_in_either_input(self):
         for divisor in ("0", "subtotal"):
             expression = f"subtotal % {divisor} == 0"

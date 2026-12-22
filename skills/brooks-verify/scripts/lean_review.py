@@ -44,6 +44,27 @@ def predicate(node, param, cuts):
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
         text, evaluate = predicate(node.operand, param, cuts)
         return "(¬ " + text + ")", lambda x: not evaluate(x)
+    if isinstance(node, ast.Compare) and len(node.ops) > 1:
+        # Only literals and the plain integer parameter are safe to reuse.
+        # Validate every link even after a statically false comparison.
+        def operand(item):
+            if isinstance(item, ast.Name) and item.id == param:
+                return "x", lambda x: x
+            value = integer(item)
+            cuts.update((value - 1, value, value + 1))
+            return f"({value} : Int)", lambda _: value
+
+        left, evaluate_left = operand(node.left)
+        terms, tests = [], []
+        for op, item in zip(node.ops, node.comparators):
+            if type(op) not in OPS:
+                raise ValueError("Unsupported chain operator")
+            symbol, compare = OPS[type(op)]
+            right, evaluate_right = operand(item)
+            terms.append(f"({left} {symbol} {right})")
+            tests.append((compare, evaluate_left, evaluate_right))
+            left, evaluate_left = right, evaluate_right
+        return "(" + " ∧ ".join(terms) + ")", lambda x: all(f(a(x), b(x)) for f, a, b in tests)
     if isinstance(node, ast.Compare) and len(node.ops) == 1 and type(node.ops[0]) in OPS:
         left = node.left
         value = integer(node.comparators[0])
