@@ -317,21 +317,21 @@ Floor: 0 (score cannot go below 0).
 
 ## History Tracking
 
-After generating the Health Score, attempt to append a record to `.brooks-lint-history.json`
-in the project root.
+Write only when history is authorized, after a complete scored run. Never
+write in read-only mode or CI. Preserve existing records and skip invalid files.
+Append to the project root `.brooks-lint-history.json` array with date, mode,
+score, findings by severity, scope and the comparison fields below.
 
-**Append logic:**
-1. Read the file (or start with empty array if it doesn't exist)
-2. Append: `{ date, mode, score, findings: { critical, warning, suggestion }, scope }`
-3. Write the file back
+Compare only complete runs with equal mode, scope and exclusions, configuration,
+enabled risks, scoring version, weights, caps, dimension eligibility and scoring
+ownership rules. Record these fields explicitly. Legacy or missing fields,
+changed sampling or a changed contract invalidate the comparison. A new source
+revision alone is expected. Check comparable causes before explaining changes.
 
-**Trend display:** If the history file exists and contains at least one prior record for
-the same mode, add a Trend line after the Health Score in the report:
-
-  **Trend:** 85 → 82 (−3) over last 3 runs
-
-Show the most recent prior score and the delta. If delta is 0: "Stable at 82".
-If this is the first run for this mode: "First run — no trend data".
+Show the most recent comparable score and signed delta after Health Score
+when the report permits it. For equal scores say Stable. Omit the trend
+when no comparable record exists. Never append text to a sealed report.
+Do not interpret score changes alone as fixes or regressions.
 
 ## Post-Report Triage (Optional)
 

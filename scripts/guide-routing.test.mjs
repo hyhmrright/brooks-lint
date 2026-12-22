@@ -77,3 +77,13 @@ test('focused routes retain gates when operational details load separately', () 
   assert.match(read('audit', 'architecture-guide'), /one build and phase/);
   assert.match(read('debt', 'debt-guide'), /Unknown count/);
 });
+
+test('patch evidence separates regressions from old, unknown and snapshot defects', () => {
+  const review = read('review', 'pr-review-guide');
+  assert.match(review, /compatibility duty/);
+  assert.match(review, /introduced or worsened[\s\S]+unchanged failures[\s\S]+unknown origin as unscored/);
+  assert.match(review, /snapshot review score established/);
+  assert.match(read('review', 'SKILL'), /Steps 1 and 7[\s\S]+cross-module/);
+  const history = readFileSync(new URL('../skills/_shared/common.md', import.meta.url), 'utf8');
+  assert.match(history, /complete runs[\s\S]+scoring version[\s\S]+missing fields[\s\S]+Omit the trend/);
+});
