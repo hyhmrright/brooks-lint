@@ -53,10 +53,9 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
   assert.match(behavior, /stream reads.*runtime[.]md/);
   assert.match(read('_shared/runtime'), /last nonempty chunk with EOF/);
   const ledger = read('brooks-health/score-ledger');
-  const sections = ledger.split('\n');
-  for (const [line, title] of [[98, 'Determine capability'], [155, '## Exact delivery'],
-    [165, 'For an explicitly requested'], [172, 'The fresh output']])
-    assert.ok(sections[line - 1].startsWith(title), title);
+  const memory = ledger.split('## File commands')[0];
+  assert.match(memory, /## Input[\s\S]*## Delivery[\s\S]*finalizeDashboard[\s\S]*verifyDashboard/);
+  assert.match(ledger, /## File commands[\s\S]+check-report[\s\S]+assemble[\s\S]+## Text-only fallback/);
   const sizes = {
     review: bytes(setup('review'), plan, behavior, read('brooks-review/pr-review-guide')),
     testCore: bytes(setup('test'), plan, behavior, excerpt('test','test-guide')),
@@ -74,7 +73,7 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
   console.log('Byte deltas from 424212c', JSON.stringify(Object.fromEntries(
     Object.entries(sizes).map(([name, size]) => [name, size - baseline[name]]))));
   console.log('Expanded paths', {
-    healthMemory: sizes.health + bytes(select(ledger, '1,83p;98,130p;155,$p')),
+    healthMemory: sizes.health + bytes(memory),
     testStateful: sizes.testCore + bytes(read('brooks-test/business')),
     verifyFieldMatch: bytes(setup('verify'), read('brooks-verify/batch'),
       select(read('brooks-verify/verify-guide'), '1,16p;61,76p;432,$p'), select(read('_shared/common'), '6,20p'))
