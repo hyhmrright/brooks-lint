@@ -39,10 +39,10 @@ For Batch updates the range is an index only. Read just the matching
 
 Add lines 456 onward for integration checks.
 
-For exact JSON contracts require `checkRun(result, exit, sourceBytes, contract)`
-from `../_shared/checks.mjs` with parsed trusted stdout, observed exit, original
-Buffer and parsed contract. Batch this with independent certificate replay. Preserve both exits. If Node is unavailable or prohibited, check
-manually and disclose it. Mismatches block reuse. Metadata cannot replace Lean.
+For exact JSON contracts use scripts/run.mjs for checkRun and independent replay in one call.
+Preserve both exits. Only if Node is unavailable or prohibited, disclose
+manual checks of status, exit, original bytes, contract and Lean replay.
+Mismatches block certification.
 
 ## Process
 

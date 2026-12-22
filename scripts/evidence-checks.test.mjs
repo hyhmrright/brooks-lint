@@ -1,3 +1,8 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -68,4 +73,32 @@ test('debt categories cover exactly the attainable products', async () => {
   const guide = readFileSync(new URL('../skills/brooks-debt/debt-guide.md',import.meta.url),'utf8');
   assert.deepEqual([...guide.matchAll(/^\| ([^|]+) \| \w+ debt \|/gm)].map(m=>m[1]),
     ['9','4 or 6','1–3']);
+});
+
+test('Verify binds both exits and emits only replayed certificates', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'verify-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = join(dir, 'gate.py'), spec = join(dir, 'contract.json');
+  writeFileSync(spec, JSON.stringify({ function: 'gate', parameter: 'n', reference: 'policy', predicate: 'n >= 3' }));
+  function run(expr, checker = 'lean_review') {
+    writeFileSync(source, 'def gate(n):\n    return ' + expr + '\n');
+    const child = spawnSync(process.execPath, ['skills/brooks-verify/scripts/run.mjs', checker, source, spec],
+      { encoding: 'utf8' });
+    const result = JSON.parse(child.stdout);
+    assert.equal(child.status, result.checkerExit ?? 2);
+    return result;
+  }
+  assert.equal(run('True', '../lean_review').status, 'unverified');
+  if (spawnSync('python3', ['--version']).status !== 0) return t.skip('requires python3');
+  assert.equal(run('unknown(n)').consistency, 'incomplete');
+  if (spawnSync('lean', ['--version']).status !== 0) return t.skip('requires Lean');
+  for (const [exit, expr] of ['n > 2', 'n > 3'].entries()) {
+    const r = run(expr);
+    assert.equal(r.consistency, 'consistent', r.reason);
+    t.after(() => rmSync(dirname(r.certificate), { recursive: true, force: true }));
+    assert.equal(r.checkerExit, exit);
+    assert.equal(r.replayExit, 0);
+    assert.match(readFileSync(r.certificate, 'utf8'), /def impl/);
+    assert.ok(!r.lean_certificate);
+  }
 });
