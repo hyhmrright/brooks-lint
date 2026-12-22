@@ -90,7 +90,7 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
     'review.runtime': ['failure effects','No scores'],
     'audit.standard': ['active configuration','framework teardown','one build and phase'],
     'debt.standard': ['shared migration','tie or reversal','unknown'],
-    'health.source': ['a catching sibling','one scoring owner','verifyDashboard'],
+    'health.source': ['a catching sibling','one scoring owner','Never move overflow','identical scope','verifyDashboard'],
     'health.ledger': ['suppliedCappedLedger','verifyDashboard','terminal newline'],
     'test.standard': ['wrong oracle','passing baseline','Check independence'],
     'test.numeric': ['Production defect (unscored)','--joint','---REPORT---','empty issues and digest'],

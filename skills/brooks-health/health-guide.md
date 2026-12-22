@@ -1,17 +1,12 @@
 # Health Dashboard Guide — Mode 5
 
-**Purpose:** Produce a cross-dimensional health dashboard for the codebase.
-Every finding must follow the Iron Law: Symptom → Source → Consequence → Remedy.
-
----
-
 ## Analysis Process
 
 ### Step 1: Run Lightweight Scan Across Four Dimensions
 
-Fix scope first. Use Evidence reuse in finding-identity.md. Inspect the
-following abbreviated checks without loading other modes. State coverage
-limits. A clean scan excludes only supported deductions within these checks.
+Use Evidence reuse in finding-identity.md per snapshot. Share duty, caller,
+witness and strongest exception. Reuse verdicts only under identical scope
+and assumptions. Recheck changed edges. Report limits of these checks.
 
 Decide each dimension separately. Keep a completed scan assessed even if
 empty. Ignore unrelated unknowns. Exclude speculative candidates without
@@ -40,7 +35,12 @@ local observations unscored. Complete the others. Never narrow scope to score.
   vetoes that edit alone. Missing assertion bodies block protection claims.
   A known limit can be assessed despite unrelated validation uncertainty.
 
-Give each independent cause one scoring owner. Keep production violations in
+Test each repair alone. If one repair removes both symptoms, assign
+one scoring owner to the responsible dimension and cross-reference elsewhere.
+Keep independent surviving causes. For instance, fixing a caller default
+may leave a separate missing assertion. Require its own passing baseline
+and surviving edit. Keep wrong expectations distinct from production errors.
+Never move overflow to another owner. Keep production violations in
 Additional observations unless independently attributable to an assessed
 risk. A local bug alone establishes neither R5 nor T5. Compare uncapped
 inventories before selection using common.md history conditions. Report
@@ -49,33 +49,26 @@ A capped baseline cannot prove absence. Rank by severity, impact then stable ID.
 
 ### Step 2: Compute Dashboard Scores
 
-Each dimension gets its own Health Score (base 100, same deduction rules from common.md).
-Composite score = weighted average of dimension scores:
+For supplied capped input preserve decisions. Disclose missing codes,
+uncheckable caps and absence of source review. After overrides keep three
+per dimension at most and two per Debt risk. Floor each score at zero.
+Assessed empty scores 100. An unassessed one has no score and blocks the composite.
+Only skipped PR redistributes weight.
 
-| Dimension | Weight | Rationale |
-|-----------|--------|-----------|
-| PR (code quality) | 0.25 | Only applies if changes exist; skip if no diff |
-| Architecture | 0.30 | Structural issues have highest blast radius |
-| Debt | 0.25 | Systemic but slower-moving |
-| Test | 0.20 | Supporting signal |
+| Dimension | Weight |
+| --- | --- |
+| PR (code quality) | 0.25 |
+| Architecture | 0.30 |
+| Debt | 0.25 |
+| Test | 0.20 |
 
-For adjudicated capped input preserve supplied decisions and disclose missing
-risk codes or unverifiable caps. Never claim source inspection.
-Use one ledger after overrides. Cap at three findings per dimension and two
-per Debt risk. Subtract from 100 with floor zero. An assessed empty dimension
-scores 100. An unassessed one has no score and suppresses the composite.
-Only skipped PR redistributes weights proportionally.
-
-Read score-ledger.md Input and Delivery plus the matching workflow by heading.
-Use Node or the exposed host scorer when permitted. If execution is prohibited
-or unavailable and optional, use Text-only fallback. Without file access show
-Dimension, Score, Deduction and Retained findings including statuses and
-reasons. For complete assessments show one Composite Score with exact N/D,
-integer products (25/30/25/20), sum N and weight sum D (100 or 75 without PR).
-Round once with floor((2*N+D)/(2*D)). Reverse-check before reporting.
-Otherwise state Composite unavailable. Disclose lack of tool verification.
-Never bypass a failed or required tool. Preserve evidence, correct and retry
-or disclose the blocker and omit the composite.
+Read score-ledger.md Input and Delivery plus the applicable workflow.
+Prefer Node or host. For unavailable or prohibited optional tools read
+Text-only fallback. With no file access show status, reason, retained IDs,
+score and deduction per dimension. Use integer percentages. Show products, sum N, total weight D (100 or 75), exact N/D
+and one Composite Score floor((2*N+D)/(2*D)). Reverse-check and disclose
+missing verification. Never bypass failed or required tools. Correct and
+retry or omit composite and name blocker.
 
 ### Step 3: Output Dashboard
 
@@ -86,9 +79,7 @@ Use one score block. Deliver verified finalReport unchanged with terminal newlin
 
 ## Dashboard Report Template
 
-This is the score-free draft template. The finalizer replaces its placeholder
-with the canonical score block. In the explicitly text-only fallback, replace
-the same placeholder with the verified calculation block before delivery.
+Finalize the placeholder or insert the checked text-only calculation.
 
 ````markdown
 # Brooks-Lint Health Dashboard
