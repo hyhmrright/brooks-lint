@@ -18,28 +18,28 @@ for material uncertainty. Ask at most one blocking question if needed.
 - R5 show a blocked substitution beyond allowed composition wiring.
 - R6 trace caller work to enforce an invariant lacking an effective owner.
 
-Apply [finding identity](../_shared/finding-identity.md) before counting.
+Apply the opening [finding identity](../_shared/finding-identity.md) rule before counting.
 
 ### Step 2: Score Each Finding with Pain × Spread
 
-Cite each factor independently. For co-change cite a revision and shared
-decision after excluding formatting, renames, generation and bulk migrations.
-Churn cannot prove effort. Leave unsupported factors and products unknown.
-Show bounded ranges only with evidence. Tie overlapping ranges and name the
-deciding fact. Vary each uncertain leading factor by one within supported
-bounds (1–3), holding others fixed. Report any tie or reversal and what
-would settle it. Never alter the recorded estimates to force an order.
+Cite factors independently. For co-change name revision and shared decision.
+Exclude renames, formatting, generation and bulk migrations. Churn alone
+cannot price work. Leave unsupported factors and products unknown. Tie
+overlapping ranges. Vary uncertain leaders one factor by one supported step.
+Report any tie or reversal and deciding evidence.
 
 **Pain score (1–3)** — 1 limited friction, 2 noticeably slower changes,
 3 active avoidance or frequent bugs on change.
 **Spread score (1–3)** — 1 one module or developer, 2 two to four modules
 or part of the team, 3 five or more modules or all developers.
-**Priority** = Pain × Spread.
+**Priority** = Pain × Spread. Count independent manual changes, excluding
+generated copies. For uncertainty enumerate supported pairs only. Bounds
+may include impossible products. Never assign 5, 7 or 8.
 
 | Priority | Classification | Action |
 |----------|---------------|--------|
-| 7–9 | Critical debt | Address in next sprint |
-| 4–6 | Scheduled debt | Plan within quarter |
+| 9 | Critical debt | Address in next sprint |
+| 4 or 6 | Scheduled debt | Plan within quarter |
 | 1–3 | Monitored debt | Log and watch |
 
 Keep priority independent of severity and Health Score.
@@ -58,7 +58,9 @@ once. After each step replay the same change and price only remaining edits,
 owners, checks, compatibility and upkeep. Drop redundant follow-ups. Moving
 coordination into a helper alone saves nothing. For equal benefit prefer
 smaller reversible steps. Break-even requires comparable measured units and
-positive net savings. Round setup divided by net savings up, else mark unknown.
+positive net savings. Compare remaining repetitions before retirement with
+break-even. Defer when avoidable work cannot recover setup absent a binding
+deadline. Reprice shared setup only once. Round setup divided by net savings up, else mark unknown.
 
 ## Output
 

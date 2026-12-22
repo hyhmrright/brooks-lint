@@ -1,15 +1,10 @@
 ---
 name: brooks-audit
 description: >
-  Architecture audit that maps module dependencies, checks layering integrity, and
-  flags structural decay across a codebase, drawing on fourteen classic engineering books.
-  Triggers when: user asks to audit architecture, review folder/module structure,
-  check for circular imports, understand how the codebase is organized, or asks
-  "does this follow clean architecture?" or "why does everything depend on everything?".
-  Also triggers for onboarding requests: "explain this codebase to a new developer"
-  or "give me a codebase tour" (use onboarding mode).
-  Do NOT trigger for: repayment ranking (use brooks-debt), PR-level code review (use brooks-review) or line-level refactoring
-  questions — this skill analyzes structural/module-level concerns, not individual functions.
+  Audit architecture, module boundaries, layering and cycles using
+  fourteen classic engineering books. Use onboarding mode for codebase tours.
+  Do NOT trigger for: repayment ranking (use brooks-debt), PR review,
+  overall quality dashboards or function-level refactoring.
 metadata:
   opencode/slash: "true"
 ---
@@ -24,7 +19,10 @@ unless requesting or proposing a refactoring step.
 Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
 sources. Apply config first. Reuse reads and expand only for missing evidence.
 From this skill directory use the equivalent of
-`sed -n '1,60p;196,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md` (include the full guide for Step 7).
+`sed -n '1,60p;191,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md`.
+For Step 7 add lines 61–68 and 163–167. Add 69–136 for lifecycle,
+binding or dispatch, 137–162 for failure or state, 168–190 for waits or patch
+delivery. Read all of Step 7 for implementation or uncertainty.
 
 For a disputed dependency A → B, optionally call `cycleThrough(edges, A, B)`
 from `../_shared/checks.mjs` in Node. Supply directed module name pairs
