@@ -26,7 +26,9 @@ suggestion. Only for confirmed unresolved production failures add root
 `"openProductionDefect":true`. Omit for fixed, unknown or coverage alone.
 Keep the warning before scores even in text fallback. No extra fields. Correct errors from evidence without truncating.
 
-Only for adjudicated capped input lacking codes set root
+Source T5 findings require passingTest (test and passing assertion) and
+survivingEdit (change escaping all assertions), both strings. No tests means
+[] and an unscored limit. For supplied adjudicated capped input set root
 `"suppliedCappedLedger":true`. Use positional IDs and omit missing risk.
 Disclose uncheckable Debt caps. Enforce known caps. Never invent diagnoses.
 

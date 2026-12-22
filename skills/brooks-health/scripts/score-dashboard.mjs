@@ -84,7 +84,16 @@ export function calculateDashboard(ledger) {
     const byRisk = new Map();
     const findings = input.findings.map((finding, index) => {
       const at = `${key}.findings[${index}]`;
-      object(finding, ['id', 'risk', 'severity'], ['id', 'severity'], at);
+      const fields = ['id', 'risk', 'severity'];
+      if (finding?.risk === 'T5' && !ledger.suppliedCappedLedger) {
+        for (const field of ['passingTest', 'survivingEdit']) {
+          if (typeof finding[field] !== 'string' || !finding[field].trim()) {
+            throw new Error(`${at}: T5 requires ${field}. Leave absent tests unscored.`);
+          }
+          fields.push(field);
+        }
+      }
+      object(finding, fields, ['id', 'severity'], at);
       if (typeof finding.id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(finding.id)) {
         throw new Error(`${at}: id must contain only letters, digits, dots, underscores or hyphens`);
       }

@@ -13,7 +13,7 @@ metadata:
 
 ## Setup
 
-Batch health-guide.md and score-ledger.md through Node or host.
+Batch health-guide.md and score-ledger.md up to File commands.
 For adjudicated capped ledgers start at Step 2. Otherwise include numbered
 source, diff status, root config, ../_shared/reading-plan.md and
 ../_shared/finding-identity.md. Apply config first.
