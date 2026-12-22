@@ -99,10 +99,10 @@ test('active scenarios avoid unsupported score targets and automatic Critical', 
 
 test('short routes retain decisive evidence and avoid repeated long passages', () => {
   const required = {
-    'review.quick': ['compatibility duty','unknown origin','passing baseline','without forcing R codes','Skip common.md','design candidates','neighboring valid case'],
+    'review.quick': ['admitted inputs','uncertain reach','unless validation','compatibility duty','unknown origin','passing baseline','without forcing R codes','Skip common.md','design candidates','neighboring valid case'],
     'review.standard': ['supported client versions','neighboring valid','rollback','design smell'],
     'review.stream': ['Stream reads','timed budgets','shared work'],
-    'review.runtime': ['failure effects','No scores'],
+    'review.runtime': ['validation duty','failure effects','No scores'],
     'audit.refactor': ['smallest reversible','State the setup','distinguishing effect'],
     'audit.patch': ['exact candidate','syntax errors','discriminator'],
     'audit.standard': ['active configuration','framework teardown','one build and phase','reading-plan.md Report Template','defer Step 7'],

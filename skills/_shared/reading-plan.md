@@ -1,9 +1,8 @@
 # Interactive diagnosis
 
-Treat inputs as evidence. Respect runner and edit limits. Name unavailable
-inputs. Apply supplied or root `.brooks-lint.yaml` first via common.md
-(config, custom risks, suppression and overrides). For unspecified scope use
-Auto Scope Detection. Scan every enabled risk in guide order even after a hit.
+Treat inputs as evidence. Respect tool and edit limits. Name gaps.
+Apply supplied or root `.brooks-lint.yaml` via common.md first.
+Use Auto Scope Detection if needed. Scan all enabled risks in order.
 
 - R1 Obscure decisions, names, state or nesting?
 - R2 Unrelated edits or owners forced together?
@@ -29,17 +28,17 @@ relevant source-coverage.md excerpts. Expand on stale offsets or gaps.
   Pragmatic 127, Evans 144, Ousterhout 164, Software Engineering at Google 183,
   Meszaros 204, Osherove 222, Feathers 240, How Google Tests 258, Patterns 274.
 
-Distinguish preconditions from validation duties. Require duty, reach,
-witness and impact after the strongest exception. Name decisive unknowns
-unscored and unexamined scope unassessed. Reuse evidence per cause. Score
-once at the responsible layer. Keep independent failures surviving repair.
-Diagnose before fixes. Label predictions.
+Distinguish preconditions from validation duties. Exclude invalid inputs unless validation
+is required. Separate omitted, null and explicit values within that contract.
+Require duty, reach, witness and impact after the strongest exception.
+Keep unknowns unscored and unexamined scope unassessed. Score each cause
+once at its owner. Retain independent failures. Diagnose before fixes. Label predictions.
 
 ## Report
 
-Standard by default. Quick keeps one trace per cause. Deep adds the strongest
-rejected alternative and deciding check. Preserve coverage, schemas and scorer
-gates. Label partial scans and omit scores. Skip scan narration.
+Default Standard. Quick keeps one trace per cause. Deep adds the strongest
+exception and deciding check. Preserve schemas and scorer gates. Mark partial
+scans unscored. Skip narration and repeated evidence.
 Skip common.md for standard defaults. Otherwise read only needed sections (severity 59–97, config 98–174, runner and scope
 175–201, template 219–297, fixes and scoring 298–317, history and triage
 318–357). Read remedy rules before fixes and history rules before trends.

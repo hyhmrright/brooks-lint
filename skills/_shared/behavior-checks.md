@@ -2,7 +2,8 @@
 
 For stream reads, timed budgets or shared work use [runtime.md](runtime.md).
 Trace the actual entry point through casts, defaults, guards and dispatch to the
-promised effect. Helper probes prove only reachable paths. Label predictions.
+promised effect. Prove input reach or a validation duty before reporting.
+Keep uncertain cases conditional. Helper probes alone cannot establish reach. Label predictions.
 
 - Straddle cutoffs after conversion and rounding. Substitute forward at real
   precision. Rule out unreachable equality.
