@@ -1,15 +1,10 @@
 ---
 name: brooks-debt
 description: >
-  Tech debt assessment that identifies, classifies, and prioritizes maintainability
-  problems — helping teams build a refactoring roadmap — drawing on fourteen classic
-  engineering books.
-  Triggers when: user asks about tech debt, refactoring priorities, what to clean up
-  first, or asks "why is this so hard to change?", "what should we fix first?", or
-  "how do I justify refactoring to management?".
-  Do NOT trigger for: architecture mapping alone (use brooks-audit), server health checks, HTTP /health endpoints, Kubernetes probes,
-  database health, or application uptime — "health" in those contexts is infrastructure,
-  not code quality. Also not for single-function refactoring questions.
+  Assess tech debt and prioritize recurring maintenance and refactoring
+  costs using fourteen classic engineering books.
+  Do NOT trigger for: architecture mapping alone (use brooks-audit),
+  infrastructure health, probes or single-function refactoring.
 metadata:
   opencode/slash: "true"
 ---
@@ -18,25 +13,21 @@ metadata:
 
 ## Setup
 
-Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
-sources. Apply config first. Reuse reads and expand only for missing evidence.
-From this skill directory use the equivalent of
-`cat ../_shared/reading-plan.md debt-guide.md ../_shared/finding-identity.md`.
+Batch numbered source, root config, ../_shared/reading-plan.md, debt-guide.md
+and the first paragraph of ../_shared/finding-identity.md. Apply config first.
+Read full identity rules for history or changed evidence.
 
-For ties or ranges optionally call `debtEstimate({pain, spread, setup, saved, upkeep})`
-from `../_shared/checks.mjs` in Node. Supply each factor as 1–3 or [low, high].
+For disputed ranges call `debtEstimate({pain, spread, setup, saved, upkeep})`
+from `../_shared/checks.mjs` when Node is permitted. Supply each factor as 1–3 or [low, high].
 Use measured integer units for setup and per-repeat gross savings and upkeep.
 Omit unknowns. Read priority as inclusive bounds and breakEven as whole repeats.
 Null means unknown. Do not order overlapping ranges by payback.
 
 ## Process
 
-**Scope:** if the user did not describe the codebase or point to specific areas, apply
-Auto Scope Detection (`../_shared/common.md`) first.
-
-1. Scan for all six decay risks (Step 1 of the guide); trace change burdens and merge duplicate causes before scoring
-2. Apply the Pain × Spread priority formula and classify debt intent (Steps 2–3 of the guide)
-3. Group by risk and order repayments by prerequisites and evidence (Step 4 of the guide)
-4. Output using the Report Template from common.md, plus the Debt Summary Table
+1. Trace burdens across R1–R6 and merge duplicate causes (Step 1).
+2. Estimate Pain × Spread and classify intent (Steps 2–3).
+3. Order repayments by prerequisites and evidence (Step 4).
+4. Add the Debt Summary Table to the standard report.
 
 **Mode line in report:** `Tech Debt Assessment`

@@ -32,7 +32,7 @@ the boundary responsible. Keep isolated runtime bugs separate from R5.
 
 For a blocked change name roles and rule, vary one provider and trace forced
 consumer edits. Try a compatible adapter or staged rollout. Identify the
-first remaining blocker. Fan-out and common releases alone prove nothing.
+first remaining blocker. Exclude stable hubs, authorized composition and optional edits.
 Compare forced edits before and after, naming interface owner, supplier,
 upkeep and preserved effects.
 
@@ -60,16 +60,11 @@ gaps. Never infer teams from folders.
 
 ### Step 7: Verify a Proposed First Refactoring Step
 
-Use this step when the user asks for a concrete refactoring step or the audit
-proposes one. Apply it only to the boundary the step would move.
-
-For each proposed boundary check, distinguish three facts. Did the caller
-visit the intended implementation? Did that invocation trigger the disputed
-condition? Did the public observation distinguish the outcomes? For example,
-a retry counter proves a second call, but a fallback returning the same value
-can mask which result was used. Use distinct permitted results or a required
-event. Leave the distinction unverified if the observation cannot separate
-the paths. Label predictions separately from executed checks.
+Name the smallest reversible change moving a real edge. Trace normal public
+entry through selected implementation, condition and distinguishing effect.
+Cite caller obligations and runnable checks before and after. Include alternate
+routes unless they converge under identical contracts. Label predictions.
+Read the applicable details below before claiming preservation.
 
 **Test the next use after a lifecycle transition.** When the affected
 code or contract preserves a setting or hook, include a regression that

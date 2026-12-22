@@ -55,3 +55,14 @@ test('one supported factor step can reverse the leading repayment order', () => 
   assert.ok(rank([2,3])[0] > alternative);
   assert.equal(rank(undefined),null);
 });
+
+test('debt categories cover exactly the attainable products', async () => {
+  const products = new Set();
+  for (const pain of [1,2,3]) for (const spread of [1,2,3])
+    products.add(debtEstimate({pain,spread}).priority[0]);
+  assert.deepEqual([...products].sort(), [1,2,3,4,6,9]);
+  const {readFileSync} = await import('node:fs');
+  const guide = readFileSync(new URL('../skills/brooks-debt/debt-guide.md',import.meta.url),'utf8');
+  assert.deepEqual([...guide.matchAll(/^\| ([^|]+) \| \w+ debt \|/gm)].map(m=>m[1]),
+    ['9','4 or 6','1–3']);
+});
