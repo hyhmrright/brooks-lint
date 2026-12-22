@@ -20,20 +20,22 @@ metadata:
 
 ## Setup
 
-Batch the [checklist](../_shared/reading-plan.md), guide, available root
-`.brooks-lint.yaml` and numbered target evidence in one read where possible.
+For an explicitly adjudicated, capped ledger requested as a dashboard, skip
+source discovery. Read health-guide.md from Step 2 and the matching ledger
+sections. Apply supplied configuration and preserve adjudication. State that
+no source scan occurred. Otherwise follow Step 1.
+
+For source scans batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
+sources. Apply config first. Reuse reads and expand only for missing evidence.
 From this skill directory use the equivalent of
 `cat ../_shared/reading-plan.md health-guide.md ../_shared/finding-identity.md`.
-Use the checklist for discovery and standard reporting. Batch candidate
-exceptions and sources next. Skip directory listings, heading searches and
-rereads when paths and content are known. Retrieve any missing evidence.
 
 ## Process
 
-**Scope:** if the user did not specify a project or directory, apply Auto Scope Detection
+**Scope:** for source scans, if the user did not specify a project or directory, apply Auto Scope Detection
 (`../_shared/common.md`) first.
 
-1. Scan four dimensions and compare uncapped causes when a baseline is supplied (Step 1 of the guide)
+1. For source requests scan four dimensions and compare uncapped causes when a baseline is supplied (Step 1 of the guide)
 2. Complete one score ledger and finalize the score-free draft with the bundled scoring tool when execution is permitted (Step 2 of the guide)
 3. Verify the final artifact against that same ledger and output it unchanged (Step 3 of the guide)
 

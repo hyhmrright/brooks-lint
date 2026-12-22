@@ -31,8 +31,8 @@ silently choosing one. Keep import, runtime-call and ownership relations distinc
 a return callback can close a call path without creating an import cycle, and a
 composition root can supply an adapter without reversing source ownership. A cycle
 claim needs a closed path of the claimed edge kind, with references for each edge.
-Group layers where supported; collapse large graphs to
-about 50 nodes and identify sampling. Annotate high fan-out as a cue, not a verdict.
+Require one build and phase per cycle. Separate type-only edges from runtime.
+Collapse unrelated nodes (aim for 50). Expand disputed edges and disclose sampling.
 
 Use `graph TD` (or `LR` for pipelines). Mark a confirmed cycle with a labeled dotted
 edge. Add colors only after **all** checks: Critical red `#ff6b6b`, Warning yellow
@@ -50,7 +50,7 @@ For each retained finding, provide a small **edge-and-change witness**:
 - name a concrete policy/adapter change or substitution that crosses this boundary
   and the observable or maintenance consequence;
 - specify where an interface/value should be owned, who supplies its implementation,
-  and which edges change under the smallest remedy. Preserve required calls/effects.
+  and compare forced edits before/after, including adapter upkeep and required effects.
 
 For a claimed upgrade blocker, change one provider behavior or version.
 Trace consumers forced to move together through actual bindings, including

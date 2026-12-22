@@ -52,5 +52,13 @@ export function assembleSystemPrompt(mode, skillsDir) {
     }
   }
 
+  // Only include evidence needed without tools. Calculator and delivery
+  // instructions require the interactive host and stay out of these prompts.
+  if (mode === "test") sections.push(read(path.join(skillsDir, modeDir, "business.md")));
+  if (mode === "review" || mode === "test") {
+    const runtime = read(path.join(sharedDir, "runtime.md"));
+    if (!sections.includes(runtime)) sections.push(runtime);
+  }
+
   return sections.join("\n\n---\n\n");
 }

@@ -26,8 +26,8 @@ and an injected assertion failure for runner propagation. Equivalent failure
 injections can prove the last claim alone. Cite the affected assertion.
 Lost diagnostics alone prove no escape. Check failure status before localization.
 
-A useful extra test alone proves no gap. Separate test quality from correctness.
-A passing suite can agree with a faulty implementation.
+Derive expectations independently of copied algorithms, shared helpers and mocks.
+Check real adapter duties. A green suite can match a bug. Extra tests alone prove no gap.
 
 ## Analysis Process
 
@@ -72,7 +72,7 @@ severity guide only after establishing harmful duplication, not from counts alon
 
 ### Step 4: Scan for Coverage Illusion and Architecture Mismatch
 
-For **T5 Coverage Illusion**, use two passes over the same working inventory.
+For **T5 Coverage Illusion**, use two passes over one inventory. For stateful work read [business.md](business.md).
 
 **Replay before drafting.** When allowed, use [witness.md](witness.md) and
 Node for supported paths. Check caller constants, casts and delimiters
@@ -94,7 +94,7 @@ reachable NaN and both infinities through ordering and tolerance checks.
 After the map opener add **Production defect (unscored)** only for proven violations.
 Give location, contract, legal witness, expected vs actual, impact and regression
 check. Exclude from Findings, mutation groups and score. Prove T5 separately.
-Check guards and allowed rounding. Missing contract or reachability leaves a question.
+Check guards and rounding. Unknown contract or reach leaves a question. A catching test excludes that escape.
 
 1. **Discover in contract order.** For each obligation, visit decisions in
    source order. Give each guard, update and return its own row keyed by

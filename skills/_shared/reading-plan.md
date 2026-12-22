@@ -38,20 +38,18 @@ a passage is truncated or evidence is missing. Stop fetching once resolved.
   Pragmatic 127, Evans 144, Ousterhout 164, Software Engineering at Google 183,
   Meszaros 204, Osherove 222, Feathers 240, How Google Tests 258, Patterns 274.
 
-Distinguish preconditions from validation duties. Show one permitted input or
-change through affected callers, expected versus actual effect and a repair check.
-Label predictions separately from executions. Keep unsupported alternatives and
-decisive unknowns unscored. Finish diagnosis before suggesting fixes.
+Distinguish preconditions from validation duties. Trace one legal change or
+input to expected vs actual effects and a repair check. Label predictions.
+Try the strongest counterexample. Drop refuted claims. Name decisive unknowns
+without scoring them. Count one cause once across labels. Keep independent
+failures that survive the other repair. Diagnose before fixes.
 
 ## Requested detail
 
-Default to the standard report. For a quick answer keep one decisive trace
-per cause and omit repeated rationale. Label a requested partial scan and
-withhold its score. For depth include the strongest rejected explanation
-and the check that separates it. Expand evidence only for unresolved claims.
-For requested machine output follow the supplied schema. Preserve required
-verbatim artifacts and scorer checks. Disclose incompatible requirements
-before claiming compliance. Brevity never changes coverage or edit authority.
+Default to standard. Quick keeps one trace per cause. Deep adds the strongest
+rejected explanation and discriminating check. Brevity preserves coverage and
+authority. Label partial scans and omit scores. Honor schemas, verbatim artifacts
+and scorer checks. Disclose conflicts.
 
 ## Report
 

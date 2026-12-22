@@ -32,6 +32,11 @@ Prefer codex/ names when available. If codex exists use codex- instead.
    For research transfers compare the original evidence with current guides.
    Trace short and composed reads, line ranges, output gates and scoring owners.
    Pair each new rule with a protected case and identify missing evidence.
+   Include an unknown and a counterexample. Check the same fact across
+   focused and combined paths for consistent attribution, score ownership
+   and edit permissions. Keep answer keys and fixture-specific hints offline.
+   Run `node scripts/guide-index.mjs --write` after moving indexed sections.
+   Review per-route byte deltas including mandatory secondary reads.
    For tooling add a regression test that fails on the old behavior.
 3. Review changed descriptions against the local catalog, including verification
    and maintenance. Try near misses as well as intended requests. For risky

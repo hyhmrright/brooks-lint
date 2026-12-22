@@ -21,13 +21,10 @@ metadata:
 For onboarding read only `onboarding-guide.md`. For diagnosis, defer Step 7
 unless requesting or proposing a refactoring step.
 
-Batch the [checklist](../_shared/reading-plan.md), guide, available root
-`.brooks-lint.yaml` and numbered target evidence in one read where possible.
+Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
+sources. Apply config first. Reuse reads and expand only for missing evidence.
 From this skill directory use the equivalent of
 `sed -n '1,103p;239,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md` (include the full guide for Step 7).
-Use the checklist for discovery and standard reporting. Batch candidate
-exceptions and sources next. Skip directory listings, heading searches and
-rereads when paths and content are known. Retrieve any missing evidence.
 
 For a disputed dependency A → B, optionally call `cycleThrough(edges, A, B)`
 from `../_shared/checks.mjs` in Node. Supply directed module name pairs

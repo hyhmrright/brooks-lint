@@ -1,3 +1,4 @@
+import { batchIndex, testIndex } from './guide-index.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,8 +20,9 @@ test('Verify contract selection covers Step 2 without omitting a profile', () =>
     assert.ok(guide[next - 1].includes(labels[i]), labels[i]);
     next = Number(to) + 1;
   }
+  assert.match(guide[485], /^For multi-file CI gates/);
   assert.match(guide[next - 1], /^### Step 3:/);
-  assert.ok(setup.includes(`1,16p;298,319p;${next},$p`));
+  assert.ok(setup.includes(`1,16p;298,319p;${next},485p`));
 });
 
 test('Test core preserves essentials and optional ranges cover the entire guide', () => {
@@ -61,4 +63,31 @@ test('Sweep reuses focused routes and keeps authorization and final reporting re
   for (const mode of ['health', 'sweep']) {
     assert.match(read(mode, mode + '-guide'), /Evidence reuse/);
   }
+});
+
+test('generated routes track section movement and reject missing or duplicated anchors', () => {
+  const guide = read('verify', 'verify-guide');
+  const index = read('verify', 'batch');
+  assert.equal(batchIndex(guide), index);
+  assert.match(index, /ssort \| 159–176, 177–188/);
+  assert.throws(() => batchIndex(guide.replace('For ssort', 'Unknown')), /ambiguous profile/);
+  const source = read('test', 'test-guide');
+  const setup = read('test', 'SKILL');
+  assert.equal(testIndex(source, setup), setup);
+  assert.match(testIndex(source.replace('## Analysis Process', '\n## Analysis Process'), setup), /1,124p/);
+  assert.throws(() => testIndex(source + '\n**Numeric boundaries', setup), /ambiguous Test/);
+});
+
+test('focused routes retain gates when operational details load separately', () => {
+  const review = read('review', 'pr-review-guide');
+  assert.match(review, /without a production diff/);
+  assert.match(review, /unknown origin/);
+  assert.match(read('test', 'SKILL'), /replay.md/);
+  assert.match(read('test', 'replay'), /--joint[\s\S]+empty issues and digest/);
+  assert.match(read('test', 'test-guide'), /business.md/);
+  assert.match(read('test', 'business'), /passing baseline/);
+  assert.match(read('health', 'health-guide'), /unassessed one has no score/);
+  assert.match(read('health', 'score-ledger').split('\n')[135], /^## Text-only fallback/);
+  assert.match(read('audit', 'architecture-guide'), /one build and phase/);
+  assert.match(read('debt', 'debt-guide'), /Unknown count/);
 });

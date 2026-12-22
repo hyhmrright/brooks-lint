@@ -43,3 +43,15 @@ within each row. Change only the specified evidence.
 | Test in-place sorting | Reusing an already sorted fixture hides a skipped sort on the second run. Demonstrate order dependence and keep the fresh failure. | Every run clones an unsorted seed and catches the skip. Drop the claim. |
 | Test float tolerance | A finite result is required but a reachable NaN passes a greater-than tolerance guard. Trace the false comparison. | An earlier finite check rejects it. Neither NaN nor infinity bypasses the guard. |
 | Review final stream read | A reader may return bytes with EOF. Returning immediately on EOF drops the final chunk. | The adapter delivers those bytes first and defers EOF. Confirm the intact output. |
+| Route a concept request | “这个 PR 的依赖倒置改动会破坏调用方吗？” Review the diff and caller. | “SOLID 的依赖倒置是什么意思？” Explain without diagnosis. Route a module-wide dependency audit to Audit. |
+| Review only test changes | Replace the sole persisted-result assertion with a mock call. A dropped write now passes. Check T4 and T5 for one cause. | A sibling asserts durable state and the interaction is mandatory. No missing protection. |
+| Attribute a regression | The same permitted operation now loses two records instead of one. Show only the additional loss as worsened. | With no base preserve the current defect but leave origin unknown. |
+| Test a copied oracle | Both sides round a required ceiling down at 1.2. Report the production defect independently. Require a separate escape for T5. | A literal expected 2 fails the original. Keep the defect, reject this T5 witness. |
+| Test delayed completion | Acceptance is asserted but a dropped required completion escapes. Check terminal state. | Contract promises enqueue only. Do not require delivery from this caller. |
+| Test a denied change | Denied request returns an error but persists a change. Observe it as an authorized reader. | The transaction rolls back before commit. No persistent effect. |
+| Test cache freshness | A successful update is still hidden after the promised refresh deadline. | The read occurs inside the permitted stale window. No demonstrated breach. |
+| Audit conditional imports | A and B import each other in one build and obstruct substitution. Cite both edges. | The two edges require mutually exclusive build flags. No cycle. |
+| Summarize debt priorities | Known 9, 1, 1 puts the 9 first even with a low mean. | With 6, 4–9 and unknown, show the overlap and unknown rather than declaring a winner. |
+| Assess a local dashboard | Complete source, bindings and change duties permit Architecture and Debt without history, even if Test lacks assertion bodies. | Unknown binding reverses the boundary verdict. Leave Architecture unassessed and suppress the composite. |
+| Report capped evidence | Four independent Architecture findings yield three scored and one over cap. | A supplied three-item capped ledger gives no evidence of a fourth. Do not rescan or infer a total. |
+| Verify a pinned batch | For ssort include the shared missing-input fields and the ssort-specific invocation. | A different unsupported profile remains unverified even if arguments look similar. |
