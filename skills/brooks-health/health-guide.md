@@ -40,7 +40,9 @@ one scoring owner to the responsible dimension and cross-reference elsewhere.
 Keep independent surviving causes. For instance, fixing a caller default
 may leave a separate missing assertion. Require its own passing baseline
 and surviving edit. Keep wrong expectations distinct from production errors.
-Never move overflow to another owner. Keep production violations in
+Never move overflow to another owner. Recheck production claims even without a diff. For confirmed current
+failures set ledger openProductionDefect and lead with witness and impact.
+Never call this clean, even at rounded maximum. Keep production violations in
 Additional observations unless independently attributable to an assessed
 risk. A local bug alone establishes neither R5 nor T5. Compare uncapped
 inventories before selection using common.md history conditions. Report
