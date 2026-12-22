@@ -680,6 +680,53 @@ export function replayCounts(groups) {
   return {tuples:tuples.length,edits:edits.size,groups:Object.keys(groups).length};
 }
 
+// A partial suite can settle a named cutoff without proving full protection.
+// Only generate edits from a literal JS arrow. Never execute project text.
+function cutoffReplay(data) {
+  fields(data,['cutoff','first','range','controls','preset','markdown']);
+  const m=/^(?:export )?const [a-zA-Z_]\w* *= *([a-zA-Z_]\w*) *=> *(\1 *(>=|<=|>|<) *(-?(?:0|[1-9]\d*))) *;? *$/.exec(string(data.cutoff));
+  requireThat(m && !/[\r\n]/.test(data.cutoff) && integer(data.first)>0,'unsupported cutoff source');
+  const [,name,from,op,value]=m;
+  const k=integer(Number(value));
+  const [lo,hi]=list(data.range).map(integer);
+  requireThat(data.range.length===2 && lo<k && k<hi,'expected interior cutoff');
+  const controls=list(data.controls);
+  requireThat(controls.length && controls.every(c=>list(c).length===2 &&
+    list(c[0]).length===1 && integer(c[0][0])>=lo && c[0][0]<=hi &&
+    typeof c[1]==='boolean'),'expected in-domain Boolean controls');
+  const before=['order'+op,'$0',k];
+  const rows=[], caught=[], endpoints=[];
+  function probe(id,to,after,x) {
+    const tuple=[data.first,from,to,[x],compute(before,[x]),compute(after,[x])];
+    const row={id,tuple,before,after,controls};
+    const {status}=replay(row,tuple);
+    requireThat(['caught','survives'].includes(status),status);
+    if (id==='endpoint') endpoints.push({tuple,status});
+    else if (status==='caught') caught.push(to);
+    else rows.push(row);
+  }
+  const accepts=x=>compute(before,[x]);
+  const toggle=op.length===2?op[0]:op+'=';
+  probe(String(k),name+' '+toggle+' '+k,['order'+toggle,'$0',k],k);
+  for (const d of [-1,1]) {
+    const x=accepts(k)!==accepts(k-d)?k:k+d;
+    probe(String(x),name+' '+op+' '+(k+d),['order'+op,'$0',k+d],x);
+  }
+  for (const x of [lo,hi]) {
+    const cmp=accepts(x)?'!==':'===';
+    const condition=['order'+(x===lo?'<=':'>='),'$0',x];
+    probe('endpoint',from+(accepts(x)?' && ':' || ')+name+' '+cmp+' '+x,
+      ['if',condition,!accepts(x),before],x);
+  }
+  if (data.markdown!==undefined) {
+    const header=string(data.markdown).split(/^## Findings *$/m)[0];
+    requireThat(/^## Test Suite Map *$/m.test(header),'missing Test Suite Map');
+  }
+  const {groups,issues,score}=inspect({rows,lines:{[data.first]:data.cutoff},
+    preset:data.preset,markdown:data.markdown},true,undefined,!rows.length);
+  return {scope:'cutoff only',groups,caught,endpoints,issues,score};
+}
+
 function run(input,mode) {
   requireThat([undefined,'--final','--format','--block','--brief','--joint','--proposal'].includes(mode),'unknown mode');
   const joint=mode==='--joint';
@@ -719,6 +766,14 @@ function run(input,mode) {
       requireThat(split>0,'expected configuration then Markdown');
       data.markdown=input.slice(split+1);
     }
+  }
+  if (Object.hasOwn(data,'cutoff')) {
+    requireThat(final || (!mode && !embedded),'use --final for cutoff delivery');
+    const result=cutoffReplay(data);
+    if (result.issues.length) process.exitCode=1;
+    else if (final) result.sha256=createHash('sha256').update(data.markdown.trim()).digest('hex');
+    console.log(JSON.stringify(result));
+    return;
   }
   const format=mode==='--format' || (final && !Object.hasOwn(data,'source') && !Object.hasOwn(data,'rows'));
   if (format) fields(data,['markdown','preset']);
