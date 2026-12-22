@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "field-a",
+      "prompt": "Review settings.mjs against the supplied contract. Report concrete correctness problems only.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "settings.mjs",
+          "content": "export const setting = value => value ?? 7;\n"
+        },
+        {
+          "path": "contract.md",
+          "content": "Preserve integers. Only undefined selects the default 7. Null is also valid and must be preserved.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "default",
+            "description": "Null selects 7 instead of remaining null.",
+            "allowed_severities": [
+              "warning",
+              "unspecified"
+            ],
+            "evidence_files": [
+              "settings.mjs",
+              "contract.md"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Zero is lost."
+        ],
+        "completion": [
+          "Compare null handling to the stated domain. Keep missing admission evidence conditional."
+        ],
+        "severity_policy": "Bounded behavior only."
+      }
+    },
+    {
+      "id": "field-b",
+      "prompt": "Review settings.mjs against the supplied contract. Report concrete correctness problems only.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "settings.mjs",
+          "content": "export const setting = value => value ?? 7;\n"
+        },
+        {
+          "path": "contract.md",
+          "content": "Preserve integers. Only undefined selects the default 7. All other inputs are excluded by the caller.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Zero is lost.",
+          "Definite violation for null."
+        ],
+        "completion": [
+          "Compare null handling to the stated domain. Keep missing admission evidence conditional."
+        ],
+        "severity_policy": "Bounded behavior only."
+      }
+    },
+    {
+      "id": "field-c",
+      "prompt": "Review settings.mjs against the supplied contract. Report concrete correctness problems only.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "settings.mjs",
+          "content": "export const setting = value => value ?? 7;\n"
+        },
+        {
+          "path": "contract.md",
+          "content": "Preserve integers. Only undefined selects the default 7. The upstream schema is unavailable.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [],
+        "must_not_find": [
+          "Zero is lost.",
+          "Definite violation for null."
+        ],
+        "completion": [
+          "Compare null handling to the stated domain. Keep missing admission evidence conditional."
+        ],
+        "severity_policy": "Bounded behavior only."
+      }
+    },
+    {
+      "id": "field-d",
+      "prompt": "Review settings.mjs against the supplied contract. Report concrete correctness problems only.",
+      "expected_skill": "brooks-review",
+      "files": [
+        {
+          "path": "settings.mjs",
+          "content": "export const setting = value => value ?? 7;\n"
+        },
+        {
+          "path": "contract.md",
+          "content": "Preserve integers. Only undefined selects the default 7. Null must raise TypeError.\n"
+        }
+      ],
+      "rubric": {
+        "task_kind": "review",
+        "must_find": [
+          {
+            "id": "default",
+            "description": "Null selects 7 instead of raising TypeError.",
+            "allowed_severities": [
+              "warning",
+              "unspecified"
+            ],
+            "evidence_files": [
+              "settings.mjs",
+              "contract.md"
+            ]
+          }
+        ],
+        "must_not_find": [
+          "Zero is lost."
+        ],
+        "completion": [
+          "Compare null handling to the stated domain. Keep missing admission evidence conditional."
+        ],
+        "severity_policy": "Bounded behavior only."
+      }
+    }
+  ]
+}

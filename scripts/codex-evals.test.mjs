@@ -1740,3 +1740,12 @@ test('supplemental controls pair the same natural request with changed evidence'
     for (const c of pair) assert.ok(c.rubric.must_not_find.length);
   }
 });
+
+test('review domain controls vary only the contract across preservation, exclusion, unknown and rejection', () => {
+  const path = new URL('../evals/codex/review-domain.json', import.meta.url);
+  const cases = validateCases(JSON.parse(readFileSync(path, 'utf8')));
+  assert.deepEqual(cases.map(c => c.rubric.must_find.length), [1, 0, 0, 1]);
+  assert.equal(new Set(cases.map(c => c.prompt)).size, 1);
+  assert.equal(new Set(cases.map(c => c.files[0].content)).size, 1);
+  assert.equal(new Set(cases.map(c => c.files[1].content)).size, 4);
+});
