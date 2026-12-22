@@ -449,7 +449,9 @@ artifact path. Replay decoded lean_certificate via `lean Review.lean`.
 
 Use the Iron Law for reachable defects, citing requirement and implementation.
 Check base under its contract before attributing a regression. Omit decay
-codes and Health Scores.
+codes and Health Scores. Separate kernel result, application reach and
+integration evidence. A helper proof alone leaves caller handling open.
+Trace ignored failures and changed inputs before extending any claim.
 
 For multi-file CI gates, identify the exact source digest, invocation, contract
 and filesystem assumptions. Require the source-bound Lean proof and replay the

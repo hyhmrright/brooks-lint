@@ -29,6 +29,9 @@ test('trusted checker output must match exit, bytes, contract and certificate pr
   const run = { status: 'verified', contract, lean_certificate: 'fixture only',
     source_sha256: createHash('sha256').update(bytes).digest('hex') };
   assert.equal(checkRun(run, 0, bytes, contract), 'consistent');
+  assert.throws(() => checkRun(run, null, bytes, contract), /exit/);
+  assert.throws(() => checkRun({ ...run, status: 'unverified', reason: ' ' }, 2), /exit/);
+  assert.throws(() => checkRun({ ...run, contract: { n: '1' } }, 0, bytes, contract), /contract/);
   assert.equal(checkRun({ ...run, status: 'counterexample' }, 1, bytes, contract), 'consistent');
   assert.equal(checkRun({ status: 'unverified', reason: 'unsupported' }, 2), 'incomplete');
   assert.throws(() => checkRun(run, 1, bytes, contract), /exit/);

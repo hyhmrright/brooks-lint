@@ -122,9 +122,9 @@ export function verifyIndex(guide, setup) {
     'Read common.md lines 6–20 from ../_shared and verify-guide.md lines 1–' +
       (starts[0]-1) + ', ' + range(contracts.length) + ' and the selected row.',
     "For Go handles use `sed -n '" + example + "' verify-guide.md`.",
-    'Expand on uncertain offsets.', '',
+    'For Batch updates the range is an index only. Read just the matching',
+    '[batch.md](batch.md) rows including inherited ranges. Expand on uncertainty.', '',
     '| Contract | Step 2 lines | CHECKER |', '| --- | --- | --- |', ...rows, '',
-    'For batch updates use matching [batch.md](batch.md) rows within Step 2.',
     'Add lines ' + starts.at(-1) + ' onward for integration checks.', ''
   ].join('\n');
   const pattern = /Read common.md lines[\s\S]*?(?=For exact JSON contracts)/;
