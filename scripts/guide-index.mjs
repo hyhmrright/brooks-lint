@@ -38,19 +38,6 @@ export function batchIndex(guide) {
   ].join('\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const output = batchIndex(readFileSync(new URL('verify-guide.md', base), 'utf8'));
-  if (process.argv[2] === '--write') {
-    const setup = new URL('../brooks-test/SKILL.md', base);
-    const updated = testIndex(readFileSync(new URL('test-guide.md', setup), 'utf8'), readFileSync(setup, 'utf8'));
-    writeFileSync(new URL('batch.md', base), output);
-    writeFileSync(setup, updated);
-    const numeric = new URL('numeric.md', setup);
-    writeFileSync(numeric, numericIndex(readFileSync(new URL('test-guide.md', setup), 'utf8'),
-      readFileSync(numeric, 'utf8')));
-  } else process.stdout.write(output);
-}
-
 // Each anchor starts an independently selectable section. Shared rows can
 // appear in more than one optional path. Keep the installed plan plain Markdown.
 export function testIndex(guide, setup) {
@@ -100,5 +87,67 @@ export function numericIndex(guide, setup) {
   const ranges = [range('## Before You', '**Walk a schedule'),
     range('If only an excerpt', 'For requested comparisons'),
     range('Before scoring', '**Key compound'), anchor('**Reconcile by behavior') + ',$p'];
-  return setup.replace(/sed -n '[^']+' test-guide[.]md/, () => "sed -n '" + ranges.join(';') + "' test-guide.md");
+  const command = /sed -n '[^']+' test-guide[.]md/;
+  if (!command.test(setup)) throw new Error('Missing numeric guide command');
+  return setup.replace(command, () => "sed -n '" + ranges.join(';') + "' test-guide.md");
+}
+
+const contracts = [
+  ['Python predicate', 'For integer predicates', 'lean_review'],
+  ['Stable deduplication', 'For a standalone typed Python', 'lean_review'],
+  ['Batch updates', 'For a multi-file update', 'verify_batch'],
+  ['Bash worker', 'For the supported exported Bash worker', 'verify_worker'],
+  ['Go handles', 'For a Go batch', 'verify_handles'],
+  ['Go loop capture', 'For the supported Go 1.22', 'verify_capture'],
+  ['Python cache', "For Python's supported memoized", 'verify_cache'],
+  ['Java formatter', 'For a Java formatter', 'verify_date'],
+  ['JavaScript list', 'For the supported JavaScript', 'verify_list']
+];
+
+export function verifyIndex(guide, setup) {
+  const lines = guide.split('\n');
+  const starts = [...contracts.map(([, prefix]) => prefix), '### Step 3:', 'For multi-file CI gates']
+    .map(prefix => {
+      const hits = lines.flatMap((line, i) => line.startsWith(prefix) ? [i+1] : []);
+      if (hits.length !== 1) throw new Error('Missing or ambiguous contract: ' + prefix);
+      return hits[0];
+    });
+  if (starts.some((n,i) => i && n <= starts[i-1])) throw new Error('Contract order');
+  const range = i => starts[i] + '–' + (starts[i+1]-1);
+  const rows = contracts.map(([name,,script],i) =>
+    '| ' + name + ' | ' + range(i) + ' | ' + script + ' |');
+  const example = ['1–' + (starts[0]-1), range(contracts.findIndex(([, , script]) => script === 'verify_handles')), range(contracts.length)]
+    .map(pair => pair.replace('–', ',') + 'p').join(';');
+  const block = [
+    'Read common.md lines 6–20 from ../_shared and verify-guide.md lines 1–' +
+      (starts[0]-1) + ', ' + range(contracts.length) + ' and the selected row.',
+    "For Go handles use `sed -n '" + example + "' verify-guide.md`.",
+    'Expand on uncertain offsets.', '',
+    '| Contract | Step 2 lines | CHECKER |', '| --- | --- | --- |', ...rows, '',
+    'For batch updates use matching [batch.md](batch.md) rows within Step 2.',
+    'Add lines ' + starts.at(-1) + ' onward for integration checks.', ''
+  ].join('\n');
+  const pattern = /Read common.md lines[\s\S]*?(?=For exact JSON contracts)/;
+  if (!pattern.test(setup)) throw new Error('Missing Verify setup');
+  return setup.replace(pattern, () => block + '\n');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const read = url => readFileSync(url, 'utf8');
+  const source = read(new URL('verify-guide.md', base));
+  const output = batchIndex(source);
+  if (process.argv[2] === '--write') {
+    const setup = new URL('../brooks-test/SKILL.md', base);
+    const verify = new URL('SKILL.md', base);
+    const numeric = new URL('numeric.md', setup);
+    const guide = read(new URL('test-guide.md', setup));
+    // Resolve every anchor before writing any generated file.
+    const files = [
+      [new URL('batch.md', base), output],
+      [verify, verifyIndex(source, read(verify))],
+      [setup, testIndex(guide, read(setup))],
+      [numeric, numericIndex(guide, read(numeric))]
+    ];
+    for (const [url, content] of files) writeFileSync(url, content);
+  } else process.stdout.write(output);
 }

@@ -21,37 +21,34 @@ metadata:
 
 ## Setup
 
-Batch the Iron Law (`../_shared/common.md` lines 6–20) with Steps 1, 3, 4
-and the applicable Step 2 contract in `verify-guide.md`. For example,
-`sed -n '1,16p;298,319p;432,485p' verify-guide.md` covers Go file handles.
-Select all relevant ranges. Read the full guide if the scope or offsets
-are unclear. Use its verification result format.
+Before detailed reads confirm language/version, full original source,
+invocation, independent duty and domain. Check Python 3, trusted Lean 4
+on PATH and writable temporary storage. Stop unsupported or ambiguous
+requests as unverified. Report missing prerequisites without inventing
+an exit. Never adapt source or switch to a similar profile.
 
-| Contract | Step 2 lines |
-| --- | --- |
-| Python predicate / stable deduplication | 17–37 / 38–60 |
-| Batch updates including pinned tools | 61–288 |
-| Bash worker | 289–297 |
-| Go handles / loop capture | 298–319 / 320–353 |
-| Python cache | 354–380 |
-| Java formatter | 381–408 |
-| JavaScript word list | 409–431 |
+Read common.md lines 6–20 from ../_shared and verify-guide.md lines 1–10, 430–453 and the selected row.
+For Go handles use `sed -n '1,10p;296,317p;430,453p' verify-guide.md`.
+Expand on uncertain offsets.
 
-For batch updates select only the matching rows of [batch.md](batch.md)
-and include the CI gate at line 486 onward for integration checks.
-Check the original source shape, version, invocation, domain
-and independent requirement before preparing inputs. Unsupported or ambiguous
-cases stay unverified. Never adapt source or substitute a nearby profile.
-Check prerequisites once before preparing certificates. Record actual
-checker output and exit only when run.
+| Contract | Step 2 lines | CHECKER |
+| --- | --- | --- |
+| Python predicate | 11–35 | lean_review |
+| Stable deduplication | 36–58 | lean_review |
+| Batch updates | 59–286 | verify_batch |
+| Bash worker | 287–295 | verify_worker |
+| Go handles | 296–317 | verify_handles |
+| Go loop capture | 318–351 | verify_capture |
+| Python cache | 352–378 | verify_cache |
+| Java formatter | 379–406 | verify_date |
+| JavaScript list | 407–429 | verify_list |
 
-Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory are required to run the checker.
+For batch updates use matching [batch.md](batch.md) rows within Step 2.
+Add lines 454 onward for integration checks.
 
-For a checker returning the exact JSON contract, optionally use Node
-`checkRun(result, exit, sourceBytes, contract)` from `../_shared/checks.mjs`
-on trusted checker stdout, observed exit, original Buffer and parsed input.
-Any mismatch blocks reuse. A consistent record only checks metadata and
-certificate presence. Require the actual kernel run for either verdict.
+For exact JSON contracts optionally call `checkRun(result, exit, sourceBytes, contract)`
+from `../_shared/checks.mjs` with trusted stdout, observed exit, original Buffer
+and parsed contract. Mismatch blocks reuse. Metadata cannot replace Lean.
 
 ## Process
 

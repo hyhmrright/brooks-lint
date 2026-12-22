@@ -74,9 +74,7 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
     Object.entries(sizes).map(([name, size]) => [name, size - baseline[name]]))));
   console.log('Expanded paths', {
     healthMemory: sizes.health + bytes(memory),
-    testStateful: sizes.testCore + bytes(read('brooks-test/business')),
-    verifyFieldMatch: bytes(setup('verify'), read('brooks-verify/batch'),
-      select(read('brooks-verify/verify-guide'), '1,16p;61,76p;432,$p'), select(read('_shared/common'), '6,20p'))
+    testStateful: sizes.testCore + bytes(read('brooks-test/business'))
   });
   const limits = { review: 18000, testCore: 32000, testNumeric: 46000, audit: 13500,
     debt: 16200, health: 19000, verifyHandles: 9000 };

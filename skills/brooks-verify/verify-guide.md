@@ -2,15 +2,9 @@
 
 ### Step 1: Identify the source and obligation
 
-Obtain the complete Python module, Bash script, Go file, Java class or CommonJS module at the revision under discussion. Record its path
-and revision when available. A PR is optional. Never extract and rewrite a function
-from a larger module to make it pass the checker's input rules.
-
-Cite a requirement, policy, or independently supplied specification for this function.
-Confirm the units, accepted input domain, and inclusive or exclusive endpoints.
-If the available evidence admits multiple interpretations, report the missing
-decision and ask for the governing contract. Copying the return expression into
-the contract cannot establish that the implementation satisfies its owner's intent.
+Record the complete original file and revision. Never rewrite a fragment
+to fit a checker. Cite an independent specification with units, domain and
+endpoints. Ask for missing decisions. Copying implementation proves no intent.
 
 ### Step 2: Encode the contract
 
@@ -22,6 +16,10 @@ integer literal. Zero and variable divisors yield `unverified`. Use Python floor
 remainder semantics. A nonzero remainder has the sign of the divisor. Combine
 comparisons with Boolean constants, parentheses, and `and`, `or` and `not`. The mathematical domain is all plain
 Python integers. Record any narrower application preconditions separately.
+
+Only for integer predicates, bounded search proposes a witness.
+Require Lean to certify conflicting outputs or prove equivalence over all
+integers. No search hit alone establishes either verdict.
 
 Save an independent integer contract with exactly four string fields. For example,
 a shipping policy that grants free shipping at 5,000 cents or more might yield:
@@ -431,57 +429,27 @@ result concerns Boolean acceptance only. Matching cost remains unverified.
 
 ### Step 3: Run the installed checker
 
-The checker writes the Lean obligation in a temporary directory. The reviewed project may be read-only if the process can write temporary files elsewhere. If the sandbox prevents this, report the installed command's actual `unverified` status and exit code 2. A separately replayed certificate can be reported as a separate experiment. To obtain a verdict from the installed checker, rerun it unchanged with a writable temporary directory.
-
-From this skill's directory, pass paths to the original module and contract:
-
-```sh
-# Integer predicates and stable deduplication
-python3 -I scripts/lean_review.py SOURCE.py CONTRACT.json
-# Target match failure during batch preparation
-python3 -I scripts/verify_batch.py SOURCE.py CONTRACT.json
-# Exit status of an exported Bash worker and xargs pipeline
-python3 -I scripts/verify_worker.py SOURCE.sh CONTRACT.json
-# Peak and final count of handles owned by a Go batch
-python3 -I scripts/verify_handles.py SOURCE.go CONTRACT.json
-# Per-iteration capture and completion in the supported Go 1.22 fanOut
-python3 -I scripts/verify_capture.py SOURCE.go CONTRACT.json
-# Fibonacci results and dictionary integrity across sequential Python calls
-python3 -I scripts/verify_cache.py SOURCE.py CONTRACT.json
-# Date formatting under concurrent calls
-python3 -I scripts/verify_date.py SOURCE.java CONTRACT.json
-# Whole-string acceptance for a comma-separated list of words
-python3 -I scripts/verify_list.py SOURCE.js CONTRACT.json
-```
-
-Capture stdout and the exit code. The checker reads the module as data and
-translates its supported syntax to Lean. A bounded search proposes a candidate integer
-witness when it finds a mismatch. Lean must certify the conflicting outputs at
-that input. When the search finds no witness, `verified` requires a Lean proof
-of equivalence over all integers. An inconclusive proof yields `unverified`. If execution is unavailable or the process fails without a
-valid result, report the reason and mark verification incomplete.
+From this skill directory run `python3 -I scripts/CHECKER.py SOURCE CONTRACT.json`
+using the selected table entry and original inputs. Capture stdout and exit.
+The project may be read-only. If temporary writes fail, record the failure
+and rerun unchanged with writable temporary storage when allowed. Distinguish
+independent certificate replay. Missing or invalid results are incomplete.
 
 ### Step 4: Interpret and report the result
 
-Report the mode, checker status, source path, function, contract reference and
-input domain. For a certified result, include the relevant source line, source SHA-256,
-and the generated Lean certificate or its artifact path. The decoded
-`lean_certificate` text can be saved as `Review.lean` and replayed with
-`lean Review.lean`.
+Report Mode, path, function, status, contract reference, domain and assumptions.
+For certified results include line, source SHA-256 and Lean certificate or
+artifact path. Replay decoded lean_certificate via `lean Review.lean`.
 
-| Status | Exit | What the evidence supports |
-|---|---:|---|
-| `verified` | 0 | Lean certified the selected typed obligation for every input in the reported domain. |
-| `counterexample` | 1 | Lean checked the conflicting outputs at the reported input. Include expected and actual outputs or operation counts, then establish whether that input can reach the function under the stated contract. |
-| `unverified` | 2 | Report the diagnostic, such as unsupported syntax, a missing executable or an uncertified obligation. |
+- `verified` (0) certifies only the selected obligation over its stated domain.
+- `counterexample` (1) requires checked expected and actual effects or counts.
+  Establish application reach. Excluded witnesses preserve the mathematical
+  result but leave the permitted domain unresolved.
+- `unverified` (2) requires the diagnostic. Never infer a successful proof.
 
-For a reachable mismatch, explain the defect using the Iron Law:
-**Symptom → Source → Consequence → Remedy**. Anchor the source in the governing
-requirement and exact implementation. When an application precondition excludes
-the returned witness, retain the mathematical result and mark behavior on the
-permitted domain unresolved. Before attributing a regression to a change, check
-the base revision against its applicable contract. Keep this result scoped to
-contract verification and omit decay risk codes and Health Scores.
+Use the Iron Law for reachable defects, citing requirement and implementation.
+Check base under its contract before attributing a regression. Omit decay
+codes and Health Scores.
 
 For multi-file CI gates, identify the exact source digest, invocation, contract
 and filesystem assumptions. Require the source-bound Lean proof and replay the
