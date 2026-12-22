@@ -176,6 +176,10 @@ test('path source, rendered tuple, severity, grouping and total must agree',()=>
     '`\nSource: book\nConsequence: missed regression\nRemedy: check it').join('\n\n');
   const markdown='**Mode:** Test Quality Review\n**Scope:** path tests\n**Health Score:** 75/100\n## Findings\n### 🟡 Warning\n'+findings+'\n## Summary\nDone';
   assert.equal(check({...data,markdown}).score,75);
+  const replaceTier=heading=>check({...data,markdown:markdown.replace('### 🟡 Warning',heading)});
+  assert.equal(replaceTier('### Warning').score,75);
+  assert.throws(()=>replaceTier(''),/expected ### Warning before/);
+  assert.throws(()=>replaceTier('### Suggestions'),/use ### Critical, ### Warning or ### Suggestion/);
   for (const bad of [markdown.replace('Scope','Missing'),markdown.replace('[9,','[8,'),markdown.replace('[9,','\u200b[9,'),
       markdown.replace('(Warning)','(Critical)'),markdown.replace('Remedy:','Fix:')]) {
     assert.throws(()=>check({...data,markdown:bad}));

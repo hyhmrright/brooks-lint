@@ -285,8 +285,8 @@ any spans. Never use a placeholder for a missing edit.
 Alternatively add `markdown` containing the entire proposed
 report to the same input (source mode or rows with lines). Omit `report`
 and `score`. Include one **Health Score:** NN/100 line, ## Findings,
-severity headings, bold T-code titles ending in (Warning) or the appropriate
-severity, each of the four fields on its own single line, then ## Summary.
+one singular heading per tier (e.g. `### Warning`), matching bold titles
+`**[T5] Name — Title (Warning)**`, four single-line fields, then ## Summary.
 In each T5 Symptom put all replayed tuples of one group in order, each in
 its own inline code span. Reserve bracketed code there for tuples.
 Fix errors and replay before copying the checked text. This compares
