@@ -6,17 +6,16 @@ is used by prompt assembly, scenario validation, and runner admission checks.
 
 | Entry point | Supported modes | Evidence and execution |
 |---|---|---|
-| Interactive agent | `review`, `audit`, `debt`, `test`, `health`, `sweep` | Uses the agent's project-reading tools; Full Sweep additionally requires editing and verification tools and established edit authorization. |
+| Interactive agent | `review`, `audit`, `debt`, `test`, `health` | Uses the agent's project-reading tools for diagnosis. |
 | Interactive `verify` | `verify` | Checks the supported Python, Bash, Go, Java and JavaScript contracts with the bundled translators and local Lean 4. See the [contract inventory and replay instructions](lean-review.md). Returns a certificate or a reason verification was incomplete. |
 | GitHub Action / `scripts/ci-review.mjs` | `review` | Reviews the collected Git diff only. No model-side file access, test execution, or edits. |
 | `scripts/run-codex-evals.mjs` | `review`, `audit`, `test`, plus non-trigger controls | Real isolated Codex sessions with paired skill/no-skill fixtures and a separate semantic judge; see [behavioral evaluation](codex-behavior-evals.md). |
 | `scripts/run-evals-live.mjs` | `review`, `audit`, `debt`, `test`, `health` | Diagnoses the supplied scenario prompt and fixtures only. Does not exercise repository discovery or file edits. |
 
 Unsupported CI modes fail before the model request. The API eval runner explicitly
-reports skipped `sweep` and `verify` scenarios in an unfiltered run and excludes them from its
+reports skipped `verify` scenarios in an unfiltered run and excludes them from its
 pass-rate denominator. Explicitly selecting an unsupported scenario or mode is an
-error. The scenarios remain in the structural suite for interactive evaluation;
-API results must not be presented as Full Sweep execution coverage.
+error. The scenarios remain in the structural suite for interactive evaluation.
 
 ## Provider and maintenance boundary
 
@@ -60,13 +59,13 @@ Use an interactive skill for wider repository analysis.
 Scores are integers in the inclusive range 0–100. The Markdown labels are stable:
 
 - `Health Score` for review, audit, debt, and test.
-- `Composite Score` for health and Full Sweep's final dashboard.
+- `Composite Score` for health.
 - Historical Full Sweep reports may use the final `After: N/100` value in the
   Health Score Delta; the parser retains this compatibility.
 
 Plain and bold labels are supported. Onboarding and skipped runs do not have a
-score. Interactive health/sweep also omit a numeric composite when a required
-dimension is unassessed; no diff skips only the PR dimension. Their bundled
+score. Interactive Health also omits a numeric composite when a required
+dimension is unassessed; no diff skips only the PR dimension. Its bundled
 finalizer and delivery helpers verify supplied ledgers and report bytes, not the
 truth of the findings. That interactive path is not a supported CI mode. Empty, truncated, malformed, or ambiguous reports must not pass quality
 gates as clean reports; rerun with sufficient context or a larger output ceiling.

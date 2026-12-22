@@ -54,7 +54,6 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
   assert.match(read('_shared/runtime'), /last nonempty chunk with EOF/);
   const ledger = read('brooks-health/score-ledger');
   const sections = ledger.split('\n');
-  assert.ok(setup('sweep').includes('1–83, 98–130, 155–159, 165–166, 172 onward'));
   for (const [line, title] of [[98, 'Determine capability'], [155, '## Exact delivery'],
     [165, 'For an explicitly requested'], [172, 'The fresh output']])
     assert.ok(sections[line - 1].startsWith(title), title);
@@ -66,17 +65,11 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
     audit: bytes(setup('audit'), plan, excerpt('audit','architecture-guide')),
     debt: bytes(setup('debt'), plan, identity, read('brooks-debt/debt-guide')),
     health: bytes(setup('health'), plan, identity, read('brooks-health/health-guide')),
-    sweepDry: bytes(setup('sweep'), plan, identity, excerpt('sweep','sweep-guide'),
-      select(ledger, '1,83p;98,130p;155,159p;165,166p;172,$p')),
-    sweepNative: bytes(setup('sweep'), plan, identity, behavior, read('brooks-sweep/sweep-guide'),
-      read('brooks-review/pr-review-guide'), excerpt('test','test-guide'), read('brooks-debt/debt-guide'),
-      excerpt('audit','architecture-guide'), read('brooks-health/health-guide'), read('brooks-health/score-ledger'),
-      select(setup('test'), setup('sweep').match(/SKILL\.md` lines (\d+–\d+)/)[1].replace('–', ',') + 'p')),
     verifyHandles: bytes(setup('verify'), excerpt('verify','verify-guide'),
       select(read('_shared/common'), '6,20p'))
   };
   const baseline = { review: 19322, testCore: 34994, testNumeric: 47653, audit: 13580,
-    debt: 16410, health: 26882, sweepDry: 27403, sweepNative: 106290, verifyHandles: 9125 };
+    debt: 16410, health: 26882, verifyHandles: 9125 };
   console.log('Guide bytes', JSON.stringify(sizes));
   console.log('Byte deltas from 424212c', JSON.stringify(Object.fromEntries(
     Object.entries(sizes).map(([name, size]) => [name, size - baseline[name]]))));
@@ -87,6 +80,6 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
       select(read('brooks-verify/verify-guide'), '1,16p;61,76p;432,$p'), select(read('_shared/common'), '6,20p'))
   });
   const limits = { review: 18000, testCore: 32000, testNumeric: 46000, audit: 13500,
-    debt: 16200, health: 19000, sweepDry: 27500, sweepNative: 108000, verifyHandles: 9000 };
+    debt: 16200, health: 19000, verifyHandles: 9000 };
   for (const [key, size] of Object.entries(sizes)) assert.ok(size <= limits[key], key + ': ' + size);
 });

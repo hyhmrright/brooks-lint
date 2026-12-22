@@ -6,7 +6,6 @@ export const MODES = {
   test: { directory: "brooks-test", guides: ["test-guide.md"], risks: ["T"], runners: ["eval"] },
   health: { directory: "brooks-health", guides: ["health-guide.md"], risks: ["R", "T"], runners: ["eval"] },
   verify: { directory: "brooks-verify", guides: ["verify-guide.md"], risks: [], runners: [] },
-  sweep: { directory: "brooks-sweep", guides: ["sweep-guide.md"], risks: ["R", "T"], runners: [] },
 };
 
 export const VALID_MODES = Object.keys(MODES);

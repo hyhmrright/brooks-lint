@@ -65,8 +65,8 @@ function buildContext() {
     "  brooks-lint:brooks-audit   -> Architecture audit",
     "  brooks-lint:brooks-debt    -> Tech debt assessment",
     "  brooks-lint:brooks-test    -> Test quality review",
+    "  brooks-lint:brooks-verify  -> Lean contract verification",
     "  brooks-lint:brooks-health  -> Codebase health dashboard",
-    "  brooks-lint:brooks-sweep   -> Full sweep: analyse all dimensions and auto-fix findings",
     "",
     "Triggers when the user asks to review code, discuss architecture, assess tech debt, or discuss test quality. Each skill's own description carries its full trigger phrases and exclusions.",
   ].join("\n");

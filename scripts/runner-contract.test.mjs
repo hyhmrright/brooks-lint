@@ -108,7 +108,7 @@ test('empty diff is skipped without loading SDK or writing SARIF; unsupported mo
   for (const mode of ['audit', 'debt', 'test', 'health', 'sweep', 'verify']) {
     const result = f.run('ci-review.mjs', ['--mode', mode]);
     assert.notEqual(result.status, 0, mode);
-    assert.match(result.stderr, /not supported/);
+    assert.match(result.stderr, mode === 'sweep' ? /Unknown mode/ : /not supported/);
   }
   const missing = f.run('ci-review.mjs', ['--base-ref', 'missing']);
   assert.notEqual(missing.status, 0);
@@ -150,14 +150,13 @@ test('API eval excludes interactive-only scenarios and rejects explicit requests
   const f = fixture(t);
   for (const args of [['--mode', 'sweep'], ['--id', '50'], ['--mode', 'verify'], ['--id', '65']]) {
     const result = f.run('run-evals-live.mjs', args);
-    assert.notEqual(result.status, 0); assert.match(result.stderr, /not supported/);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, args[1] === 'sweep' ? /Unknown mode/ : args[1] === '50' ? /No scenarios/ : /not supported/);
   }
   assert.equal(existsSync(f.capture), false);
   const result = f.run('run-evals-live.mjs');
-  assert.match(result.stdout, /Skipped #50 \(sweep\)/);
-  assert.match(result.stdout, /Skipped #51 \(sweep\)/);
   const cases = JSON.parse(readFileSync(path.join(root, 'evals/evals.json'))).evals;
-  const excluded = cases.filter(c => ['sweep', 'verify'].includes(c.mode));
+  const excluded = cases.filter(c => c.mode === 'verify');
   for (const scenario of excluded) assert(result.stdout.includes(`Skipped #${scenario.id} (${scenario.mode})`));
   const supported = cases.length - excluded.length;
   assert.match(result.stdout, new RegExp(`Total\\s+: ${supported}`));

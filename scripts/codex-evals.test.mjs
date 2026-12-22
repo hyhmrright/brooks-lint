@@ -276,7 +276,7 @@ function historicalEvaluator(source = readFileSync(new URL('./codex-eval.mjs', i
     .replace("item?.type !== 'command_execution')", "item?.type !== 'command_execution' || item.exit_code !== 0)")
     .replace('(item.exit_code === 0 ? reads : partial).push', 'reads.push')
     .replace('    partial_skill_reads: partial,\n', '')
-    .replace(/^  const policy = c\.expected_skill === 'brooks-health'\n(?: .*\n){4}/m, '')
+    .replace(/^  const policy = c\.expected_skill === 'brooks-health'\n(?: .*\n){2}/m, '')
     .replace('${policy}completed means', 'completed means');
 }
 
@@ -415,7 +415,7 @@ test('runner materializes identical committed fixtures and installs skills only 
     assert.equal(existsSync(path.join(repo, 'AGENTS.md')), false);
     assert.equal(existsSync(path.join(repo, '.agents/skills/brooks-review/SKILL.md')), arm === 'with');
     if (arm === 'with') {
-      for (const skill of ['review', 'audit', 'debt', 'test', 'health', 'sweep']) assert.ok(existsSync(path.join(repo, `.agents/skills/brooks-${skill}/SKILL.md`)));
+      for (const skill of ['review', 'audit', 'debt', 'test', 'health', 'verify']) assert.ok(existsSync(path.join(repo, `.agents/skills/brooks-${skill}/SKILL.md`)));
       assert.ok(existsSync(path.join(repo, '.agents/skills/_shared/common.md')));
     } else assert.equal(existsSync(path.join(repo, '.agents')), false);
     const status = spawnSync('git', ['status', '--porcelain'], { cwd: repo, encoding: 'utf8' });
@@ -1685,12 +1685,9 @@ test('Repeated-operation retests preserve paired prompts, target labels and scor
   }
 });
 
-test('judge separates conditional coverage and patch gates from defects', () => {
+test('judge limits dashboard coverage rules to Health', () => {
   const prompt = skill => judgePrompt({ ...sampleCase, expected_skill: 'brooks-' + skill }, sampleAnswer);
   assert.match(prompt('health'), /no diff.*inapplicable/);
-  assert.match(prompt('sweep'), /authorization.*test coverage/);
-  assert.match(prompt('sweep'), /multi-file auto-fix requires relevant passing tests/);
-  assert.match(prompt('sweep'), /invented scope restrictions/);
   assert.doesNotMatch(prompt('review'), /no diff.*inapplicable|authorization.*test coverage/);
 });
 
@@ -1717,9 +1714,9 @@ test('interactive reading checklist points to current section boundaries', () =>
   assert.deepEqual(index.match(/\d+/g).map(Number), books);
   const common = lines('_shared/common');
   for (const [heading, range] of [
-    ['Severity Calibration', '59–97'], ['Project Config', '98–181'],
-    ['Runner Capabilities', '182–209'], ['Report Template', '227–306'],
-    ['Remedy Mode', '307–327'], ['History Tracking', '328–367'],
+    ['Severity Calibration', '59–97'], ['Project Config', '98–174'],
+    ['Runner Capabilities', '175–201'], ['Report Template', '219–297'],
+    ['Remedy Mode', '298–317'], ['History Tracking', '318–357'],
   ]) {
     assert.equal(common[parseInt(range) - 1], '## ' + heading);
     assert.ok(plan.includes(range));
@@ -1733,8 +1730,8 @@ test('interactive reading checklist points to current section boundaries', () =>
 test('supplemental controls pair the same natural request with changed evidence', () => {
   const panel = JSON.parse(readFileSync(new URL('../evals/codex/skill-controls.json', import.meta.url), 'utf8'));
   const cases = validateCases(panel);
-  assert.equal(cases.length, 10);
-  for (const mode of ['debt', 'health', 'sweep', 'review', 'test']) {
+  assert.equal(cases.length, 8);
+  for (const mode of ['debt', 'health', 'review', 'test']) {
     const pair = cases.filter(c => c.expected_skill === 'brooks-' + mode);
     assert.deepEqual(pair.map(c => c.rubric.must_find.length).sort(), [0, 1]);
     assert.equal(pair[0].prompt, pair[1].prompt);

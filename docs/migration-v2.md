@@ -25,7 +25,7 @@ time or benchmark volume. It is not a claim of twice the model capability.
 
 Evidence: compare the versioned health and sweep guides with their main versions;
 see [health](../skills/brooks-health/health-guide.md),
-[sweep](../skills/brooks-sweep/sweep-guide.md),
+[sweep](https://github.com/hyhmrright/brooks-lint/blob/v2.0.0/skills/brooks-sweep/sweep-guide.md),
 [ledger](../skills/brooks-health/score-ledger.md), and
 [runner contracts](runner-contracts.md). Unknown input facts are not automatic
 proof of a defect; complete local evidence can support a bounded assessment.

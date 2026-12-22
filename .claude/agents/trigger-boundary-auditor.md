@@ -23,7 +23,7 @@ Do this:
    Compare across skills and flag pairs where the SAME phrase or near-identical
    intent would plausibly fire two different skills with nothing in either
    "Do NOT trigger for:" clause disambiguating them. Pay special attention to the
-   health/debt/sweep cluster (all touch "quality"/"health"/"fix everything") and
+   health/debt cluster (all touch "quality"/"health") and
    the review/audit split (PR-level vs structural).
 4. Sanity-check each "Do NOT trigger for:" clause actually carves the skill away
    from its siblings, not just from unrelated topics.

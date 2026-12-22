@@ -1,6 +1,6 @@
 # Getting started
 
-brooks-lint provides seven Agent Skills and their shared framework. Diagnosis is
+brooks-lint provides six Agent Skills and their shared framework. Diagnosis is
 performed by your coding agent; reading, editing and execution capabilities vary
 by host. Current maintainer verification covers Codex. Other integrations are
 retained, but layout tests are not an end-to-end host compatibility claim.
@@ -9,7 +9,7 @@ retained, but layout tests are not an end-to-end host compatibility claim.
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
 
-Install from npm 2.2.0 or from source to get all seven skills, including Verify.
+Install from npm 2.2.0 or from source to get Verify.
 
 For the published package, with Node.js 20+:
 
@@ -57,7 +57,6 @@ form clones main. Record the checkout commit if you need reproducibility.
 ├── brooks-debt/SKILL.md
 ├── brooks-test/SKILL.md
 ├── brooks-health/SKILL.md
-├── brooks-sweep/SKILL.md
 ├── brooks-verify/SKILL.md
 └── _shared/common.md
 ```
@@ -71,9 +70,7 @@ scoring and delivery tools; keep those resources with it.
 
 Start with one focused skill: review for a diff, audit for module structure,
 debt for priorities, or test for an existing suite. Health provides an abbreviated
-four-dimension dashboard. Sweep additionally edits within an authorized scope
-and requires verification tools; it has a default limit of three total repair
-rounds, including Critical-only rounds. No host is promised identical behavior.
+four-dimension dashboard.
 
 For an explicit behavior contract, invoke `$brooks-verify` with the source file
 and an independently derived contract. Keep the bundled Python checker and Lean
@@ -123,3 +120,17 @@ arithmetic/artifact consistency, not diagnostic truth.
 The [runner contracts](runner-contracts.md) distinguish interactive Codex use,
 Codex behavioral evaluations, and the historical Anthropic-compatible Action.
 Installing skills does not configure an API key or authorize a live evaluation.
+
+## Sweep
+
+The source tree has retired `brooks-sweep`. Published npm 2.2.0 still contains it.
+For a summary use Health. For a specific concern choose Review, Audit, Test or
+Debt. Request edits and verification separately from your coding agent.
+No remaining skill inherits automatic repairs or the old `sweep.max_iterations`
+setting. Remove that setting from project configuration.
+
+After upgrading a copied installation, check for a leftover `brooks-sweep/`
+directory and a `brooks-sweep.md` command in your host. Back up local edits
+and remove only obsolete copies you own. For managed installs update through
+the host. Old Full Sweep reports and history remain readable, including the
+final After score. Historical comparisons still describe the original workflow.

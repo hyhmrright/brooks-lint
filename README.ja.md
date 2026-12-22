@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.2.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボード、範囲を限定した修正の六つのワークフロー。十四冊のソフトウェア工学の古典に基づきます。 7 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
+コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボードの五つのワークフロー。十四冊のソフトウェア工学の古典に基づきます。 6 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
 
 公開済みバージョン：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -34,7 +34,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+ で公開済みの最新版をインストール：`npx brooks-lint@latest install codex`。詳しくは[入門ガイド](docs/getting-started.md)を参照してください。
 
-npm の 2.2.0 または `main` から、`brooks-verify` を含む七つのスキルをインストールできます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
+npm 2.2.0 と `main` はどちらも `brooks-verify` を含みます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
 
 ## 目的に合う最小のワークフローを選ぶ
 
@@ -45,12 +45,11 @@ npm の 2.2.0 または `main` から、`brooks-verify` を含む七つのスキ
 | `$brooks-debt` | 保守上の負債の分類、優先順位、返済計画。 | なし |
 | `$brooks-test` | 既存テストのアサーションが検出できる失敗と見逃す失敗。 | なし |
 | `$brooks-health` | 四つの観点を簡潔に評価し、証拠の範囲を明示したダッシュボード。 | なし |
-| `$brooks-sweep` | 限定した範囲で診断し、許可済みかつ検証可能な修正を実施。 | あり |
 | [`$brooks-verify`](docs/lean-review.md) | 対応するソースファイルを独立した契約と照合し、Lean 4 で再検証できる証明、検証済みの反例、または検証できなかった理由を示します。 | なし |
 
 新規プロジェクトでは、複数ファイルの更新に Verify を任意で使えます。バージョンと起動方法を固定したツールの CI で合格を必須にする場合は、ソースに対応する Lean 証明を検証し、実際の CLI で終了コード、対象ファイルの変更順序、処理後のバイト列を確認してください。[実験結果と再現コマンド](docs/research/001-evidence.md)。
 
-Codex は `$brooks-review` を使用します。自然言語による起動はホストとモデルに依存します。Health は四つの完全な監査の代替ではありません。Sweep は編集・検証機能を必要とし、既存の許可を尊重します。複数ファイルという理由だけで再確認しません。
+Codex は `$brooks-review` を使用します。自然言語による起動はホストとモデルに依存します。Health は四つの完全な監査の代替ではありません。
 
 ## レポートの読み方
 
@@ -60,7 +59,7 @@ Codex は `$brooks-review` を使用します。自然言語による起動は�
 
 交付ツールは渡されたバイト列が確定済みレポートと証跡に一致するかを確認します。診断の正しさ、後の UI 描画、通信は検証しません。ツールを実行できなければ制限を明示し、証跡を捏造しません。[台帳とツール](skills/brooks-health/score-ledger.md)。
 
-Sweep は初回と Critical のみの回も含めて、既定で**合計三回の修正ラウンド**です。時間・ツール予算にも従い、停止理由と未解決項目を報告します。局所的に問題がなくても、広い観点が未評価のままという状態は許されます。[ガイド](skills/brooks-sweep/sweep-guide.md)。
+[† Sweep は main から削除され、npm 2.2.0 に残っています](docs/getting-started.md#sweep)
 
 ## リスク分類
 
@@ -98,7 +97,7 @@ Sweep は初回と Critical のみの回も含めて、既定で**合計三回�
 
 ## Benchmark：6つのスキルで何が変わるか
 
-まず必要な作業を1つ選んでください。具体例を伴うレビュー、依存関係の診断、技術的負債の返済計画、テストの盲点、範囲を限定した健康診断、検証付きの修復です。**評価対象の6スキル**の結果を、同等・悪化も含めて示します。用途と実測した改善は別の主張です。
+まず必要な作業を1つ選んでください。具体例を伴うレビュー、依存関係の診断、技術的負債の返済計画、テストの盲点、範囲を限定した健康診断です。**評価対象の6スキル**の結果を、同等・悪化も含めて示します。用途と実測した改善は別の主張です。
 
 | 実験 | スキルと証拠 | 基準 → スキル | 観測した変化 |
 |---|---|---:|---|
@@ -107,7 +106,7 @@ Sweep は初回と Critical のみの回も含めて、既定で**合計三回�
 | E1 | [test](docs/benchmark-evidence.md#test-the-difference-and-the-correction) | 5/6 → 6/6 | **合格回答が1件増加**；BV5-23 |
 | E2 | [debt](docs/benchmark-evidence.md#debt--older-case-only-baseline) | 11/15 → 12/15 | **完全に裏付けられた回答が1件増加**；古い基準 |
 | E3 | [health](docs/benchmark-evidence.md#health--adverse-result-remains-visible) | 15/18 → 10/18 | **合格回答が5件減少**；過剰な評価保留 |
-| E3 | [sweep](docs/benchmark-evidence.md#sweep--advantage-limited-to-one-family) | 15/18 → 18/18 | **合格回答が3件増加**；1つのケース群の反復 |
+| E3 | [sweep †](docs/benchmark-evidence.md#sweep--advantage-limited-to-one-family) | 15/18 → 18/18 | **合格回答が3件増加**；1つのケース群の反復 |
 
 **比較は同じ実験内で行い、行をまたいで順位付けしないでください。** E1：汎用チェックリストと絞り込んだ指示を比較。各スキル6ケース、各群1回答です。E2：古いケースのみの基準と指示を比較。debt の5ケースを3回反復し、完全に裏付けられた回答を数えます。E1 の主要行動基準とは異なります。E3：汎用チェックリストと完全な指示を比較した health/sweep の72回答で、各スキル・各群18回答です。sweep の利点は優先順位ルーティングの1群に限定されます。health の後続修正はオフライン検証済みですが、**修正後の効果比較は未完了**です。総合正解率や6スキルの順位に統合できません。
 
@@ -128,7 +127,6 @@ Sweep は初回と Critical のみの回も含めて、既定で**合計三回�
 | `$brooks-debt` | 変更への影響で保守上の問題に優先順位を付け、最小の返済手順を提案する。 |
 | `$brooks-test` | 現行テストが通してしまう誤実装と、それを区別するアサーションを示す。 |
 | `$brooks-health` | 1つの所見台帳でこの範囲を評価し、根拠のある問題、所見なし、未知を区別する。 |
-| `$brooks-sweep` | 許可済みの範囲を最大3ラウンドで診断・修復し、利用可能な検証を実行して残件を報告する。 |
 
 関連する開発用自作ケースと非独立の採点を使用しています。反復回答は独立したプロジェクトではありません。静的に渡した指示は、ネイティブなスキル発見、全モデル、ソースツリー全体を検証しません。
 
@@ -164,8 +162,6 @@ version: 1
 strictness: balanced
 ignore:
   - "**/vendor/**"
-sweep:
-  max_iterations: 3
 # Optional: deliberately omit a risk from this review.
 # disable:
 #   - T5

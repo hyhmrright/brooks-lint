@@ -13,7 +13,7 @@ Keep internal docs and config in English. Exclude VS Code extension work.
   `_workspace/` directory with its revision and inputs.
 - Diagnosing existing code? Use local `$brooks-review` for diffs, `$brooks-audit`
   for architecture, `$brooks-debt` for priorities, `$brooks-test` for suites,
-  `$brooks-health` for dashboards or `$brooks-sweep` for a full sweep.
+  `$brooks-health` for dashboards.
   Lean contracts use `$brooks-verify` within [scope](docs/lean-review.md).
   Respect exclusions. Follow the chosen Setup and Process. Apply project
   configuration first. Diagnose before fixes. Use **Symptom → Source →
@@ -30,7 +30,7 @@ and `skills/_shared/source-coverage.md`.
 ## Verification
 
 Run `npm run check` and inspect `git diff --check`. Report failures and skips.
-Structural evals (76 scenarios) and parser tests cannot establish judgment.
+Structural evals (74 scenarios) and parser tests cannot establish judgment.
 Only run live comparisons with explicit scope, frozen criteria and controls.
 Keep failed attempts. Separate repeats from independent evidence.
 Maintainer verification covers Codex only. Preserve other integrations.

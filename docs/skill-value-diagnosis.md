@@ -1,5 +1,7 @@
 # Six-skill value diagnosis and offline improvements
 
+Sweep cases are historical calibration material. The current plugin has retired that workflow.
+
 Status: development analysis, not a new model result or a live execution freeze.
 Based on main `a18ac8f` and preserved research snapshot `17bd333`. Historical
 prompts, answers, rubrics and judgments are unchanged. No release is authorized.

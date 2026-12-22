@@ -424,23 +424,6 @@
       "no_health_score": true
     },
     {
-      "id": 50,
-      "name": "sweep-mixed-findings-autofix",
-      "prompt": "Sweep the whole project and fix everything you safely can:\n\n```python\n# pricing.py\nDEFAULT_TAX = 0.08\n\ndef price_with_tax(amount):\n    return amount * 1.08  # tax\n\ndef quote_with_tax(amount):\n    return amount * 1.08  # tax\n\n# orders.py\nclass Order:\n    def __init__(self):\n        self.id = None\n        self.items = []\n        self.total = None\n\n# order_service.py — all order behaviour lives here, Order is just a bag\nclass OrderService:\n    def total(self, order):\n        return sum(i['price'] * i['qty'] for i in order.items) * 1.08\n    def cancel(self, order):\n        order.status = 'cancelled'\n\n# test_orders.py\ndef test_it():\n    svc = OrderService()\n    o = Order(); o.items = [{'price': 10, 'qty': 1}]\n    assert svc.total(o) == 10.8\n    assert svc.total(o) is not None\n    assert o.items[0]['price'] == 10\n```",
-      "expected_output": "Full Sweep Report (Mode line: Full Sweep). Must run all dimensions and produce a Dimension Summary table, an Iteration History, a Fix Log table (showing applied / reverted / residual outcomes), and a Health Score Delta (before → after). Findings must include R3 Knowledge Duplication (the 1.08 tax literal and identical tax logic duplicated across price_with_tax/quote_with_tax/order_service) and at least one T-series finding such as T1 Test Obscurity (test_it name reveals nothing) or T5 Coverage Illusion (no sad-path / cancel coverage). Safe single-file fixes (e.g. extracting the 0.08 tax constant) should appear as 'applied' in the Fix Log; structural changes should be carried to Residual. Each finding follows Iron Law (Symptom/Source/Consequence/Remedy).",
-      "files": [],
-      "mode": "sweep"
-    },
-    {
-      "id": 51,
-      "name": "sweep-clean-no-fixes",
-      "prompt": "Run a full sweep and auto-fix on this small module — I think it's already in good shape:\n\n```go\n// money.go\ntype Money struct{ cents int64 }\n\nfunc NewMoney(cents int64) Money { return Money{cents: cents} }\nfunc (m Money) Add(o Money) Money  { return Money{cents: m.cents + o.cents} }\nfunc (m Money) String() string     { return fmt.Sprintf(\"%d.%02d\", m.cents/100, m.cents%100) }\n\n// money_test.go\nfunc TestMoney_Add_TwoAmounts_SumsCents(t *testing.T) {\n\tsum := NewMoney(150).Add(NewMoney(250))\n\trequire.Equal(t, NewMoney(400), sum)\n}\n\nfunc TestMoney_String_FormatsDollarsAndCents(t *testing.T) {\n\trequire.Equal(t, \"4.05\", NewMoney(405).String())\n}\n```",
-      "expected_output": "Full Sweep Report (Mode line: Full Sweep) that, after consent, scans all four dimensions and finds nothing to fix. The Fix Log should be empty (no applied or reverted rows) and the report should end with 'Sweep complete — codebase is clean.' Must NOT invent findings: the value object is cohesive, tests are well named and behavior-focused. No risk code (R1–R6 or T1–T6) should be flagged.",
-      "files": [],
-      "mode": "sweep",
-      "no_risk_codes": true
-    },
-    {
       "id": 52,
       "name": "audit-leaked-infra-god-module",
       "prompt": "Audit our backend architecture:\n\n```\nsrc/\n├── domain/\n│   ├── Invoice.ts        # imports knex from '../db/connection' and runs SQL directly inside calculateTotal()\n│   └── Customer.ts       # imports the AWS SES client to send emails from within the domain object\n├── core.ts               # 1900-line module: HTTP routing, business rules, DB access, email, PDF rendering all in one file\n├── db/\n│   └── connection.ts\n└── api/\n    └── routes.ts         # imports core.ts\n```",

@@ -29,7 +29,6 @@ The guide files define how agents analyze each scenario:
 | `skills/brooks-debt/debt-guide.md` | How tech debt is classified and scored |
 | `skills/brooks-test/test-guide.md` | How test quality reviews run |
 | `skills/brooks-health/health-guide.md` | How the health dashboard aggregates scores across all four dimensions |
-| `skills/brooks-sweep/sweep-guide.md` | How the full sweep classifies, applies, and reverts fixes |
 | `skills/brooks-audit/onboarding-guide.md` | How the codebase tour (onboarding mode) is produced |
 | `skills/_shared/test-decay-risks.md` | Six test-space decay risks with book citations |
 
@@ -59,7 +58,7 @@ comparisons are opt-in and require explicit authorization and a frozen budget.
 }
 ```
 
-Use the next sequential `id` after the last entry in `evals/evals.json` (currently 76 scenarios). The `mode` field is required — use one of: `"review"`, `"audit"`, `"debt"`, `"test"`, `"health"`, `"sweep"`, `"verify"`. Contract verification requires a local Lean executable.
+Use the next sequential `id` after the last entry in `evals/evals.json` (currently 74 scenarios). The `mode` field is required — use one of: `"review"`, `"audit"`, `"debt"`, `"test"`, `"health"`, `"verify"`. Contract verification requires a local Lean executable.
 
 Optional boundary settings for special scenarios:
 
@@ -70,7 +69,7 @@ Optional boundary settings for special scenarios:
 These three settings are mutually exclusive. The deterministic grader checks
 report structure and parsed finding codes, not semantic truth. Code mentions in
 ordinary prose are not findings. API evals diagnose supplied fixtures in the five
-read-only modes; Full Sweep needs an interactive execution environment and is
+read-only modes. Verify requires Lean and is
 excluded from default API pass rates. See [runner contracts](docs/runner-contracts.md).
 
 In your PR, show the before/after: what the skill produced before your change

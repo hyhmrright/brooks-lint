@@ -12,7 +12,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, cpSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, cpSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -295,15 +295,20 @@ test("handles full pr-review-guide pattern", () => {
 
 console.log("\nassembleSystemPrompt");
 
-test("includes sweep in VALID_MODES", () => {
-  assert.ok(VALID_MODES.includes("sweep"));
+test("retired sweep cannot be selected or assembled", () => {
+  assert.ok(!VALID_MODES.includes("sweep"));
+  assert.throws(() => assembleSystemPrompt("sweep", "skills"), /Unknown mode/);
 });
 
-test("assembles sweep prompt with both risk catalogs and sweep guide", () => {
-  const prompt = assembleSystemPrompt("sweep", path.join(__dirname, "..", "skills"));
-  assert.match(prompt, /## Risk 1: Cognitive Overload/);
-  assert.match(prompt, /## Risk T1: Test Obscurity/);
-  assert.match(prompt, /# Brooks-Lint .* Full Sweep Guide/);
+test("retired sweep stays out of discovery and command surfaces", () => {
+  const root = path.join(__dirname, "..");
+  for (const dir of ["skills", ".agents/skills", "commands"]) {
+    assert.ok(!readdirSync(path.join(root, dir)).some(name => /^brooks-sweep(?:\.md)?$/.test(name)), dir);
+  }
+  for (const file of [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+    ".codex-plugin/plugin.json", "gemini-extension.json", "hooks/session-start.mjs"]) {
+    assert.doesNotMatch(readFileSync(path.join(root, file), "utf8"), /\bsweep\b/i, file);
+  }
 });
 
 // ── hasOpencodeSlashFlag ───────────────────────────────────────────────────
@@ -1123,6 +1128,7 @@ const BENCH = summarize(CORPUS);
 test("corpus has >= 30 real reports spanning all six modes", () => {
   assert.ok(CORPUS.samples.length >= 30, `expected >=30 samples, got ${CORPUS.samples.length}`);
   const modes = new Set(CORPUS.samples.map((s) => s.mode));
+  assert.ok(modes.has("sweep"));
   for (const [mode, { risks }] of Object.entries(MODES)) {
     if (risks.length) assert.ok(modes.has(mode), `corpus is missing mode ${mode}`);
   }

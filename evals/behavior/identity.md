@@ -1,5 +1,7 @@
 # Finding identity and recovery
 
+Sweep cases are historical calibration material. The current plugin has retired that workflow.
+
 Run each column independently as a manual simulation with the named mode.
 Provide only the shared facts and the selected variant. Ask for the disposition
 and supporting evidence. Use equivalent complete assessments unless specified.

@@ -45,7 +45,8 @@ function fail(bucket, message) {
 
 for (let i = 0; i < evals.length; i++) {
   const ev = evals[i];
-  const expectedId = i + 1;
+  // Retired Sweep IDs 50 and 51 stay reserved for archived results.
+  const expectedId = i < 49 ? i + 1 : i + 3;
   if (ev.id !== expectedId) {
     fail("id", `Eval at index ${i}: expected id ${expectedId}, got ${JSON.stringify(ev.id)}`);
   }
