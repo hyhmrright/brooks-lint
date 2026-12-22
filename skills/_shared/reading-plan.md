@@ -20,22 +20,20 @@ Auto Scope Detection. Scan every enabled risk in guide order even after a hit.
 
 ## Decide
 
-Batch each plausible or uncertain risk’s full section in decay-risks.md or
-test-decay-risks.md with relevant source-coverage.md entries and exceptions.
-Expand on stale offsets or missing evidence. Reuse reads.
+Drop refuted candidates before reading more. For surviving or uncertain
+risks batch their sections in decay-risks.md or test-decay-risks.md with
+relevant source-coverage.md excerpts. Expand on stale offsets or gaps.
 
 - R1–6 start at 7, 62, 123, 168, 217, 263. T1–6 start at 7, 46, 87, 124, 170, 217.
 - Brooks 34, McConnell 51, Refactoring 69, Clean Architecture 88, Clean Code 107,
   Pragmatic 127, Evans 144, Ousterhout 164, Software Engineering at Google 183,
   Meszaros 204, Osherove 222, Feathers 240, How Google Tests 258, Patterns 274.
 
-Distinguish preconditions from validation duties. Reuse one evidence record per
-cause across dimensions. Confirm only with a duty, reachable input or change,
-witness and concrete impact after testing the strongest exception. Drop
-refuted claims. Name decisive unknowns unscored. Mark unexamined scope
-unassessed. Attribute failures to the responsible layer before scoring. One cause
-gets one scoring owner across labels. Keep independent failures surviving
-each other's repair. Diagnose before fixes. Label predictions.
+Distinguish preconditions from validation duties. Require duty, reach,
+witness and impact after the strongest exception. Name decisive unknowns
+unscored and unexamined scope unassessed. Reuse evidence per cause. Score
+once at the responsible layer. Keep independent failures surviving repair.
+Diagnose before fixes. Label predictions.
 
 ## Report
 

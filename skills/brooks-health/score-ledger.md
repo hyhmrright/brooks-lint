@@ -30,24 +30,22 @@ Only for adjudicated capped input lacking codes set root
 `"suppliedCappedLedger":true`. Use positional IDs and omit missing risk.
 Disclose uncheckable Debt caps. Enforce known caps. Never invent diagnoses.
 
-Save one ledger and score-free draft with exactly one placeholder as shown
-in the template. Avoid score restatements including unrelated /100 ratios.
-The tool checks arithmetic and formatting. Reconcile evidence separately.
+Use a score-free draft with one template placeholder. Avoid other /100
+ratios. Reconcile diagnoses separately.
 
 ## Delivery
 
-Save inputs, report and receipt. Distinguish unavailable, prohibited,
-failed and verified. Use scripts/deliver-dashboard.mjs when available.
-Host adapters can call assembleDelivery and verifyDelivery. Check final bytes
-including newline. Recheck after edits. Disclose transport limits.
-For file or JSON delivery also read File commands.
+For chat run `node scripts/deliver-dashboard.mjs inline` here with literal
+stdin, compact ledger JSON on line one then the Markdown draft. This runs
+finalizeDashboard, verifyDashboard and assembly. Keep inputs and receipt.
+Copy decoded report exactly. Disclose unverified transport. Recheck edits.
+For files or structured delivery read File commands. Distinguish blocked
+and failed tools.
 
 ## Node or host
 
-From this skill use scripts/score-dashboard.mjs exports
-`finalizeDashboard(ledger, draft)` then `verifyDashboard(ledger, report)`
-or equivalent host tool taking `{ledger, draft}` and returning report and
-receipt. A host call requires no shell. Retain its actual result.
+A host may instead call finalizeDashboard(ledger, draft) and
+verifyDashboard(ledger, report) from scripts/score-dashboard.mjs.
 
 ## File commands
 

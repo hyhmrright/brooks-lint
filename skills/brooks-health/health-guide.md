@@ -64,13 +64,12 @@ Only skipped PR redistributes weight.
 | Debt | 0.25 |
 | Test | 0.20 |
 
-Read score-ledger.md Input and Delivery plus the applicable workflow.
-Prefer Node or host. For unavailable or prohibited optional tools read
-Text-only fallback. With no file access show status, reason, retained IDs,
-score and deduction per dimension. Use integer percentages. Show products, sum N, total weight D (100 or 75), exact N/D
-and one Composite Score floor((2*N+D)/(2*D)). Reverse-check and disclose
-missing verification. Never bypass failed or required tools. Correct and
-retry or omit composite and name blocker.
+Use score-ledger.md Input and Delivery. Prefer Node or host. For unavailable
+or prohibited optional tools read Text-only fallback. Include dimension
+status, reason, retained IDs, deductions and scores. Disclose missing checks.
+Never bypass failed or required tools. Correct and retry or omit composite
+and name blocker. For manual scoring show integer products, sum N and
+weight D (100 or 75), exact N/D and floor((2*N+D)/(2*D)) once. Reverse-check.
 
 ### Step 3: Output Dashboard
 

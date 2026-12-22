@@ -15,10 +15,10 @@ metadata:
 
 ## Setup
 
-Batch language/version, original source, revision, invocation, duty and
-domain with Python 3, trusted Lean 4 on PATH and writable temporary storage. Stop unsupported or ambiguous
-requests as unverified. Report missing prerequisites without inventing
-an exit. Never adapt source or switch to a similar profile.
+Batch original source, revision, invocation, duty, domain, language/version
+and guide cuts with Python 3, trusted Lean 4 and writable temporary storage.
+Stop unsupported or ambiguous requests as unverified. Report missing tools
+without inventing exits. Never adapt source or substitute profiles.
 
 Read common.md lines 6–11 from ../_shared and verify-guide.md lines 1–10, 430–455 and the selected row.
 For Go handles use `sed -n '1,10p;296,317p;430,455p' verify-guide.md`.

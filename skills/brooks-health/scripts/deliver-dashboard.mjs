@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { verifyDashboard } from './score-dashboard.mjs';
+import { finalizeDashboard, verifyDashboard } from './score-dashboard.mjs';
 
 const hash = text => createHash('sha256').update(text).digest('hex');
 
@@ -27,7 +27,19 @@ export function assembleDelivery(ledger, finalReport, receipt, fields) {
 
 let main = false;
 try { main = !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch {}
-if (main) {
+if (main && process.argv[2] === 'inline') {
+  try {
+    if (process.argv.length !== 3) throw Error('inline reads stdin only');
+    const input = readFileSync(0, 'utf8');
+    const split = input.indexOf('\n');
+    if (split < 1) throw Error('Expected one ledger line then Markdown');
+    const ledger = JSON.parse(input.slice(0, split));
+    const report = finalizeDashboard(ledger, input.slice(split + 1));
+    const receipt = verifyDashboard(ledger, report);
+    const output = assembleDelivery(ledger, report, receipt, { receipt });
+    process.stdout.write(output + '\n');
+  } catch (error) { process.stderr.write(error.message + '\n'); process.exitCode = 1; }
+} else if (main) {
   try {
     const [command, ledgerPath, reportPath, receiptPath, inputPath, outputPath, ...extra] = process.argv.slice(2);
     if (!['check', 'assemble'].includes(command) || !ledgerPath || !reportPath || !receiptPath || !inputPath || extra.length ||
