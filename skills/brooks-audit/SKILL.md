@@ -16,8 +16,8 @@ metadata:
 For onboarding read only `onboarding-guide.md`. For diagnosis, defer Step 7
 unless requesting or proposing a refactoring step.
 
-Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
-sources. Apply config first. Reuse reads and expand only for missing evidence.
+Batch root config, contracts, numbered sources and guide cuts. Apply config
+first. Reuse reads and batch any missing checks with the relevant excerpts.
 For diagnosis start with
 `sed -n '1,60p;191,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md`.
 For Step 7 add lines 61–68 and 163–167. Add 69–136 for lifecycle,

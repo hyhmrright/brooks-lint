@@ -65,6 +65,7 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
+| test.cutoff | — | 11054 | — |
 | test.standard | 15978 | 12532 | 21.6% |
 | test.clean.zh | — | 22599 | — |
 | test.stateful | 17775 | 16282 | 8.4% |

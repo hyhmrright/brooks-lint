@@ -13,8 +13,9 @@ metadata:
 
 ## Setup
 
-For an adjudicated capped ledger read health-guide.md from Step 2. Otherwise batch root
-`.brooks-lint.yaml`, numbered source, health-guide.md, ../_shared/reading-plan.md and
+Batch health-guide.md and score-ledger.md through Node or host.
+For adjudicated capped ledgers start at Step 2. Otherwise include numbered
+source, diff status, root config, ../_shared/reading-plan.md and
 ../_shared/finding-identity.md. Apply config first.
 
 ## Process

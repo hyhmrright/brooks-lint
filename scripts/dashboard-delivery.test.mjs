@@ -18,3 +18,22 @@ test('all eight retained strict failures differ only by terminal LF; checked ass
  const records=JSON.parse(readFileSync('scripts/fixtures/health-regressions/delivery-records.json','utf8'));
  for(const {ordinal,answer,call} of records){assert.equal(call.result.finalReport,answer+'\n',String(ordinal));const l=call.arguments.dashboards[0].ledger,r=call.result.reports[0].report,c=call.result.reports[0].receipt;assert.equal(r,call.result.finalReport);assert.throws(()=>verifyDelivery(l,r,c,answer));assert.equal(JSON.parse(assembleDelivery(l,r,c,{})).report,r);}
 });
+
+test('inline dashboard preserves bytes and rejects a second score', () => {
+  const l = {...ledger(),openProductionDefect:true};
+  const draft = '# Report\n<!-- BROOKS_HEALTH_SCORE -->\n范围\n';
+  const run = input => spawnSync(process.execPath,
+    ['skills/brooks-health/scripts/deliver-dashboard.mjs','inline'],
+    {encoding:'utf8',input:JSON.stringify(l)+'\n'+input});
+  const result = run(draft);
+  assert.equal(result.status,0,result.stderr);
+  const {report,receipt} = JSON.parse(result.stdout);
+  assert.equal(report,finalizeDashboard(l,draft));
+  assert.equal(verifyDelivery(l,report,receipt,report).valid,true);
+  assert.match(report,/Open production defect/);
+  for (const invalid of [draft+'**Composite Score:** 1/100','missing placeholder']) {
+    const rejected = run(invalid);
+    assert.equal(rejected.status,1);
+    assert.equal(rejected.stdout,'');
+  }
+});
