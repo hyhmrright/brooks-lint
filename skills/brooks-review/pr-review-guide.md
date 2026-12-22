@@ -4,19 +4,21 @@
 
 ### Step 1: Establish scope and attribution
 
-Inspect authored inputs behind generated changes. Prioritize behavior, callers
-and protection. State exclusions. Trace a legal caller to its final effect
-using [behavior checks](../_shared/behavior-checks.md). Compare base and head under their respective
-contracts with fixed external events. Check allowed internal orders, newly
-admitted values, old clients and any compatibility duty. A deliberate change
-can still break a supported caller. Retire obsolete expectations.
+Inspect authored inputs behind generated changes. Trace callers to effects
+via [behavior checks](../_shared/behavior-checks.md). Compare base and head under their own contracts with
+fixed events. Check internal orders, newly admitted values, old clients and
+compatibility duty. Retire obsolete expectations.
 
-Score a patch only for introduced or worsened failures. Show the new violation
-or added reach or harm. Separate unchanged failures and proven current defects
-of unknown origin as unscored when attribution fails. A new failing test
-cannot date a defect. For snapshot review score established current causes.
-Show a discriminating regression check. Give conditional outcomes unscored
-if missing contracts decide the verdict.
+Charge only introduced or worsened patch impact. A new test cannot date a defect.
+Keep unchanged failures, conditional outcomes and unknown origin as unscored.
+For snapshot review score established current causes. Show a discriminating regression.
+
+Replay omitted and explicit fields through supported client versions,
+configuration and fallback handlers. Trace a failed call through retry,
+rollback and externally visible state. A changed helper result alone cannot
+prove caller harm. After repair replay the witness and a neighboring valid
+case. Report proven behavior even without a matching design smell. Do not
+invent an R code or charge a second deduction for the same repair.
 
 ### Step 2: Change Propagation
 
@@ -67,7 +69,5 @@ Refer systemic issues to brooks-test. Score only independent test repairs.
 
 ## Output
 
-Apply the Iron Law. Use the Report Template from `../_shared/common.md`, Mode: PR Review. Scope names
-the reviewed files and limitations. Rank retained findings by evidenced severity;
-if more than five remain, give a short fix order. Prefer a few complete causal
-findings over a checklist of unproved smells.
+Use PR Review, scope and limits, Iron Law and severity order. Give a
+short fix order above five findings.
