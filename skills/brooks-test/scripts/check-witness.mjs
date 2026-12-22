@@ -670,6 +670,14 @@ if (process.argv[1] && realpathSync(process.argv[1])===fileURLToPath(import.meta
   }
 }
 
+// Count source edits once even if multiple inputs expose the same change.
+// Replay groups have no automatic mapping to obligations or repair counts.
+export function replayCounts(groups) {
+  const tuples=Object.values(groups).flat();
+  const edits=new Set(tuples.map(tuple=>JSON.stringify(tuple.slice(0,3))));
+  return {tuples:tuples.length,edits:edits.size,groups:Object.keys(groups).length};
+}
+
 function run(input,mode) {
   requireThat([undefined,'--final','--format','--block','--brief','--joint','--proposal'].includes(mode),'unknown mode');
   const joint=mode==='--joint';
@@ -726,7 +734,7 @@ function run(input,mode) {
     if (brief) {
       const excludedCounts={};
       for (const {status} of excluded) excludedCounts[status]=(excludedCounts[status]??0)+1;
-      console.log(JSON.stringify({baseline,groups,excludedCounts,issues,lost,retention}));
+      console.log(JSON.stringify({baseline,groups,counts:replayCounts(groups),excludedCounts,issues,lost,retention}));
     } else console.log(JSON.stringify({baseline,groups,excluded,issues,lost,decisions,retention}));
   } else console.log(JSON.stringify(result));
   if (result.issues.length) process.exitCode=1;

@@ -1,4 +1,4 @@
-import { batchIndex, testIndex } from './guide-index.mjs';
+import { batchIndex, testIndex, numericIndex } from './guide-index.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -60,7 +60,12 @@ test('generated routes track section movement and reject missing or duplicated a
   const source = read('test', 'test-guide');
   const setup = read('test', 'SKILL');
   assert.equal(testIndex(source, setup), setup);
-  assert.match(testIndex(source.replace('## Analysis Process', '\n## Analysis Process'), setup), /1,124p/);
+  const shifted = source.replace('## Analysis Process', '\n## Analysis Process');
+  const end = text => Number(text.match(/sed -n '1,(\d+)p/)[1]);
+  assert.equal(end(testIndex(shifted, setup)), end(setup) + 1);
+  const numeric = read('test', 'numeric');
+  assert.equal(numericIndex(source, numeric), numeric);
+  assert.notEqual(numericIndex(shifted, numeric), numeric);
   assert.throws(() => testIndex(source + '\n**Numeric boundaries', setup), /ambiguous Test/);
 });
 
@@ -86,4 +91,13 @@ test('patch evidence separates regressions from old, unknown and snapshot defect
   assert.match(read('review', 'SKILL'), /Steps 1 and 7[\s\S]+cross-module/);
   const history = readFileSync(new URL('../skills/_shared/common.md', import.meta.url), 'utf8');
   assert.match(history, /complete runs[\s\S]+scoring version[\s\S]+missing fields[\s\S]+Omit the trend/);
+});
+
+test('Test keeps wrong expectations distinct from production defects on both paths', () => {
+  const guide = read('test', 'test-guide');
+  assert.match(guide, /wrong oracle matching broken code needs both repairs/);
+  assert.match(guide, /correct the expectation alone/);
+  assert.match(guide, /Unknown contract or reach leaves a question/);
+  assert.match(guide, /catching assertion refutes that edit alone/);
+  assert.match(guide, /Strict replay retains all required groups/);
 });

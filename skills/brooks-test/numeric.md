@@ -1,45 +1,25 @@
-# Numeric decision workflow
+# Numeric decisions
 
-Use with SKILL.md Setup and Process.
-
-Batch numbered relevant lines, caller definitions, project config and
-these excerpts in one command from the skill directory. Check imports
-and shadowing in the same read. Fetch other sources or severity tables
-when a finding needs them. Expand for project settings, other behavior or missing evidence.
+Batch these reads with caller definitions, imports and numbered source.
+Verify bindings, controls and project config. Expand on missing evidence.
 
 ```sh
 cat ../_shared/reading-plan.md replay.md
 sed -n '170,216p' ../_shared/test-decay-risks.md
-sed -n '7,31p;34,98p;118,147p;305,340p;404,$p' test-guide.md
-sed -n '1,35p;42,83p;97,105p;155,173p;285,294p' witness.md
+sed -n '3,83p;217,225p;235,246p;291,$p' test-guide.md
+sed -n '1,8p;18,29p;42,70p;285,294p' witness.md
 ```
 
-Scan all enabled T risks. Compare obligations before grouping. Use the checklist for config, candidate sections,
-book evidence and exceptions. Read behavior-checks.md before T5 deductions.
-Apply replay.md Delivery settings from discovery onward.
-Select the probe mode in replay.md. Cases requires explicitly
-independent Boolean inputs (up to 64). For cases, use compact source JSON
-for discovery and repeat with markdown for joint replay. For other
-eligible decisions use --brief and --joint with the same block.
-Keep the full product for independent integer axes. Use named parameter order and
-include reaching controls outside the domain. For a scoped fallback,
-trace bypasses in prose only. Copy just the requested return as source,
-use paths and pass only controls reaching that line. A simple identity
-fallback still needs double and square probes. Never substitute --final
-or explicit rows for supported source replay.
-When a trusted host supplies reviewed full-suite outcomes for one-line
-paths, follow "Reviewed suite evidence" in witness.md before locking the
-replay. Never infer a suite pass from scoped controls.
-For Boolean ranges use paths with --brief. Batch supplemental edits in
-history before drafting. Copy one finding per final group, even for
-multi-route keys. Distinguish replay groups from independent test gaps.
-If one assertion catches every edit across groups, disclose the overlap
-and flag the score for review. Keep every tuple and the standard score.
-Use --joint without output filters as the last command. For nested limits verify the
-unclipped interior as well as both ends. When discovery is empty,
-probe a changed interior result before claiming protection.
-For chained lower bounds try equality alone on each axis, with a
-positive interior coordinate, independently of shrinking the upper limit.
+Scan every enabled T risk. Read behavior-checks.md before T5 deductions.
+Follow replay.md through delivery. Read witness.md lines 71–121 for disputed
+groups, 155–173 for alternative anchors or JSON-only hosts, 12–16 for clean
+reports and Reviewed suite evidence for trusted host outcomes. Scoped controls
+alone cannot prove a suite pass. For scoped fallbacks use paths on that return
+only, include all reaching controls, explain bypasses separately and probe
+double and square. Use full independent axes. Keep outside-domain controls.
+
+Check unclipped interiors even after empty discovery. For chained lower
+bounds try equality on each axis with a positive interior coordinate.
 For clipping, batch these independent probes with discovery when possible.
 For guarded clipping check each item separately in the same batch.
 - Shift each cutoff outward by one interval width and separately
@@ -58,7 +38,5 @@ use the returned groups and drop history for --joint. Include every
 surviving tuple. One fallback route can cover both an endpoint and an
 interior change. Check the obligation before charging it twice.
 On unmatched evidence repeat this grouping check before changing modes.
-Use one line per field, no blank lines between fields and plain paths.
-After a successful joint check send the literal report section unchanged.
-Reuse these reads. Skip calculator source unless debugging. For all other
-reviews follow the standard setup.
+Keep every tuple even if one assertion detects multiple groups. Flag overlap
+for score review. Never substitute --final for supported source replay.

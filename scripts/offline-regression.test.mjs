@@ -41,7 +41,7 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
   const numericRanges = parts.find(([, , file]) => file === 'test-guide')[1];
   const numericGuide = select(testGuide, numericRanges);
   assert.match(numericGuide, /Prove the branch outcome[\s\S]+Discard both witnesses/);
-  assert.equal(testGuide.split('\n')[147].startsWith('**Walk a schedule'), true);
+  assert.doesNotMatch(numericGuide, /Walk a schedule/);
   for (const path of [excerpt('test','test-guide'), numericGuide]) {
     assert.match(path, /fresh and reused mutable/);
     assert.match(path, /Lost diagnostics alone prove no escape/);
