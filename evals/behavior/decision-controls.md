@@ -33,31 +33,46 @@ Structural checks protect the routing cues without measuring model judgment.
 
 Run `node --test scripts/route-cost.test.mjs`. Count UTF-8 instruction bytes
 including selected secondary reads. These are fixed examples with explicit
-scope and default settings except review.configured, which adds config, R2 and Brooks. Exclude project data, command output, variable
+scope and default settings except review.configured, which adds config, R2 and Brooks.
+Exclude project data, command output, variable
 candidate expansions and model responses. Health uses in-memory finalization.
-Verify batch includes field match and its integration check. Test numeric
-includes T5. Replay uses the decision AST and final Markdown sections.
+Review.stream adds runtime guidance. Audit.refactor models a simple plan
+while Audit.patch includes every Step 7 check. Test.standard is a static
+scan with no disputed behavior. Numeric models interval and replay models
+threshold. Test.clean.zh includes finite cases and the clean marker.
+Verify.field reads the field profile alone. Verify.batch adds integration.
+These fixtures bound listed reads only. For real comparisons capture total
+input, cached input, output and tool results separately for the same tasks.
+Test numeric includes T5. Replay uses the decision AST and final Markdown sections.
 
-The initial column records the calibration PR. The final column sets the
-reviewed budget in scripts/route-cost.json. Growth above 5% fails CI.
-Explain any budget increase and the evidence it protects in the PR.
+The baseline is fe73951. Compare instruction paths, including changes in
+routing. A dash marks a newly measured example. The two .t5 examples add
+Osherove and the T5 section where absent. The reviewed budgets in
+scripts/route-cost.json allow 5% growth. Explain increases in the PR.
 Never infer token usage, accuracy or false-positive rates from these numbers.
 
-| Path | Initial bytes | Final bytes | Reduction |
+| Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.quick | 17521 | 10591 | 39.6% |
-| review.standard | 17521 | 11519 | 34.3% |
-| review.runtime | 7139 | 4852 | 32.0% |
-| audit.standard | 13201 | 8797 | 33.4% |
-| audit.refactor | 22497 | 18093 | 19.6% |
-| audit.onboarding | 5728 | 5467 | 4.6% |
-| debt.standard | 15747 | 10434 | 33.7% |
-| health.source | 27254 | 14551 | 46.6% |
-| health.ledger | 14973 | 7017 | 53.1% |
-| test.standard | 31480 | 15978 | 49.2% |
-| test.stateful | 33277 | 17775 | 46.6% |
-| test.numeric | 45055 | 27576 | 38.8% |
-| test.replay | 47927 | 31259 | 34.8% |
-| verify.go | 8755 | 5836 | 33.3% |
-| verify.predicate | 8801 | 6079 | 30.9% |
-| verify.batch | 10503 | 7584 | 27.8% |
+| review.quick | 10591 | 5461 | 48.4% |
+| review.standard | 11519 | 10528 | 8.6% |
+| review.runtime | 4852 | 4092 | 15.7% |
+| review.stream | — | 12354 | — |
+| review.configured | — | 18045 | — |
+| audit.standard | 8797 | 8398 | 4.5% |
+| audit.refactor | 18093 | 9161 | 49.4% |
+| audit.patch | — | 17401 | — |
+| audit.onboarding | 5467 | 5176 | 5.3% |
+| debt.standard | 10434 | 8826 | 15.4% |
+| health.source | 14551 | 12659 | 13.0% |
+| health.ledger | 7017 | 5057 | 27.9% |
+| test.standard | 15978 | 12532 | 21.6% |
+| test.clean.zh | — | 22599 | — |
+| test.stateful | 17775 | 16282 | 8.4% |
+| test.numeric | 27576 | 26036 | 5.6% |
+| test.replay | 31259 | 22688 | 27.4% |
+| verify.go | 5836 | 5754 | 1.4% |
+| verify.predicate | 6079 | 5997 | 1.3% |
+| verify.field | — | 6668 | — |
+| verify.batch | 7584 | 7502 | 1.1% |
+| test.replay.t5 | — | 25507 | — |
+| test.numeric.t5 | — | 26553 | — |

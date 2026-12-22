@@ -39,9 +39,9 @@ const witness = guide('test', 'witness');
 const verify = [setup('verify'), select(read('_shared/common'), '6–20')];
 const verifyPlan = setup('verify');
 const commonRanges = verifyPlan.match(/verify-guide.md lines (.*) and the selected/)[1];
-const contract = label => {
+const contract = (label, integration = false) => {
   const range = label === 'Batch updates'
-    ? guide('verify', 'batch').match(/Field match .*/)[0] + ' ' + verifyPlan.match(/Add lines (\d+)/)[1] + '–$'
+    ? guide('verify', 'batch').match(/Field match .*/)[0] + (integration ? ' ' + verifyPlan.match(/Add lines (\d+)/)[1] + '–$' : '')
     : verifyPlan.split('\n').find(line => line.startsWith('| ' + label + ' |'));
   return select(guide('verify'), commonRanges + ' ' + range);
 };
@@ -49,6 +49,7 @@ const routes = {
   'review.quick': [setup('review'), plan],
   'review.standard': review,
   'review.runtime': [setup('review'), behavior],
+  'review.stream': [...review, read('_shared/runtime')],
   'review.configured': [...review, select(read('_shared/common'), '98–174'), select(read('_shared/decay-risks'), '62–122'), select(read('_shared/source-coverage'), '34–50')],
   'audit.standard': [setup('audit'), plan, select(audit, sed(setup('audit'), 'architecture-guide'))],
   'audit.refactor': [setup('audit'), plan, select(audit,
@@ -59,14 +60,23 @@ const routes = {
   'health.source': [setup('health'), plan, identity, health, ledger],
   'health.ledger': [setup('health'), health.slice(health.indexOf('### Step 2')), ledger],
   'test.standard': [...scan, select(guide('test'), core)],
+  'test.clean.zh': [...scan, behavior, replay, select(witness,'1–8 12–29 42–70 89–96 285–294'), select(guide('test'), core)],
   'test.stateful': [...scan, behavior, guide('test', 'business'), select(guide('test'), core + ' ' + setup('test').match(/\| Accumulation.*/)[0])],
   'test.numeric': [...scan, behavior.split('## Retries')[0], numeric, replay, select(read('_shared/test-decay-risks'), '170–216'),
     select(guide('test'), sed(numeric, 'test-guide')), select(witness, sed(numeric, 'witness') + ' 71–88 97–105')],
   'test.replay': [...scan, behavior, select(guide('test'), core), replay, select(witness, '1–8 18–29 42–70 107–121 285–294')],
   'verify.go': [...verify, contract('Go handles')],
   'verify.predicate': [...verify, contract('Python predicate')],
-  'verify.batch': [...verify, guide('verify', 'batch'), contract('Batch updates')]
+  'verify.field': [...verify, guide('verify', 'batch'), contract('Batch updates')],
+  'verify.batch': [...verify, guide('verify', 'batch'), contract('Batch updates', true)]
 };
+// A concrete positive case also needs a risk section and citation evidence.
+routes['test.replay.t5'] = [...routes['test.replay'],
+  select(read('_shared/test-decay-risks'), '170–216'),
+  select(read('_shared/source-coverage'), '222–239')];
+routes['test.numeric.t5'] = [...routes['test.numeric'],
+  select(read('_shared/source-coverage'), '222–239')];
+
 // Reviewed at the end of the six changes. Budget increases need a reason
 // in the PR explaining the mandatory evidence added to that route.
 const budgets = JSON.parse(readFileSync(new URL('route-cost.json', import.meta.url)));
@@ -89,6 +99,7 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
   const required = {
     'review.quick': ['compatibility duty','unknown origin','passing baseline'],
     'review.standard': ['supported client versions','neighboring valid','rollback','design smell'],
+    'review.stream': ['Stream reads','timed budgets','shared work'],
     'review.runtime': ['failure effects','No scores'],
     'audit.refactor': ['smallest reversible','State the setup','distinguishing effect'],
     'audit.patch': ['exact candidate','syntax errors','discriminator'],
@@ -96,12 +107,14 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
     'debt.standard': ['shared migration','tie or reversal','unknown'],
     'health.source': ['a catching sibling','one scoring owner','Never move overflow','identical scope','verifyDashboard'],
     'health.ledger': ['suppliedCappedLedger','verifyDashboard','terminal newline'],
+    'test.clean.zh': ['未发现问题。','未發現問題。','--joint','no unresolved evidence'],
     'test.standard': ['wrong oracle','passing baseline','Check independence'],
     'test.numeric': ['Production defect (unscored)','--joint','---REPORT---','empty issues and digest'],
     'test.stateful': ['Stateful test evidence','reused mutable'],
     'test.replay': ['--final','--joint','controls'],
     'verify.go': ['verify_handles','open-handle','unverified'],
     'verify.predicate': ['bounded search','all integers','lean_review'],
+    'verify.field': ['index only','application reach','integration evidence','checkRun'],
     'verify.batch': ['verify_batch','multi-file CI gates','failure']
   };
   for (const [name, parts] of Object.entries(routes)) {
@@ -118,6 +131,10 @@ test('each diagnostic control has supporting, protected, uncertain and refuting 
   const data = readFileSync(new URL('../evals/behavior/decision-controls.md', import.meta.url),'utf8');
   const rows = data.split('## Reading budgets')[0].split('\n').filter(line => line.startsWith('| ')).slice(2);
   assert.equal(rows.length,22);
+  const labels = rows.map(row => row.split('|')[1].trim());
+  assert.equal(new Set(labels).size, rows.length);
+  for (const mode of ['Review','Audit','Debt','Health','Test','Verify'])
+    assert.ok(labels.filter(label => label.split(' ')[0] === mode).length >= 2, mode);
   for (const row of rows) {
     const cases = row.split('|').slice(2,-1).map(field => field.trim());
     assert.equal(cases.length,4);
@@ -131,4 +148,10 @@ test('ambiguous requests name the adjacent owner in the exclusion', () => {
     test: 'review', audit: 'debt', debt: 'audit', health: 'audit', review: 'verify'
   })) assert.ok(setup(mode).split('Do NOT trigger for:')[1].split('metadata:')[0]
     .includes('brooks-' + owner), mode);
+});
+
+test('documented route budgets match the checked fixture', () => {
+  const doc = readFileSync(new URL('../evals/behavior/decision-controls.md', import.meta.url),'utf8');
+  const rows = [...doc.matchAll(/^\| ([a-z.0-9]+) \| (?:\d+|—) \| (\d+) \|/gm)];
+  assert.deepEqual(Object.fromEntries(rows.map(([,key,size]) => [key,Number(size)])), budgets);
 });
