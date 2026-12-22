@@ -45,6 +45,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const updated = testIndex(readFileSync(new URL('test-guide.md', setup), 'utf8'), readFileSync(setup, 'utf8'));
     writeFileSync(new URL('batch.md', base), output);
     writeFileSync(setup, updated);
+    const numeric = new URL('numeric.md', setup);
+    writeFileSync(numeric, numericIndex(readFileSync(new URL('test-guide.md', setup), 'utf8'),
+      readFileSync(numeric, 'utf8')));
   } else process.stdout.write(output);
 }
 
@@ -84,4 +87,18 @@ export function testIndex(guide, setup) {
     result = result.replace(pattern, (_, prefix) => prefix + ranges(key) + ' |');
   }
   return result;
+}
+
+export function numericIndex(guide, setup) {
+  const lines = guide.split('\n');
+  const anchor = prefix => {
+    const hits = lines.flatMap((line, i) => line.startsWith(prefix) ? [i + 1] : []);
+    if (hits.length !== 1) throw new Error('Missing or ambiguous numeric section: ' + prefix);
+    return hits[0];
+  };
+  const range = (from, until) => anchor(from) + ',' + (anchor(until) - 1) + 'p';
+  const ranges = [range('## Before You', '**Walk a schedule'),
+    range('If only an excerpt', 'For requested comparisons'),
+    range('Before scoring', '**Key compound'), anchor('**Reconcile by behavior') + ',$p'];
+  return setup.replace(/sed -n '[^']+' test-guide[.]md/, () => "sed -n '" + ranges.join(';') + "' test-guide.md");
 }

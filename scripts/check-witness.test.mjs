@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { check } from '../skills/brooks-test/scripts/check-witness.mjs';
+import { check, replayCounts } from '../skills/brooks-test/scripts/check-witness.mjs';
 
 const result=row=>check({rows:[row]}).results[0];
 const min=limit=>['if',['>','$1',limit],'$0',['u32','$1']];
@@ -182,4 +182,17 @@ test('path source, rendered tuple, severity, grouping and total must agree',()=>
   }
   assert.equal(check({...data,markdown:markdown.replace('75/','80/')}).score,undefined);
   assert.throws(()=>check({...data,markdown:markdown.replace(findings,findings+'\n'+findings)}),/duplicate rendered/);
+});
+
+test('compact counts distinguish repeated inputs, edits and replay groups',()=>{
+  const one=ssh(2);
+  const second={...one,tuple:[...one.tuple.slice(0,3),[32769,32768],32768,32769]};
+  const another={...one,tuple:[143,...one.tuple.slice(1)]};
+  const replay=check({rows:[one,second,another]});
+  assert.deepEqual(replay.issues,[]);
+  assert.deepEqual(replayCounts(replay.groups),{tuples:3,edits:2,groups:1});
+  assert.deepEqual(replayCounts(check({rows:[ssh(1)]}).groups),{tuples:0,edits:0,groups:0});
+  const failed=check({rows:[{...one,controls:[[[32768,1000],999]]}]});
+  assert.deepEqual(failed.issues,[[0,'baseline mismatch']]);
+  assert.equal(replayCounts(failed.groups).edits,0);
 });

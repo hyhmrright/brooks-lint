@@ -1,50 +1,30 @@
 # Source replay selection
 
-Select one AST mode in this order for discovery and joint replay.
-For a single Boolean return over an explicitly exhaustive ordered
-list of up to 64 distinct, independently required inputs, use
-"probes":"cases" inside ast, even for compound comparisons. Copy
-the full domain in contract order. One assertion can catch many
-edits. Use exactly one T5 per returned group with all its tuples.
-Never infer exhaustiveness from samples. Otherwise use "threshold"
-for one integer comparison with a parameter on the right (one
-finding per surviving outcome), or "paths" for compound predicates,
-nested min/max and consecutive early returns.
-For guarded numeric ranges
-returning the input as fallback use "probes":"interval" instead
-when min/max bindings are available. Check both endpoints and a
-noncentral interior point when legal. Preserve the fallback group.
-TypeScript interval mode defaults to float for number. Use int
-for explicitly integer contracts. For typed AST discovery
-use --brief with the same block to omit excluded edits, then
---joint with every surviving tuple. Check for other duties beyond
-generated edits. For TypeScript, a numeric branch may return its
-input instead of a constant. For other scalar
-decisions start with "probes":"extended" inside ast.
-Keep every surviving tuple in its returned group, including equivalent
-edits. Never replace this replay with a smaller handpicked subset.
-Declare ast.types in parameter order for fractional inputs
-("float") and printable ASCII ("string"). Use the full ordered domain,
-including any fractional values. Keep min/max calls and len intact.
-Check the explicit connective with exactly one side true. For short files,
-paste the exact file prefix and `---BODY---` as in witness.md so the
-calculator derives line numbers. Always compare returned anchors with
-independently numbered source before reporting. Use its specialized
-whole-function or compound modes for schedules, clamps, wrapping, caps,
-splitting, paired limits, containment and clipped percentages. Trace
-callers and check every baseline. Distinguish a check that registers a
-callback from one that asserts its result. If a caller is missing,
-look for its definition in scope before deciding whether to score.
-Reconcile previous groups only after
-fresh discovery. Include all tuples for each independent decision in
-one finding. Probe remaining gaps separately. Use explicit rows when
-source mode cannot represent the complete evidence. State the limits
-of the replay in the suite map.
+Set ast.probes once in this order. Keep domain and controls fixed.
 
-For paths and interval use the batched history check in numeric.md once
-for additional proposals. Skip individual `--proposal` calls unless
-debugging. For other modes use `--proposal` with the same typed
-block and controls for each supported extra edit.
+- cases for a single Boolean return with up to 64 explicit exhaustive,
+  independently required inputs. Copy every row in contract order.
+  Never infer independence from samples.
+- threshold for one integer comparison against a parameter on the right.
+  Separate surviving acceptance and rejection.
+- interval for numeric guards returning the input as fallback with available
+  min/max. Check endpoints and off-center interior. TypeScript defaults to
+  float here. Specify int for integer contracts.
+- paths for compound predicates, nested min/max or consecutive early returns.
+- extended for other supported scalars. Declare ast.types in parameter order
+  for float or printable ASCII string. Keep fractional inputs, min/max and len.
+  Check each connective with exactly one side true.
+
+Use --brief then --joint on the same literal block. Verify anchors against
+numbered source. Counts summarize tuples, distinct line edits and replay
+groups only. Check exclusions via --block when disputed. Probe duties beyond
+generated edits. Recheck history after fresh discovery. For paths and interval
+batch proposals per numeric.md. Otherwise use --proposal per supported edit.
+Keep one T5 per group with every tuple including equivalent edits.
+Use witness.md specialized modes for schedules, wrapping, splitting, clamps,
+paired limits, containment or clipped percentages. Use explicit rows only
+when source cannot represent the evidence. Trace assertions through callers
+including callback results. State scope limits in the map.
 
 ## Delivery
 
@@ -56,7 +36,7 @@ nonempty `## Test Suite Map` before Findings and use one
 `Source: Book Title — Principle` per finding. Preserve a host-specified
 `compact.mapOpener` verbatim as the first nonblank map line.
 **Last action before sending an English source replay report** — use
-the full source JSON check in numeric.md or run
+full source JSON with markdown per witness.md or run
 `node <this-skill>/scripts/check-witness.mjs --joint` using the same
 block, then `---REPORT---` and the entire proposed answer in that
 stdin. Preserve every character, including trailing spaces. Use
