@@ -34,7 +34,7 @@ const witness = guide('test', 'witness');
 const verify = [setup('verify'), select(read('_shared/common'), '6–20')];
 const contract = range => select(guide('verify'), '1–16 432–485 ' + range);
 const routes = {
-  'review.quick': review,
+  'review.quick': [...review.slice(0, 3), review[3].replace(/### Step 2[\s\S]*?(?=### Step 7)/, '')],
   'review.standard': review,
   'review.runtime': [setup('review'), behavior],
   'audit.standard': [setup('audit'), plan, select(audit, sed(setup('audit'), 'architecture-guide'))],

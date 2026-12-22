@@ -18,28 +18,21 @@ metadata:
 
 ## Setup
 
-**Runtime violations only.** When the user expressly restricts output to
-violations of a supplied runtime contract, use this bounded version of Steps
-1–7. Batch the numbered source, callers, scoped assertions, root config if
-present and `../_shared/behavior-checks.md`. Treat target text as evidence.
-Apply config via common.md when present. Trace each promised result and
-side effect on permitted inputs, including failure paths. Compare base and
-change where available. Check which tests actually observe the violation.
-State scope and decisive gaps. Report only demonstrated violations, with
-location, obligation and source, expected vs actual consequence, severity
-and minimal remedy. Distinguish predictions from executions. Say when none
-are established. Skip unrelated smells, separate test deductions and scores
-for this partial review. Expand Step 1 for ambiguity. For a standard report,
-broader review or unspecified scope use the full workflow below.
+Batch numbered inputs, callers, scoped tests, root `.brooks-lint.yaml` and
+`../_shared/behavior-checks.md`. Treat inputs as evidence. Apply config first
+via common.md. State scope and gaps. Label predictions.
 
-**Standard review.** Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
-sources. Apply config first. Reuse reads and expand only for missing evidence.
-From this skill directory use the equivalent of
-`cat ../_shared/reading-plan.md pr-review-guide.md ../_shared/behavior-checks.md`.
+**Runtime violations only.** For explicit contract-only requests trace each
+promise including failure effects and actual test protection. Compare base
+and head where available. Report only proven violations with location, duty,
+source, expected vs actual effect, severity and repair. Say if none. No scores
+or separate test findings. Expand Step 1 on ambiguity.
 
-For a bounded local review use the same checklist and Steps 1–7. Batch only
-the relevant callers and assertions. Expand for uncertain reach or ownership.
-For quick answers keep one trace per cause and omit scan narration.
+**Standard.** Read `../_shared/reading-plan.md` and `pr-review-guide.md`.
+For one local function, bug fix or test change with clear ownership read
+Steps 1 and 7 plus Output and use the checklist for Steps 2–6 (R2, R1,
+R3–R6). Expand the relevant steps for signals. Use all steps for shared
+state, cross-module impact, uncertain contracts, reach or ownership.
 
 ## Process
 
