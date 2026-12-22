@@ -27,7 +27,9 @@ local observations unscored. Complete the others. Never narrow scope to score.
 - Debt checks R1–R6 against independent maintenance duties. Current required
   edits can suffice without history. Exclude generated copies and mechanical
   migrations. Use severity alone.
-- Test maps levels and counts. Inspect bodies for T1 and T2 including shared
+- Test maps levels and counts. Confirmed zero tests means assessed [],
+  an unscored protection limit. Never infer T5 or assurance from absence.
+  Unknown inventory blocking judgment means unassessed. Inspect bodies for T1 and T2 including shared
   fixtures, order, cleanup and lifecycle. For T4 trace a replaced subject
   to a missed effect. Allow contractual interaction checks. Mock counts and
   test names alone prove nothing. For explicit duties check T5 from a passing
@@ -101,6 +103,5 @@ Finalize the placeholder or insert the checked text-only calculation.
  explicitly excluded from deductions, with the reason]
 
 ## Recommendation
-[One paragraph: what to fix first, which dimension needs the most attention,
- suggest running the full individual skill for the worst dimension]
+[Prioritize one repair and suggest the weakest dimension’s full skill.]
 ````

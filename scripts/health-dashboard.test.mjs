@@ -372,3 +372,20 @@ test('a confirmed open defect survives rounding without charging another dimensi
   for (const invalid of [false, 'true', null])
     assert.throws(() => calculateDashboard({ ...ledger, openProductionDefect: invalid }), /openProductionDefect/);
 });
+
+test('source T5 needs a passing test and surviving edit even across owners', () => {
+  const ledger = clean();
+  assert.equal(view(calculateDashboard(ledger)).scores[3], 100);
+  const finding = {id:'gap', risk:'T5', severity:'warning'};
+  ledger.dimensions.test.findings.push(finding);
+  assert.throws(() => calculateDashboard(ledger), /passingTest/);
+  assert.doesNotThrow(() => calculateDashboard({...ledger, suppliedCappedLedger:true}));
+  finding.passingTest = 'cart.test.js asserts only quantity';
+  finding.survivingEdit = ' ';
+  assert.throws(() => calculateDashboard(ledger), /survivingEdit/);
+  finding.survivingEdit = 'drop tax';
+  assert.ok(view(calculateDashboard(ledger)).scores[3] < 100);
+  ledger.dimensions.test.findings = [];
+  ledger.dimensions.pr.findings.push({...finding, passingTest:null});
+  assert.throws(() => calculateDashboard(ledger), /passingTest/);
+});

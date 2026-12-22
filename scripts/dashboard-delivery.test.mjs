@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -16,7 +17,21 @@ test('CLI assembles fresh file, checks actual bytes and never overwrites an exis
 test('all eight retained strict failures differ only by terminal LF; checked assembly preserves it',t=>{
  const dir=mkdtempSync(join(tmpdir(),'delivery-history-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const records=JSON.parse(readFileSync('scripts/fixtures/health-regressions/delivery-records.json','utf8'));
- for(const {ordinal,answer,call} of records){assert.equal(call.result.finalReport,answer+'\n',String(ordinal));const l=call.arguments.dashboards[0].ledger,r=call.result.reports[0].report,c=call.result.reports[0].receipt;assert.equal(r,call.result.finalReport);assert.throws(()=>verifyDelivery(l,r,c,answer));assert.equal(JSON.parse(assembleDelivery(l,r,c,{})).report,r);}
+ for(const {ordinal,answer,call} of records){assert.equal(call.result.finalReport,answer+'\n',String(ordinal));const l=call.arguments.dashboards[0].ledger,r=call.result.reports[0].report,c=call.result.reports[0].receipt;assert.equal(r,call.result.finalReport);
+   const hash = text => createHash('sha256').update(text).digest('hex');
+   assert.equal(c.ledgerSha256, hash(JSON.stringify(l)));
+   assert.equal(c.reportSha256, hash(r));
+   const finding = l.dimensions.test.findings?.find(f => f.risk === 'T5');
+   if (finding) {
+     assert.throws(() => verifyDashboard(l,r), /passingTest/);
+     // Replay the archived score with the evidence now required for fresh ledgers.
+     finding.passingTest = 'existing.test.mjs checks the exported name';
+     finding.survivingEdit = ordinal === 296 ? 'omit secret' : 'include secret';
+   }
+   const receipt = finding ? verifyDashboard(l,r) : c;
+   assert.throws(()=>verifyDelivery(l,r,receipt,answer));
+   assert.equal(JSON.parse(assembleDelivery(l,r,receipt,{})).report,r);
+ }
 });
 
 test('inline dashboard preserves bytes and rejects a second score', () => {
