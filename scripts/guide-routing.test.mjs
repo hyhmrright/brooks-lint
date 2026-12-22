@@ -78,7 +78,7 @@ test('focused routes retain gates when operational details load separately', () 
   assert.match(read('test', 'test-guide'), /business.md/);
   assert.match(read('test', 'business'), /passing baseline/);
   assert.match(read('health', 'health-guide'), /unassessed one has no score/);
-  assert.match(read('health', 'score-ledger').split('\n')[135], /^## Text-only fallback/);
+  assert.match(read('health', 'score-ledger'), /^## Text-only fallback/m);
   assert.match(read('audit', 'architecture-guide'), /one build and phase/);
   assert.match(read('debt', 'debt-guide'), /Unknown count/);
 });
@@ -100,4 +100,13 @@ test('Test keeps wrong expectations distinct from production defects on both pat
   assert.match(guide, /Unknown contract or reach leaves a question/);
   assert.match(guide, /catching assertion refutes that edit alone/);
   assert.match(guide, /Strict replay retains all required groups/);
+});
+
+test('Health limits abstention and attributes causes like focused modes', () => {
+  const guide = read('health','health-guide');
+  for (const rule of ['Ignore unrelated unknowns','change a required in-scope verdict',
+    'confirmed no diff','introduced or worsened','unknown origin unscored',
+    'For T4','Allow contractual interaction checks','Missing assertion bodies',
+    'vetoes that edit alone','one scoring owner'])
+    assert.ok(guide.includes(rule),rule);
 });

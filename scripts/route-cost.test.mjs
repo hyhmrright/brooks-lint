@@ -25,7 +25,7 @@ const sed = (text, file) => text.split("' " + file + '.md')[0].split("sed -n '")
 const review = [setup('review'), plan, behavior, guide('review', 'pr-review-guide')];
 const audit = guide('audit', 'architecture-guide');
 const health = guide('health');
-const ledger = select(guide('health', 'score-ledger'), '1–83 98–130 155–$');
+const ledger = guide('health', 'score-ledger').split('## File commands')[0];
 const core = sed(setup('test'), 'test-guide');
 const scan = [setup('test'), plan, behavior];
 const numeric = guide('test', 'numeric');
