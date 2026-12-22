@@ -39,7 +39,7 @@ Just ask — Bob routes to a skill from its `description`:
 
 For explicit invocation, type `/` followed by the skill token in the chat prompt, or type it by
 hand: `/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`,
-`/brooks-sweep`, and (from the 2.2.0 source) `/brooks-verify`. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source →
+and `/brooks-verify`. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source →
 Consequence → Remedy) and the Health Score rules; Bob also loads `~/.bob/AGENTS.md` plus every
 `AGENTS.md` from the project root down to your working directory.
 

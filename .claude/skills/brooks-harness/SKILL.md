@@ -14,7 +14,7 @@ description: >
   audit", "do the X part again".
   Do NOT trigger for: USING the brooks-lint analysis skills on some target codebase
   (that's brooks-review / brooks-audit / brooks-debt / brooks-test / brooks-health /
-  brooks-sweep); generic questions about brooks-lint that don't ask to change it; or
+  brooks-verify); generic questions about brooks-lint that don't ask to change it; or
   maintenance of a different plugin.
 disable-model-invocation: false
 ---

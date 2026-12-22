@@ -30,11 +30,11 @@ Just ask — OpenCode auto-selects skills from each `description`:
 - "audit the architecture" → `brooks-audit`
 - "where's our worst tech debt?" → `brooks-debt`
 
-On OpenCode v2, each of the seven source skills sets `metadata: opencode/slash: "true"`
+On OpenCode v2, each of the six source skills sets `metadata: opencode/slash: "true"`
 to register its name in the slash menu.
 
 ```
-/brooks-review  /brooks-audit  /brooks-debt  /brooks-test  /brooks-health  /brooks-sweep  /brooks-verify
+/brooks-review  /brooks-audit  /brooks-debt  /brooks-test  /brooks-health  /brooks-verify
 ```
 
 Two alternatives work regardless: `/skills` lists every discovered skill so you can pick one, and

@@ -30,7 +30,7 @@ Do not add fields to a scoring ledger or change a supplied adjudication.
 
 ## Evidence reuse
 
-In Health and Sweep keep one private inventory per snapshot. Record scope,
+In Health keep one private inventory per snapshot. Record scope,
 config, source and test revisions (including local edits), and the relevant
 caller, assertion or dependency edges for each witness. Reference the same
 evidence across dimensions. Each dimension must still check its own duties.

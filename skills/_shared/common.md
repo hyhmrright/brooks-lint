@@ -134,11 +134,6 @@ maturity stages. One of:
 
 See **Health Score Calculation** below for the per-preset deduction weights.
 
-**`sweep`** — Full Sweep only. `max_iterations` (default 3) caps all repair
-rounds, including the initial and Critical-only rounds. Use a positive integer;
-warn and fall back to 3 otherwise. Stop earlier on no progress or a user budget,
-and report the remainder as unresolved. Ignored by every other mode.
-
 **Minimal example:**
 ```yaml
 version: 1
@@ -149,8 +144,6 @@ severity:
   R1: suggestion
 ignore:
   - "**/*.generated.*"
-sweep:
-  max_iterations: 3
 ```
 
 If `.brooks-lint.yaml` contains a `custom_risks` map, read `custom-risks-guide.md`
@@ -188,8 +181,7 @@ limitation; an empty input or failed input collection is not a clean review.
 
 The CI runner supports `review` on an actual collected diff only. Other modes need
 an interactive agent with the required project access. API evals may diagnose
-explicitly supplied fixtures with the five read-only modes; they cannot execute
-Full Sweep. All six modes remain available to interactive agents.
+explicitly supplied fixtures with the five read-only modes.
 
 ## Auto Scope Detection
 
@@ -235,8 +227,7 @@ and fixed structural headers from the template below (`Findings`, `Summary`,
 
 **Machine-readable report contract:** Emit one integer score from 0 through 100 on
 the score line. Use `Health Score` for review/audit/debt/test, `Composite Score` for
-health and sweep's final dashboard. Historical sweep reports may use
-`After: N/100`; the parser retains that compatibility. Keep current score labels in English, including when prose is translated. Do not emit a score for
+health. Keep current score labels in English, including when prose is translated. Do not emit a score for
 onboarding, skipped runs, or an incomplete review. Every finding must include its
 risk code in the bold title, an explicit severity, and non-empty Symptom, Source,
 Consequence, and Remedy fields. Include the literal English severity word in each
@@ -248,7 +239,7 @@ do not substitute a score for evidence that the review ran.
 ````
 # Brooks-Lint Review
 
-**Mode:** [PR Review / Architecture Audit / Tech Debt Assessment / Test Quality Review / Health Dashboard / Full Sweep]
+**Mode:** [PR Review / Architecture Audit / Tech Debt Assessment / Test Quality Review / Health Dashboard]
 **Scope:** [file(s), directory, or description of what was reviewed]
 **Health Score:** XX/100
 
@@ -309,8 +300,7 @@ Remedy: ...
 When the user passes `--fix` or asks to "fix the findings", read
 `remedy-guide.md` from the `_shared/` directory before writing the report. It
 sharpens each Remedy into a concrete action — the diagnostic modes still do not
-edit files. Full Sweep is the mode that applies fixes, and it follows
-`brooks-sweep/sweep-guide.md` instead.
+edit files.
 
 ## Health Score Calculation
 

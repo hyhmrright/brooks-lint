@@ -79,7 +79,7 @@ Just ask — dsh routes to a skill from its `description`:
 - "where's our worst tech debt?" → `brooks-debt`
 
 For explicit invocation, type `/` in the Web UI prompt and pick the skill, or type the token by hand:
-`/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`, `/brooks-sweep`. With the seventh skill installed, use `/brooks-verify` for a supported contract.
+`/brooks-review`, `/brooks-audit`, `/brooks-debt`, `/brooks-test`, `/brooks-health`. Use `/brooks-verify` for a supported contract.
 dsh recognises a whitespace-bounded `/name` anywhere in a message and injects that skill's body
 deterministically. The repo's `AGENTS.md` carries the Iron Law (Symptom → Source → Consequence →
 Remedy) and the Health Score rules; dsh also loads `$DSH_HOME/AGENTS.md` plus every `AGENTS.md` from

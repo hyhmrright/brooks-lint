@@ -113,8 +113,8 @@ test('mode registry shares review test knowledge and restricts tool-less runners
   for (const code of ['T1', 'T4', 'T5']) assert.match(prompt, new RegExp(`## Risk ${code}:`));
   assert.deepEqual(modesForRunner('ci'), ['review']);
   assert.deepEqual(modesForRunner('eval'), ['review', 'audit', 'debt', 'test', 'health']);
-  assert.throws(() => assertRunnerMode('sweep', 'ci'), /not supported/);
-  assert.throws(() => assertRunnerMode('sweep', 'eval'), /not supported/);
+  assert.throws(() => assertRunnerMode('sweep', 'ci'), /Unknown mode/);
+  assert.throws(() => assertRunnerMode('sweep', 'eval'), /Unknown mode/);
   assert.throws(() => assertRunnerMode('toString', 'ci'), /Unknown mode/);
 });
 

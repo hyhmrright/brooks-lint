@@ -54,8 +54,8 @@ and scorer checks. Disclose conflicts.
 ## Report
 
 Follow the mode template. Use common.md for full rules when needed (severity
-59–97, config 98–181, runner and scope 182–209, template 227–306, remedy and
-scoring 307–327, permitted history and interactive triage 328–367). Load applicable
+59–97, config 98–174, runner and scope 175–201, template 219–297, remedy and
+scoring 298–317, permitted history and interactive triage 318–357). Load applicable
 optional sections, including Remedy Mode before requested fixes. Never write
 history in read-only runs. Keep the evidence once per cause. Omit scan narration.
 

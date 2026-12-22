@@ -30,7 +30,7 @@ test("bundled provider discovers all bundled skills and loads their bodies and s
   const source = provider();
   const candidates = await source.list();
   assert.deepEqual(candidates.map((item) => item.name), [
-    "brooks-audit", "brooks-debt", "brooks-health", "brooks-review", "brooks-sweep", "brooks-test", "brooks-verify",
+    "brooks-audit", "brooks-debt", "brooks-health", "brooks-review", "brooks-test", "brooks-verify",
   ]);
   const root = fileURLToPath(new URL("../skills/", import.meta.url));
   for (const candidate of candidates) {

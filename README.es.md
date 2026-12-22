@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.2.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Seis flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas, un panel de salud y reparaciones acotadas, basados en catorce libros clásicos de ingeniería de software. La séptima habilidad verifica contratos explícitos de código con Lean 4.
+Cinco flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas y un panel de salud, basados en catorce libros clásicos de ingeniería de software. La sexta habilidad verifica contratos explícitos de código con Lean 4.
 
 Versiones publicadas: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -34,7 +34,7 @@ Esto instala el código actual en el directorio global de habilidades de Codex. 
 
 Instala la última versión publicada con Node.js 20+: `npx brooks-lint@latest install codex`. Consulta [primeros pasos](docs/getting-started.md) para otros destinos.
 
-Instala la versión 2.2.0 desde npm o usa `main` para obtener las siete habilidades, incluida `brooks-verify`. Verify requiere Python 3, un ejecutable de confianza de Lean 4 en PATH y un directorio temporal con permisos de escritura.
+npm 2.2.0 y `main` incluyen `brooks-verify`. Verify requiere Python 3, un ejecutable de confianza de Lean 4 en PATH y un directorio temporal con permisos de escritura.
 
 ## Elegir el flujo más acotado para la tarea
 
@@ -45,12 +45,11 @@ Instala la versión 2.2.0 desde npm o usa `main` para obtener las siete habilida
 | `$brooks-debt` | Clasificación de deuda de mantenimiento, prioridades y plan de pago. | No |
 | `$brooks-test` | Una suite existente: fallos que sus aserciones detectan o dejan pasar. | No |
 | `$brooks-health` | Evaluación abreviada de cuatro dimensiones y un panel limitado por la evidencia. | No |
-| `$brooks-sweep` | Diagnosticar y aplicar reparaciones autorizadas y verificables dentro de un alcance definido. | Sí |
 | [`$brooks-verify`](docs/lean-review.md) | Contrastar un archivo fuente admitido con un contrato independiente mediante Lean 4. Devuelve una prueba reproducible, un contraejemplo certificado o el motivo por el que no pudo verificar el contrato. | No |
 
 En proyectos nuevos, la verificación de actualizaciones de varios archivos es opcional. Para exigirla en CI, fija la versión y la invocación de la herramienta, comprueba la prueba de Lean vinculada al código fuente y ejecuta la CLI real para contrastar el código de salida, el orden de los cambios y los bytes finales. [Resultados y comandos de reproducción](docs/research/001-evidence.md).
 
-Codex usa `$brooks-review`; los demás entornos tienen su propia sintaxis. La activación por lenguaje natural depende del entorno y del modelo. Health no sustituye cuatro auditorías exhaustivas. Sweep necesita herramientas de edición y verificación, respeta la autorización existente y no vuelve a pedir permiso solo porque cambien varios archivos.
+Codex usa `$brooks-review`; los demás entornos tienen su propia sintaxis. La activación por lenguaje natural depende del entorno y del modelo. Health no sustituye cuatro auditorías exhaustivas.
 
 ## Cómo interpretar un informe
 
@@ -60,7 +59,7 @@ La puntuación resume los hallazgos retenidos según la configuración; **no es 
 
 La herramienta de entrega compara los bytes proporcionados con el informe finalizado y su recibo. No verifica la verdad del diagnóstico, la presentación posterior en una interfaz ni el transporte. Si no se puede ejecutar, deben declararse los límites sin inventar recibos. [Registro y contrato de herramientas](skills/brooks-health/score-ledger.md).
 
-Sweep permite por defecto **tres rondas de reparación en total**, incluida la inicial y las dedicadas solo a Critical. También respeta los presupuestos de tiempo y herramientas. Explica la causa de parada y lo pendiente. Un alcance local limpio puede coexistir con dimensiones más amplias desconocidas. [Guía](skills/brooks-sweep/sweep-guide.md).
+[† Sweep se retiró de main y sigue en npm 2.2.0](docs/getting-started.md#sweep)
 
 ## Vocabulario de riesgos
 
@@ -98,7 +97,7 @@ La [matriz de fuentes](skills/_shared/source-coverage.md) documenta conceptos, c
 
 ## Benchmark: qué aporta cada una de las seis habilidades
 
-Empieza con una tarea que ya necesitas resolver: una revisión con un ejemplo concreto, un diagnóstico de dependencias, un plan de deuda, una laguna en las pruebas, un informe acotado o una reparación verificada. Mostramos **las seis habilidades evaluadas**, incluidos empates y retrocesos. La utilidad del flujo y la mejora medida son afirmaciones distintas.
+Empieza con una tarea que ya necesitas resolver: una revisión con un ejemplo concreto, un diagnóstico de dependencias, un plan de deuda, una laguna en las pruebas, un informe acotado. Mostramos **las seis habilidades evaluadas**, incluidos empates y retrocesos. La utilidad del flujo y la mejora medida son afirmaciones distintas.
 
 | Experimento | Habilidad y evidencia | Base → habilidad | Cambio observado |
 |---|---|---:|---|
@@ -107,7 +106,7 @@ Empieza con una tarea que ya necesitas resolver: una revisión con un ejemplo co
 | E1 | [test](docs/benchmark-evidence.md#test-the-difference-and-the-correction) | 5/6 → 6/6 | **+1 respuesta aprobada**; BV5-23 |
 | E2 | [debt](docs/benchmark-evidence.md#debt--older-case-only-baseline) | 11/15 → 12/15 | **+1 respuesta completa y respaldada**; base antigua |
 | E3 | [health](docs/benchmark-evidence.md#health--adverse-result-remains-visible) | 15/18 → 10/18 | **−5 respuestas aprobadas**; abstención excesiva |
-| E3 | [sweep](docs/benchmark-evidence.md#sweep--advantage-limited-to-one-family) | 15/18 → 18/18 | **+3 respuestas aprobadas**; repeticiones de una familia |
+| E3 | [sweep †](docs/benchmark-evidence.md#sweep--advantage-limited-to-one-family) | 15/18 → 18/18 | **+3 respuestas aprobadas**; repeticiones de una familia |
 
 **Compara dentro de cada experimento, sin clasificar entre filas.** E1: lista genérica frente a instrucciones enfocadas, seis casos por habilidad y una respuesta por grupo. E2: base antigua con solo el caso frente a instrucciones, cinco casos de debt con tres repeticiones; cuenta respuestas completas y respaldadas, no las aprobaciones principales de E1. E3: lista genérica frente a instrucciones completas en la campaña de 72 respuestas de health/sweep, 18 por habilidad y grupo. La ventaja de sweep se limita a una familia de selección por prioridad. Las correcciones posteriores de health tienen cobertura offline, pero **no una comparación de eficacia posterior completada**. No se pueden sumar como precisión global ni como clasificación de las seis habilidades.
 
@@ -128,7 +127,6 @@ Son instrucciones iniciales y entregables previstos, no victorias adicionales de
 | `$brooks-debt` | Prioriza estos problemas de mantenimiento por impacto en los cambios y propone el menor paso de amortización. |
 | `$brooks-test` | Muestra una implementación defectuosa que estas pruebas aceptarían y la aserción que la distingue. |
 | `$brooks-health` | Evalúa este alcance con un único registro de hallazgos; separa problemas respaldados, dimensiones sin hallazgos y desconocidas. |
-| `$brooks-sweep` | Diagnostica y repara este alcance autorizado en un máximo de tres rondas; ejecuta las comprobaciones disponibles e informa de lo pendiente. |
 
 Son casos de desarrollo relacionados, con evaluación no independiente. Las repeticiones no son proyectos independientes. Las instrucciones estáticas no prueban el descubrimiento nativo, todos los modelos ni todo el árbol de código fuente.
 
@@ -164,8 +162,6 @@ version: 1
 strictness: balanced
 ignore:
   - "**/vendor/**"
-sweep:
-  max_iterations: 3
 # Optional: deliberately omit a risk from this review.
 # disable:
 #   - T5

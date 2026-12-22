@@ -7,7 +7,7 @@
 ![Source version](https://img.shields.io/badge/version-2.2.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-六個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板與限定範圍的修復，以十四本經典軟體工程書籍為基礎。 第七個技能使用 Lean 4 驗證明確寫出的程式碼契約。
+五個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板，以十四本經典軟體工程書籍為基礎。 第六個技能使用 Lean 4 驗證明確寫出的程式碼契約。
 
 已發布版本：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
@@ -34,7 +34,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 使用 Node.js 20+ 安裝最新發布版本：`npx brooks-lint@latest install codex`。其他安裝目標見[入門指南](docs/getting-started.md)。
 
-從 npm 安裝 2.2.0 或從 `main` 安裝，均可取得包括 `brooks-verify` 在內的七個技能。 Verify 需要 Python 3、PATH 中可信任的 Lean 4 執行檔和可寫入的暫存目錄。
+npm 2.2.0 和 `main` 均包含 `brooks-verify`。 Verify 需要 Python 3、PATH 中可信任的 Lean 4 執行檔和可寫入的暫存目錄。
 
 ## 選擇符合任務範圍的技能
 
@@ -45,12 +45,11 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 | `$brooks-debt` | 識別維護債務、排序並制定償還計畫。 | 否 |
 | `$brooks-test` | 審查現有測試：斷言能偵測和遺漏哪些失敗。 | 否 |
 | `$brooks-health` | 四個維度的簡要評估和有證據範圍限制的看板。 | 否 |
-| `$brooks-sweep` | 在限定範圍內診斷並執行已授權、可驗證的修復。 | 是 |
 | [`$brooks-verify`](docs/lean-review.md) | 使用 Lean 4 核對支援的原始檔與獨立契約，提供可重驗的證明、經驗證的反例，或無法驗證的原因。 | 否 |
 
 新專案可選用 Verify 檢查多檔案更新。對固定版本和呼叫方式啟用 CI 門檻時，須重新驗證綁定原始碼的 Lean 證明，並執行實際 CLI，核對結束碼、目標檔案的修改順序與最終位元組。[實驗結果與重現指令](docs/research/001-evidence.md)。
 
-Codex 使用 `$brooks-review`；其他宿主使用自己的呼叫方式。自然語言觸發取決於宿主和模型。Health 是摘要，不是四次窮盡式審計。Sweep 需要編輯和驗證能力，並沿用現有授權；不會僅因修改多個檔案就再次要求確認。
+Codex 使用 `$brooks-review`；其他宿主使用自己的呼叫方式。自然語言觸發取決於宿主和模型。Health 是摘要，不是四次窮盡式審計。
 
 ## 如何理解報告
 
@@ -60,7 +59,7 @@ Codex 使用 `$brooks-review`；其他宿主使用自己的呼叫方式。自然
 
 交付工具檢查提供的輸出位元組是否與定稿和憑據一致，不驗證診斷正確性、後續介面渲染或傳輸。無法執行工具時必須說明驗證限制，不得虛構憑據。詳見[評分清單與工具約定](skills/brooks-health/score-ledger.md)。
 
-Sweep 預設最多 **三輪修復總計**，包括首輪及僅處理 Critical 的輪次；同時遵守使用者的時間和工具預算。停止時報告有證據支援的原因與未解決項。局部範圍已乾淨，可以與更廣維度仍未知同時成立。詳見 [Sweep 指南](skills/brooks-sweep/sweep-guide.md)。
+[† Sweep 已從 main 退役，npm 2.2.0 仍包含此技能](docs/getting-started.md#sweep)
 
 ## 風險分類
 
@@ -98,7 +97,7 @@ Sweep 預設最多 **三輪修復總計**，包括首輪及僅處理 Critical �
 
 ## Benchmark：六個技能，分別帶來什麼
 
-從一件你本來就要做的事開始：帶反例的程式碼審查、依賴診斷、債務償還計畫、測試缺口分析、有範圍的健康報告或經過驗證的修復。下表直接展示**參評的六個技能**，包括持平和退步。工作流程的用途與實測提升分開說明。
+從一件你本來就要做的事開始：帶反例的程式碼審查、依賴診斷、債務償還計畫、測試缺口分析、有範圍的健康報告。下表直接展示**參評的六個技能**，包括持平和退步。工作流程的用途與實測提升分開說明。
 
 | 實驗 | 技能與證據 | 基線 → 技能 | 觀察到的變化 |
 |---|---|---:|---|
@@ -107,7 +106,7 @@ Sweep 預設最多 **三輪修復總計**，包括首輪及僅處理 Critical �
 | E1 | [test](docs/benchmark-evidence.md#test-the-difference-and-the-correction) | 5/6 → 6/6 | **多 1 份通過回答**；BV5-23 |
 | E2 | [debt](docs/benchmark-evidence.md#debt--older-case-only-baseline) | 11/15 → 12/15 | **多 1 份完整且有支持的回答**；舊基線 |
 | E3 | [health](docs/benchmark-evidence.md#health--adverse-result-remains-visible) | 15/18 → 10/18 | **少 5 份通過回答**；過度棄評 |
-| E3 | [sweep](docs/benchmark-evidence.md#sweep--advantage-limited-to-one-family) | 15/18 → 18/18 | **多 3 份通過回答**；同一案例族的重複 |
+| E3 | [sweep †](docs/benchmark-evidence.md#sweep--advantage-limited-to-one-family) | 15/18 → 18/18 | **多 3 份通過回答**；同一案例族的重複 |
 
 **只在同一實驗內比較，不跨行排名。** E1：通用清單對照精簡技能指導，每技能六案例、每組各一次。E2：舊的僅案例基線對照技能指導，五個 debt 案例各重複三次；統計完整且有支持的回答，不是 E1 的主要行為通過數。E3：通用清單對照完整技能指導，來自 72 份 health/sweep 回答的實驗，每技能每組 18 份。sweep 的優勢僅來自一個優先級路由案例族。health 後續修復有離線覆蓋，但**尚無完成的修復後效果驗證**。這些數字不能合成總體正確率或六技能排行榜。
 
@@ -128,7 +127,6 @@ Sweep 預設最多 **三輪修復總計**，包括首輪及僅處理 Critical �
 | `$brooks-debt` | 按變更影響排列這些維護問題，給出最小償還步驟。 |
 | `$brooks-test` | 展示一種現有測試會放過的錯誤實作，以及能區分它的斷言。 |
 | `$brooks-health` | 用一份發現清單評估這個範圍，區分有依據的問題、無發現維度和未知項。 |
-| `$brooks-sweep` | 在最多三輪內診斷並修復這個已授權範圍，執行可用檢查，報告剩餘問題。 |
 
 研究使用相關的開發自編案例與非獨立評分；重複回答不是獨立專案。靜態提供指引不驗證原生技能探索、所有模型或整個專案的原始碼。
 
@@ -164,8 +162,6 @@ version: 1
 strictness: balanced
 ignore:
   - "**/vendor/**"
-sweep:
-  max_iterations: 3
 # Optional: deliberately omit a risk from this review.
 # disable:
 #   - T5

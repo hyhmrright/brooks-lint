@@ -31,7 +31,7 @@ right risk codes and, just as important, *stays silent* where it should.
 3. **`expected_output` is semantic, not verbatim.** Describe the Iron Law finding
    (Symptom + the risk code) and a Health Score range. The evaluator matches meaning.
    For false-positive / tradeoff scenarios, describe what must NOT appear.
-4. **`mode`** must be one of: `review`, `audit`, `debt`, `test`, `health`, `sweep`.
+4. **`mode`** must be one of: `review`, `audit`, `debt`, `test`, `health`, `verify`.
 
 ## Why false-positive scenarios matter
 

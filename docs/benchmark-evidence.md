@@ -6,7 +6,7 @@ versions match the current source tree. It does not authorize further model call
 release. Different tasks, arms, rubrics, instruction revisions and execution
 channels must not be merged into one accuracy number.
 
-## Six skills: where to start and what changed
+## Six historically benchmarked skills
 
 Choose a skill for the work you need to deliver. The intended outputs below
 explain the workflow contract; they are not additional measured wins. All six
@@ -19,7 +19,7 @@ skills have comparison evidence, but not all show an incremental benefit.
 | [test](#test-the-difference-and-the-correction) | A faulty implementation and the assertion that exposes it | E1, generic checklist | 5/6 → 6/6 | One additional primary pass, BV5-23 |
 | [debt](#debt--older-case-only-baseline) | Prioritized maintenance work and a scoped repayment step | E2, older case-only baseline | 11/15 → 12/15 | One additional complete-supported answer; no recall or ranking gain established |
 | [health](#health--adverse-result-remains-visible) | A dashboard tied to one ledger and explicit evidence scope | E3, generic checklist | 15/18 → 10/18 | Five fewer behavioral passes; excessive abstention; post-fix efficacy still untested |
-| [sweep](#sweep--advantage-limited-to-one-family) | Authorized repairs, executed checks and a bounded stop report | E3, generic checklist | 15/18 → 18/18 | Three additional behavioral passes, all repeats in one priority-routing family |
+| [sweep (retired)](#sweep--advantage-limited-to-one-family) | Authorized repairs, executed checks and a bounded stop report | E3, generic checklist | 15/18 → 18/18 | Three additional behavioral passes, all repeats in one priority-routing family |
 
 **Read each comparison within its experiment.** E1 is the 36-answer focused
 study: six cases per skill, one response per arm and case. E2 is the older
@@ -45,24 +45,22 @@ are not new model results and do not supersede the comparisons below.
 For a first trial, use a small real diff, dependency boundary or test suite you
 already understand. Ask for a concrete witness, inspect its governing contract,
 and run the proposed check when appropriate. For health, inspect the ledger and
-unknowns rather than treating a score as diagnostic truth. For sweep, give an
-authorized scope and a repair budget, then inspect the actual diff and executed
-checks. These are adoption suggestions, not another benchmark dataset.
+unknowns rather than treating a score as diagnostic truth. These are adoption suggestions, not another benchmark dataset.
 
 ## Product checks
 
 | Check | Scope | Does not establish |
 | --- | --- | --- |
 | `npm test`, installation/health/delivery regressions | Product behavior, deterministic arithmetic, resource packaging and known report failures | Truth of model diagnoses or general autonomous repair |
-| `npm run evals` | Structure of 76 scenarios, including two interactive contract-verification cases | A live model pass rate |
+| `npm run evals` | Structure of 74 scenarios, including two interactive contract-verification cases | A live model pass rate |
 | [Lean Bash worker replay](research/logic-lens-002/README.md) | Original 002 scripts, a swallowed-failure witness, a conditional propagation theorem and real Bash/xargs exit codes | Arbitrary shell scripts, scheduling guarantees or interpreter correctness |
 | [Lean Go file lifetime replay](research/logic-lens-004/README.md) | Original 004 sources, a two-handle witness, a universal peak and return bound, and real handle observations | General Go programs, close failures or process-wide descriptor use |
 | [Lean Go iteration capture replay](research/logic-lens-008/README.md) | Upstream fixed-only 008 control, indexed completions at return, and a synthetic shared-variable witness with real Go callbacks | General goroutine safety, execution order or termination of callbacks |
 | [Lean multi-file update replay](research/logic-lens-001/README.md) | Pinned 001 sources, a partial-write witness, a universal preparation-failure proof and 18 disk runs | Crash durability, write-failure rollback or unseen workflows |
 | [Lean deduplication replay](research/logic-lens-009/README.md) | Upstream probe 009, two pinned sources, source-level operation budgets, checked theorem signatures and Python controls | General Python semantics, runtime speedups or accuracy on unseen code |
 | `npm run benchmark` | Parser/SARIF fidelity on 30 frozen reports | Correctness of the reports' substantive findings |
-| `npm run evals:codex:validate` | Offline validation of seven Codex fixtures | A fresh model run or seven-skill coverage |
-| Opt-in [Codex behavioral collector](codex-behavior-evals.md) | Skill-read evidence and judged answers for review/audit/test plus non-trigger controls | Debt/health/sweep efficacy, independent human truth, arbitrary hosts |
+| `npm run evals:codex:validate` | Offline validation of eleven Codex fixtures | A fresh model run or full skill coverage |
+| Opt-in [Codex behavioral collector](codex-behavior-evals.md) | Skill-read evidence and judged answers for review/audit/test plus non-trigger controls | Debt/health efficacy, independent human truth, arbitrary hosts |
 
 The three preserved native Codex studies are the
 [initial pilot](../evals/codex/pilot-2026-11-04.md),

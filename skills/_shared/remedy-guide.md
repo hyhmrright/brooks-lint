@@ -2,9 +2,7 @@
 
 **Applies to the diagnostic modes only** (PR Review, Architecture Audit, Tech Debt,
 Test Quality, Health Dashboard). They never write to the codebase — `--fix` there
-means "make the Remedy specific enough to act on", not "apply it". Full Sweep
-(`/brooks-sweep`) is the one mode that edits files; it follows
-`brooks-sweep/sweep-guide.md`, which owns its own fix-classification and revert rules.
+means "make the Remedy specific enough to act on", not "apply it".
 
 When `--fix` is active, enhance every finding's Remedy field to be directly actionable:
 

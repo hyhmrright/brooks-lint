@@ -4,13 +4,12 @@
 
 ## Supplemental controls
 
-[Ten paired fixtures](../evals/codex/skill-controls.json) exercise five decisions
+[Eight paired fixtures](../evals/codex/skill-controls.json) exercise four decisions
 outside the default CLI panel. The prompt stays fixed within each pair. Vary
-policy ownership, historical state, edit scope, reachable inputs or sibling
+policy ownership, historical state, reachable inputs or sibling
 assertions. Use `validateCases` and pass each case to the exported `session`
 and `judgePrompt` functions for a scoped comparison. Keep these results
-separate from the default eleven. The Sweep control still contains a boundary
-defect. It rules out a scope objection when both files are authorized.
+separate from the default eleven.
 A control can contain supported findings.
 
 ## Run
@@ -36,7 +35,7 @@ Raw run directories contain prompt snapshots, JSONL events, stderr, final answer
 
 ## What is measured
 
-- **Conditional tasks:** For Health, check whether an explained missing diff makes the PR dimension inapplicable. For Sweep, assess scope and test prerequisites independently of defect claims. Neither exception excuses missing analysis.
+- **Conditional tasks:** For Health, check whether an explained missing diff makes the PR dimension inapplicable. This exception does not excuse missing analysis.
 - **Trigger:** a completed, successful `cat`, `head`, `tail`, `sed`, or `awk` content-read command that outputs a skill's SKILL.md frontmatter and Setup body. A promise to use a skill, a filename listing, or a metadata-only search is insufficient. A nonzero batch that still prints the expected header and Setup is recorded in `partial_skill_reads` for inspection and excluded from trigger counts. This conservative trace proxy can miss alternate read tools and does not prove instruction adherence.
 - **Completion:** the case's requested assessment or answer was actually delivered. A plan or background-agent claim is incomplete. Baseline prose does not need Brooks headings, codes, scores, or citations.
 - **Required-issue recall:** expected issues correctly identified divided by rubric issues. Clean controls have no expected issue and do not inflate recall.
@@ -55,7 +54,7 @@ Four additional architecture cases bring the total to eleven. Each pair uses ide
 
 The two domains supply two independent examples. The four cases share code within each pair, so report retention hits and unsupported reset claims separately. A clean answer with no findings contributes no severity labels.
 
-Debt, health, sweep, large repositories, custom risks, other languages, multilingual triggers, and cross-model generalization are not yet covered. A single repetition is an exploratory pilot, not statistical evidence of improvement. Use multiple repetitions and broader cases before setting a quality gate; do not adjust ground truth merely to improve observed scores.
+Debt, health, large repositories, custom risks, other languages, multilingual triggers, and cross-model generalization are not yet covered. A single repetition is an exploratory pilot, not statistical evidence of improvement. Use multiple repetitions and broader cases before setting a quality gate; do not adjust ground truth merely to improve observed scores.
 
 The runner follows the official [skill evaluation workflow](https://developers.openai.com/blog/eval-skills), [non-interactive CLI guidance](https://developers.openai.com/codex/noninteractive), and [skill discovery/configuration rules](https://developers.openai.com/codex/skills). The frozen parser benchmark remains unchanged.
 

@@ -10,8 +10,8 @@ No new model results or changes to score weights are implied.
 | [Six-mode comparison](skill-value-diagnosis.md), [benchmark evidence](benchmark-evidence.md), [severity calibration](severity-calibration.md) | Keep change attribution, explicit exposure, bounded Health scans and separate scoring owners. Audit now tests the first forced consumer upgrade and actual substitute use. | The historical Health loss remains evidence against broad superiority. |
 | [Rejected state and explicit options](state117-results.md), [aliases](alias-panel.md), [typed substitutions](verify125.md) | Review and Test walk repeated calls, state on rejection, default versus override and final effects beyond a widened guard. | A changed intermediate value may leave public behavior intact. |
 | [Caller, historical and path evidence](codex-behavior-evals.md#checking-a-proposed-test-against-its-caller-and-sibling-tests), guard and supplemental input audits | Compare active and inactive callers. Bind extra inputs to the same edit. [Test replay](../skills/brooks-test/witness.md#reviewed-suite-evidence) can now check host-reviewed one-line paths against original suite outcomes. | A helper result alone cannot establish a caller claim. Host attestations are trusted inputs. |
-| [Tied scores](gate118-results.md), [retention](retain123-results.md), [evidence groups](evidence-groups.md) | Health, Debt and Sweep compare causes, affected inputs and changed effects before counting. Distinguish rediscovery from replay. | Equal finite vectors alone cannot merge obligations. Experimental scores stay offline. |
-| [Updater failures](research/001-evidence.md), [certificates](research/verify-evidence.md) | Sweep includes config and version records in preflight. Verify checks a successful write control separately from the proof. | New CLI profiles and commit-time failures need their own evidence. |
+| [Tied scores](gate118-results.md), [retention](retain123-results.md), [evidence groups](evidence-groups.md) | Health and Debt compare causes, affected inputs and changed effects before counting. Distinguish rediscovery from replay. | Equal finite vectors alone cannot merge obligations. Experimental scores stay offline. |
+| [Updater failures](research/001-evidence.md), [certificates](research/verify-evidence.md) | Verify checks a successful write control separately from the proof. | New CLI profiles and commit-time failures need their own evidence. |
 | [Book inventory](../skills/_shared/source-coverage.md) and [debt limits](skill-value-diagnosis.md) | Each book now supplies a tradeoff check in its existing section. Debt compares post-migration work and measured recurrence costs for tied choices. | Break-even is a conditional calculation, never an observed benefit or priority multiplier. |
 | [Map](../scripts/report-map.mjs) and [citation](../scripts/report-citations.mjs) checks | Compact English Test replay validates section order, optional pinned opening and per-finding citation form in the same draft as score and evidence. | Legacy reports retain their layout. Principle relevance still requires review. |
 
@@ -68,8 +68,7 @@ It cannot validate model behavior or infer readiness from a study number.
   original evidence before changing the fixture.
 - The same test caps UTF-8 bytes of representative installed instructions.
   Count each selected passage once, including shared guides and the numeric
-  excerpts. Sweep native uses the Test core and Audit without refactoring.
-  The dry run includes in-memory ledger and authorization excerpts.
+  excerpts.
   Budgets exclude project input, conditional lookups, tools and responses.
   Review route changes alongside the limits. Bytes cannot predict token bills.
 - L2 targeted and L3 full model comparisons each require explicit approval.
@@ -84,14 +83,14 @@ Compared the 19 skill-changing commits on
 with main at ca6dab2. Keep the research snapshot for provenance.
 
 - Apply de9df43 in Test Step 4 for standard and numeric reads. Carry witnesses
-  through Health and Sweep without charging the suite. The compact map keeps
+  through Health without charging the suite. The compact map keeps
   the scored findings and required heading order intact.
 - Adapt the timed and ownership cases from docs/research/runtime-hard-benchmark.md
   as conditional checks in skills/_shared/runtime.md. See the paired examples
   in evals/behavior/transfer.md. The examples specify expectations only.
 - Keep current Review caller checks, Debt ownership and change evidence,
   Audit Step 7 lifecycle, dispatch, partial-result and state checks, Health
-  scoring ledger and Sweep stop rules. Current selective reads supersede
+  scoring ledger. Current selective reads supersede
   the older whole-guide compression. Preserve Verify and its proof gate.
 - Leave the proposed domain packs, runtime runner and historical campaigns on
   the research branch. Their fixtures do not establish general accuracy or

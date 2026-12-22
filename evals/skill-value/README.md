@@ -1,5 +1,7 @@
 # Six-skill mechanism calibration (offline)
 
+Sweep cases are historical calibration material. The current plugin has retired that workflow.
+
 These 18 development-authored cases test the factual basis of proposed skill
 mechanisms, not whether a model benefits from the instructions. They are small,
 explicit and often leading on purpose. **They are calibration probes, not a ready

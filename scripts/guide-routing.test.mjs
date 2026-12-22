@@ -47,22 +47,8 @@ test('Test core preserves essentials and optional ranges cover the entire guide'
   assert.doesNotMatch(core, /Independent verification|For requested comparisons/);
 });
 
-test('Sweep reuses focused routes and keeps authorization and final reporting reachable', () => {
-  const setup = read('sweep', 'SKILL');
-  const guide = read('sweep', 'sweep-guide').split('\n');
-  const testPlan = read('test', 'SKILL').split('\n');
-  const start = testPlan.findIndex(line => line.startsWith('For a standard scan')) + 1;
-  const end = testPlan.indexOf('## Process') - 1;
-  assert.ok(start > 0 && end > start);
-  assert.ok(setup.includes(`${start}–${end}`));
-  assert.ok(setup.includes('1,103p;239,$p'));
-  assert.ok(setup.includes('24,38p;284,$p'));
-  assert.match(guide[23], /^### Step 0 /);
-  assert.match(guide[37], /blocker to the requested work/);
-  assert.match(guide[283], /^### Step 8 /);
-  for (const mode of ['health', 'sweep']) {
-    assert.match(read(mode, mode + '-guide'), /Evidence reuse/);
-  }
+test('Health keeps evidence reuse reachable', () => {
+  assert.match(read('health', 'health-guide'), /Evidence reuse/);
 });
 
 test('generated routes track section movement and reject missing or duplicated anchors', () => {

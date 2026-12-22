@@ -12,7 +12,7 @@ route by the requested result. Respect each description's exclusions.
 
 - `/brooks-review` reviews a diff or file. `/brooks-audit` examines architecture.
 - `/brooks-debt` prioritizes repayment. `/brooks-test` evaluates existing tests.
-- `/brooks-health` combines dimensions. `/brooks-sweep` runs a full sweep.
+- `/brooks-health` combines dimensions.
   Check edit scope before fixes. A dry run stays read-only.
 - Use `brooks-verify` for supported Lean contracts only when available.
 
@@ -30,7 +30,7 @@ VS Code extension work is out of scope. For platform rules, new skills or
 evals consult the relevant section of [the reference](docs/maintainer-reference.md).
 
 Run `npm run check` and `git diff --check`. Report skips and failures.
-Structural checks (76 scenarios) and the frozen parser benchmark do not
+Structural checks (74 scenarios) and the frozen parser benchmark do not
 establish diagnostic accuracy. Live runs require explicit scope. Maintainer
 testing covers Codex only. After successful checks commit task changes,
 include a `Changelog:` trailer for deferred entries and push the current

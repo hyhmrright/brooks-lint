@@ -1,5 +1,7 @@
 # Research transfer controls
 
+Sweep cases are historical calibration material. The current plugin has retired that workflow.
+
 Manual paired expectations for the installed guides. These are authored
 cases, with no recorded model outcomes. Hold the task and scope fixed
 within each row. Change only the specified evidence.

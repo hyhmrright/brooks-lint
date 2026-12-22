@@ -16,7 +16,7 @@ The shell installer maps global Codex installation to `~/.codex/skills`, and
 `--project` to `.codex/skills` beneath the current working directory. The portable
 npm installer supports the same target and custom `--dir` destinations. For the
 latest published package, use `npx brooks-lint@latest install codex` with Node.js 20+.
-Both npm 2.2.0 and the source installer include Verify as a seventh skill.
+Both npm 2.2.0 and the source installer include Verify.
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for available versions.
 
 Keep `_shared` beside the `brooks-*` directories. Preserve health's
@@ -43,9 +43,7 @@ successful installation is not evidence that those files were actually read.
 Review the session's file-read/tool records when checking activation. Natural
 language discovery is host/model-dependent, not a guarantee made by this plugin.
 
-Read-only modes do not authorize edits. Sweep needs an authorized scope and
-available editing/verification tools; it must stop honestly when required checks
-cannot be completed. A sandbox or missing Node executable may prevent tool-backed
+Read-only modes do not authorize edits. A sandbox or missing Node executable may prevent tool-backed
 health finalization. The guide requires truthful fallback limits, not fabricated
 execution receipts. An explicitly tool-required task stays incomplete without
 the required successful execution.
@@ -54,7 +52,7 @@ the required successful execution.
 
 The npm and source installers include a [short routing paragraph](codex-review-routing.md)
 for natural requests. Both `npx brooks-lint@latest install codex` and
-`bash scripts/install.sh codex` install the seven skills and try to create
+`bash scripts/install.sh codex` install the bundled skills and try to create
 `~/.codex/AGENTS.md`. This scope applies across projects using that Codex home.
 With `--project`, the target is `AGENTS.md` in the current directory, which can
 be tracked by Git. Run from the intended project root.
