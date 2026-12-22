@@ -50,7 +50,10 @@ uncertain. The core always includes the baseline, postconditions, T6 and scoring
    Register required host gates before drafting. Disclose blocked checks.
 4. Reconcile and score (Step 5). Preserve every tuple and mandated group
    in strict replay. Use --joint last for source and --final for
-   explicit rows. Deliver accepted Markdown unchanged. Joint includes scoring.
+   explicit rows. Both check scoring. Under ## Findings start each tier with
+   exactly `### Critical`, `### Warning` or `### Suggestion`, then e.g.
+   `**[T5] Coverage Illusion — Title (Suggestion)**` for the last tier.
+   Deliver accepted Markdown unchanged.
    Otherwise use the bundled scorer when allowed or common.md.
 
 **Mode line in report:** `Test Quality Review`

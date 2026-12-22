@@ -440,10 +440,12 @@ function rendered(text,groups,normalize,collect,allowClean=false,compact) {
   for (const line of sections[1].split('\n')) {
     const heading=line.match(/^### (?:🔴 |🟡 |🟢 )?(Critical|Warning|Suggestion) *$/);
     if (heading) { tier=heading[1]; continue; }
+    requireThat(!line.startsWith('### '),
+      'unsupported finding format: use ### Critical, ### Warning or ### Suggestion');
     const title=line.match(/^\*\*\[?(T[1-6])\]? .+ \((Critical|Warning|Suggestion)\)\*\* *$/);
     if (title) {
       requireThat(!tupleLike.test(line),'counterexample in title');
-      requireThat(tier===title[2],'severity mismatch');
+      requireThat(tier===title[2],'severity mismatch: expected ### '+title[2]+' before this finding');
       report.push({code:title[1],severity:tier.toLowerCase(),tuples:[],fields:[]});
       continue;
     }
