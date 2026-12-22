@@ -15,7 +15,8 @@ metadata:
 ## Setup
 
 Batch numbered tests, callers, implementation, contract and root config.
-Apply config first. Reuse reads. For one Boolean return, scalar fallback,
+Apply config first. For one JS integer cutoff arrow with Boolean assertions
+use [cutoff.md](cutoff.md) through delivery. For other Boolean returns, scalar fallback,
 nested min/max or sequential single-return guards with explicit inputs
 or bounded integer axes and scalar controls, follow [numeric.md](numeric.md)
 through delivery. Expand on unsupported callers or decisions.
@@ -44,13 +45,13 @@ uncertain. The core always includes the baseline, postconditions, T6 and scoring
    Replay each plausible isolated change against every relevant assertion.
    Seek independent obligations even after the first gap.
 3. Before drafting supported T5 examples use
-   `node <this-skill>/scripts/check-witness.mjs` when permitted. Read replay.md
+   `node <this-skill>/scripts/check-witness.mjs` when permitted. Outside cutoff.md read replay.md
    before discovery for modes, controls and Delivery. Use its witness.md ranges
    for source, or read explicit rows and Final Markdown for row replay.
    Register required host gates before drafting. Disclose blocked checks.
 4. Reconcile and score (Step 5). Preserve every tuple and mandated group
    in strict replay. Use --joint last for source and --final for
-   explicit rows. Both check scoring. Under ## Findings start each tier with
+   explicit rows or cutoff.md. Both check scoring. Under ## Findings start each tier with
    exactly `### Critical`, `### Warning` or `### Suggestion`, then e.g.
    `**[T5] Coverage Illusion — Title (Suggestion)**` for the last tier.
    Deliver accepted Markdown unchanged.
