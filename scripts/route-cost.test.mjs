@@ -36,7 +36,7 @@ const scan = [setup('test'), plan];
 const numeric = guide('test', 'numeric');
 const replay = guide('test', 'replay');
 const witness = guide('test', 'witness');
-const verify = [setup('verify'), select(read('_shared/common'), '6–20')];
+const verify = [setup('verify'), select(read('_shared/common'), setup('verify').match(/common.md lines ([0-9–]+)/)[1])];
 const verifyPlan = setup('verify');
 const commonRanges = verifyPlan.match(/verify-guide.md lines (.*) and the selected/)[1];
 const contract = (label, integration = false) => {
@@ -103,8 +103,8 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
     'review.runtime': ['failure effects','No scores'],
     'audit.refactor': ['smallest reversible','State the setup','distinguishing effect'],
     'audit.patch': ['exact candidate','syntax errors','discriminator'],
-    'audit.standard': ['active configuration','framework teardown','one build and phase'],
-    'debt.standard': ['shared migration','tie or reversal','unknown'],
+    'audit.standard': ['active configuration','framework teardown','one build and phase','reading-plan.md Report Template','defer Step 7'],
+    'debt.standard': ['shared migration','tie or reversal','unknown','reading-plan.md defaults','finding-identity.md lines 1–7'],
     'health.source': ['a catching sibling','one scoring owner','Never move overflow','identical scope','verifyDashboard'],
     'health.ledger': ['suppliedCappedLedger','verifyDashboard','terminal newline'],
     'test.clean.zh': ['未发现问题。','未發現問題。','--joint','no unresolved evidence'],
@@ -113,7 +113,7 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
     'test.stateful': ['Stateful test evidence','reused mutable'],
     'test.replay': ['--final','--joint','controls'],
     'verify.go': ['verify_handles','open-handle','unverified'],
-    'verify.predicate': ['bounded search','all integers','lean_review'],
+    'verify.predicate': ['bounded search','all integers','lean_review','Symptom → Source → Consequence → Remedy','Preserve both exits'],
     'verify.field': ['index only','application reach','integration evidence','checkRun'],
     'verify.batch': ['verify_batch','multi-file CI gates','failure']
   };

@@ -119,7 +119,7 @@ export function verifyIndex(guide, setup) {
   const example = ['1–' + (starts[0]-1), range(contracts.findIndex(([, , script]) => script === 'verify_handles')), range(contracts.length)]
     .map(pair => pair.replace('–', ',') + 'p').join(';');
   const block = [
-    'Read common.md lines 6–20 from ../_shared and verify-guide.md lines 1–' +
+    'Read common.md lines 6–11 from ../_shared and verify-guide.md lines 1–' +
       (starts[0]-1) + ', ' + range(contracts.length) + ' and the selected row.',
     "For Go handles use `sed -n '" + example + "' verify-guide.md`.",
     'For Batch updates the range is an index only. Read just the matching',

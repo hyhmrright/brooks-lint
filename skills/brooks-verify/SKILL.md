@@ -15,13 +15,12 @@ metadata:
 
 ## Setup
 
-Before detailed reads confirm language/version, full original source,
-invocation, independent duty and domain. Check Python 3, trusted Lean 4
-on PATH and writable temporary storage. Stop unsupported or ambiguous
+Batch language/version, original source, revision, invocation, duty and
+domain with Python 3, trusted Lean 4 on PATH and writable temporary storage. Stop unsupported or ambiguous
 requests as unverified. Report missing prerequisites without inventing
 an exit. Never adapt source or switch to a similar profile.
 
-Read common.md lines 6–20 from ../_shared and verify-guide.md lines 1–10, 430–455 and the selected row.
+Read common.md lines 6–11 from ../_shared and verify-guide.md lines 1–10, 430–455 and the selected row.
 For Go handles use `sed -n '1,10p;296,317p;430,455p' verify-guide.md`.
 For Batch updates the range is an index only. Read just the matching
 [batch.md](batch.md) rows including inherited ranges. Expand on uncertainty.
@@ -42,7 +41,7 @@ Add lines 456 onward for integration checks.
 
 For exact JSON contracts require `checkRun(result, exit, sourceBytes, contract)`
 from `../_shared/checks.mjs` with parsed trusted stdout, observed exit, original
-Buffer and parsed contract. If Node is unavailable or prohibited, check
+Buffer and parsed contract. Batch this with independent certificate replay. Preserve both exits. If Node is unavailable or prohibited, check
 manually and disclose it. Mismatches block reuse. Metadata cannot replace Lean.
 
 ## Process

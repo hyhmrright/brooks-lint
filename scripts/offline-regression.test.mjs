@@ -65,7 +65,7 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
     debt: bytes(setup('debt'), plan, identity, read('brooks-debt/debt-guide')),
     health: bytes(setup('health'), plan, identity, read('brooks-health/health-guide')),
     verifyHandles: bytes(setup('verify'), excerpt('verify','verify-guide'),
-      select(read('_shared/common'), '6,20p'))
+      select(read('_shared/common'), '6,11p'))
   };
   const baseline = { review: 19322, testCore: 34994, testNumeric: 47653, audit: 13580,
     debt: 16410, health: 26882, verifyHandles: 9125 };
