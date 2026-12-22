@@ -7,7 +7,8 @@ Every finding must follow the Iron Law: Symptom → Source → Consequence → R
 
 ## Evidence Gathering
 
-First use available code and history. If a material gap remains and interaction
+Start with source. Read path history only to settle a material uncertainty
+about ownership, recurrence, priority or intent. Inspect decisive patches only. If a material gap remains and interaction
 is possible, ask at most one question about the hardest recent change and why.
 Proceed with available evidence and label omissions if the user declines.
 
@@ -44,7 +45,7 @@ by one repair to one decision. Retain independently reproducible burdens.
 
 ### Step 2: Score Each Finding with Pain × Spread
 
-If relevant history is available, inspect the patches behind co-changes.
+Before citing co-changes, inspect the underlying patches.
 Exclude formatting, renames, generated output and bulk migrations as signals
 of recurring coordination unless the underlying obligation is demonstrated.
 Cite a representative revision and the decision tying the edits together.
@@ -107,23 +108,17 @@ divided by net savings up). Otherwise leave payback unknown. Keep Pain × Spread
 
 Use the standard Report Template from `../_shared/common.md`. Mode: Tech Debt Assessment.
 
-After Findings, append a Debt Summary Table. Compute Avg Priority only from fully
-known factors and show the known/total count alongside it; use `unknown` if none
-are known. Do not replace unknown factors with zero or hide them in an average.
-Mixed intent and priority classifications remain explicit, not forced into one label.
+After Findings group by risk. Show peak known priority and its IDs, ranges,
+unknown count and mixed intent explicitly. An unknown or overlapping range
+can prevent a unique leader. Never schedule by average. If requested, compute
+Avg Priority from exact products only with known/total. Use unknown if none.
 
 ```
 ## Debt Summary
-| Risk | Findings | Avg Priority (known/total) | Classification | Intent |
-|------|----------|-------------|----------------|--------|
-| Cognitive Overload      | N | X.X | Monitored/Scheduled/Critical | intentional/accidental/unknown |
-| Change Propagation      | N | X.X | ... | ... |
-| Knowledge Duplication   | N | X.X | ... | ... |
-| Accidental Complexity   | N | X.X | ... | ... |
-| Dependency Disorder     | N | X.X | ... | ... |
-| Domain Model Distortion | N | X.X | ... | ... |
+| Risk | Findings | Highest known (IDs) | Ranges | Unknown count | Classes | Intent |
+|------|----------|---------------------|--------|---------------|---------|--------|
+| R3   | 3        | 9 (D1)              | D2 2–4 | 1             | Critical debt, unresolved | mixed |
 
-**Recommended next action:** [finding ID, evidence-backed priority or unresolved tie,
- smallest repayment step, required dependency/authority, and a check that it reduces
- the demonstrated coordination/change burden without coupling independent policies]
+**Recommended next action:** [ID or tie, priority, prerequisite or authority,
+smallest step and verification of lower coordination cost]
 ```

@@ -23,7 +23,7 @@ metadata:
 
 Batch the Iron Law (`../_shared/common.md` lines 6–20) with Steps 1, 3, 4
 and the applicable Step 2 contract in `verify-guide.md`. For example,
-`sed -n '1,16p;298,319p;432,$p' verify-guide.md` covers Go file handles.
+`sed -n '1,16p;298,319p;432,485p' verify-guide.md` covers Go file handles.
 Select all relevant ranges. Read the full guide if the scope or offsets
 are unclear. Use its verification result format.
 
@@ -36,6 +36,14 @@ are unclear. Use its verification result format.
 | Python cache | 354–380 |
 | Java formatter | 381–408 |
 | JavaScript word list | 409–431 |
+
+For batch updates select only the matching rows of [batch.md](batch.md)
+and include the CI gate at line 486 onward for integration checks.
+Check the original source shape, version, invocation, domain
+and independent requirement before preparing inputs. Unsupported or ambiguous
+cases stay unverified. Never adapt source or substitute a nearby profile.
+Check prerequisites once before preparing certificates. Record actual
+checker output and exit only when run.
 
 Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory are required to run the checker.
 

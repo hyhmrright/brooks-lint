@@ -231,6 +231,11 @@ test('tool-less prompts include linked shared checks once and only where used', 
   for (const mode of modesForRunner('eval')) {
     const prompt = assembleSystemPrompt(mode, dir);
     const matches = prompt.match(/^# Choosing a behavioral witness$/gm) ?? [];
-    assert.equal(matches.length, ['review', 'test'].includes(mode) ? 1 : 0, mode);
+    const behavior = ['review', 'test'].includes(mode);
+    assert.equal(matches.length, behavior ? 1 : 0, mode);
+    assert.equal((prompt.match(/^# Stateful test evidence$/gm) ?? []).length, mode === 'test' ? 1 : 0, mode);
+    assert.equal((prompt.match(/^# Stream reads, timed budgets and shared work$/gm) ?? []).length,
+      behavior ? 1 : 0, mode);
+    if (mode === 'health') assert.match(prompt, /floor.*2.*N.*D/);
   }
 });

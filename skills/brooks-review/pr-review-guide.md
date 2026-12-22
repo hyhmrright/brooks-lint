@@ -6,55 +6,33 @@ scoring and report format; use the risk definitions for source attribution.
 
 ## Before You Start
 
-Skip generated artifacts; inspect their authored generator/configuration if that
-is the review target. Record exclusions and any sampling. Prioritize changed
-behavior, callers and protection for large diffs. Size, file count, nesting and
-parameter counts are inspection cues, not findings by themselves. A small diff
-can change a system contract; do not omit applicable risk or test checks by size.
+Inspect authored inputs behind generated changes. Record sampling and exclusions.
+For large diffs prioritize changed behavior, callers and protection. Size alone
+neither establishes a problem nor excuses skipping a risk.
 
 ## Analysis Process
 
 ### Step 1: Establish the contract and a discriminating witness
 
-Identify the change's purpose, reviewed boundary and available evidence. A diff,
-complete module and complete test inventory support different conclusions; omitted
-files are not absent files. Read relevant callers and tests when available.
-For a diff, compare the same permitted witness on the base and changed versions
-when both are available. Distinguish introduced, worsened and pre-existing behavior;
-report a pre-existing issue separately rather than attributing it to this change.
-If the base is unavailable, retain a supported current defect but leave its origin
-unknown. A new test failure alone does not prove the patch caused the defect.
+Trace a legal input from the public caller to its final effect. Cite the owner's
+obligation. Distinguish preconditions from validation duties. Use behavior-checks.md
+for guards, state, defaults, concurrency and failures. Follow newly admitted values
+through indexing and dispatch. Distinguish rejection, fallback, exception and success.
 
-For guards, defaults, retries, overlapping work, partial failure or state changes,
-use the relevant [behavior checks](../_shared/behavior-checks.md). Start at
-the public entry. For a widened guard, follow the newly admitted value
-through subsequent indexing or dispatch. Distinguish documented rejection,
-fallback, exceptional exit and success even if all failures look alike upstream.
+Replay the same witness on base and head under each applicable contract.
+Hold external events fixed and compare allowed internal orders. Classify by evidence:
 
-Try to disprove the trace with the strongest available constraint at the
-actual call site. Drop a blocked witness, then check independent paths.
-If feasibility depends on an unknown guarantee, name it and withhold that
-claim. For concurrent diffs hold the external event sequence fixed and
-compare which internal orders each version permits.
+- Introduced if only head violates the obligation. Worsened requires added reach
+  or impact. Show that delta before attributing a blocker to the patch.
+- Unchanged failures belong separately as pre-existing. With no comparable base
+  retain proven current defects with unknown origin. A new failing test alone
+  cannot date the defect.
+- Try the strongest caller constraint. Drop blocked witnesses and check other
+  paths. If an unknown contract changes the verdict, state both outcomes unscored.
 
-For each candidate behavioral defect, keep this short evidence chain:
-
-1. **Obligation:** cite the governing behavior and who owns it. Separate input
-   preconditions from work this function must perform. Ambiguous wording is not
-   permission to invent normalization, validation or ordering duties.
-2. **Trace:** give one permitted input/sequence through the relevant calls, with
-   expected versus actual output, state or interaction. Choose a witness that
-   distinguishes the suspected cause from a plausible competing explanation.
-3. **Repair check:** state the smallest correction and a regression assertion
-   that fails before and passes after it; preserve behavior outside the defect.
-
-Show executable assertions or precise existing-test references where useful.
-Label outcomes as executed or statically predicted. A plausible counterexample
-outside the known input domain is an investigation item, not a scored finding.
-If an obligation is unknown, show the alternative contracts and resulting verdicts
-without a deduction. Retain supported local conclusions alongside that uncertainty.
-For structural findings, use an evidenced change/maintenance consequence instead
-of inventing a runtime failure. Keep witnesses in the final report, not only notes.
+Show expected and actual effects, a competing explanation ruled out by the trace,
+and the smallest repair with a before/after regression check. Label predicted vs
+executed results. For structural risks show the concrete maintenance consequence.
 
 ### Step 2: Scan for Change Propagation
 
@@ -102,8 +80,10 @@ wrong; identify the invariant that the present owner fails to protect.
 
 ### Step 7: Quick Test Check
 
-Skip for generated/configuration/documentation-only changes with no production
-logic change. This is a bounded check, not a complete test audit:
+Check T5 for changed production behavior, including executable configuration.
+For changed tests also inspect T4, T1 and T5 even without a production diff.
+Compare removed assertions with remaining protection. Skip inert documentation,
+metadata and generated output. Keep this check local to the change.
 
 - **Coverage Illusion (T5):** inspect protection for changed behavior, including
   unchanged tests. Retain a gap only when an established obligation and inspected

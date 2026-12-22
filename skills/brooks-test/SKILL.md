@@ -32,7 +32,7 @@ For this route read [numeric.md](numeric.md) before discovery. Keep its
 caller, evidence and joint replay requirements through delivery. Expand to
 standard review when the decision or its callers exceed that scope.
 
-For standard reviews use the guide selection below.
+For ordinary reviews load replay.md only for T5 replay or a required host gate.
 
 Batch the [checklist](../_shared/reading-plan.md), guide, available root
 `.brooks-lint.yaml` and numbered target evidence in one read where possible.
@@ -72,59 +72,21 @@ Scope Detection (`../_shared/common.md`) first.
    another exposed input from a separately broken guarantee. Keep outcomes
    per decision before grouping. Remove caught examples before scoring.
 3. **Before drafting any T5 finding**, use the numeric.md excerpts for eligible
-   numeric decisions. Otherwise read the opening, Decision AST and
-   Final Markdown sections of `witness.md` together. Load other sections
-   only for the selected fallback or host filter. When allowed,
+   numeric decisions. For other calculator paths read the opening and Final
+   Markdown of `witness.md` with the applicable source or row sections.
+   Load Decision AST for supported returns and guards. When allowed,
    run `node <this-skill>/scripts/check-witness.mjs` with real, nonempty
    JSON on stdin. Use `--block` for source discovery. Start with the
    decision AST in witness.md for returns and guarded decisions
    (including chained comparisons and signed remainder).
-   Select one AST mode in this order for discovery and joint replay.
-   For a single Boolean return over an explicitly exhaustive ordered
-   list of up to 64 distinct, independently required inputs, use
-   "probes":"cases" inside ast, even for compound comparisons. Copy
-   the full domain in contract order. One assertion can catch many
-   edits. Use exactly one T5 per returned group with all its tuples.
-   Never infer exhaustiveness from samples. Otherwise use "threshold"
-   for one integer comparison with a parameter on the right (one
-   finding per surviving outcome), or "paths" for compound predicates,
-   nested min/max and consecutive early returns.
-   For guarded numeric ranges
-   returning the input as fallback use "probes":"interval" instead
-   when min/max bindings are available. Check both endpoints and a
-   noncentral interior point when legal. Preserve the fallback group.
-   TypeScript interval mode defaults to float for number. Use int
-   for explicitly integer contracts. For typed AST discovery
-   use --brief with the same block to omit excluded edits, then
-   --joint with every surviving tuple. Check for other duties beyond
-   generated edits. For TypeScript, a numeric branch may return its
-   input instead of a constant. For other scalar
-   decisions start with "probes":"extended" inside ast.
-   Keep every surviving tuple in its returned group, including equivalent
-   edits. Never replace this replay with a smaller handpicked subset.
-   Declare ast.types in parameter order for fractional inputs
-   ("float") and printable ASCII ("string"). Use the full ordered domain,
-   including any fractional values. Keep min/max calls and len intact.
-   Check the explicit connective with exactly one side true. For short files,
-   paste the exact file prefix and `---BODY---` as in witness.md so the
-   calculator derives line numbers. Always compare returned anchors with
-   independently numbered source before reporting. Use its specialized
-   whole-function or compound modes for schedules, clamps, wrapping, caps,
-   splitting, paired limits, containment and clipped percentages. Trace
-   callers and check every baseline. Distinguish a check that registers a
-   callback from one that asserts its result. If a caller is missing,
-   look for its definition in scope before deciding whether to score.
-   Reconcile previous groups only after
-   fresh discovery. Include all tuples for each independent decision in
-   one finding. Probe remaining gaps separately. Use explicit rows when
-   source mode cannot represent the complete evidence. State the limits
-   of the replay in the suite map.
+   When using the calculator, read [replay.md](replay.md) for mode selection, controls, proposals
+   and delivery before discovery. Keep every surviving tuple. Preserve
+   mandated groups in strict replay. Distinguish them from independent
+   obligations and minimal new assertions. Report overlap without changing
+   the required score. For ordinary manual reviews count independent gaps.
    Apply the Iron Law (Step 5 of the guide). Cross-check proposed assertions
    against each change separately. Keep independent failures in separate
-   findings. For paths and interval use the batched history check in numeric.md once
-   for additional proposals. Skip individual `--proposal` calls unless
-   debugging. For other modes use `--proposal` with the same typed
-   block and controls for each supported extra edit.
+   findings.
    Record unverified proposals separately. A passing example alone cannot
    establish group completeness. Before scoring, rebuild the evidence from surviving examples
    only. Remove refuted examples and superseded edits from the report. If the
@@ -134,25 +96,10 @@ Scope Detection (`../_shared/common.md`) first.
    proven serious impact and exposure.
 4. Apply any project severity override and use the Report Template (Step 5 of the guide).
    Include Mode and Scope in the header. Write the severity word in each finding title.
-5. If the host supports a final response filter, register the gate in
-   witness.md before drafting. Only release its accepted Markdown.
-   For compact English source reports use `"compact":{}` in the replay
-   configuration unless the host fixes a different configuration. Put a
-   nonempty `## Test Suite Map` before Findings and use one
-   `Source: Book Title — Principle` per finding. Preserve a host-specified
-   `compact.mapOpener` verbatim as the first nonblank map line.
-   **Last action before sending an English source replay report** — use
-   the full source JSON check in numeric.md or run
-   `node <this-skill>/scripts/check-witness.mjs --joint` using the same
-   block, then `---REPORT---` and the entire proposed answer in that
-   stdin. Preserve every character, including trailing spaces. Use
-   plain relative file names and no trailing spaces throughout the draft.
-   Do not reformat links, headings or line breaks on delivery.
-   Require the returned score, empty issues and digest. Correct
-   and rerun after any edit. Copy the checked Markdown exactly. For
-   explicit rows use `--final` with numbered lines. Never count a separate
-   score, discovery or format check as joint verification. If blocked,
-   disclose the missing check.
+5. Register any host gate before drafting. For source or explicit replay
+   apply replay.md Delivery. Keep the last --joint check for English source
+   reports and --final for explicit rows. Send accepted Markdown unchanged.
+   Disclose blocked verification. Keep the Test Suite Map before Findings.
    Joint replay includes the scorer. Otherwise use the bundled read-only scorer when available
    and permitted (Step 5 of the guide). Copy its score line unchanged.
    Otherwise calculate from the final active findings using `common.md`.

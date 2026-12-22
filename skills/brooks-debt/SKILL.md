@@ -18,13 +18,10 @@ metadata:
 
 ## Setup
 
-Batch the [checklist](../_shared/reading-plan.md), guide, available root
-`.brooks-lint.yaml` and numbered target evidence in one read where possible.
+Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
+sources. Apply config first. Reuse reads and expand only for missing evidence.
 From this skill directory use the equivalent of
 `cat ../_shared/reading-plan.md debt-guide.md ../_shared/finding-identity.md`.
-Use the checklist for discovery and standard reporting. Batch candidate
-exceptions and sources next. Skip directory listings, heading searches and
-rereads when paths and content are known. Retrieve any missing evidence.
 
 For ties or ranges optionally call `debtEstimate({pain, spread, setup, saved, upkeep})`
 from `../_shared/checks.mjs` in Node. Supply each factor as 1–3 or [low, high].

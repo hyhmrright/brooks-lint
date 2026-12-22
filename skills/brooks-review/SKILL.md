@@ -7,12 +7,9 @@ description: >
   Triggers when: user asks to review code, check a PR, shares a diff or pastes
   code asking "does this look right?" / "any issues here?" / "ready to merge?",
   or asks for feedback on a function, class, or file.
-  Also triggers when user mentions: code smells / refactoring / clean architecture /
-  DDD / SOLID principles / Hyrum's Law / deep modules / tactical programming /
-  conceptual integrity / Brooks's Law / Mythical Man-Month / second system effect.
-  Do NOT trigger for: questions about how to write code from scratch, language syntax
-  questions, framework/tool questions where no existing code is shared, or a
-  standalone request to formally verify a function against a stated contract.
+  Review a test-only PR within its diff. Route whole-suite quality to brooks-test.
+  Do NOT trigger for: concept explanations (SOLID, DDD, refactoring), code generation,
+  syntax or tooling help, project architecture audits or standalone formal verification.
 metadata:
   opencode/slash: "true"
 ---
@@ -35,13 +32,14 @@ are established. Skip unrelated smells, separate test deductions and scores
 for this partial review. Expand Step 1 for ambiguity. For a standard report,
 broader review or unspecified scope use the full workflow below.
 
-**Standard review.** Batch the [checklist](../_shared/reading-plan.md), guide, available root
-`.brooks-lint.yaml` and numbered target evidence in one read where possible.
+**Standard review.** Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
+sources. Apply config first. Reuse reads and expand only for missing evidence.
 From this skill directory use the equivalent of
 `cat ../_shared/reading-plan.md pr-review-guide.md ../_shared/behavior-checks.md`.
-Use the checklist for discovery and standard reporting. Batch candidate
-exceptions and sources next. Skip directory listings, heading searches and
-rereads when paths and content are known. Retrieve any missing evidence.
+
+For a bounded local review use the same checklist and Steps 1–7. Batch only
+the relevant callers and assertions. Expand for uncertain reach or ownership.
+For quick answers keep one trace per cause and omit scan narration.
 
 ## Process
 
@@ -51,7 +49,7 @@ For a runtime-only request covered above, finish with that bounded response.
 (`../_shared/common.md`) first.
 
 1. Trace a reachable witness for disputed behavior, then scan for each decay risk in the order specified (Steps 1–6 of the guide)
-2. Run the Quick Test Check (Step 7 of the guide) — skip for docs-only or non-production changes
+2. Run the Quick Test Check (Step 7 of the guide) — include test-only diffs, skip inert documentation and generated output
 3. Apply the Iron Law to every finding. Use `Warning` for a demonstrated, bounded
    correctness defect. Reserve `Critical` for proven serious impact and exposure.
    A supported local improvement with limited impact warrants `Suggestion`.

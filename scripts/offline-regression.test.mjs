@@ -34,10 +34,15 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
   const numeric = read('brooks-test/numeric');
   assert.ok(setup('test').includes('(numeric.md)'));
   const parts = [...numeric.matchAll(/^sed -n '([^']+)' (.+)\.md$/gm)];
-  assert.equal(parts.length, 5);
+  assert.equal(parts.length, 3);
+  assert.ok(numeric.includes('cat ../_shared/reading-plan.md replay.md'));
+  const replay = read('brooks-test/replay');
   const testGuide = read('brooks-test/test-guide');
   const numericRanges = parts.find(([, , file]) => file === 'test-guide')[1];
-  for (const path of [excerpt('test','test-guide'), select(testGuide, numericRanges)]) {
+  const numericGuide = select(testGuide, numericRanges);
+  assert.match(numericGuide, /Prove the branch outcome[\s\S]+Discard both witnesses/);
+  assert.equal(testGuide.split('\n')[147].startsWith('**Walk a schedule'), true);
+  for (const path of [excerpt('test','test-guide'), numericGuide]) {
     assert.match(path, /fresh and reused mutable/);
     assert.match(path, /Lost diagnostics alone prove no escape/);
     assert.match(path, /later assertions, including panics/);
@@ -56,7 +61,7 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
   const sizes = {
     review: bytes(setup('review'), plan, behavior, read('brooks-review/pr-review-guide')),
     testCore: bytes(setup('test'), plan, behavior, excerpt('test','test-guide')),
-    testNumeric: bytes(setup('test'), numeric, ...parts.map(([, ranges, file]) =>
+    testNumeric: bytes(setup('test'), numeric, plan, replay, behavior, ...parts.map(([, ranges, file]) =>
       select(read('brooks-test/' + file), ranges))),
     audit: bytes(setup('audit'), plan, excerpt('audit','architecture-guide')),
     debt: bytes(setup('debt'), plan, identity, read('brooks-debt/debt-guide')),
@@ -70,8 +75,18 @@ test('installed reading budgets in UTF-8 bytes for representative paths', () => 
     verifyHandles: bytes(setup('verify'), excerpt('verify','verify-guide'),
       select(read('_shared/common'), '6,20p'))
   };
+  const baseline = { review: 19322, testCore: 34994, testNumeric: 47653, audit: 13580,
+    debt: 16410, health: 26882, sweepDry: 27403, sweepNative: 106290, verifyHandles: 9125 };
   console.log('Guide bytes', JSON.stringify(sizes));
-  const limits = { review: 19500, testCore: 40000, testNumeric: 48000, audit: 16000,
-    debt: 17000, health: 27000, sweepDry: 27500, sweepNative: 108000, verifyHandles: 10000 };
+  console.log('Byte deltas from 424212c', JSON.stringify(Object.fromEntries(
+    Object.entries(sizes).map(([name, size]) => [name, size - baseline[name]]))));
+  console.log('Expanded paths', {
+    healthMemory: sizes.health + bytes(select(ledger, '1,83p;98,130p;155,$p')),
+    testStateful: sizes.testCore + bytes(read('brooks-test/business')),
+    verifyFieldMatch: bytes(setup('verify'), read('brooks-verify/batch'),
+      select(read('brooks-verify/verify-guide'), '1,16p;61,76p;432,$p'), select(read('_shared/common'), '6,20p'))
+  });
+  const limits = { review: 18000, testCore: 32000, testNumeric: 46000, audit: 13500,
+    debt: 16200, health: 19000, sweepDry: 27500, sweepNative: 108000, verifyHandles: 9000 };
   for (const [key, size] of Object.entries(sizes)) assert.ok(size <= limits[key], key + ': ' + size);
 });

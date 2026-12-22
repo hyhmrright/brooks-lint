@@ -8,15 +8,16 @@ and shadowing in the same read. Fetch other sources or severity tables
 when a finding needs them. Expand for project settings, other behavior or missing evidence.
 
 ```sh
-sed -n '6,21p;59,72p;98,107p;227,255p;271,291p;302,306p;315,327p' ../_shared/common.md
-sed -n '24,32p;204,221p;258,273p' ../_shared/source-coverage.md
-sed -n '7,24p;38,45p;46,64p;79,102p;116,140p;162,186p;195,235p;250,$p' ../_shared/test-decay-risks.md
-sed -n '7,31p;34,98p;118,135p;305,340p;404,$p' test-guide.md
+cat ../_shared/reading-plan.md replay.md
+sed -n '170,216p' ../_shared/test-decay-risks.md
+sed -n '7,31p;34,98p;118,147p;305,340p;404,$p' test-guide.md
 sed -n '1,35p;42,83p;97,105p;155,173p;285,294p' witness.md
 ```
 
-For compact English reports apply Process step 5 settings from discovery onward.
-Select the probe mode in Process step 3. Cases requires explicitly
+Scan all enabled T risks. Compare obligations before grouping. Use the checklist for config, candidate sections,
+book evidence and exceptions. Read behavior-checks.md before T5 deductions.
+Apply replay.md Delivery settings from discovery onward.
+Select the probe mode in replay.md. Cases requires explicitly
 independent Boolean inputs (up to 64). For cases, use compact source JSON
 for discovery and repeat with markdown for joint replay. For other
 eligible decisions use --brief and --joint with the same block.
