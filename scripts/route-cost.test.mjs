@@ -49,6 +49,7 @@ const routes = {
   'review.quick': [...review.slice(0, 3), review[3].replace(/### Step 2[\s\S]*?(?=### Step 7)/, '')],
   'review.standard': review,
   'review.runtime': [setup('review'), behavior],
+  'review.configured': [...review, select(read('_shared/common'), '98–174'), select(read('_shared/decay-risks'), '62–122'), select(read('_shared/source-coverage'), '34–50')],
   'audit.standard': [setup('audit'), plan, select(audit, sed(setup('audit'), 'architecture-guide'))],
   'audit.refactor': [setup('audit'), plan, audit],
   'audit.onboarding': [setup('audit'), guide('audit', 'onboarding-guide')],
@@ -111,11 +112,18 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
 test('each diagnostic control has supporting, protected, uncertain and refuting cases', () => {
   const data = readFileSync(new URL('../evals/behavior/decision-controls.md', import.meta.url),'utf8');
   const rows = data.split('## Reading budgets')[0].split('\n').filter(line => line.startsWith('| ')).slice(2);
-  assert.equal(rows.length,10);
+  assert.equal(rows.length,22);
   for (const row of rows) {
     const cases = row.split('|').slice(2,-1).map(field => field.trim());
     assert.equal(cases.length,4);
     assert.ok(cases.every(Boolean));
     assert.equal(new Set(cases).size,4);
   }
+});
+
+test('ambiguous requests name the adjacent owner in the exclusion', () => {
+  for (const [mode, owner] of Object.entries({
+    test: 'review', audit: 'debt', debt: 'audit', health: 'audit', review: 'verify'
+  })) assert.ok(setup(mode).split('Do NOT trigger for:')[1].split('metadata:')[0]
+    .includes('brooks-' + owner), mode);
 });

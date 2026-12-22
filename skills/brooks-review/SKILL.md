@@ -9,7 +9,7 @@ description: >
   or asks for feedback on a function, class, or file.
   Review a test-only PR within its diff. Route whole-suite quality to brooks-test.
   Do NOT trigger for: concept explanations (SOLID, DDD, refactoring), code generation,
-  syntax or tooling help, project architecture audits or standalone formal verification.
+  syntax or tooling help, project architecture audits or explicit Lean contracts (use brooks-verify).
 metadata:
   opencode/slash: "true"
 ---

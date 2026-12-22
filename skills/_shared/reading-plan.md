@@ -5,18 +5,18 @@ inputs. Apply supplied or root `.brooks-lint.yaml` first via common.md
 (config, custom risks, suppression and overrides). For unspecified scope use
 Auto Scope Detection. Scan every enabled risk in guide order even after a hit.
 
-- R1 Which names, state, nesting or mixed abstractions obscure a decision?
-- R2 Which changes force unrelated edits or cross owners unnecessarily?
-- R3 Where can copies of one decision drift? Exclude delegates and separate policies.
-- R4 What layer, option or generality adds work without a current duty?
-- R5 Which dependency, cycle or hidden coupling obstructs a change or test?
-- R6 Where can language, representation or misplaced ownership break an invariant?
-- T1 Can readers identify the scenario and failed expectation?
-- T2 Can irrelevant changes or execution order break the test?
-- T3 Does repeated setup or logic multiply change cost?
-- T4 Do doubles replace the behavior or assert incidental interactions?
-- T5 Which plausible contract violation escapes all relevant assertions?
-- T6 Does test organization or scope prevent reliable, timely feedback?
+- R1 Obscure decisions, names, state or nesting?
+- R2 Unrelated edits or owners forced together?
+- R3 One decision copied and liable to drift? Exclude delegates.
+- R4 Generality or layers without a duty?
+- R5 Coupling blocking change or tests?
+- R6 Misplaced terms or ownership breaking invariants?
+- T1 Unclear scenario or expectation?
+- T2 Unrelated edits or order break tests?
+- T3 Repeated setup multiplies work?
+- T4 Doubles replace behavior or assert incidental calls?
+- T5 Plausible violation escapes every relevant assertion?
+- T6 Structure impedes timely reliable feedback?
 
 ## Decide
 
@@ -29,9 +29,11 @@ Expand on stale offsets or missing evidence. Reuse reads.
   Pragmatic 127, Evans 144, Ousterhout 164, Software Engineering at Google 183,
   Meszaros 204, Osherove 222, Feathers 240, How Google Tests 258, Patterns 274.
 
-Distinguish preconditions from validation duties. Require a reachable input
-or change, obligation, cause and concrete consequence. Test the strongest
-exception. Drop refuted claims. State decisive unknowns unscored. One cause
+Distinguish preconditions from validation duties. Reuse one evidence record per
+cause across dimensions. Confirm only with a duty, reachable input or change,
+witness and concrete impact after testing the strongest exception. Drop
+refuted claims. Name decisive unknowns unscored. Mark unexamined scope
+unassessed. Attribute failures to the responsible layer before scoring. One cause
 gets one scoring owner across labels. Keep independent failures surviving
 each other's repair. Diagnose before fixes. Label predictions.
 

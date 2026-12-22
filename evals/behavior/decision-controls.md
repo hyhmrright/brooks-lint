@@ -16,12 +16,24 @@ Structural checks protect the routing cues without measuring model judgment.
 | Audit lifetime | Retained subscriptions duplicate delivery after reset. | Intentional persistent listeners deliver once. | Missing teardown implementation. Bound the claim. | Framework automatically unsubscribes on reset. Drop the leak. |
 | Debt ranking | A required edit spans three independent owners. Cite spread and price shared setup once. | Generated copies add no owners. | A plausible factor change reverses order. Keep the tie visible. | A prerequisite centralizes the decision. Remove the redundant payment. |
 | Verify | Full supported predicate and independent policy allow certified integer equivalence with Lean. | An unrelated checker cannot certify that domain. | Missing temporary storage blocks execution. Report no observed exit. | An extra statement invalidates the supported shape. Reject certificate reuse. |
+| Review compatibility | Old client omits field and receives 500 | Versioned opt-in requires field | Supported versions unknown | Gateway fills default |
+| Review propagation | Dropped error leaves paid order pending | Caller retries idempotently | Caller unavailable | Transaction rolls back completely |
+| Review repair | New guard rejects valid zero | Zero explicitly excluded | Policy missing | Zero normalized before guard |
+| Test independence | Two independent obligations survive separate repairs | Two values expose one predicate | Coupling unknown | One shared guard repairs both |
+| Test baseline | Passing green baseline misses removed write | Existing failing test catches omission | Runner unavailable | Sibling asserts durable state |
+| Health owner | One boundary break costs once | Independent retention also costs | Edge unresolved | Binding disabled |
+| Health scope parity | Missing diff leaves PR unknown | Confirmed empty diff skips PR | Scope source absent | Complete patch restores coverage |
+| Audit hub | Fan-in forces coordinated edits | Stable facade absorbs changes | Clients unavailable | Adapter isolates changed field |
+| Debt effort | Manual propagation across three services | Generated adapters share one source | Build process missing | One schema regeneration suffices |
+| Debt timing | Recurring incident exceeds migration cost | Retiring feature has no next change | Retirement date uncertain | Funded removal precedes next exposure |
+| Verify integration | Caller checks failure and stops | Proof only covers helper | Call site missing | Caller ignores failure |
+| Verify batch | Invalid tail writes earlier entry | All entries staged before commit | Helper opaque | Outer transaction undoes all effects |
 
 ## Reading budgets
 
 Run `node --test scripts/route-cost.test.mjs`. Count UTF-8 instruction bytes
 including selected secondary reads. These are fixed examples with explicit
-scope and default settings. Exclude project data, command output, variable
+scope and default settings except review.configured, which adds config, R2 and Brooks. Exclude project data, command output, variable
 candidate expansions and model responses. Health uses in-memory finalization.
 Verify batch includes field match and its integration check. Test numeric
 includes T5. Replay uses the decision AST and final Markdown sections.
