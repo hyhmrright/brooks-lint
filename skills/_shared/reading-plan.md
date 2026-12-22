@@ -42,7 +42,7 @@ each other's repair. Diagnose before fixes. Label predictions.
 Standard by default. Quick keeps one trace per cause. Deep adds the strongest
 rejected alternative and deciding check. Preserve coverage, schemas and scorer
 gates. Label partial scans and omit scores. Skip scan narration.
-Use common.md as applicable (severity 59–97, config 98–174, runner and scope
+Skip common.md for standard defaults. Otherwise read only needed sections (severity 59–97, config 98–174, runner and scope
 175–201, template 219–297, fixes and scoring 298–317, history and triage
 318–357). Read remedy rules before fixes and history rules before trends.
 No read-only writes.
