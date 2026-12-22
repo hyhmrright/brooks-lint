@@ -110,3 +110,17 @@ test('Health limits abstention and attributes causes like focused modes', () => 
     'vetoes that edit alone','one scoring owner'])
     assert.ok(guide.includes(rule),rule);
 });
+
+test('standard audit checks lifecycle and compatible bindings before refactoring', () => {
+  const scan = read('audit','architecture-guide').split('### Step 7:')[0];
+  for (const term of ['active configuration','exclusive bindings','unknown bindings',
+    'unsubscribe','framework teardown','stale callback','no import cycle'])
+    assert.ok(scan.includes(term),term);
+});
+
+test('repayment order distinguishes evidence, shared cost and uncertain rank', () => {
+  const debt = read('debt','debt-guide');
+  for (const term of ['observed changes','required changes','hypotheticals as unscored',
+    'tie or reversal','shared migration','remaining edits','unsupported factors'])
+    assert.ok(debt.includes(term),term);
+});

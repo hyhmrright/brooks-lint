@@ -1722,9 +1722,10 @@ test('interactive reading checklist points to current section boundaries', () =>
     assert.ok(plan.includes(range));
   }
   const audit = lines('brooks-audit/architecture-guide');
-  assert.match(audit[103], /^### Step 7:/);
-  assert.equal(audit[238], '## Output');
-  assert.ok(lines('brooks-audit/SKILL').join('\n').includes('1,103p;239,$p'));
+  const step = audit.findIndex(line => line.startsWith('### Step 7:'));
+  const output = audit.indexOf('## Output');
+  assert.ok(step > 0 && output > step);
+  assert.ok(lines('brooks-audit/SKILL').join('\n').includes(`1,${step}p;${output+1},$p`));
 });
 
 test('supplemental controls pair the same natural request with changed evidence', () => {

@@ -36,3 +36,22 @@ test('trusted checker output must match exit, bytes, contract and certificate pr
   assert.throws(() => checkRun(run, 0, bytes, { n: 2 }), /contract/);
   assert.throws(() => checkRun({ ...run, lean_certificate: ' ' }, 0, bytes, contract), /certificate/);
 });
+
+test('exclusive registrations cannot be stitched into a runtime cycle', () => {
+  const production = [['router','live'],['live','store']];
+  const development = [['router','fake'],['live','router']];
+  assert.equal(cycleThrough(production,'router','live'), null);
+  assert.equal(cycleThrough(development,'live','router'), null);
+  // This apparent cycle disappears in both reachable builds.
+  assert.deepEqual(cycleThrough([...production,...development],'router','live'),
+    ['router','live','router']);
+});
+
+test('one supported factor step can reverse the leading repayment order', () => {
+  const rank = pain => debtEstimate({pain,spread:3}).priority;
+  const alternative = debtEstimate({pain:2,spread:2}).priority[0];
+  assert.deepEqual(rank([1,2]),[3,6]);
+  assert.ok(rank(2)[0] > alternative && rank(1)[0] < alternative);
+  assert.ok(rank([2,3])[0] > alternative);
+  assert.equal(rank(undefined),null);
+});

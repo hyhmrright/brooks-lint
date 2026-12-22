@@ -24,7 +24,7 @@ unless requesting or proposing a refactoring step.
 Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
 sources. Apply config first. Reuse reads and expand only for missing evidence.
 From this skill directory use the equivalent of
-`sed -n '1,103p;239,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md` (include the full guide for Step 7).
+`sed -n '1,60p;196,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md` (include the full guide for Step 7).
 
 For a disputed dependency A → B, optionally call `cycleThrough(edges, A, B)`
 from `../_shared/checks.mjs` in Node. Supply directed module name pairs
@@ -34,10 +34,8 @@ the blocked change separately. Never combine incompatible build variants.
 
 ## Process
 
-**Onboarding mode:** If the user asks for an onboarding report, codebase tour, or
-"explain this codebase to a new developer", read `onboarding-guide.md` from this
-directory and follow it instead of `architecture-guide.md`. This mode explains rather
-than diagnoses — no Health Score, no Iron Law findings.
+For onboarding follow only onboarding-guide.md. Skip the diagnosis steps,
+scores and findings below.
 
 **Scope:** if the user did not specify files or a directory, apply Auto Scope Detection
 (`../_shared/common.md`) first.
@@ -46,7 +44,7 @@ than diagnoses — no Health Score, no Iron Law findings.
 2. Scan for each decay risk in the order specified (Steps 2–4 of the guide)
 3. Run the Testability Seam Assessment (Step 5 of the guide)
 4. Run the Conway's Law check (Step 6 of the guide)
-5. Trace runtime callers and lifecycle constraints, then verify a proposed first refactoring step when one is in scope (Step 7 of the guide)
+5. Verify a proposed first refactoring step when one is in scope (Step 7 of the guide)
 6. Assign node colors after all findings, then output using the Report Template from common.md — Mermaid graph FIRST, then Findings
 
 **Mode line in report:** `Architecture Audit`
