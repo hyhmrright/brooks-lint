@@ -59,6 +59,10 @@ test('joint mode binds literal Markdown to the same replay and refuses discovery
     '\nSource: book\nConsequence: drift\nRemedy: test').join('\n')+'\n## Summary\nDone';
   const result=cli('---REPORT---\n'+report+'\n');
   assert.equal(result.status,0,result.stderr);
+  const zh=report.replaceAll('boundary','边界').replaceAll('drift','结果偏移').replace('Done','已复核');
+  assert.equal(cli('---REPORT---\n'+zh).status,0);
+  assert.notEqual(cli('---REPORT---\n'+zh.replace('Symptom:', '症状：')).status,0);
+  assert.notEqual(cli('---REPORT---\n'+zh.replace(/## Findings[\s\S]*## Summary/,'## Findings\n未发现问题。\n## Summary')).status,0);
   assert.equal(JSON.parse(result.stdout).sha256,createHash('sha256').update(report).digest('hex'));
   assert.equal(cli('---REPORT---\n'+report.replace(/\d+\/100/,'0/100')).status,1);
 });
@@ -74,6 +78,15 @@ test('strict delivery retries only changed text with matching source groups and 
   const {sha256,score,groups}=prepareDelivery(config,lock)(text);
   const check={sha256,score,groups,issues:[]};
   assert.equal(gate(text,[check]).interactive,true);
+  for (const marker of ['未发现问题。','未發現問題。']) {
+    const zh=text.replace('No findings.',marker).replace('decimal','十进制');
+    const verified=prepareDelivery(config,lock)(zh);
+    assert.equal(verified.score,score);
+    assert.notEqual(verified.sha256,sha256);
+    assert.equal(gate(zh,[check]).interactive,false);
+    assert.equal(verified.accepted,true);
+    assert.equal(prepareDelivery(config,lock)(zh.replace(marker,marker+'?')).accepted,false);
+  }
   const changed=text.replace('## Findings','\n## Findings');
   const result=gate(changed,[check]);
   assert.equal(result.markdown,changed);

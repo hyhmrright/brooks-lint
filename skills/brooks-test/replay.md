@@ -1,5 +1,11 @@
 # Source replay selection
 
+For source replay read witness.md lines 1–8, 18–29, 42–70 and 285–294.
+Add cases 89–96, threshold 107–121, interval 71–88 and 97–105,
+paths 71–88 or extended 122–144 according to the selected mode.
+Add 12–16 if clean, 145–154 for history and 155–173 for JSON hosts.
+Expand for disputed evidence or unfamiliar syntax.
+
 Set ast.probes once in this order. Keep domain and controls fixed.
 
 - cases for a single Boolean return with up to 64 explicit exhaustive,
@@ -28,14 +34,17 @@ including callback results. State scope limits in the map.
 
 ## Delivery
 
+Localize prose before validation. Retain English labels, titles of books,
+principles and severity keywords. Validate the exact localized answer.
+
 If the host supports a final response filter, register the gate in
 witness.md before drafting. Only release its accepted Markdown.
-For compact English source reports use `"compact":{}` in the replay
+For compact localized source reports use `"compact":{}` in the replay
 configuration unless the host fixes a different configuration. Put a
 nonempty `## Test Suite Map` before Findings and use one
 `Source: Book Title — Principle` per finding. Preserve a host-specified
 `compact.mapOpener` verbatim as the first nonblank map line.
-**Last action before sending an English source replay report** — use
+**Last action before sending a source replay report** — use
 full source JSON with markdown per witness.md or run
 `node <this-skill>/scripts/check-witness.mjs --joint` using the same
 block, then `---REPORT---` and the entire proposed answer in that

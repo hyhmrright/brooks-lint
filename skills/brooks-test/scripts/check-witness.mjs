@@ -415,7 +415,7 @@ function discover(data) {
     decisions:ast===undefined?undefined:[...new Set(edits.map(e=>e.id))]};
 }
 
-// Strict English template. Read the actual Markdown rather than a second,
+// Fixed labels with localized prose. Read the actual Markdown rather than a second,
 // separately typed severity and evidence inventory.
 function rendered(text,groups,normalize,collect,allowClean=false,compact) {
   const seen=new Set();
@@ -431,7 +431,7 @@ function rendered(text,groups,normalize,collect,allowClean=false,compact) {
   // Reject edits hidden in a correction outside the checked symptom.
   const tupleLike=/\[\s*-?\d+\s*,\s*"(?:[^"\\]|\\.)*"\s*,\s*"/;
   requireThat(!tupleLike.test(header) && !tupleLike.test(sections[2]),'counterexample outside Findings');
-  if (sections[1].trim()==='No findings.' && allowClean) {
+  if (['No findings.','未发现问题。','未發現問題。'].includes(sections[1].trim()) && allowClean) {
     requireThat(!groups?.size,'missing findings');
     return {report:[],score:Number(scores[0][1])};
   }
