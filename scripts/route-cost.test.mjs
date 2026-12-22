@@ -46,7 +46,7 @@ const contract = label => {
   return select(guide('verify'), commonRanges + ' ' + range);
 };
 const routes = {
-  'review.quick': [...review.slice(0, 3), review[3].replace(/### Step 2[\s\S]*?(?=### Step 7)/, '')],
+  'review.quick': [setup('review'), plan],
   'review.standard': review,
   'review.runtime': [setup('review'), behavior],
   'review.configured': [...review, select(read('_shared/common'), '98–174'), select(read('_shared/decay-risks'), '62–122'), select(read('_shared/source-coverage'), '34–50')],
@@ -86,6 +86,7 @@ test('active scenarios avoid unsupported score targets and automatic Critical', 
 test('short routes retain decisive evidence and avoid repeated long passages', () => {
   const required = {
     'review.quick': ['compatibility duty','unknown origin','passing baseline'],
+    'review.standard': ['supported client versions','neighboring valid','rollback','design smell'],
     'review.runtime': ['failure effects','No scores'],
     'audit.standard': ['active configuration','framework teardown','one build and phase'],
     'debt.standard': ['shared migration','tie or reversal','unknown'],
