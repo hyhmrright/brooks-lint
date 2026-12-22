@@ -18,7 +18,7 @@ unless requesting or proposing a refactoring step.
 
 Batch the checklist and guide below with root `.brooks-lint.yaml` and numbered
 sources. Apply config first. Reuse reads and expand only for missing evidence.
-From this skill directory use the equivalent of
+For diagnosis start with
 `sed -n '1,60p;191,$p' architecture-guide.md` and `cat ../_shared/reading-plan.md`.
 For Step 7 add lines 61–68 and 163–167. Add 69–136 for lifecycle,
 binding or dispatch, 137–162 for failure or state, 168–190 for waits or patch
@@ -43,6 +43,6 @@ scores and findings below.
 3. Run the Testability Seam Assessment (Step 5 of the guide)
 4. Run the Conway's Law check (Step 6 of the guide)
 5. Verify a proposed first refactoring step when one is in scope (Step 7 of the guide)
-6. Assign node colors after all findings, then output using the Report Template from common.md — Mermaid graph FIRST, then Findings
+6. Color nodes after diagnosis. Use the reading-plan.md Report Template for defaults. Mermaid graph FIRST, then Findings
 
 **Mode line in report:** `Architecture Audit`
