@@ -429,17 +429,17 @@ result concerns Boolean acceptance only. Matching cost remains unverified.
 
 ### Step 3: Run the installed checker
 
-From this skill directory run `python3 -I scripts/CHECKER.py SOURCE CONTRACT.json`
-using the selected table entry and original inputs. Capture stdout and exit.
-The project may be read-only. If temporary writes fail, record the failure
-and rerun unchanged with writable temporary storage when allowed. Distinguish
-independent certificate replay. Missing or invalid results are incomplete.
+Run `node scripts/run.mjs CHECKER SOURCE CONTRACT.json` from this skill.
+Expect consistent + replayExit 0 for certification. Cite the returned path.
+Without Node run `python3 -I scripts/CHECKER.py SOURCE CONTRACT.json`
+and replay decoded lean_certificate via `lean Review.lean` in a fresh temp dir.
+Record failures. Retry unchanged with writable temp storage when allowed.
 
 ### Step 4: Interpret and report the result
 
 Report Mode, path, function, status, contract reference, domain and assumptions.
 For certified results include line, source SHA-256 and Lean certificate or
-artifact path. Replay decoded lean_certificate via `lean Review.lean`.
+artifact path. Missing or invalid results are incomplete.
 
 - `verified` (0) certifies only the selected obligation over its stated domain.
 - `counterexample` (1) requires checked expected and actual effects or counts.
