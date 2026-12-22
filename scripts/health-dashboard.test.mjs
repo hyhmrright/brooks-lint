@@ -353,3 +353,22 @@ test('standalone score emits one ready-to-copy line or fails without a score', (
     assert.equal(result.stdout, '');
   }
 });
+
+test('a confirmed open defect survives rounding without charging another dimension', () => {
+  const ledger = withFindings({ test: ['suggestion'] }, 'balanced');
+  ledger.hasDiff = false;
+  ledger.dimensions.pr = { status: 'skipped', reason: 'No diff' };
+  const original = renderScoreBlock(ledger);
+  assert.doesNotMatch(original, /Open production defect/);
+  ledger.openProductionDefect = true;
+  const block = renderScoreBlock(ledger);
+  assert.match(block, /^\*\*Open production defect[\s\S]*Composite Score:\*\* 100\/100/);
+  assert.ok(block.endsWith(original));
+  assert.equal(calculateDashboard(ledger).numerator, 7480);
+  assert.throws(() => verifyScoreBlock(ledger, original), /canonical/);
+  assert.ok(verifyScoreBlock(ledger, block).valid);
+  ledger.dimensions.test = { status: 'unassessed', reason: 'Missing tests' };
+  assert.match(renderScoreBlock(ledger), /Open production defect[\s\S]*Composite unavailable/);
+  for (const invalid of [false, 'true', null])
+    assert.throws(() => calculateDashboard({ ...ledger, openProductionDefect: invalid }), /openProductionDefect/);
+});

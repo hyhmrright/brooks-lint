@@ -22,7 +22,9 @@ Use boolean hasDiff. For no diff replace pr with
 `{"status":"unassessed","reason":"Missing assertions"}`. Only completed
 empty assessments get []. Use unique IDs matching `[A-Za-z0-9][A-Za-z0-9._-]*`,
 R1–R6, T1–T6 or configured C<number>, and lowercase critical, warning or
-suggestion. No extra fields. Correct errors from evidence without truncating.
+suggestion. Only for confirmed unresolved production failures add root
+`"openProductionDefect":true`. Omit for fixed, unknown or coverage alone.
+Keep the warning before scores even in text fallback. No extra fields. Correct errors from evidence without truncating.
 
 Only for adjudicated capped input lacking codes set root
 `"suppliedCappedLedger":true`. Use positional IDs and omit missing risk.
