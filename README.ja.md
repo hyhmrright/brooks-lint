@@ -39,7 +39,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+ で公開済みの最新版をインストール：`npx brooks-lint@latest install codex`。詳しくは[入門ガイド](docs/getting-started.md)を参照してください。
 
-npm 2.2.0 と `main` はどちらも `brooks-verify` を含みます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
+npm 3.0.0 と `main` はどちらも `brooks-verify` を含みます。 Verify には Python 3、PATH 上の信頼できる Lean 4 実行ファイル、書き込み可能な一時ディレクトリが必要です。
 
 ## 目的に合う最小のワークフローを選ぶ
 
@@ -64,7 +64,7 @@ Codex は `$brooks-review` を使用します。自然言語による起動は�
 
 交付ツールは渡されたバイト列が確定済みレポートと証跡に一致するかを確認します。診断の正しさ、後の UI 描画、通信は検証しません。ツールを実行できなければ制限を明示し、証跡を捏造しません。[台帳とツール](skills/brooks-health/score-ledger.md)。
 
-[† Sweep は main から削除され、npm 2.2.0 に残っています](docs/getting-started.md#sweep)
+[† Sweep は 3.0 で廃止されました](docs/getting-started.md#sweep)
 
 ## リスク分類
 

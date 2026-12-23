@@ -39,7 +39,7 @@ This installs the current source into the global Codex skills directory. Start a
 
 Install the latest published package with Node.js 20+: `npx brooks-lint@latest install codex`. See [getting started](docs/getting-started.md) for other installation targets.
 
-npm 2.2.0 and `main` both include `brooks-verify`. Verify needs Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory.
+npm 3.0.0 and `main` both include `brooks-verify`. Verify needs Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory.
 
 ## Choose the smallest workflow that fits
 
@@ -64,7 +64,7 @@ The score is a configured summary of retained findings, **not a probability of c
 
 The delivery helper checks that supplied output bytes equal the finalized report and match its receipt. It does not verify diagnostic truth, later UI rendering or transport. Without permitted tool execution, the guide requires explicit verification limits; it must not invent a tool receipt. [Ledger and tool contract](skills/brooks-health/score-ledger.md).
 
-[† Sweep was removed from main and remains in npm 2.2.0](docs/getting-started.md#sweep)
+[† Sweep was retired in 3.0](docs/getting-started.md#sweep)
 
 ## Risk vocabulary
 

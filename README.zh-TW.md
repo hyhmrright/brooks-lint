@@ -39,7 +39,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 使用 Node.js 20+ 安裝最新發布版本：`npx brooks-lint@latest install codex`。其他安裝目標見[入門指南](docs/getting-started.md)。
 
-npm 2.2.0 和 `main` 均包含 `brooks-verify`。 Verify 需要 Python 3、PATH 中可信任的 Lean 4 執行檔和可寫入的暫存目錄。
+npm 3.0.0 和 `main` 均包含 `brooks-verify`。 Verify 需要 Python 3、PATH 中可信任的 Lean 4 執行檔和可寫入的暫存目錄。
 
 ## 選擇符合任務範圍的技能
 
@@ -64,7 +64,7 @@ Codex 使用 `$brooks-review`；其他宿主使用自己的呼叫方式。自然
 
 交付工具檢查提供的輸出位元組是否與定稿和憑據一致，不驗證診斷正確性、後續介面渲染或傳輸。無法執行工具時必須說明驗證限制，不得虛構憑據。詳見[評分清單與工具約定](skills/brooks-health/score-ledger.md)。
 
-[† Sweep 已從 main 退役，npm 2.2.0 仍包含此技能](docs/getting-started.md#sweep)
+[† Sweep 已在 3.0 退役](docs/getting-started.md#sweep)
 
 ## 風險分類
 

@@ -39,7 +39,7 @@ $brooks-health Assess this repository; distinguish missing evidence from clean d
 
 Node.js 20+에서 최신 공개 버전을 설치하려면: `npx brooks-lint@latest install codex`. 다른 설치 대상은 [시작 안내](docs/getting-started.md)를 참고하세요.
 
-npm 2.2.0과 `main` 모두 `brooks-verify`를 포함합니다. Verify를 실행하려면 Python 3, PATH에 등록된 신뢰할 수 있는 Lean 4 실행 파일, 쓰기 가능한 임시 디렉터리가 필요합니다.
+npm 3.0.0과 `main` 모두 `brooks-verify`를 포함합니다. Verify를 실행하려면 Python 3, PATH에 등록된 신뢰할 수 있는 Lean 4 실행 파일, 쓰기 가능한 임시 디렉터리가 필요합니다.
 
 ## 작업 범위에 맞는 스킬 선택
 
@@ -64,7 +64,7 @@ Codex에서는 `$brooks-review`를 사용합니다. 자연어 스킬 발견은 �
 
 전달 도구는 제공된 출력 바이트가 확정 보고서 및 영수증과 일치하는지 검사합니다. 진단의 참 여부, 이후 UI 렌더링이나 전송은 검증하지 않습니다. 실행이 불가하면 한계를 명시하고 영수증을 만들어내지 않습니다. [장부 및 도구 계약](skills/brooks-health/score-ledger.md).
 
-[† main에서 Sweep을 제거했습니다. npm 2.2.0에는 남아 있습니다](docs/getting-started.md#sweep)
+[† 3.0에서 Sweep을 제거했습니다](docs/getting-started.md#sweep)
 
 ## 위험 분류
 
