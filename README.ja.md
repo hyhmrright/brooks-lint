@@ -16,9 +16,9 @@ Git diff をレビューする開発者向けに、brooks-lint はコーディ�
 | リンクのないプラグインキャッシュ | 失敗 (1) | **成功 (0)** |
 | リンクのないソースツリー | 失敗 (1) | 失敗 (1) |
 
-[![Codex によるシンボリックリンクの修正レビューと、キャッシュとソースの終了コードの比較](assets/brooks-review-demo-26s.gif)](assets/brooks-review-demo-26s.mp4)
+[![Codex によるシンボリックリンクの修正レビューと、キャッシュとソースの終了コードの比較](assets/brooks-review-demo-26s.gif)](https://hyhmrright.github.io/brooks-lint/demo.html)
 
-[高画質 MP4 · 26.2 秒](assets/brooks-review-demo-26s.mp4) · `$brooks-review` の実行映像（中国語）。Codex CLI の実行時間は 48.90 秒です。待ち時間は編集で短縮しています。
+[高画質 MP4 · 26.2 秒](https://hyhmrright.github.io/brooks-lint/demo.html) · `$brooks-review` の実行映像（中国語）。Codex CLI の実行時間は 48.90 秒です。待ち時間は編集で短縮しています。
 
 [レビュー例を再現](docs/review-cases.md) · [技術的負債の優先順位](docs/review-cases.md#debt) · [ツール別の導入手順](docs/getting-started.md#install-by-tool)
 

@@ -16,9 +16,9 @@ Si revisas un diff de Git, brooks-lint guía a tu agente de programación para q
 | Caché del complemento sin enlaces | Falla (1) | **Pasa (0)** |
 | Árbol de fuentes sin enlaces | Falla (1) | Falla (1) |
 
-[![Codex revisa la corrección de los enlaces simbólicos y se comparan los códigos de salida de la caché y la copia del repositorio](assets/brooks-review-demo-26s.gif)](assets/brooks-review-demo-26s.mp4)
+[![Codex revisa la corrección de los enlaces simbólicos y se comparan los códigos de salida de la caché y la copia del repositorio](assets/brooks-review-demo-26s.gif)](https://hyhmrright.github.io/brooks-lint/demo.html)
 
-[Vídeo HD en MP4 · 26,2 s](assets/brooks-review-demo-26s.mp4) · Sesión real de `$brooks-review` en chino. Codex CLI tardó 48,90 s. Se acortó la espera en la edición.
+[Vídeo HD en MP4 · 26,2 s](https://hyhmrright.github.io/brooks-lint/demo.html) · Sesión real de `$brooks-review` en chino. Codex CLI tardó 48,90 s. Se acortó la espera en la edición.
 
 [Reproducir la revisión](docs/review-cases.md) · [Priorizar deuda técnica](docs/review-cases.md#debt) · [Instalar por herramienta](docs/getting-started.md#install-by-tool)
 

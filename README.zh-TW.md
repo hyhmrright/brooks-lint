@@ -16,9 +16,9 @@
 | 外掛快取缺少連結 | 失敗 (1) | **通過 (0)** |
 | 原始碼目錄缺少連結 | 失敗 (1) | 失敗 (1) |
 
-[![Codex 審查符號連結修正，CLI 重現外掛快取與原始碼目錄的結束碼差異](assets/brooks-review-demo-26s.gif)](assets/brooks-review-demo-26s.mp4)
+[![Codex 審查符號連結修正，CLI 重現外掛快取與原始碼目錄的結束碼差異](assets/brooks-review-demo-26s.gif)](https://hyhmrright.github.io/brooks-lint/demo.html)
 
-[高畫質 MP4 · 26.2 秒](assets/brooks-review-demo-26s.mp4) · `$brooks-review` 中文實錄。Codex CLI 實際執行 48.90 秒，等待過程已剪輯。
+[高畫質 MP4 · 26.2 秒](https://hyhmrright.github.io/brooks-lint/demo.html) · `$brooks-review` 中文實錄。Codex CLI 實際執行 48.90 秒，等待過程已剪輯。
 
 [重現程式碼審查案例](docs/review-cases.md) · [技術債排序](docs/review-cases.md#debt) · [依工具安裝](docs/getting-started.md#install-by-tool)
 
