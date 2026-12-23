@@ -16,6 +16,10 @@ Git diff를 검토하는 개발자를 위해 brooks-lint는 코딩 에이전트�
 | 링크가 없는 플러그인 캐시 | 실패 (1) | **성공 (0)** |
 | 링크가 없는 소스 트리 | 실패 (1) | 실패 (1) |
 
+[![Codex의 심볼릭 링크 수정 검토와 플러그인 캐시 및 소스 체크아웃의 종료 코드 비교](assets/brooks-review-demo-26s.gif)](assets/brooks-review-demo-26s.mp4)
+
+[고화질 MP4 · 26.2초](assets/brooks-review-demo-26s.mp4) · `$brooks-review` 실행 영상(중국어). Codex CLI 실행에는 48.90초가 걸렸으며, 편집으로 대기 시간을 줄였습니다.
+
 [코드 리뷰 사례 재현](docs/review-cases.md) · [기술 부채 우선순위](docs/review-cases.md#debt) · [도구별 설치](docs/getting-started.md#install-by-tool)
 
 > **Codex 재검증에서 22/22건의 목표 판정 성공**

@@ -16,6 +16,10 @@ For developers reviewing a Git diff, brooks-lint guides your coding agent to exp
 | Plugin cache without symlinks | Fail (1) | **Pass (0)** |
 | Source checkout without symlinks | Fail (1) | Fail (1) |
 
+[![Codex reviews the symlink fix and the CLI replay compares cache and checkout exit codes](assets/brooks-review-demo-26s.gif)](assets/brooks-review-demo-26s.mp4)
+
+[HD MP4 · 26.2 s](assets/brooks-review-demo-26s.mp4) · Recorded `$brooks-review` session in Chinese. Codex CLI took 48.90 s. The wait was shortened.
+
 [Replay the AI code review case](docs/review-cases.md) · [Prioritize technical debt](docs/review-cases.md#debt) · [Install by tool](docs/getting-started.md#install-by-tool)
 
 > **22/22 correct target decisions in a focused Codex replay**

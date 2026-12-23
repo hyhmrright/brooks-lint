@@ -16,6 +16,10 @@
 | 插件缓存缺少链接 | 失败 (1) | **通过 (0)** |
 | 源码目录缺少链接 | 失败 (1) | 失败 (1) |
 
+[![Codex 审查符号链接修复，CLI 回放对比插件缓存和源码检出的退出码](assets/brooks-review-demo-26s.gif)](assets/brooks-review-demo-26s.mp4)
+
+[高清 MP4 · 26.2 秒](assets/brooks-review-demo-26s.mp4) · `$brooks-review` 中文实录。Codex CLI 实耗 48.90 秒，等待过程已剪辑。
+
 [复现 AI 代码审查案例](docs/review-cases.zh-CN.md) · [给技术债排优先级](docs/review-cases.zh-CN.md#debt) · [按工具安装](docs/getting-started.md#install-by-tool)
 
 > **Codex 定向复测，22/22 项目标判断正确**
