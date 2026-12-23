@@ -102,7 +102,10 @@ npm run doctor
 npm run check
 ```
 
-The doctor checks the local tools and Codex skill links. For kernel tests,
+In a checkout, doctor requires the local tools and Codex skill links.
+Inside `$CODEX_HOME/plugins/cache/<marketplace>/brooks-lint/<version>`
+(default home `~/.codex`), it checks the [installed plugin](docs/codex-setup.md#check-a-marketplace-plugin)
+and reports development tools as optional. For kernel tests,
 put the Lean version from `docs/research/logic-lens-009/lean-toolchain` on PATH
 and run `npm run doctor -- --require-lean`. The Node 22 CI job requires it.
 Without Lean, local tests can skip proof checks. The offline gate runs
