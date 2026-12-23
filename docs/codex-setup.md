@@ -24,6 +24,22 @@ Keep `_shared` beside the `brooks-*` directories. Preserve health's
 checkout exposes skills under `.agents/skills/` through symlinks; that is distinct
 from the installer's copied layout. See [getting started](getting-started.md).
 
+## Check a marketplace plugin
+
+The Codex plugin manifest points directly to `skills/`. Codex can omit the
+seven development symlinks when caching a plugin. Leave the cache untouched.
+If version 3.0.0 reports missing links under `.agents/skills/`, run this
+from a current source checkout with the installed plugin directory as input.
+
+```bash
+npm run doctor -- --plugin /path/to/cached/plugin/version
+```
+
+This checks the manifest, six skill entries, guides and key runtime files.
+It cannot confirm that Codex has enabled the plugin. Check the skills list
+in a fresh session. For a standalone npm or shell installation, use the
+invocation checks below. Those installers copy skills without a plugin manifest.
+
 ## Invoke and verify scope
 
 Start a new Codex session after installation if discovery has not refreshed.
