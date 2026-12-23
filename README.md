@@ -9,6 +9,10 @@
 
 Five focused workflows for code review, architecture, technical debt, test quality and a health dashboard — grounded in fourteen classic engineering books. The sixth skill checks explicit code contracts with Lean 4.
 
+> **22/22 correct target decisions in a focused Codex replay**
+>
+> All 11 target issues found, 0 target false alarms on 11 controls. Across 12 matched cases, uncached input plus output tokens fell 19.6% vs fe73951. [Results by skill](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+
 Published versions: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [Migration from 2.x to 3.0](docs/migration-v3.md) · [Migration from 1.9.1 to 2.0.0](docs/migration-v2.md)

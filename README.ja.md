@@ -9,6 +9,10 @@
 
 コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボードの五つのワークフロー。十四冊のソフトウェア工学の古典に基づきます。 6 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
 
+> **Codex の再検証で対象の判定が 22/22 件正解**
+>
+> 対象の問題 11 件をすべて検出し、対照 11 件で対象の誤検出はゼロ。同じ 12 件でキャッシュ外の入力と出力の合計トークン数が fe73951 比で 19.6% 減少。 [スキル別の結果](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+
 公開済みバージョン：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [2.x から 3.0 への移行](docs/migration-v3.md) · [1.9.1 から 2.0.0 への移行](docs/migration-v2.md)

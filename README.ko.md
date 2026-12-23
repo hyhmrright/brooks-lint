@@ -9,6 +9,10 @@
 
 코드 리뷰, 아키텍처, 기술 부채, 테스트 품질, 상태 대시보드까지 다섯 워크플로를 제공합니다. 열네 권의 소프트웨어 공학 고전에 기반합니다. 여섯 번째 스킬은 Lean 4로 명시적인 코드 계약을 검증합니다.
 
+> **Codex 재검증에서 22/22건의 목표 판정 성공**
+>
+> 목표 문제 11건을 모두 찾았고 대조군 11건에서 해당 문제의 오탐은 없었습니다. 동일한 12건에서 캐시되지 않은 입력과 출력 토큰의 합이 fe73951 대비 19.6% 줄었습니다. [스킬별 결과](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+
 공개 버전: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [2.x에서 3.0으로 이전](docs/migration-v3.md) · [1.9.1에서 2.0.0으로 마이그레이션](docs/migration-v2.md)

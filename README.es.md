@@ -9,6 +9,10 @@
 
 Cinco flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas y un panel de salud, basados en catorce libros clásicos de ingeniería de software. La sexta habilidad verifica contratos explícitos de código con Lean 4.
 
+> **22/22 decisiones correctas en una prueba específica con Codex**
+>
+> Se detectaron los 11 problemas previstos sin falsas alarmas sobre ellos en los 11 controles. En 12 casos idénticos, la suma de tokens de entrada sin caché y de salida bajó un 19,6 % frente a fe73951. [Resultados por habilidad](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+
 Versiones publicadas: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [Migración de 2.x a 3.0](docs/migration-v3.md) · [Migración de 1.9.1 a 2.0.0](docs/migration-v2.md)

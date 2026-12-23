@@ -9,6 +9,10 @@
 
 五個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板，以十四本經典軟體工程書籍為基礎。 第六個技能使用 Lean 4 驗證明確寫出的程式碼契約。
 
+> **Codex 定向複測，22/22 項目標判斷正確**
+>
+> 找出全部 11 個目標問題，11 個對照案例均無目標誤報。12 個配對案例的未快取輸入與輸出 token 合計比 fe73951 減少 19.6%。 [查看各技能數據](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+
 已發布版本：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [從 2.x 升級至 3.0](docs/migration-v3.md) · [從 1.9.1 遷移至 2.0.0](docs/migration-v2.md)
