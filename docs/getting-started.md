@@ -9,7 +9,7 @@ retained, but layout tests are not an end-to-end host compatibility claim.
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
 
-Install from npm 2.2.0 or from source to get Verify.
+Both npm 2.2.0 and the six-skill source distribution include Verify. [Upgrading from 2.x](migration-v3.md) covers Sweep removal and existing reports.
 
 For the published package, with Node.js 20+:
 

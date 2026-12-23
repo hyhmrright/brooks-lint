@@ -2,6 +2,30 @@
 
 All notable changes to brooks-lint are documented here.
 
+## [3.0.0] - 2026-12-23
+
+### Breaking changes
+
+- Removed `brooks-sweep`, its slash command, runner mode and repair settings (#158). Use Health for a summary, choose a focused skill for diagnosis and request edits separately. Existing Full Sweep reports and history remain readable. See the [upgrade guide](https://github.com/hyhmrright/brooks-lint/blob/main/docs/migration-v3.md) for copied installations and configuration.
+
+### Diagnostics
+
+- **Review** checks reachable behavior, contract boundaries, sibling assertions, retries and overlapping operations. Only demonstrated regressions count against the patch. Check caller impact across versions and establish that an input is admitted or must be rejected before reporting a defect (#144, #151, #160, #166, #171, #180).
+- **Audit** follows runtime bindings through public and sibling entry points, extension dispatch, observed state and ownership transitions. For a requested refactor, check the exact delivered dependency change, bounded regression tests and project static checks against baseline diagnostics. Distinguish missing dependencies from a passing build (#147, #155, #163, #169).
+- **Debt** traces recurring change costs, repayment dependencies and remaining exposure after mitigations. Priorities reflect active lifecycle edges and comparable evidence (#145, #149, #163, #169).
+- **Test** checks original assertions, callers and siblings. Report independently witnessed production defects separately from incorrect test expectations and suite deductions. Replay localized reports with exact severity headings, and check supported JavaScript cutoffs at their endpoints without claiming exhaustive coverage (#125, #126, #151, #155, #161, #167, #172, #176).
+- **Health** reuses scoped evidence, invalidates stale checks, reconciles causal ownership before caps and distinguishes missing assessment from clean results. Inline delivery binds the report to its receipt. Confirmed production defects stay visible even at 100. Empty test inventories cannot incur T5 deductions without passing-test and surviving-edit evidence (#146, #152, #162, #168, #173, #177, #178).
+- **Verify** routes by contract family, checks source and contract consistency, and independently replays certificates from the installed checker. Supported Python integer comparisons can be chained. Refreshed the checker digest after replaying case 009 (#153, #164, #170, #174, #175, #179).
+- Focused reads now follow the task and delivery mode. Shared evidence rules cover repeated calls, nonfinite values, stream boundaries and final reads. Tool-less prompts include linked guidance. Updated CLI instructions, optional checks and offline controls for routing, scoring and reading budgets (#144, #147, #148, #149, #153, #156, #157, #159, #165, #174, #177).
+
+### Evaluation and maintenance
+
+- Replayed Python and TypeScript state changes and separators. Cross-checked tied scores and retained evidence across blind projects. Go checks cover rounding, compilation, equivalent edits, round order, direct discoveries and typed counterexamples (#117, #118, #119, #121, #122, #123, #124).
+- Added offline checks for caller traces, historical and regenerated edits, displaced numeric witnesses, compound claims, secondary detectors, detected versus reported behavior, citations, frozen inventories, Map headings and suite refutations (#127, #129, #130, #131, #135, #136, #138, #140, #141, #142, #143).
+- Separated failed turns from completed reports. Tracked repeated output, cached and uncached tokens, missing rounds, score gaps and spread across matched schedules. Recorded research decisions and added replay, probe validity and full-suite checks (#128, #132, #133, #134, #137, #139, #150, #154).
+- Indexed the verified npm 2.2.0 artifact for DSH. Added trusted publishing and public tarball verification for stable GitHub releases (#120).
+- Updated the six READMEs, platform guides, Pages site, Action examples and release manifests for the six-skill distribution (#181).
+
 ## [2.2.0] - 2026-12-15
 
 ### Added

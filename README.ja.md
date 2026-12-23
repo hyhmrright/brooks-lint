@@ -4,14 +4,15 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.2.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボードの五つのワークフロー。十四冊のソフトウェア工学の古典に基づきます。 6 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
 
 公開済みバージョン：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
-[1.9.1 から 2.0.0 への移行](docs/migration-v2.md)
+[2.x から 3.0 への移行](docs/migration-v3.md) · [1.9.1 から 2.0.0 への移行](docs/migration-v2.md)
+
 brooks-lint は Agent Skills、共通ガイド、小さな決定的レポートツールの集合です。診断するのは利用者のコーディングエージェントです。静的解析器ではなく、すべての欠陥を発見する保証もありません。
 
 ## Codex で始める
@@ -174,7 +175,7 @@ ignore:
 GitHub Action は Codex ログインではなく **Anthropic 互換 API** を使います。収集した diff の review のみで、対話型のファイル操作や修正はありません。この過去の提供者経路は現在のライブ検証対象外です。対応するタグの公開後に以下の例を使用してください。
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.2.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v3.0.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

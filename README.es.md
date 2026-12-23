@@ -4,14 +4,15 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español**
 
-![Source version](https://img.shields.io/badge/version-2.2.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 Cinco flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas y un panel de salud, basados en catorce libros clásicos de ingeniería de software. La sexta habilidad verifica contratos explícitos de código con Lean 4.
 
 Versiones publicadas: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
-[Migración de 1.9.1 a 2.0.0](docs/migration-v2.md)
+[Migración de 2.x a 3.0](docs/migration-v3.md) · [Migración de 1.9.1 a 2.0.0](docs/migration-v2.md)
+
 brooks-lint reúne Agent Skills, instrucciones compartidas y pequeñas herramientas deterministas para informes. Tu agente de programación realiza el diagnóstico. No es un analizador estático ni garantiza que el modelo encuentre todos los defectos.
 
 ## Empezar con Codex
@@ -174,7 +175,7 @@ Empieza con [`.brooks-lint.example.yaml`](.brooks-lint.example.yaml). El contrat
 La GitHub Action usa una **API compatible con Anthropic**, no el inicio de sesión de Codex. Solo revisa el diff recopilado, sin herramientas interactivas ni reparaciones. Esta vía histórica no forma parte de la verificación actual en vivo. Usa el ejemplo cuando se publique la etiqueta correspondiente.
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.2.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v3.0.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
