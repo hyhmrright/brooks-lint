@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="150"></p>
+<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="72"></p>
 
 # brooks-lint
 
@@ -7,15 +7,28 @@
 ![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-五個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板，以十四本經典軟體工程書籍為基礎。 第六個技能使用 Lean 4 驗證明確寫出的程式碼契約。
+開發者用編碼代理審查 Git diff 時，brooks-lint 引導代理指出哪些行為可能出錯，提供重現步驟與修正建議。
+
+**缺少符號連結，Codex 安裝檢查就該失敗嗎？**
+
+| 實測 `doctor` 結束碼 | 修正前 · `ed7d19cc` | 修正後 · `7a330946` |
+|---|---:|---:|
+| 外掛快取缺少連結 | 失敗 (1) | **通過 (0)** |
+| 原始碼目錄缺少連結 | 失敗 (1) | 失敗 (1) |
+
+[重現程式碼審查案例](docs/review-cases.md) · [技術債排序](docs/review-cases.md#debt) · [依工具安裝](docs/getting-started.md#install-by-tool)
 
 > **Codex 定向複測，22/22 項目標判斷正確**
 >
 > 找出全部 11 個目標問題，11 個對照案例均無目標誤報。12 個配對案例的未快取輸入與輸出 token 合計比 fe73951 減少 19.6%。 [查看各技能數據](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+>
+> 每例只執行一次，前一版也答對這 22 項。樣本包含相關變體，無法推估其他專案的準確率。
 
 已發布版本：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [從 2.x 升級至 3.0](docs/migration-v3.md) · [從 1.9.1 遷移至 2.0.0](docs/migration-v2.md)
+
+五個工作流程，覆蓋程式碼審查、架構、技術債、測試品質、健康看板，以十四本經典軟體工程書籍為基礎。 第六個技能使用 Lean 4 驗證明確寫出的程式碼契約。
 
 brooks-lint 由 Agent Skills、共享指導和小型確定性報告工具組成。診斷由你的編碼代理執行；專案提供工作流程、風險分類和報告約定。它不是靜態分析器，也不保證模型能發現所有缺陷。
 

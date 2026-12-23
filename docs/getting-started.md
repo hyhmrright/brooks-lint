@@ -5,6 +5,30 @@ performed by your coding agent; reading, editing and execution capabilities vary
 by host. Current maintainer verification covers Codex. Other integrations are
 retained, but layout tests are not an end-to-end host compatibility claim.
 
+## Install by tool
+
+For **Codex**, [choose a scope](codex-setup.md) or run
+`npx brooks-lint@latest install codex --project --skills-only` with Node.js 20+
+in the target project. [Try a review on a real diff](review-cases.md).
+
+For a source install, clone [brooks-lint](https://github.com/hyhmrright/brooks-lint)
+and set `installer=/absolute/path/to/brooks-lint/scripts/install.sh` to the actual
+path. Run one row from the target project in Bash. These commands copy six
+skills and shared resources without adding AGENTS.md. Back up local skill edits
+before reinstalling. Only Codex has current maintainer verification in the host.
+The other rows describe verified file placement only.
+
+| Tool | Project install | Destination |
+|---|---|---|
+| [Codex](codex-setup.md) | `bash "$installer" codex --project --skills-only` | `.codex/skills/` |
+| Claude Code | `bash "$installer" claude --project --skills-only` | `.claude/skills/` |
+| [Cursor](cursor-setup.md) | `bash "$installer" cursor --project --skills-only` | `.cursor/skills/` |
+| [GitHub Copilot](copilot-setup.md) | `bash "$installer" copilot --project --skills-only` | `.github/skills/` |
+| Gemini CLI | `bash "$installer" gemini --project --skills-only` | `.gemini/skills/` |
+| [OpenCode](opencode-setup.md) | `bash "$installer" opencode --project --skills-only` | `.opencode/skills/` |
+
+[More platform guides](#platform-guides)
+
 ## Choose the code you want to install
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
