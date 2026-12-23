@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="150"></p>
+<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="72"></p>
 
 # brooks-lint
 
@@ -7,15 +7,28 @@
 ![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-五个工作流，覆盖代码审查、架构、技术债、测试质量、健康看板，以十四本经典软件工程书籍为基础。 第六个技能用 Lean 4 验证明确写出的代码契约。
+开发者把 Git diff 交给编码代理做代码审查时，brooks-lint 引导代理指出哪些行为可能出错，给出复现步骤和修复建议。
+
+**缺少符号链接，Codex 安装检查就该失败吗？**
+
+| 实测 `doctor` 退出码 | 修复前 · `ed7d19cc` | 修复后 · `7a330946` |
+|---|---:|---:|
+| 插件缓存缺少链接 | 失败 (1) | **通过 (0)** |
+| 源码目录缺少链接 | 失败 (1) | 失败 (1) |
+
+[复现 AI 代码审查案例](docs/review-cases.zh-CN.md) · [给技术债排优先级](docs/review-cases.zh-CN.md#debt) · [按工具安装](docs/getting-started.md#install-by-tool)
 
 > **Codex 定向复测，22/22 项目标判断正确**
 >
 > 命中全部 11 个目标问题，11 个对照案例零目标误报。12 个配对案例的未缓存输入与输出 token 合计比 fe73951 减少 19.6%。 [查看各技能数据](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+>
+> 每例只运行一次，上一版本也答对了这 22 项。样本包含相关变体，不能据此推算其他仓库的准确率。
 
 已发布版本：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [从 2.x 升级到 3.0](docs/migration-v3.md) · [从 1.9.1 迁移到 2.0.0](docs/migration-v2.md)
+
+五个工作流，覆盖代码审查、架构、技术债、测试质量、健康看板，以十四本经典软件工程书籍为基础。 第六个技能用 Lean 4 验证明确写出的代码契约。
 
 brooks-lint 由 Agent Skills、共享指导和小型确定性报告工具组成。诊断由你的编码代理执行；项目提供工作流、风险分类和报告约定。它不是静态分析器，也不保证模型能发现所有缺陷。
 

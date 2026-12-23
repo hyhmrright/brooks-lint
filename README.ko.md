@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="150"></p>
+<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="72"></p>
 
 # brooks-lint
 
@@ -7,15 +7,28 @@
 ![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-코드 리뷰, 아키텍처, 기술 부채, 테스트 품질, 상태 대시보드까지 다섯 워크플로를 제공합니다. 열네 권의 소프트웨어 공학 고전에 기반합니다. 여섯 번째 스킬은 Lean 4로 명시적인 코드 계약을 검증합니다.
+Git diff를 검토하는 개발자를 위해 brooks-lint는 코딩 에이전트가 예상되는 문제와 재현 방법, 수정안을 제시하도록 안내합니다.
+
+**심볼릭 링크가 없으면 Codex 설치 검사가 실패해야 할까요?**
+
+| 실측 `doctor` 종료 코드 | 수정 전 · `ed7d19cc` | 수정 후 · `7a330946` |
+|---|---:|---:|
+| 링크가 없는 플러그인 캐시 | 실패 (1) | **성공 (0)** |
+| 링크가 없는 소스 트리 | 실패 (1) | 실패 (1) |
+
+[코드 리뷰 사례 재현](docs/review-cases.md) · [기술 부채 우선순위](docs/review-cases.md#debt) · [도구별 설치](docs/getting-started.md#install-by-tool)
 
 > **Codex 재검증에서 22/22건의 목표 판정 성공**
 >
 > 목표 문제 11건을 모두 찾았고 대조군 11건에서 해당 문제의 오탐은 없었습니다. 동일한 12건에서 캐시되지 않은 입력과 출력 토큰의 합이 fe73951 대비 19.6% 줄었습니다. [스킬별 결과](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+>
+> 각 사례는 한 번씩 실행했고 이전 버전도 22건 모두 맞혔습니다. 유사 사례가 포함되어 다른 저장소의 정확도를 추정할 수 없습니다.
 
 공개 버전: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [2.x에서 3.0으로 이전](docs/migration-v3.md) · [1.9.1에서 2.0.0으로 마이그레이션](docs/migration-v2.md)
+
+코드 리뷰, 아키텍처, 기술 부채, 테스트 품질, 상태 대시보드까지 다섯 워크플로를 제공합니다. 열네 권의 소프트웨어 공학 고전에 기반합니다. 여섯 번째 스킬은 Lean 4로 명시적인 코드 계약을 검증합니다.
 
 brooks-lint는 Agent Skills, 공통 지침, 작은 결정적 보고 도구의 모음입니다. 진단은 사용자의 코딩 에이전트가 수행합니다. 정적 분석기가 아니며 모델이 모든 결함을 찾는다고 보장하지 않습니다.
 

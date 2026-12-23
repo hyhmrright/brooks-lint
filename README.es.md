@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="150"></p>
+<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="72"></p>
 
 # brooks-lint
 
@@ -7,15 +7,28 @@
 ![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Cinco flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas y un panel de salud, basados en catorce libros clásicos de ingeniería de software. La sexta habilidad verifica contratos explícitos de código con Lean 4.
+Si revisas un diff de Git, brooks-lint guía a tu agente de programación para que explique qué puede fallar, cómo reproducirlo y qué cambio propone.
+
+**¿Debe fallar la comprobación de Codex si faltan enlaces simbólicos?**
+
+| Código de salida real de `doctor` | Antes · `ed7d19cc` | Después · `7a330946` |
+|---|---:|---:|
+| Caché del complemento sin enlaces | Falla (1) | **Pasa (0)** |
+| Árbol de fuentes sin enlaces | Falla (1) | Falla (1) |
+
+[Reproducir la revisión](docs/review-cases.md) · [Priorizar deuda técnica](docs/review-cases.md#debt) · [Instalar por herramienta](docs/getting-started.md#install-by-tool)
 
 > **22/22 decisiones correctas en una prueba específica con Codex**
 >
 > Se detectaron los 11 problemas previstos sin falsas alarmas sobre ellos en los 11 controles. En 12 casos idénticos, la suma de tokens de entrada sin caché y de salida bajó un 19,6 % frente a fe73951. [Resultados por habilidad](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+>
+> Cada caso se ejecutó una vez. La revisión anterior también acertó los 22 objetivos. Hay variantes relacionadas y los resultados no se pueden extrapolar a otros repositorios.
 
 Versiones publicadas: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [Migración de 2.x a 3.0](docs/migration-v3.md) · [Migración de 1.9.1 a 2.0.0](docs/migration-v2.md)
+
+Cinco flujos para revisión de código, arquitectura, deuda técnica, calidad de pruebas y un panel de salud, basados en catorce libros clásicos de ingeniería de software. La sexta habilidad verifica contratos explícitos de código con Lean 4.
 
 brooks-lint reúne Agent Skills, instrucciones compartidas y pequeñas herramientas deterministas para informes. Tu agente de programación realiza el diagnóstico. No es un analizador estático ni garantiza que el modelo encuentre todos los defectos.
 

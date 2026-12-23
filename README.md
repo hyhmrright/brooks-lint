@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="150"></p>
+<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="72"></p>
 
 # brooks-lint
 
@@ -7,15 +7,28 @@
 ![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Five focused workflows for code review, architecture, technical debt, test quality and a health dashboard — grounded in fourteen classic engineering books. The sixth skill checks explicit code contracts with Lean 4.
+For developers reviewing a Git diff, brooks-lint guides your coding agent to explain what can break, show a reproducible example and suggest a fix.
+
+**Should a missing symlink fail the Codex installation check?**
+
+| Observed `doctor` exit codes | Before · `ed7d19cc` | After · `7a330946` |
+|---|---:|---:|
+| Plugin cache without symlinks | Fail (1) | **Pass (0)** |
+| Source checkout without symlinks | Fail (1) | Fail (1) |
+
+[Replay the AI code review case](docs/review-cases.md) · [Prioritize technical debt](docs/review-cases.md#debt) · [Install by tool](docs/getting-started.md#install-by-tool)
 
 > **22/22 correct target decisions in a focused Codex replay**
 >
 > All 11 target issues found, 0 target false alarms on 11 controls. Across 12 matched cases, uncached input plus output tokens fell 19.6% vs fe73951. [Results by skill](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+>
+> Each case ran once. The previous revision also got all 22 targets right. Related cases limit what we can infer about other repositories.
 
 Published versions: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [Migration from 2.x to 3.0](docs/migration-v3.md) · [Migration from 1.9.1 to 2.0.0](docs/migration-v2.md)
+
+Five focused workflows for code review, architecture, technical debt, test quality and a health dashboard — grounded in fourteen classic engineering books. The sixth skill checks explicit code contracts with Lean 4.
 
 brooks-lint is a collection of Agent Skills, shared guidance and small deterministic reporting tools. Your coding agent performs the diagnosis; the project supplies a repeatable workflow, risk vocabulary and reporting contract. It is not a static analyzer and it does not guarantee that a model finds every defect.
 

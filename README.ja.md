@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="150"></p>
+<p align="center"><img src="assets/logo.svg" alt="brooks-lint" width="72"></p>
 
 # brooks-lint
 
@@ -7,15 +7,28 @@
 ![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボードの五つのワークフロー。十四冊のソフトウェア工学の古典に基づきます。 6 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
+Git diff をレビューする開発者向けに、brooks-lint はコーディングエージェントが不具合の可能性、再現手順、修正案を示せるようにします。
+
+**シンボリックリンクがない場合、Codex のインストール確認は失敗すべきでしょうか？**
+
+| 実測した `doctor` の終了コード | 修正前 · `ed7d19cc` | 修正後 · `7a330946` |
+|---|---:|---:|
+| リンクのないプラグインキャッシュ | 失敗 (1) | **成功 (0)** |
+| リンクのないソースツリー | 失敗 (1) | 失敗 (1) |
+
+[レビュー例を再現](docs/review-cases.md) · [技術的負債の優先順位](docs/review-cases.md#debt) · [ツール別の導入手順](docs/getting-started.md#install-by-tool)
 
 > **Codex の再検証で対象の判定が 22/22 件正解**
 >
 > 対象の問題 11 件をすべて検出し、対照 11 件で対象の誤検出はゼロ。同じ 12 件でキャッシュ外の入力と出力の合計トークン数が fe73951 比で 19.6% 減少。 [スキル別の結果](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+>
+> 各ケースの実行は 1 回で、前の版も全 22 件正解でした。類似ケースを含むため、他のリポジトリの精度は推定できません。
 
 公開済みバージョン：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [2.x から 3.0 への移行](docs/migration-v3.md) · [1.9.1 から 2.0.0 への移行](docs/migration-v2.md)
+
+コードレビュー、アーキテクチャ、技術的負債、テスト品質、ヘルスダッシュボードの五つのワークフロー。十四冊のソフトウェア工学の古典に基づきます。 6 番目のスキルは、明示したコードの契約を Lean 4 で検証します。
 
 brooks-lint は Agent Skills、共通ガイド、小さな決定的レポートツールの集合です。診断するのは利用者のコーディングエージェントです。静的解析器ではなく、すべての欠陥を発見する保証もありません。
 
