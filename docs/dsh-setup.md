@@ -15,7 +15,7 @@ dsh plugin --profile web add brooks-lint
 ```
 
 For the desktop app, use `dsh plugin --profile desktop add brooks-lint`. Fully quit the desktop
-app before changing its profile from the CLI, then reopen it. npm 2.2.0 registers seven skills including Sweep and Verify alongside their shared framework. Discover follows the version pinned in the deployed market index.
+app before changing its profile from the CLI, then reopen it. The 3.0.0 package registers six skills including Verify alongside their shared framework. Sweep was retired in 3.0. Discover follows the version pinned in the deployed market index.
 
 Many thanks to [@Sad-happy](https://github.com/Sad-happy) for implementing the native DSH bundle
 and skill provider in [PR #44](https://github.com/hyhmrright/brooks-lint/pull/44), then verifying

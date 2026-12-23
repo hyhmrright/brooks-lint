@@ -98,6 +98,17 @@ workflow filename `publish-npm.yml`, no environment, and allow direct
 needed. Restrict write access to release tags and workflow files.
 Do not replace another publisher without reviewing its use.
 
+Check **Settings → Trusted Publisher** before publishing a release. For a new
+connection, complete the first successful workflow publish before the
+validation deadline shown by npm. Confirm the connection leaves pending
+validation. Do not publish a throwaway version to activate it.
+
+If Actions reports `ENEEDAUTH`, check the connection status and the exact
+owner, repository, workflow filename, environment and direct publish permission.
+For an expired connection, recreate only the matching expired entry with the
+settings above. Follow the registry checks below before rerunning the failed
+job on the original release. A local npm login does not renew Actions trust.
+
 ### Trigger and recovery
 
 Use the GitHub UI or authenticated maintainer CLI to publish the release.

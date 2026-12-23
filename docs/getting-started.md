@@ -9,7 +9,7 @@ retained, but layout tests are not an end-to-end host compatibility claim.
 
 See [npm](https://www.npmjs.com/package/brooks-lint) and [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases) for published versions.
 
-Both npm 2.2.0 and the six-skill source distribution include Verify. [Upgrading from 2.x](migration-v3.md) covers Sweep removal and existing reports.
+Both npm 3.0.0 and the six-skill source distribution include Verify. [Upgrading from 2.x](migration-v3.md) covers Sweep removal and existing reports.
 
 For the published package, with Node.js 20+:
 
@@ -123,7 +123,7 @@ Installing skills does not configure an API key or authorize a live evaluation.
 
 ## Sweep
 
-The source tree has retired `brooks-sweep`. Published npm 2.2.0 still contains it.
+Version 3.0 removed `brooks-sweep` from npm and the source tree. See the [migration guide](migration-v3.md) for existing installations.
 For a summary use Health. For a specific concern choose Review, Audit, Test or
 Debt. Request edits and verification separately from your coding agent.
 No remaining skill inherits automatic repairs or the old `sweep.max_iterations`
