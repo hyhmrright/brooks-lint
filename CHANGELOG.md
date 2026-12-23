@@ -4,6 +4,10 @@ All notable changes to brooks-lint are documented here.
 
 ## [3.0.0] - 2026-12-23
 
+**22/22 target decisions correct in a focused Codex replay across six skills.** All 11 target issues surfaced, with zero target false alarms in 11 controls. Health incorrectly deducted points for empty test inventories in 9 of 10 cases before the fix and 0 of 10 afterward. Lean independently replayed all three Verify results.
+
+On 12 matched cases, uncached input plus output fell **19.6%** against `fe73951` (107,345 → 86,341). Total tokens fell 12.9% against that baseline and rose 11.9% against the more recent `60650ab`. [See per-skill results and limits](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md). Updated all six READMEs, the site and GitHub discovery metadata (#182).
+
 ### Breaking changes
 
 - Removed `brooks-sweep`, its slash command, runner mode and repair settings (#158). Use Health for a summary, choose a focused skill for diagnosis and request edits separately. Existing Full Sweep reports and history remain readable. See the [upgrade guide](https://github.com/hyhmrright/brooks-lint/blob/main/docs/migration-v3.md) for copied installations and configuration.

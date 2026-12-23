@@ -9,6 +9,10 @@
 
 五个工作流，覆盖代码审查、架构、技术债、测试质量、健康看板，以十四本经典软件工程书籍为基础。 第六个技能用 Lean 4 验证明确写出的代码契约。
 
+> **Codex 定向复测，22/22 项目标判断正确**
+>
+> 命中全部 11 个目标问题，11 个对照案例零目标误报。12 个配对案例的未缓存输入与输出 token 合计比 fe73951 减少 19.6%。 [查看各技能数据](https://github.com/hyhmrright/brooks-lint/blob/v3.0.0/docs/results-v3.md)
+
 已发布版本：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
 [从 2.x 升级到 3.0](docs/migration-v3.md) · [从 1.9.1 迁移到 2.0.0](docs/migration-v2.md)
