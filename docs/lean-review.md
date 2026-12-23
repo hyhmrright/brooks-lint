@@ -28,6 +28,14 @@ Invoke `$brooks-verify Check shipping.py against shipping.contract.json` in an i
 
 Use Python 3, a trusted Lean 4 executable on PATH and a writable temporary directory. Use the checker from your brooks-lint installation and the complete source file at the revision to verify. A PR is optional. The checker reads the complete source as data. The separate process replays execute only the pinned fixtures.
 
+For an exact JSON contract, use Node.js 20+ to check the inputs and independently replay the Lean certificate in one invocation. From the checkout, after saving the two files below, run
+
+```sh
+node skills/brooks-verify/scripts/run.mjs lean_review shipping.py shipping.contract.json
+```
+
+The example returns a counterexample at 5000 (checker exit 1). A successful independent replay has `replayExit: 0`. The JSON points to the certificate in a temporary directory. Save it with the evidence if needed. The integer checker also accepts chains such as `2 <= n < 5` over supported integer operands. An unsupported operand leaves the result unverified.
+
 For a local demonstration, save the following as `shipping.py`.
 
 ```python
@@ -58,7 +66,7 @@ python3 -I skills/brooks-verify/scripts/lean_review.py shipping.py shipping.cont
 | `verified` | 0 | Lean checked equivalence for every built-in integer input under the supported translation. Changing `>` to `>=` gives this result. |
 | `unverified` | 2 | The check could not establish a result. Inspect the diagnostic, including unsupported syntax or an unavailable checker. |
 
-Both successful checks and confirmed counterexamples include a source SHA-256 digest and the complete Lean obligation in the JSON field `lean_certificate`. Save its decoded text to `Review.lean` and run `lean Review.lean` to replay it. The replay fixtures use Lean 4.19.0.
+The direct Python checker returns both proofs and counterexamples with a source SHA-256 digest and the complete Lean obligation in the JSON field `lean_certificate`. Save its decoded text to `Review.lean` and run `lean Review.lean` to replay it. The replay fixtures use Lean 4.19.0.
 
 Attach the PR revision, file and line, independent contract reference and witness to the review. Compare the base revision before calling a finding newly introduced. If the contract admits only nonnegative subtotals, ensure the witness satisfies that precondition. An unreachable witness leaves the reviewed behavior unresolved. Determine severity from the effect on callers. A failed proof alone supplies no evidence of a defect.
 

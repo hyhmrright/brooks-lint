@@ -4,14 +4,15 @@
 
 [English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.2.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 五个工作流，覆盖代码审查、架构、技术债、测试质量、健康看板，以十四本经典软件工程书籍为基础。 第六个技能用 Lean 4 验证明确写出的代码契约。
 
 已发布版本：[npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
-[从 1.9.1 迁移到 2.0.0](docs/migration-v2.md)
+[从 2.x 升级到 3.0](docs/migration-v3.md) · [从 1.9.1 迁移到 2.0.0](docs/migration-v2.md)
+
 brooks-lint 由 Agent Skills、共享指导和小型确定性报告工具组成。诊断由你的编码代理执行；项目提供工作流、风险分类和报告约定。它不是静态分析器，也不保证模型能发现所有缺陷。
 
 ## 从 Codex 开始
@@ -174,7 +175,7 @@ ignore:
 现有 GitHub Action 使用 **Anthropic 兼容 API**，不使用 Codex 登录额度。它只审查收集的 diff，没有交互式仓库工具或修复能力；该历史提供方路径不属于当前维护者的实时验证范围。请在对应标签发布后使用下方示例。
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.2.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v3.0.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -4,7 +4,7 @@
 open-source agent harness — an "everything is a plugin" architecture with a Web UI, started with
 `npx @deepseek-ai/dsh web`. It natively loads [Agent Skills](https://agentskills.io) and reads
 `AGENTS.md`.
-The 2.2.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
+The source installer includes five diagnostic skills and [brooks-verify](lean-review.md). See the [3.0 migration guide](migration-v3.md). Current maintainer runtime tests cover Codex.
 
 ## Install the npm plugin
 
@@ -15,7 +15,7 @@ dsh plugin --profile web add brooks-lint
 ```
 
 For the desktop app, use `dsh plugin --profile desktop add brooks-lint`. Fully quit the desktop
-app before changing its profile from the CLI, then reopen it. npm 2.2.0 registers six code quality skills and Verify alongside their shared framework. Discover follows the version pinned in the deployed market index.
+app before changing its profile from the CLI, then reopen it. npm 2.2.0 registers seven skills including Sweep and Verify alongside their shared framework. Discover follows the version pinned in the deployed market index.
 
 Many thanks to [@Sad-happy](https://github.com/Sad-happy) for implementing the native DSH bundle
 and skill provider in [PR #44](https://github.com/hyhmrright/brooks-lint/pull/44), then verifying

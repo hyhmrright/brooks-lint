@@ -4,14 +4,15 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md)
 
-![Source version](https://img.shields.io/badge/version-2.2.0-blue.svg)
+![Source version](https://img.shields.io/badge/version-3.0.0-blue.svg)
 ![MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 코드 리뷰, 아키텍처, 기술 부채, 테스트 품질, 상태 대시보드까지 다섯 워크플로를 제공합니다. 열네 권의 소프트웨어 공학 고전에 기반합니다. 여섯 번째 스킬은 Lean 4로 명시적인 코드 계약을 검증합니다.
 
 공개 버전: [npm](https://www.npmjs.com/package/brooks-lint) · [GitHub Releases](https://github.com/hyhmrright/brooks-lint/releases)
 
-[1.9.1에서 2.0.0으로 마이그레이션](docs/migration-v2.md)
+[2.x에서 3.0으로 이전](docs/migration-v3.md) · [1.9.1에서 2.0.0으로 마이그레이션](docs/migration-v2.md)
+
 brooks-lint는 Agent Skills, 공통 지침, 작은 결정적 보고 도구의 모음입니다. 진단은 사용자의 코딩 에이전트가 수행합니다. 정적 분석기가 아니며 모델이 모든 결함을 찾는다고 보장하지 않습니다.
 
 ## Codex로 시작하기
@@ -174,7 +175,7 @@ ignore:
 GitHub Action은 Codex 로그인이 아닌 **Anthropic 호환 API**를 사용합니다. 수집한 diff의 review만 수행하며 대화형 파일 도구나 수정 기능은 없습니다. 이 과거 제공자 경로는 현재 실시간 검증 대상 밖입니다. 해당 태그가 공개된 후 아래 예제를 사용하세요.
 
 ```yaml
-- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v2.2.0
+- uses: hyhmrright/brooks-lint/.github/actions/brooks-lint@v3.0.0
   with:
     mode: review
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

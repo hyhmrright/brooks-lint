@@ -2,7 +2,7 @@
 
 [Windsurf](https://windsurf.com) (Cascade) natively loads [Agent Skills](https://agentskills.io) and
 reads `AGENTS.md`.
-The 2.2.0 source installer includes the six code quality skills and [brooks-verify](lean-review.md). Current maintainer runtime tests cover Codex.
+The source installer includes five diagnostic skills and [brooks-verify](lean-review.md). See the [3.0 migration guide](migration-v3.md). Current maintainer runtime tests cover Codex.
 
 ## Install
 
