@@ -59,6 +59,7 @@ const routes = {
   'debt.standard': [setup('debt'), plan, identity.split('\n\n').slice(0,2).join('\n\n'), guide('debt')],
   'health.source': [setup('health'), plan, identity, health, ledger],
   'health.ledger': [setup('health'), health.slice(health.indexOf('### Step 2')), ledger],
+  'test.excerpt': [setup('test')],
   'test.cutoff': [...scan, guide('test','cutoff'), select(read('_shared/test-decay-risks'),'170–216'),
     select(read('_shared/source-coverage'),'222–239')],
   'test.standard': [...scan, select(guide('test'), core)],
@@ -99,7 +100,7 @@ test('active scenarios avoid unsupported score targets and automatic Critical', 
 
 test('short routes retain decisive evidence and avoid repeated long passages', () => {
   const required = {
-    'review.quick': ['admitted inputs','uncertain reach','unless validation','compatibility duty','unknown origin','passing baseline','without forcing R codes','Skip common.md','design candidates','neighboring valid case'],
+    'review.quick': ['admitted inputs','uncertain reach','unless validation','compatibility duty','unknown origin','passing baseline','without forcing R codes','Skip common.md','design candidates','neighboring valid case','same target input','Separate residual failures','passing on each visible revision','keep or add if absent'],
     'review.standard': ['supported client versions','neighboring valid','rollback','design smell'],
     'review.stream': ['Stream reads','timed budgets','shared work'],
     'review.runtime': ['validation duty','failure effects','No scores'],
@@ -109,6 +110,7 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
     'debt.standard': ['shared migration','tie or reversal','unknown','reading-plan.md defaults','finding-identity.md lines 1–7'],
     'health.source': ['a catching sibling','one scoring owner','Never move overflow','identical scope','verifyDashboard','deliver-dashboard.mjs inline'],
     'health.ledger': ['suppliedCappedLedger','verifyDashboard','terminal newline'],
+    'test.excerpt': ['execution is forbidden','only excerpt detection','every','current baseline','nearby control','For uncertainty, mixed suites or verification continue below'],
     'test.clean.zh': ['未发现问题。','未發現問題。','--joint','no unresolved evidence'],
     'test.cutoff': ['every assertion','endpoint edits','--final','even if clean','Never infer complete protection'],
     'test.standard': ['wrong oracle','passing baseline','Check independence'],

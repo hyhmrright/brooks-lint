@@ -65,6 +65,7 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
+| test.excerpt | — | 3570 | — |
 | test.cutoff | — | 11054 | — |
 | test.standard | 15978 | 12532 | 21.6% |
 | test.clean.zh | — | 22599 | — |
@@ -77,3 +78,11 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | verify.batch | 7584 | 7502 | 1.1% |
 | test.replay.t5 | — | 25507 | — |
 | test.numeric.t5 | — | 26553 | — |
+
+## Focused patch and excerpt checks
+
+| Check | Support | Protected | Unknown | Counterexample |
+| --- | --- | --- | --- | --- |
+| Retain a fix | Empty list now returns zero, add equality if absent | Keep existing exact check | Unseen suite, make addition conditional | No base, avoid claiming repair |
+| Separate paths | Empty list fixed, null still throws on both | Singleton succeeds on both | Missing base leaves origin open | Empty list failed before, so cannot serve as a passing control |
+| Inspection only | One visible equality rejects substituted output | Sibling already catches change | Missing fixture requires full guidance | Execution allowed or suite review requires ordinary workflow |

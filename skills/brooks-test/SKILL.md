@@ -15,7 +15,17 @@ metadata:
 ## Setup
 
 Batch numbered tests, callers, implementation, contract and root config.
-Apply config first. For one JS integer cutoff arrow with Boolean assertions
+Apply config first.
+
+When execution is forbidden and only excerpt detection is requested,
+use this check alone. Trace every
+assertion with identical inputs on both versions. Require a passing
+current baseline and a failure for the stated reason for detection.
+Show a distinguishing assertion and nearby control passing on both.
+Label predictions, limit claims to visible tests and leave missing inputs
+unscored. For uncertainty, mixed suites or verification continue below.
+
+For one JS integer cutoff arrow with Boolean assertions
 use [cutoff.md](cutoff.md) through delivery. For other Boolean returns, scalar fallback,
 nested min/max or sequential single-return guards with explicit inputs
 or bounded integer axes and scalar controls, follow [numeric.md](numeric.md)
