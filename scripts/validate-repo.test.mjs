@@ -1528,9 +1528,12 @@ test("changelog-audit.mjs refuses to derive a range from a repository it is not 
     const inner = path.join(outer, "inner");
     cpSync(path.resolve(__dirname, ".."), inner, {
       recursive: true,
-      filter: (src) => !src.includes(`${path.sep}.git`) && !src.includes("node_modules"),
+      // Private evaluation workspaces can contain full clones and session logs.
+      filter: (src) => path.basename(src) !== "_workspace"
+        && !src.includes(`${path.sep}.git`) && !src.includes("node_modules"),
     });
 
+    assert.ok(!readdirSync(inner).includes("_workspace"));
     const { status, output } = runScript(path.join(inner, "scripts", "changelog-audit.mjs"), inner);
     assert.equal(status, 0);
     assert.match(output, /No release tag is reachable from HEAD/);

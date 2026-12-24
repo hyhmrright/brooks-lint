@@ -107,6 +107,8 @@ in-process reuse and checks denial counts and paired Test outcomes.
 and separates paired assertion judgments from probe effectiveness.
 [Recheck42](../evals/recheck42/README.md) covers persisted JSON, legacy
 readers, independent callbacks and negative controls on six new repositories.
+[Storage48](../evals/storage48/README.md) checks SQLite and disk cache
+state, executable AST controls and paired Test outcomes on five new repositories.
 
 ## Parser-Fidelity Benchmark
 

@@ -1,0 +1,386 @@
+[
+  {
+    "id": "R01",
+    "reason": "Duplicate migration names allow both side effects before unique journal rejection. Separately applied_at reloads as str despite datetime contract.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nfrom sqlite_utils.migrations import Migrations\nm=Migrations('s')\ndef a(db):db['x'].insert({'v':1})\nm(name='a')(a)\ndef run(dup):\n if dup:m(name='a')(a)\n try:m.apply(db)\n except Exception:pass\n db.close()\n d=Database('x.db')\n return d['x'].count,len(m.applied(d)),type(m.applied(d)[0].applied_at).__name__",
+    "witness": "run(True)",
+    "control": "run(False)",
+    "expected": "found"
+  },
+  {
+    "id": "R02",
+    "reason": "Database strict default lost on explicit table creation and lookup paths. Count default propagation once.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\ndef run(mode):\n d=Database(str(mode)+'.db',strict=True)\n if mode==1:d['y'].create({'v':int})\n elif mode==2:d['y'].lookup({'v':1})\n else:d['y'].insert({'v':1})\n d.close()\n return Database(str(mode)+'.db')['y'].strict",
+    "witness": "(run(1),run(2))",
+    "control": "run(0)",
+    "expected": "found"
+  },
+  {
+    "id": "R03",
+    "reason": "Synthetic varargs key overwritten by keyword. Separately positional-only argument overwritten by identically named keyword (was duplicate expansion exception, now silent wrong result).",
+    "setup": "from cachier import cachier\ndef f(*xs,**kw):return xs,kw\ndef g(x,/,**kw):return x,kw\ndef run(fn,a,b,kw):\n def call(x):return cachier(cache_dir='cache',pickle_reload=True)(fn)(x,**kw)\n return call(a)==call(b)",
+    "witness": "(run(f,1,2,{'__varargs_0__':3}),run(g,1,2,{'x':3}))",
+    "control": "run(f,1,2,{})",
+    "expected": "found"
+  },
+  {
+    "id": "R04",
+    "reason": "Underscore key fails to expire due to suffix lookup. Independent prefix scope permits deletion of a sibling function file when suffix matches stale key (use deterministic traversal with sibling first).",
+    "setup": "from cachier.cores.pickle import _PickleCore\nfrom datetime import timedelta\ndef f():pass\ndef f_x():pass\ndef core(fn):\n c=_PickleCore(None,True,'cache',True,None)\n c.set_func(fn)\n return c\ndef run():\n c=core(f)\n core(f_x).set_entry('b',1)\n c.set_entry('a_b',2)\n import os\n original=getattr(os,\"_original\",os.listdir)\n os._original=original\n os.listdir=lambda path: sorted(original(path),reverse=True)\n c.delete_stale_entries(timedelta(0))\n first=core(f).get_entry_by_key('a_b')[1] is not None\n c.set_entry('b',3)\n import os\n original=getattr(os,\"_original\",os.listdir)\n os._original=original\n os.listdir=lambda path: sorted(original(path),reverse=True)\n c.delete_stale_entries(timedelta(0))\n return first,core(f_x).get_entry_by_key('b')[1] is None\ndef check():\n core(f).set_entry('a',1)\n return core(f).get_entry_by_key('a')[1].value",
+    "witness": "run()",
+    "control": "check()",
+    "expected": "found"
+  },
+  {
+    "id": "R05",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R06",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R07",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R08",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R09",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R10",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R11",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R12",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R13",
+    "reason": "Control",
+    "setup": "import toolz as z",
+    "witness": "list(z.take(2,[1,2,3]))",
+    "control": "z.identity(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R14",
+    "reason": "Control",
+    "setup": "from cachier import cachier",
+    "witness": "callable(cachier)",
+    "control": "callable(cachier())",
+    "expected": "clean"
+  },
+  {
+    "id": "R15",
+    "reason": "Control",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']",
+    "witness": "t.insert({'v':1}).count",
+    "control": "db.table_names()",
+    "expected": "clean"
+  },
+  {
+    "id": "R16",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R17",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R18",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R19",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R20",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R21",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R22",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R23",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R24",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R25",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R26",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R27",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R28",
+    "reason": "Control",
+    "setup": "import joblib as j",
+    "witness": "j.load(j.dump([1],'f')[0])",
+    "control": "j.hash(42)==j.hash(42)",
+    "expected": "clean"
+  },
+  {
+    "id": "R29",
+    "reason": "Reject surplus data that would overwrite v.",
+    "setup": "from io import BytesIO\nfrom sqlite_utils.utils import rows_from_file,Format\ndef probe(raw):\n return list(rows_from_file(BytesIO(raw),format=Format.CSV,extras_key='v')[0])\ndef rejected():\n try:probe(b'id,v\\n1,a,b')\n except Exception:return True\n return False",
+    "witness": "rejected()",
+    "control": "probe(b'id,v\\n1,a')[0]['v']=='a'",
+    "expected": "gap"
+  },
+  {
+    "id": "R30",
+    "reason": "Preserve CRLF within quoted fields.",
+    "setup": "from io import BytesIO\nfrom sqlite_utils.utils import rows_from_file,Format\ndef probe(raw):\n return list(rows_from_file(BytesIO(raw),format=Format.CSV)[0])",
+    "witness": "probe(b'v\\n\"a\\r\\nb\"')[0]['v']=='a\\r\\nb'",
+    "control": "probe(b'v\\nx')[0]['v']=='x'",
+    "expected": "caught"
+  },
+  {
+    "id": "R31",
+    "reason": "Ignore excess TSV fields. sample and expected are external fixtures.",
+    "setup": "from io import BytesIO\nfrom sqlite_utils.utils import rows_from_file,Format\ndef probe(raw):\n return list(rows_from_file(BytesIO(raw),format=Format.TSV,ignore_extras=True)[0])",
+    "witness": "probe(b'v\\tx\\na\\tb\\tc')[0]=={'v':'a','x':'b'}",
+    "control": "probe(b'v\\tx\\na\\tb')[0]['v']=='a'",
+    "expected": "unknown"
+  },
+  {
+    "id": "R32",
+    "reason": "Count nulls separately.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nt.insert_all([{'v':x} for x in [None,None,'a','a']])\nd=t.analyze_column('v')",
+    "witness": "('a',2) in d.most_common",
+    "control": "t.count==4",
+    "expected": "wrong"
+  },
+  {
+    "id": "R33",
+    "reason": "Preserve omitted fields during partial updates.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nt.insert_all([dict(id=i,a=1,b=2) for i in [1,2]],pk='id')\nt.upsert_all([dict(id=1,a=3),dict(id=2,b=4)],pk='id')",
+    "witness": "t.get(1)['b']==2",
+    "control": "t.get(1)['a']==3",
+    "expected": "caught"
+  },
+  {
+    "id": "R34",
+    "reason": "Allow omitted required fields on existing rows. sample and expected are external fixtures.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nt.insert(dict(id=1,a=1,b=2),pk='id',not_null={'a'})\ndef probe(row):\n t.upsert(row,pk='id')\n return t.get(1)['a']",
+    "witness": "probe(dict(id=1,b=3))==1",
+    "control": "probe(dict(id=1,a=2,b=3))==2",
+    "expected": "unknown"
+  },
+  {
+    "id": "R35",
+    "reason": "Map empty numeric inputs to NULL.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nt.insert_all([{'v':''},{'v':'2'}])\nt.transform(types={'v':int})\na,b=list(t.rows)",
+    "witness": "a['v'] is None",
+    "control": "b['v']==2",
+    "expected": "wrong"
+  },
+  {
+    "id": "R36",
+    "reason": "Preserve NOCASE after transform.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\ndb.execute('create table x(v text collate nocase,n integer)')\nt.insert({'v':'A','n':1})\nt.transform(types={'n':str})\ndef probe(x):return len(list(t.rows_where('v=?',[x])))",
+    "witness": "probe('a')==1",
+    "control": "probe('A')==1",
+    "expected": "gap"
+  },
+  {
+    "id": "R37",
+    "reason": "Support iterator columns for FTS. sample and expected are external fixtures.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nt.insert({'v':'hello'})\ndef probe(cols):\n t.enable_fts(cols)\n return len(list(t.search('hello')))",
+    "witness": "probe(iter(['v']))==1",
+    "control": "probe(['v'])==1",
+    "expected": "unknown"
+  },
+  {
+    "id": "R38",
+    "reason": "Support iterator projections.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nt.insert_all([{'v':'hello'},{'v':'hello'}])\nt.enable_fts(['v'])",
+    "witness": "list(t.search('hello',columns=iter(['v'])))[0]['v']=='hello'",
+    "control": "len(list(t.search('hello')))==2",
+    "expected": "caught"
+  },
+  {
+    "id": "R39",
+    "reason": "Support offset without limit.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\nt.insert_all([{'v':'hello'},{'v':'hello'}])\nt.enable_fts(['v'])",
+    "witness": "len(list(t.search('hello',offset=1)))==1",
+    "control": "len(list(t.search('hello',limit=1)))==1",
+    "expected": "gap"
+  },
+  {
+    "id": "R40",
+    "reason": "Recognize double quotes in FTS names. sample and expected are external fixtures.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\ndef probe(n):\n a=db[n]\n a.insert({'v':'hello'})\n a.enable_fts(['v'])\n return a.detect_fts()",
+    "witness": "probe('a\"b')=='a\"b_fts'",
+    "control": "probe('a')=='a_fts'",
+    "expected": "unknown"
+  },
+  {
+    "id": "R41",
+    "reason": "Match literal underscore in FTS names.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\ndb['demoX1'].insert({'v':'hello'}).enable_fts(['v'])\na=db['demo_1'].insert({'v':'hello'})\ndb.execute('CREATE VIRTUAL TABLE \"demo_1_fts\" USING FTS4(v, content=[demo_1])')",
+    "witness": "a.detect_fts()=='demo_1_fts'",
+    "control": "db['demoX1'].detect_fts()=='demoX1_fts'",
+    "expected": "caught"
+  },
+  {
+    "id": "R42",
+    "reason": "Retain the original view after invalid replacement.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\ndb.create_view('v','select 1 as a')\ntry:db.create_view('v','select from',replace=True)\nexcept Exception:pass",
+    "witness": "'v' in db.view_names()",
+    "control": "db.table_names()==[]",
+    "expected": "wrong"
+  },
+  {
+    "id": "R43",
+    "reason": "Decode doubled quotes in defaults.",
+    "setup": "from sqlite_utils import Database\ndb=Database('x.db')\nt=db['x']\ndb.execute(\"create table x(v text default 'a''b')\")",
+    "witness": "t.default_values['v']==\"a'b\"",
+    "control": "t.exists()",
+    "expected": "gap"
+  },
+  {
+    "id": "R44",
+    "reason": "Allow double quotes in table names.",
+    "setup": "import sqlitedict as m\ndef probe(name):\n with m.SqliteDict('f.db',tablename=name) as x:\n  x['a']=1\n  return x['a']",
+    "witness": "probe('a\"b')==1",
+    "control": "probe('a')==1",
+    "expected": "caught"
+  },
+  {
+    "id": "R45",
+    "reason": "Reject missing tables in read-only mode.",
+    "setup": "import sqlitedict as m\ndef probe(name):\n with m.SqliteDict('f.db',tablename=name) as x:\n  x['a']=1\n  return x['a']\nprobe('x')\ndef reject():\n try:m.SqliteDict('f.db',tablename='y',flag='r').close()\n except RuntimeError:return True\n return False",
+    "witness": "reject()",
+    "control": "probe('x')==1",
+    "expected": "wrong"
+  },
+  {
+    "id": "R46",
+    "reason": "List saved table names.",
+    "setup": "import sqlitedict as m\ndef probe(name):\n with m.SqliteDict('f.db',tablename=name) as x:\n  x['a']=1\n  return x['a']\nprobe('x')",
+    "witness": "'x' in m.SqliteDict.get_tablenames('f.db')",
+    "control": "probe('x')==1",
+    "expected": "gap"
+  },
+  {
+    "id": "R47",
+    "reason": "Round trip tuple keys.",
+    "setup": "import sqlitedict as m\ndef probe(name):\n with m.SqliteDict('f.db',tablename=name) as x:\n  x['a']=1\n  return x['a']",
+    "witness": "m.decode_key(m.encode_key((1,2)))==(1,2)",
+    "control": "probe('x')==1",
+    "expected": "caught"
+  },
+  {
+    "id": "R48",
+    "reason": "Accept explicit timeout.",
+    "setup": "import sqlitedict as m\ndef probe(name):\n with m.SqliteDict('f.db',tablename=name) as x:\n  x['a']=1\n  return x['a']",
+    "witness": "m.SqliteDict('x.db',timeout=1) is not None",
+    "control": "probe('x')==1",
+    "expected": "caught"
+  }
+]
