@@ -1,0 +1,338 @@
+[
+  {
+    "id": "R01",
+    "reason": "New reservation drops ordinary data and legacy documents now hit tag dispatch. Separately mutable bytearray aliases are split in the new round trip.",
+    "setup": "import jsonpickle as j, re, json\nfrom pathlib import Path\ndef rt(x,**kw):\n p=Path('store.json')\n p.write_text(j.encode(x,**kw))\n return j.decode(p.read_text(),**kw)\ndef attempt(f):\n try:return f()\n except Exception as e:return type(e).__name__\ndef alias():\n x=bytearray(b'a')\n a,b=rt([x,x])\n a.append(98)\n return bytes(b)",
+    "witness": "(attempt(lambda:rt({'py/bytea':2})),attempt(lambda:j.decode('{\"py/bytea\":2}')),attempt(alias))",
+    "control": "rt({'ordinary':2})",
+    "expected": "found"
+  },
+  {
+    "id": "R02",
+    "reason": "New tag collision with ordinary data or old serialized documents. Independently the new buffer path discards shape and writability.",
+    "setup": "import jsonpickle as j, re, json\nfrom pathlib import Path\ndef rt(x,**kw):\n p=Path('store.json')\n p.write_text(j.encode(x,**kw))\n return j.decode(p.read_text(),**kw)\ndef attempt(f):\n try:return f()\n except Exception as e:return type(e).__name__\ndef shape():\n x=rt(memoryview(bytearray(b'abcd')).cast('B',(2,2)))\n return x.shape,x.readonly",
+    "witness": "(attempt(lambda:rt({'py/memoryview':2})),attempt(lambda:j.decode('{\"py/memoryview\":2}')),attempt(shape))",
+    "control": "rt({'ordinary':2})",
+    "expected": "found"
+  },
+  {
+    "id": "R03",
+    "reason": "Reserved key value shifts reference ordering in the persisted record. Independent early branch bypasses lambda filtering even for existing json:// prefix keys.",
+    "setup": "import jsonpickle as j, re, json\nfrom pathlib import Path\ndef rt(x,**kw):\n p=Path('store.json')\n p.write_text(j.encode(x,**kw))\n return j.decode(p.read_text(),**kw)\ndef attempt(f):\n try:return f()\n except Exception as e:return type(e).__name__\ndef refs():\n a,b=[],[1]\n d=rt({'py/id':a,'b':b,'c':b},keys=True)\n return d['b'] is d['c']",
+    "witness": "(refs(),rt({'json://x':lambda:1},keys=True))",
+    "control": "rt({'x':1},keys=True)",
+    "expected": "found"
+  },
+  {
+    "id": "R04",
+    "reason": "New sixth-field callback skipped for falsy non-None state and independently runs before list population for truthy state.",
+    "setup": "import jsonpickle as j, re, json\nfrom pathlib import Path\ndef rt(x,**kw):\n p=Path('store.json')\n p.write_text(j.encode(x,**kw))\n return j.decode(p.read_text(),**kw)\ndef attempt(f):\n try:return f()\n except Exception as e:return type(e).__name__\ndef setter(obj,state):obj.append(('setter',len(obj)))\nclass A:\n def __init__(self,state):self.state=state\n def __reduce__(self):return (list,(),self.state,iter([1]),None,setter)",
+    "witness": "(attempt(lambda:rt(A(0))),attempt(lambda:rt(A(1))))",
+    "control": "rt([1])",
+    "expected": "found"
+  },
+  {
+    "id": "R05",
+    "reason": "Explicit keys=False drops user fields in plain JSON export when new base tags are reserved.",
+    "setup": "import jsonpickle as j, re, json\nfrom pathlib import Path\ndef rt(x,**kw):\n p=Path('store.json')\n p.write_text(j.encode(x,**kw))\n return j.decode(p.read_text(),**kw)\ndef attempt(f):\n try:return f()\n except Exception as e:return type(e).__name__",
+    "witness": "json.loads(j.encode({'py/b64':'YQ==','x':1},keys=False,unpicklable=False))",
+    "control": "json.loads(j.encode({'ordinary':'YQ==','x':1},keys=False,unpicklable=False))",
+    "expected": "found"
+  },
+  {
+    "id": "R06",
+    "reason": "Missing minimum compared with integer when upper limit does not reject.",
+    "setup": "import markovify as m\nx=m.Text('One two three.')",
+    "witness": "x.make_sentence(test_output=False)",
+    "control": "x.make_sentence(test_output=False,max_words=1)",
+    "expected": "found"
+  },
+  {
+    "id": "R07",
+    "reason": "Control",
+    "setup": "import markovify as m\nx=m.Text('One two three.')",
+    "witness": "m.Chain.from_json(x.chain.to_json()).model==x.chain.model",
+    "control": "x.make_sentence(test_output=False)",
+    "expected": "clean"
+  },
+  {
+    "id": "R08",
+    "reason": "Control",
+    "setup": "import markovify as m\nx=m.Text('One two three.')",
+    "witness": "m.Chain.from_json(x.chain.to_json()).model==x.chain.model",
+    "control": "x.make_sentence(test_output=False)",
+    "expected": "clean"
+  },
+  {
+    "id": "R09",
+    "reason": "Control",
+    "setup": "import markovify as m\nx=m.Text('One two three.')",
+    "witness": "m.Chain.from_json(x.chain.to_json()).model==x.chain.model",
+    "control": "x.make_sentence(test_output=False)",
+    "expected": "clean"
+  },
+  {
+    "id": "R10",
+    "reason": "Control",
+    "setup": "import markovify as m\nx=m.Text('One two three.')",
+    "witness": "m.Chain.from_json(x.chain.to_json()).model==x.chain.model",
+    "control": "x.make_sentence(test_output=False)",
+    "expected": "clean"
+  },
+  {
+    "id": "R11",
+    "reason": "Control",
+    "setup": "import frontmatter as f\nx=f.loads('---\\na: 1\\n---\\nbody')",
+    "witness": "f.dumps(f.Post('body',title='\u00e9'))",
+    "control": "x['a']",
+    "expected": "clean"
+  },
+  {
+    "id": "R12",
+    "reason": "Control",
+    "setup": "import frontmatter as f\nx=f.loads('---\\na: 1\\n---\\nbody')",
+    "witness": "f.dumps(f.Post('body',title='\u00e9'))",
+    "control": "x['a']",
+    "expected": "clean"
+  },
+  {
+    "id": "R13",
+    "reason": "Control",
+    "setup": "import frontmatter as f\nx=f.loads('---\\na: 1\\n---\\nbody')",
+    "witness": "f.dumps(f.Post('body',title='\u00e9'))",
+    "control": "x['a']",
+    "expected": "clean"
+  },
+  {
+    "id": "R14",
+    "reason": "Control",
+    "setup": "import frontmatter as f\nx=f.loads('---\\na: 1\\n---\\nbody')",
+    "witness": "f.dumps(f.Post('body',title='\u00e9'))",
+    "control": "x['a']",
+    "expected": "clean"
+  },
+  {
+    "id": "R15",
+    "reason": "Control",
+    "setup": "import frontmatter as f\nx=f.loads('---\\na: 1\\n---\\nbody')",
+    "witness": "'a' in x",
+    "control": "x['a']",
+    "expected": "clean"
+  },
+  {
+    "id": "R16",
+    "reason": "Control",
+    "setup": "import frontmatter as f\nx=f.loads('---\\na: 1\\n---\\nbody')",
+    "witness": "f.dumps(f.Post('body',title='\u00e9'))",
+    "control": "x['a']",
+    "expected": "clean"
+  },
+  {
+    "id": "R17",
+    "reason": "Control",
+    "setup": "import ast\nfrom pyflakes.checker import Checker\ndef check(src):return [type(m).__name__ for m in Checker(ast.parse(src)).messages]",
+    "witness": "check('from __future__ import annotations\\nx: Y')",
+    "control": "check('x=1')",
+    "expected": "clean"
+  },
+  {
+    "id": "R18",
+    "reason": "Control",
+    "setup": "import ast\nfrom pyflakes.checker import Checker\ndef check(src):return [type(m).__name__ for m in Checker(ast.parse(src)).messages]",
+    "witness": "check('def f(x):\\n def g():return x')",
+    "control": "check('x=1')",
+    "expected": "clean"
+  },
+  {
+    "id": "R19",
+    "reason": "Control",
+    "setup": "import ast\nfrom pyflakes.checker import Checker\ndef check(src):return [type(m).__name__ for m in Checker(ast.parse(src)).messages]",
+    "witness": "check('def f():return z')",
+    "control": "check('x=1')",
+    "expected": "clean"
+  },
+  {
+    "id": "R20",
+    "reason": "Control",
+    "setup": "import ast\nfrom pyflakes.checker import Checker\ndef check(src):return [type(m).__name__ for m in Checker(ast.parse(src)).messages]",
+    "witness": "check('x: tuple[int,str]')",
+    "control": "check('x=1')",
+    "expected": "clean"
+  },
+  {
+    "id": "R21",
+    "reason": "Control",
+    "setup": "import ast\nfrom pyflakes.checker import Checker\ndef check(src):return [type(m).__name__ for m in Checker(ast.parse(src)).messages]",
+    "witness": "check('def f(x:int,/,y,*,z:Z):pass')",
+    "control": "check('x=1')",
+    "expected": "clean"
+  },
+  {
+    "id": "R22",
+    "reason": "Control",
+    "setup": "import ast\nfrom pyflakes.checker import Checker\ndef check(src):return [type(m).__name__ for m in Checker(ast.parse(src)).messages]",
+    "witness": "check('del missing')",
+    "control": "check('x=1')",
+    "expected": "clean"
+  },
+  {
+    "id": "R23",
+    "reason": "Control",
+    "setup": "import wcwidth as w",
+    "witness": "w.center('ab',5)",
+    "control": "w.center('a',3)",
+    "expected": "clean"
+  },
+  {
+    "id": "R24",
+    "reason": "Control",
+    "setup": "import toml as t",
+    "witness": "t.loads('x=\"a\"1')",
+    "control": "t.loads('x=1')",
+    "expected": "clean"
+  },
+  {
+    "id": "R25",
+    "reason": "Allow quoted sections starting with dot.",
+    "setup": "import toml as t\ndef probe(x):return t.loads(x)",
+    "witness": "probe('[\".a\"]')=={'.a':{}}",
+    "control": "probe('[x]')=={'x':{}}",
+    "expected": "caught"
+  },
+  {
+    "id": "R26",
+    "reason": "Parse times without spaces.",
+    "setup": "import toml as t\ndef probe(x):return t.loads(x)",
+    "witness": "probe('x=10:00:00')['x'].hour==10",
+    "control": "probe('x = 10:00:00')['x'].hour==10",
+    "expected": "wrong"
+  },
+  {
+    "id": "R27",
+    "reason": "Reject unfinished keys. sample and expected are external fixtures.",
+    "setup": "import toml as t\ndef probe(x):\n try:t.loads(x)\n except ValueError:return True\n return False",
+    "witness": "probe('foo')",
+    "control": "not probe('foo=1')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R28",
+    "reason": "Opt-in encoder writes paths as strings.",
+    "setup": "import toml as t\ndef probe(x):return t.loads(x)\nfrom pathlib import Path",
+    "witness": "probe(t.dumps({'x':Path('a')},encoder=t.TomlPathlibEncoder()))['x']=='a'",
+    "control": "probe(t.dumps({'x':'a'}))['x']=='a'",
+    "expected": "gap"
+  },
+  {
+    "id": "R29",
+    "reason": "Deep copies retain offset.",
+    "setup": "import toml as t\ndef probe(x):return t.loads(x)\nimport copy\nx=probe('x=1979-05-27T07:32:00Z')['x']",
+    "witness": "copy.deepcopy(x)==x",
+    "control": "x.hour==7",
+    "expected": "caught"
+  },
+  {
+    "id": "R30",
+    "reason": "Mixed case decoder value errors should explain lowercase requirement. sample and expected are external fixtures.",
+    "setup": "import toml as t\ndef probe(x):\n try:t.TomlDecoder().load_value(x)\n except ValueError as e:return str(e)\n return ''",
+    "witness": "'lowercase' in probe('True')",
+    "control": "probe('true')==''",
+    "expected": "unknown"
+  },
+  {
+    "id": "R31",
+    "reason": "Allow wide ambiguous characters.",
+    "setup": "import wcwidth as w",
+    "witness": "w.wcwidth('\u00b7',ambiguous_width=2)==2",
+    "control": "w.wcwidth('\u00b7')==1",
+    "expected": "wrong"
+  },
+  {
+    "id": "R32",
+    "reason": "Respect VS16 for hearts.",
+    "setup": "import wcwidth as w",
+    "witness": "w.wcswidth('\u2764\\ufe0f')==2",
+    "control": "w.wcswidth('\u2764')==1",
+    "expected": "caught"
+  },
+  {
+    "id": "R33",
+    "reason": "Ignore Hangul filler U+3164. sample and expected are external fixtures.",
+    "setup": "import wcwidth as w\nprobe=w.wcwidth",
+    "witness": "probe('\\u3164')==0",
+    "control": "probe('a')==1",
+    "expected": "unknown"
+  },
+  {
+    "id": "R34",
+    "reason": "Justify by columns.",
+    "setup": "import wcwidth as w",
+    "witness": "w.ljust('\u754c',3)=='\u754c '",
+    "control": "w.wcswidth('\u754c')==2",
+    "expected": "gap"
+  },
+  {
+    "id": "R35",
+    "reason": "Match whole abbreviations.",
+    "setup": "from markovify.splitters import is_abbreviation as a",
+    "witness": "not a('tc.')",
+    "control": "a('etc.')",
+    "expected": "caught"
+  },
+  {
+    "id": "R36",
+    "reason": "Return False for unsupported objects in check. sample and expected are external fixtures.",
+    "setup": "import frontmatter as f\nprobe=f.check",
+    "witness": "probe(object()) is False",
+    "control": "f.loads('hello').content=='hello'",
+    "expected": "unknown"
+  },
+  {
+    "id": "R37",
+    "reason": "Allow spaces after separator.",
+    "setup": "import frontmatter as f",
+    "witness": "f.loads('---  \\na: 1\\n---\\nbody').get('a')==1",
+    "control": "f.loads('---\\na: 1\\n---\\nbody').get('a')==1",
+    "expected": "wrong"
+  },
+  {
+    "id": "R38",
+    "reason": "Persist ignore-case for text patterns.",
+    "setup": "import re,jsonpickle as j\ndef flags(x):return j.decode(j.encode(re.compile('a',x))).flags",
+    "witness": "bool(flags(re.I)&re.I)",
+    "control": "bool(flags(0)&re.U)",
+    "expected": "caught"
+  },
+  {
+    "id": "R39",
+    "reason": "Retain datetime fold.",
+    "setup": "import datetime,jsonpickle as j\ndef fold(x):return j.decode(j.encode(datetime.datetime(2020,1,1,fold=x))).fold",
+    "witness": "fold(1)==1",
+    "control": "fold(0)==0",
+    "expected": "gap"
+  },
+  {
+    "id": "R40",
+    "reason": "Keep shared references with escaped keys.",
+    "setup": "import jsonpickle as j\na,b=[],[1]\nd=j.decode(j.encode({'json://x':a,'b':b,'c':b},keys=True),keys=True)",
+    "witness": "d['b'] is d['c']",
+    "control": "d['b']==[1]",
+    "expected": "caught"
+  },
+  {
+    "id": "R41",
+    "reason": "Compile a text model.",
+    "setup": "import markovify as m\nx=m.Text('One two three.')",
+    "witness": "x.compile().chain.compiled",
+    "control": "x.state_size==2",
+    "expected": "gap"
+  },
+  {
+    "id": "R42",
+    "reason": "Expand tabs to next stop.",
+    "setup": "import wcwidth as w",
+    "witness": "w.width('a\\t')==8",
+    "control": "w.wcswidth('a')==1",
+    "expected": "caught"
+  }
+]

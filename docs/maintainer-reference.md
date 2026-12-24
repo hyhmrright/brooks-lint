@@ -105,6 +105,8 @@ Check the ten standard inspections separately from the pooled totals.
 in-process reuse and checks denial counts and paired Test outcomes.
 [Final36](../evals/final36/README.md) checks three persistent cache paths
 and separates paired assertion judgments from probe effectiveness.
+[Recheck42](../evals/recheck42/README.md) covers persisted JSON, legacy
+readers, independent callbacks and negative controls on six new repositories.
 
 ## Parser-Fidelity Benchmark
 
