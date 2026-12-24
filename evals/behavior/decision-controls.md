@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 4880 | — |
-| test.cutoff | — | 12770 | — |
-| test.inspection | — | 11098 | — |
-| test.standard | 15978 | 14419 | 9.8% |
-| test.clean.zh | — | 24579 | — |
-| test.stateful | 17775 | 18262 | -2.7% |
-| test.numeric | 27576 | 28016 | -1.6% |
-| test.replay | 31259 | 24668 | 21.1% |
+| test.excerpt | — | 4767 | — |
+| test.cutoff | — | 12657 | — |
+| test.inspection | — | 7847 | — |
+| test.standard | 15978 | 14306 | 10.5% |
+| test.clean.zh | — | 24466 | — |
+| test.stateful | 17775 | 18149 | -2.1% |
+| test.numeric | 27576 | 27903 | -1.2% |
+| test.replay | 31259 | 24555 | 21.4% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 27487 | — |
-| test.numeric.t5 | — | 28533 | — |
+| test.replay.t5 | — | 27374 | — |
+| test.numeric.t5 | — | 28420 | — |
 
 ## Focused patch and excerpt checks
 
@@ -105,4 +105,5 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Review fallback | Public fallback promised to callers disappears | Invalid input now rejected as required | No stated restriction leaves a question | A newly reachable value still meets the contract |
 | Review runtime | A local callable fails during metadata lookup | Another accepts the supplied keywords | Library signature unavailable | Successful lookup moves the failure to invocation |
 | Test final result | A final conversion changes what the check sees | A conforming alternative representation passes | Hidden converter leaves the result unknown | The public comparison ignores that representation |
-| Test inspection scope | Mixed duties need the plan and baseline scan | Complete setup and a bad assertion need no fixture request | Missing named data requires the actual rows | Uncertain reach restores full guidance |
+| Test inspection scope | Mixed duties need the baseline scan and inline T6 check | Complete setup and a bad assertion need no fixture request | Missing named data requires the actual rows | Uncertain reach restores full guidance |
+| Inspection cost | Trace a changed guard to the first uncaught error | Reuse unchanged callees for a passing control | Unseen catch or state write needs expansion | Scoring still requires the plan and full scan |

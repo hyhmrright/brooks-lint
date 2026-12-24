@@ -15,33 +15,32 @@ metadata:
 ## Setup
 
 Apply root `.brooks-lint.yaml` first. Do not reopen a complete task or entry guide.
-Batch missing source around the diff. Expand only unseen branches needed
-to reach the asserted result. Reuse unchanged context.
 
-Different obligations like type and value even in one excerpt are mixed. A control for the
-same duty alone is not mixed. Only for missing data, name the unresolved
+Different obligations (e.g. type and value) are mixed. Same-duty controls are not. Only for missing data, name the unresolved
 reference and request the original fixture explicitly in the opening verdict.
 Ask the user directly for inputs and expected results before substitutes.
 Never infer hidden outcomes. Keep independent visible results.
 Complete setup needs no request, even with a wrong assertion.
 
 **Inspection.** When execution is forbidden and only excerpt detection
-is requested with defaults, no score and no verification, use these steps.
+is requested with defaults, no score and no verification, start at the diff.
+Read unchanged code once. Batch missing branches. Trace to the comparison
+or first uncaught error.
 
 1. For complete inputs and one clear duty go directly to comparison.
    Mixed or incomplete excerpts require a standard scan even for a cutoff.
-   Read ../_shared/reading-plan.md and test-guide.md lines 1–62 together.
-   Check T6 for lost feedback. Compare state before and after each call.
+   Read only test-guide.md lines 1–62. Check T6 for delayed or lost
+   feedback. Compare state across calls. Skip the plan and risk guides.
    For uncertainty, wider scope or verification use the full scan below.
-2. In either case trace every assertion separately on identical inputs
+2. Trace every assertion separately on identical inputs
    through the final transformation and comparison. Label predictions.
-   Check expectations against the contract first. Correct wrong ones. Require a passing current baseline and a
+   Correct expectations against the contract first. Require a passing current baseline and a
    failure for the stated reason. Keep an adequate detector and a nearby
    control passing on both. Reject proposals that exclude a conforming
-   alternative. Give a distinguishing assertion within the excerpt's scope.
+   alternative. Give a distinguishing assertion.
    Stop after comparison, including after the standard scan. Skip replay guides.
 
-**Full scan.** Missing data, mixed duties, uncertainty or verification
+**Full scan outside inspection.** Missing data, mixed duties, uncertainty or verification
 bypass numeric shortcuts and require the standard guide below.
 
 For one JS integer cutoff arrow with Boolean assertions
