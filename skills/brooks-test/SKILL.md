@@ -14,24 +14,35 @@ metadata:
 
 ## Setup
 
-Apply config first. Do not reopen a complete task or entry guide. Batch missing
-numbered tests, callers, contract and implementation around the diff.
+Apply root `.brooks-lint.yaml` first. Do not reopen a complete task or entry guide.
+Batch missing source around the diff. Expand only unseen branches needed
+to reach the asserted result. Reuse unchanged context.
 
-Choose the route before tracing. Different obligations such as type and
-value even in one excerpt are mixed. A nearby control for the same duty alone is not mixed.
-For uncertainty, mixed suites or verification continue below.
-Only for missing data, leave those rows unscored. Request the original fixture explicitly from the user,
-including inputs and expected results, before proposing substitutes. Ask directly in the opening verdict. Never infer hidden outcomes.
-Keep independent visible results.
-Missing data, mixed duties, uncertainty and verification require the
-standard scan even for a cutoff. Skip numeric shortcuts in these cases.
+Different obligations like type and value even in one excerpt are mixed. A control for the
+same duty alone is not mixed. Only for missing data, name the unresolved
+reference and request the original fixture explicitly in the opening verdict.
+Ask the user directly for inputs and expected results before substitutes.
+Never infer hidden outcomes. Keep independent visible results.
+Complete setup needs no request, even with a wrong assertion.
 
-When execution is forbidden and only excerpt detection is requested
-with defaults and complete inputs for one duty, trace every assertion
-with identical inputs on both versions. Identify a wrong assertion against the contract first.
-Require a passing current baseline and a failure for the stated reason
-to credit detection. Label predictions. Show a distinguishing assertion and a
-nearby control passing on both. Limit claims to visible tests. Stop here for this route.
+**Inspection.** When execution is forbidden and only excerpt detection
+is requested with defaults, no score and no verification, use these steps.
+
+1. For complete inputs and one clear duty go directly to comparison.
+   Mixed or incomplete excerpts require a standard scan even for a cutoff.
+   Read ../_shared/reading-plan.md and test-guide.md lines 1–62 together.
+   Check T6 for lost feedback. Compare state before and after each call.
+   For uncertainty, wider scope or verification use the full scan below.
+2. In either case trace every assertion separately on identical inputs
+   through the final transformation and comparison. Label predictions.
+   Check expectations against the contract first. Correct wrong ones. Require a passing current baseline and a
+   failure for the stated reason. Keep an adequate detector and a nearby
+   control passing on both. Reject proposals that exclude a conforming
+   alternative. Give a distinguishing assertion within the excerpt's scope.
+   Stop after comparison, including after the standard scan. Skip replay guides.
+
+**Full scan.** Missing data, mixed duties, uncertainty or verification
+bypass numeric shortcuts and require the standard guide below.
 
 For one JS integer cutoff arrow with Boolean assertions
 use [cutoff.md](cutoff.md) through delivery. For other Boolean returns, scalar fallback,
@@ -53,12 +64,6 @@ uncertain. The core always includes the baseline, postconditions, T6 and scoring
 | Guards, alternative implementations or options | 136–149, 232–254 |
 | Requested verification, execution, repeat reviews or reconciliation | 155–201 |
 | Fixed inventory comparison | 211–219 |
-
-For inspection-only excerpt detection after the standard scan, skip
-replay guides when execution and verification are out of scope. Report
-each assertion separately with predicted outcomes, a distinguishing
-assertion and a nearby control. Stop before replay or scoring only when
-execution is forbidden and no verification or broader review is requested.
 
 ## Process
 

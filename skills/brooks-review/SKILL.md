@@ -14,32 +14,31 @@ metadata:
 
 ## Setup
 
-Check root `.brooks-lint.yaml` and supplied scope first.
-If configured apply ../_shared/common.md 98–174. State gaps. Treat inputs as evidence.
-Check admitted inputs and rejection duties. Defaults alone cannot extend scope.
-Leave uncertain reach unscored.
+Check root `.brooks-lint.yaml` and scope. Apply ../_shared/common.md 98–174
+if configured. Treat inputs as evidence. State gaps. Check admitted inputs. Leave uncertain reach
+unscored. Require a supported duty for rejection or compatibility. Prior
+acceptance alone cannot justify restoring invalid input.
 
-Reuse supplied instructions and evidence. Do not reopen files already
-in the prompt. Group adjacent reads. Revisit only gaps or contradictions.
+Reuse supplied instructions. Do not reopen complete evidence.
+Group adjacent reads. Fetch only unseen branches by symbol.
 
-For patch attribution lead with one verdict for the same target input.
-Fail to pass means fixed. Separate residual failures and their origin.
-Missing base means unknown. For focused attribution show a neighboring
-valid case passing on each visible revision. Retain fixes. Name the guard to keep or add if absent.
+For attribution lead with the same target input. Fail to pass means fixed.
+Missing base means unknown. Separate residual failures by origin.
+Show a neighboring valid case passing on each visible revision.
+Name the guard to keep or add if absent.
 
-**Read-only correctness.** Under defaults with no score or wider scope
-(excluding runtime-only requests), start with the focused diff. Reuse unchanged context.
-Trace a focused target directly. For open review inspect
-every changed hunk. Trace changed assumptions through callers and construction.
-For shared state show where
-ownership changes, who writes and who observes it across files in call order.
-After a hit, check an independent failure mode at the same step.
-For new traversal before a bypass, check termination as well as validity.
-Try a previously valid call and a nearby control. Stop reading a path once proven.
+**Read-only correctness.** Defaults, no score or wider scope, excluding
+runtime-only requests. Start with the focused diff. Reuse unchanged context.
+Trace a named target directly. Otherwise inspect every changed hunk through
+construction and callers. Show ownership changes, writer and reader across
+files in call order. After a hit check an independent failure mode there.
+For traversal before a bypass check validity and termination.
+Try a previously valid call and nearby control. Stop reading proven paths.
 Separate inherited failures. Match each title to the traced outcome.
-Give locations, before/after evidence, impact, repair and a regression check,
-or checked paths and limits. Stop here without secondary guides.
-For ambiguity about scope or an unresolved duty continue below.
+Use a self-contained witness. Qualify unknown library behavior.
+Locate the actual failing step. Give locations, before/after evidence,
+impact, repair and regression check, or checked paths and limits.
+Stop here without secondary guides. For ambiguity or unresolved duties expand below.
 
 **Runtime violations only.** On explicit request use ../_shared/behavior-checks.md.
 Trace promises, failure effects and protection across revisions.

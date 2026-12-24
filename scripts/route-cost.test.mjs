@@ -63,6 +63,7 @@ const routes = {
   'test.excerpt': [setup('test')],
   'test.cutoff': [...scan, guide('test','cutoff'), select(read('_shared/test-decay-risks'),'170–216'),
     select(read('_shared/source-coverage'),'222–239')],
+  'test.inspection': [...scan, select(guide('test'), setup('test').match(/test-guide.md lines (\d+–\d+)/)[1])],
   'test.standard': [...scan, select(guide('test'), core)],
   'test.clean.zh': [...scan, behavior, replay, select(witness,'1–8 12–29 42–70 89–96 285–294'), select(guide('test'), core)],
   'test.stateful': [...scan, behavior, guide('test', 'business'), select(guide('test'), core + ' ' + setup('test').match(/\| Accumulation.*/)[0])],
@@ -101,7 +102,7 @@ test('active scenarios avoid unsupported score targets and automatic Critical', 
 
 test('short routes retain decisive evidence and avoid repeated long passages', () => {
   const required = {
-    'review.contract': ['ownership changes','independent failure mode','before a bypass','Group adjacent reads','Reuse supplied instructions','Do not reopen','Stop here without secondary guides','Match each title','For other reviews only','every changed hunk','call order','previously valid call','wider scope','Fail to pass means fixed','Missing base means unknown','focused diff','Reuse unchanged context','For ambiguity','no score'],
+    'review.contract': ['supported duty','self-contained witness','actual failing step','only unseen','ownership changes','independent failure mode','before a bypass','Group adjacent reads','Reuse supplied instructions','Do not reopen','Stop here without secondary guides','Match each title','For other reviews only','every changed hunk','call order','previously valid call','wider scope','Fail to pass means fixed','Missing base means unknown','focused diff','Reuse unchanged context','For ambiguity','no score'],
     'review.quick': ['admitted inputs','uncertain reach','unless validation','compatibility duty','unknown origin','passing baseline','without forcing R codes','Skip common.md','design candidates','neighboring valid case','same target input','Separate residual failures','passing on each visible revision','keep or add if absent'],
     'review.standard': ['supported client versions','neighboring valid','rollback','design smell'],
     'review.stream': ['Stream reads','timed budgets','shared work'],
@@ -112,7 +113,8 @@ test('short routes retain decisive evidence and avoid repeated long passages', (
     'debt.standard': ['shared migration','tie or reversal','unknown','reading-plan.md defaults','finding-identity.md lines 1–7'],
     'health.source': ['a catching sibling','one scoring owner','Never move overflow','identical scope','verifyDashboard','deliver-dashboard.mjs inline'],
     'health.ledger': ['suppliedCappedLedger','verifyDashboard','terminal newline'],
-    'test.excerpt': ['opening verdict','Only for missing data','Different obligations','inputs and expected results','after the standard scan','each assertion separately','no verification','original fixture explicitly','wrong assertion','independent visible','execution is forbidden','only excerpt detection','complete inputs','every assertion','standard scan even for a cutoff','Never infer hidden outcomes','current baseline','nearby control','For uncertainty, mixed suites or verification continue below'],
+    'test.inspection': ['Scan for Test Obscurity','wrong oracle','Check T6','final transformation','conforming alternative','Complete setup needs no request','full scan below'],
+    'test.excerpt': ['opening verdict','Only for missing data','Different obligations','inputs and expected results','after the standard scan','every assertion separately','no verification','original fixture explicitly','wrong assertion','independent visible','execution is forbidden','only excerpt detection','complete inputs','every assertion','standard scan even for a cutoff','Never infer hidden outcomes','current baseline','nearby control','For uncertainty, wider scope or verification use the full scan below'],
     'test.clean.zh': ['未发现问题。','未發現問題。','--joint','no unresolved evidence'],
     'test.cutoff': ['every assertion','endpoint edits','--final','even if clean','Never infer complete protection'],
     'test.standard': ['wrong oracle','passing baseline','Check independence'],

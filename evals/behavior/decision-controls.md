@@ -38,7 +38,9 @@ Exclude project data, command output, variable
 candidate expansions and model responses. Health uses in-memory finalization.
 Review.stream adds runtime guidance. Audit.refactor models a simple plan
 while Audit.patch includes every Step 7 check. Test.standard is a static
-scan with no disputed behavior. Numeric models interval and replay models
+scan with no disputed behavior. Test.inspection measures the standard
+scan for mixed or incomplete excerpts under default inspection limits.
+The full route still owns verification, uncertainty and wider scope. Numeric models interval and replay models
 threshold. Test.clean.zh includes finite cases and the clean marker.
 Verify.field reads the field profile alone. Verify.batch adds integration.
 These fixtures bound listed reads only. For real comparisons capture total
@@ -53,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 3405 | — |
-| review.quick | 10591 | 6543 | 38.2% |
-| review.standard | 11519 | 11703 | -1.6% |
-| review.runtime | 4852 | 5451 | -12.3% |
-| review.stream | — | 13529 | — |
-| review.configured | — | 19220 | — |
+| review.contract | — | 3329 | — |
+| review.quick | 10591 | 6467 | 38.9% |
+| review.standard | 11519 | 11627 | -0.9% |
+| review.runtime | 4852 | 5375 | -10.8% |
+| review.stream | — | 13453 | — |
+| review.configured | — | 19144 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -66,19 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 4642 | — |
-| test.cutoff | — | 12532 | — |
-| test.standard | 15978 | 14181 | 11.2% |
-| test.clean.zh | — | 24341 | — |
-| test.stateful | 17775 | 18024 | -1.4% |
-| test.numeric | 27576 | 27778 | -0.7% |
-| test.replay | 31259 | 24430 | 21.8% |
+| test.excerpt | — | 4880 | — |
+| test.cutoff | — | 12770 | — |
+| test.inspection | — | 11098 | — |
+| test.standard | 15978 | 14419 | 9.8% |
+| test.clean.zh | — | 24579 | — |
+| test.stateful | 17775 | 18262 | -2.7% |
+| test.numeric | 27576 | 28016 | -1.6% |
+| test.replay | 31259 | 24668 | 21.1% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 27249 | — |
-| test.numeric.t5 | — | 28295 | — |
+| test.replay.t5 | — | 27487 | — |
+| test.numeric.t5 | — | 28533 | — |
 
 ## Focused patch and excerpt checks
 
@@ -99,3 +102,7 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Independent failures | Check another failure mode after the first hit in one hunk | An early return still precedes fallible work | An unseen provider leaves reach unknown | Two examples with the same mechanism count once |
 | State ownership | Trace a new write through the owner to the later reader | A separate owner stays unchanged | A changed sequence alone proves no promise | A shared default may already alias on the base |
 | Incomplete excerpt | Ask for original inputs and expectations in the opening verdict | Retain visible type and value checks | An omitted row stays unresolved | A new assertion cannot stand in for the missing row |
+| Review fallback | Public fallback promised to callers disappears | Invalid input now rejected as required | No stated restriction leaves a question | A newly reachable value still meets the contract |
+| Review runtime | A local callable fails during metadata lookup | Another accepts the supplied keywords | Library signature unavailable | Successful lookup moves the failure to invocation |
+| Test final result | A final conversion changes what the check sees | A conforming alternative representation passes | Hidden converter leaves the result unknown | The public comparison ignores that representation |
+| Test inspection scope | Mixed duties need the plan and baseline scan | Complete setup and a bad assertion need no fixture request | Missing named data requires the actual rows | Uncertain reach restores full guidance |
