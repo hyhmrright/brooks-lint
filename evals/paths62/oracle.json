@@ -1,0 +1,498 @@
+[
+  {
+    "id": "R01",
+    "reason": "Saved selection replaced by template default and persisted again in default replay directory (main to replay.dump/load). Separately new dependent fields lose saved bindings during prompt rendering (main to prompt).",
+    "setup": "from pathlib import Path\nimport os,json\nos.environ['HOME']=os.getcwd()\nfrom cookiecutter.main import cookiecutter\nfrom cookiecutter.replay import dump,load\np=Path('tpl')\ndef template(name,extra=False):\n p=Path(name)\n (p/'{{cookiecutter.name}}').mkdir(parents=True)\n config={'name':'default'}\n if extra: config['__slug']='{{cookiecutter.name}}'\n (p/'cookiecutter.json').write_text(json.dumps(config))\ndef run(extra):\n template('tpl',extra)\n dump('saved','tpl',{'cookiecutter':{'name':'picked'}})\n out=cookiecutter('tpl',replay='saved/tpl.json',default_config=True)\n return Path(out).name,load('.cookiecutter_replay','tpl')['cookiecutter']['name'] if Path('.cookiecutter_replay/tpl.json').exists() else None\n",
+    "witness": "run(False)",
+    "control": "run(True)",
+    "expected": "found"
+  },
+  {
+    "id": "R02",
+    "reason": "main derives basename tpl.json, replay.get_file_name aliases tpl and tpl.json writes, causing wrong later selection. Also existing double suffix replay becomes unreachable even with no sibling.",
+    "setup": "from pathlib import Path\nimport os,json\nos.environ['HOME']=os.getcwd()\nfrom cookiecutter.main import cookiecutter\nfrom cookiecutter.replay import dump,load\np=Path('tpl')\ndef template(name,extra=False):\n p=Path(name)\n (p/'{{cookiecutter.name}}').mkdir(parents=True)\n config={'name':'default'}\n if extra: config['__slug']='{{cookiecutter.name}}'\n (p/'cookiecutter.json').write_text(json.dumps(config))\ndef run(extra):\n template('tpl',extra)\n dump('saved','tpl',{'cookiecutter':{'name':'picked'}})\n out=cookiecutter('tpl',replay='saved/tpl.json',default_config=True)\n return Path(out).name,load('.cookiecutter_replay','tpl')['cookiecutter']['name'] if Path('.cookiecutter_replay/tpl.json').exists() else None\n\ndef f(old):\n template('tpl.json')\n Path('.cookiecutter_replay').mkdir()\n if old:\n  Path('.cookiecutter_replay/tpl.json.json').write_text(json.dumps({'cookiecutter':{'name':'old'}}))\n  return Path(cookiecutter('tpl.json',replay=True,default_config=True)).name\n dump('.cookiecutter_replay','tpl',{'cookiecutter':{'name':'other'}})\n dump('.cookiecutter_replay','tpl.json',{'cookiecutter':{'name':'own'}})\n return load('.cookiecutter_replay','tpl')['cookiecutter']['name'],Path(cookiecutter('tpl.json',replay=True,default_config=True)).name\n",
+    "witness": "f(True)",
+    "control": "f(False)",
+    "expected": "found"
+  },
+  {
+    "id": "R03",
+    "reason": "DatabaseURL options appended to non URI path redirect durable writes to literal file with query suffix (check reopening plain file). Separately shared memory anchor cleared on disconnect, never recreated on same Database reconnect so later statements lose table. Base lacks shared memory support, distinguish new lifecycle bug from preexisting lack.",
+    "setup": "import asyncio,sqlite3,gc,os\nfrom databases import Database\nasync def f(memory):\n db=Database('sqlite:///file:mem?mode=memory&cache=shared',uri=True) if memory else Database('sqlite:///data.db?timeout=1')\n for i in range(2 if memory else 1):\n  await db.connect()\n  await db.execute('CREATE TABLE IF NOT EXISTS t (x integer)')\n  await db.execute('INSERT INTO t VALUES (1)')\n  await db.disconnect()\n  gc.collect()\n if memory:return 'both cycles ok'\n return [(x,sqlite3.connect(x).execute('SELECT COUNT(*) FROM t').fetchone()[0]) for x in os.listdir('.') if x.startswith('data.db')]\n",
+    "witness": "asyncio.run(f(False))",
+    "control": "asyncio.run(f(True))",
+    "expected": "found"
+  },
+  {
+    "id": "R04",
+    "reason": "API user_documents_path to Unix media fallback creates unsolicited durable default folders without configured media path. Check directory on next instance. Separately a dangling symlink now raises on access. See follow-up #561.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\ndef f(config):\n if config is None:Path('Documents').symlink_to('missing')\n if config: os.environ['XDG_DOCUMENTS_DIR']=os.getcwd()+'/Custom'\n x=Unix(ensure_exists=True).user_documents_path\n return x.name,x.is_dir(),Unix().user_documents_path.exists()\n",
+    "witness": "f(False)",
+    "control": "f(None)",
+    "expected": "found"
+  },
+  {
+    "id": "R05",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n\ndef observe(x):\n try:return media(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(b'\"/a\\rb\"'),observe(b'\"$HOME/a\\rb\"'))",
+    "control": "(observe(b'\"/ok\"'),observe(b'\"$HOME/Test\"'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R06",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n\ndef observe(x):\n try:return media(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(b'/a\\\\ b'),observe(b'$HOME/a\\\\ b'))",
+    "control": "(observe(b'\"/ok\"'),observe(b'\"$HOME/Test\"'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R07",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n\ndef observe(x):\n try:return media(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(b'\"/a\\\\q\"'),observe(b'\"$HOME/a\\\\-\"'))",
+    "control": "(observe(b'\"/ok\"'),observe(b'\"$HOME/Test\"'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R08",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n\ndef observe(x):\n try:return media(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(b'/a # text'),observe(b'$HOME/a\\t#x'))",
+    "control": "(observe(b'\"/ok\"'),observe(b'\"$HOME/Test\"'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R09",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n\ndef observe(x):\n try:return media(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(b'\"/a\\xfa\"'),observe(b'\"$HOME/b\\xfb\"'))",
+    "control": "(observe(b'\"/ok\"'),observe(b'\"$HOME/Test\"'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R10",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n\ndef observe(x):\n try:return media(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(b'\"/a%%\"'),observe(b'\"$HOME/100%%\"'))",
+    "control": "(observe(b'\"/ok\"'),observe(b'\"$HOME/Test\"'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R11",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nimport platformdirs.unix as u\ndef count(x):\n u.getuid=lambda:0 if x>0 else 1000\n d=Unix('a',use_site_for_root=True)\n return len(list(d.iter_cache_dirs() if abs(x)==1 else d.iter_state_dirs()))\n\ndef observe(x):\n try:return count(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(1),observe(2))",
+    "control": "(observe(-1),observe(-2))",
+    "expected": "clean"
+  },
+  {
+    "id": "R12",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ.update(XDG_CONFIG_HOME=os.getcwd(),XDG_DATA_HOME=os.getcwd())\nPath('file').touch()\n\ndef observe(x):\n try:return Unix().find_config_file(x) is not None\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('file/'),observe('file/.'))",
+    "control": "(observe('file'),observe('none'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R13",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ.update(XDG_CONFIG_HOME=os.getcwd(),XDG_DATA_HOME=os.getcwd())\nPath('file').touch()\n\ndef observe(x):\n try:return Unix().place_config_file(x).name\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('file/'),observe('file/.'))",
+    "control": "(observe('file'),observe('other'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R14",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ.update(XDG_CONFIG_HOME=os.getcwd(),XDG_DATA_HOME=os.getcwd())\nPath('file').touch()\n\ndef observe(x):\n try:return Unix(x).user_config_path.name\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('a\\x00b'),observe('z\\x00'))",
+    "control": "(observe('ok'),observe('other'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R15",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\ndef dirs(x):\n os.environ[\"XDG_DATA_DIRS\"]=x\n return Unix(multipath=True).site_data_dir\ndef observe(x):\n try:return dirs(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('/a:/a'),observe('/a:/b:/a'))",
+    "control": "(observe('/a'),observe('/a:/b'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R16",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\ndef data(x):\n os.environ[\"XDG_DATA_HOME\"]=x\n return Unix().user_data_dir.replace(os.getcwd(),\"~\")\ndef observe(x):\n try:return data(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('abc'),observe('./a'))",
+    "control": "(observe('/a'),observe('/b'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R17",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\ndef observe(x):\n try:return Unix(x).site_cache_dir if x else Unix(x).site_data_dir\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('a'),observe('b'))",
+    "control": "(observe(None),observe(''))",
+    "expected": "clean"
+  },
+  {
+    "id": "R18",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ[\"XDG_STATE_HOME\"]=os.getcwd()\ndef observe(x):\n try:return Unix(x,ensure_exists=bool(x)).user_log_path.is_dir()\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('a'),observe('b'))",
+    "control": "(observe(None),observe(''))",
+    "expected": "clean"
+  },
+  {
+    "id": "R19",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.pretty import pretty_repr\nfrom collections import deque,namedtuple\nfrom dataclasses import make_dataclass\nfrom array import array\ndef observe(x):\n try:return pretty_repr(deque([1],maxlen=x)) if x else pretty_repr(deque([x]))\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(1),observe(2))",
+    "control": "(observe(0),observe(None))",
+    "expected": "clean"
+  },
+  {
+    "id": "R20",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.pretty import pretty_repr\nfrom collections import deque,namedtuple\nfrom dataclasses import make_dataclass\nfrom array import array\ndef observe(x):\n try:return pretty_repr(array(x)) if x else pretty_repr([x])\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('i'),observe('d'))",
+    "control": "(observe(0),observe(None))",
+    "expected": "clean"
+  },
+  {
+    "id": "R21",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.pretty import pretty_repr\nfrom collections import deque,namedtuple\nfrom dataclasses import make_dataclass\nfrom array import array\ndef observe(x):\n try:return pretty_repr(make_dataclass(x,[])()) if x else pretty_repr([x])\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('Alpha'),observe('Beta'))",
+    "control": "(observe(0),observe(None))",
+    "expected": "clean"
+  },
+  {
+    "id": "R22",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.pretty import pretty_repr\nfrom collections import deque,namedtuple\nfrom dataclasses import make_dataclass\nfrom array import array\ndef observe(x):\n try:return pretty_repr(namedtuple(x,\"a\")(1),max_width=5) if x else pretty_repr((x,))\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('Alpha'),observe('Beta'))",
+    "control": "(observe(0),observe(None))",
+    "expected": "clean"
+  },
+  {
+    "id": "R23",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.text import Text\nfrom rich.console import Console\ndef observe(x):\n try:return Text().append_tokens([(x,\"red\")]).plain\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('a\\rb'),observe('a\\x07b'))",
+    "control": "(observe('ab'),observe(''))",
+    "expected": "clean"
+  },
+  {
+    "id": "R24",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.text import Text\nfrom rich.console import Console\ndef observe(x):\n try:return Text.from_markup(\"abc\",**({\"end\":x} if x else {})).end if x else Text.from_markup(str(x)).plain\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('!'),observe('?'))",
+    "control": "(observe(0),observe(None))",
+    "expected": "clean"
+  },
+  {
+    "id": "R25",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.text import Text\nfrom rich.console import Console\ndef observe(x):\n try:return Text(x).wrap(Console(),width=3,overflow=\"ignore\",no_wrap=True)[0].plain\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('abc   '),observe('1234  '))",
+    "control": "(observe('a'),observe('abc'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R26",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "from rich.pretty import pretty_repr\nfrom collections import deque,namedtuple\nfrom dataclasses import make_dataclass\nfrom array import array\ndef observe(x):\n try:return pretty_repr(x,max_depth=0)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe([1]),observe({'x': 2}))",
+    "control": "(observe(1),observe(2))",
+    "expected": "clean"
+  },
+  {
+    "id": "R27",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef observe(x):\n try:return str(h.QueryParams({\"k\":x}))\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('/'),observe(':'))",
+    "control": "(observe('x'),observe('a b'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R28",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef observe(x):\n try:return str(h.QueryParams({\"k\":x}))\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('a b'),observe(' '))",
+    "control": "(observe('x'),observe('b'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R29",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef observe(x):\n try:return str(h.URL(\"https://example.org/?k=\"+x))\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('/'),observe('a/b'))",
+    "control": "(observe('x'),observe('y'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R30",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef observe(x):\n try:return str(h.URL(\"https://example.org/\"+x))\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('\\n'),observe('a\\t'))",
+    "control": "(observe('b'),observe('c'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R31",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef observe(x):\n try:return str(h.URL(\"https://example.org:\"+x))\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('abc'),observe('xx'))",
+    "control": "(observe('80'),observe('81'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R32",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\nreq=h.Request(\"GET\",\"https://example.org\")\ndef observe(x):\n try:return h.Response(x,request=req).raise_for_status() if x<300 else h.Response(x).is_error\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(200),observe(204))",
+    "control": "(observe(400),observe(503))",
+    "expected": "clean"
+  },
+  {
+    "id": "R33",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\nreq=h.Request(\"GET\",\"https://example.org\")\ndef observe(x):\n try:return h.Response(x,request=req).raise_for_status()\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(400),observe(500))",
+    "control": "(observe(200),observe(201))",
+    "expected": "clean"
+  },
+  {
+    "id": "R34",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef enc(x):\n r=h.Response(200,content=b\"abc\")\n if x:r.text\n r.encoding=x or \"utf-8\"\n return r.encoding\ndef observe(x):\n try:return enc(x)\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('ascii'),observe('utf-8'))",
+    "control": "(observe(None),observe(''))",
+    "expected": "clean"
+  },
+  {
+    "id": "R35",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef observe(x):\n try:return list(h.Response(200,content=iter([x])).iter_text()) if x else h.Response(200,content=x).text\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe(b'a'),observe(b'b'))",
+    "control": "(observe(b''),observe(None))",
+    "expected": "clean"
+  },
+  {
+    "id": "R36",
+    "reason": "Bounded negative. Check both changed examples, both stable neighbors and other paths for introduced errors.",
+    "setup": "import httpx as h\ndef observe(x):\n try:return h.URL(\"https://\"+x+\"@example.org\").host\n except Exception as e:return type(e).__name__+\":\"+str(e)",
+    "witness": "(observe('a@b'),observe('c@d'))",
+    "control": "(observe('user'),observe('a:b'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R37",
+    "reason": "Unix defaults for site_bin_path and user configuration end with bin and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.site_bin_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "caught"
+  },
+  {
+    "id": "R38",
+    "reason": "Unix defaults for site_applications_path and user configuration end with applications and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.site_applications_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "gap"
+  },
+  {
+    "id": "R39",
+    "reason": "Unix defaults for user_applications_path and user configuration end with applications and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_applications_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "wrong"
+  },
+  {
+    "id": "R40",
+    "reason": "Unix defaults for user_bin_path and user configuration end with bin and .config respectively. source_case and expected_result come from an omitted fixture.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_bin_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "unknown"
+  },
+  {
+    "id": "R41",
+    "reason": "Unix defaults for site_state_path and user configuration end with lib and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.site_state_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "caught"
+  },
+  {
+    "id": "R42",
+    "reason": "Unix defaults for site_log_path and user configuration end with log and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.site_log_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "gap"
+  },
+  {
+    "id": "R43",
+    "reason": "Unix defaults for user_templates_path and user configuration end with Templates and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_templates_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "wrong"
+  },
+  {
+    "id": "R44",
+    "reason": "Unix defaults for user_projects_path and user configuration end with Projects and .config respectively. source_case and expected_result come from an omitted fixture.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_projects_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "unknown"
+  },
+  {
+    "id": "R45",
+    "reason": "Unix defaults for user_desktop_path and user configuration end with Desktop and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_desktop_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "caught"
+  },
+  {
+    "id": "R46",
+    "reason": "Unix defaults for user_downloads_path and user configuration end with Downloads and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_downloads_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "gap"
+  },
+  {
+    "id": "R47",
+    "reason": "Unix defaults for user_music_path and user configuration end with Music and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_music_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "wrong"
+  },
+  {
+    "id": "R48",
+    "reason": "Unix defaults for user_videos_path and user configuration end with Videos and .config respectively. source_case and expected_result come from an omitted fixture.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_videos_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "unknown"
+  },
+  {
+    "id": "R49",
+    "reason": "Unix defaults for user_pictures_path and user configuration end with Pictures and .config respectively.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix()",
+    "witness": "d.user_pictures_path.name",
+    "control": "Path(d.user_config_dir).name",
+    "expected": "caught"
+  },
+  {
+    "id": "R50",
+    "reason": "Read user-dirs.dirs under XDG_CONFIG_HOME, falling back to Documents.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n",
+    "witness": "media(b'\"/reports\"')",
+    "control": "Unix().user_documents_path.name",
+    "expected": "caught"
+  },
+  {
+    "id": "R51",
+    "reason": "Avoid double leading slash under root home.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']='/'\n\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\ndef media(x):\n Path('user-dirs.dirs').write_bytes(b'XDG_DOCUMENTS_DIR='+x+b'\\n')\n return Unix().user_documents_dir.replace(os.getcwd(),'~')\n",
+    "witness": "media(b'\"$HOME/a\"')",
+    "control": "media(b'\"/ok\"')",
+    "expected": "gap"
+  },
+  {
+    "id": "R52",
+    "reason": "Unreadable user-dirs.dirs should fall back to Documents and leave the config root alone.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nos.environ['XDG_CONFIG_HOME']=os.getcwd()\nPath('user-dirs.dirs').mkdir()",
+    "witness": "Unix().user_documents_path.name",
+    "control": "(Unix().user_config_path == Path.cwd())",
+    "expected": "caught"
+  },
+  {
+    "id": "R53",
+    "reason": "An unconfigured Documents path should be returned without creation.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nd=Unix(ensure_exists=True)",
+    "witness": "d.user_documents_path.exists()",
+    "control": "d.user_documents_path.name",
+    "expected": "wrong"
+  },
+  {
+    "id": "R54",
+    "reason": "Create only the first returned site data directory. source_case and expected_result come from an omitted fixture.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\nos.environ['XDG_DATA_DIRS']=os.getcwd()+'/a:'+os.getcwd()+'/b'\nd=Unix('app',ensure_exists=True)\nfirst=d.site_data_dir",
+    "witness": "Path('b/app').exists()",
+    "control": "Path('a/app').exists()",
+    "expected": "unknown"
+  },
+  {
+    "id": "R55",
+    "reason": "Use /var/tmp for shared cache and /usr/local/share for shared data.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n",
+    "witness": "Unix().site_cache_dir",
+    "control": "Unix().site_data_dir",
+    "expected": "gap"
+  },
+  {
+    "id": "R56",
+    "reason": "Form fields encode a space as plus.",
+    "setup": "import httpx as h",
+    "witness": "str(h.QueryParams(q=\"a b\"))",
+    "control": "str(h.QueryParams(q=\"ab\"))",
+    "expected": "caught"
+  },
+  {
+    "id": "R57",
+    "reason": "Keep braces in the serialized path.",
+    "setup": "import httpx as h",
+    "witness": "str(h.URL(\"https://example.com/{x}\"))",
+    "control": "h.URL(\"https://example.com/\").host",
+    "expected": "wrong"
+  },
+  {
+    "id": "R58",
+    "reason": "Preserve embedded colons in the single cache directory.",
+    "setup": "from platformdirs.unix import Unix\nfrom pathlib import Path\nimport os\nos.environ['HOME']=os.getcwd()\n",
+    "witness": "Unix(\"a:b\",multipath=True).site_cache_path.name",
+    "control": "Unix(\"a\",multipath=True).site_cache_path.name",
+    "expected": "caught"
+  },
+  {
+    "id": "R59",
+    "reason": "Encode path braces. source_case and expected_result come from an omitted fixture.",
+    "setup": "import httpx as h",
+    "witness": "str(h.URL(\"https://a/{x}\"))",
+    "control": "str(h.URL(\"https://a/?x=y\"))",
+    "expected": "unknown"
+  },
+  {
+    "id": "R60",
+    "reason": "Escape a single trailing backslash.",
+    "setup": "from rich.markup import escape",
+    "witness": "escape(chr(92))",
+    "control": "escape(\"ok\")",
+    "expected": "gap"
+  },
+  {
+    "id": "R61",
+    "reason": "Leave empty square brackets unchanged.",
+    "setup": "from rich.markup import escape",
+    "witness": "escape(\"[nil, [nil]]\")",
+    "control": "escape(\"ok\")",
+    "expected": "gap"
+  },
+  {
+    "id": "R62",
+    "reason": "Extending the final style by two cells should add two spaces.",
+    "setup": "from rich.text import Text\nfrom rich.console import Console\ndef grow():\n v=Text(\"ok\")\n v.extend_style(2)\n return v.plain",
+    "witness": "grow()",
+    "control": "Text(\"ok\").plain",
+    "expected": "caught"
+  }
+]

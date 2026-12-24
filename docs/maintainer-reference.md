@@ -111,6 +111,8 @@ readers, independent callbacks and negative controls on six new repositories.
 state, executable AST controls and paired Test outcomes on five new repositories.
 [Behavior54](../evals/behavior54/README.md) checks observable changes in
 clean controls, cross-file persistence and independent Test assertions.
+[Paths62](../evals/paths62/README.md) covers multi-path preflight, replay files, SQLite,
+directory creation and a separate vocabulary control series.
 
 ## Parser-Fidelity Benchmark
 
