@@ -98,6 +98,10 @@ mixed or incomplete excerpts against the frozen criteria.
 Check both state and return-value traces, strict paired Test losses and
 guide calls alongside pooled input, including cached tokens.
 
+[Persist24](../evals/persist/README.md) doubles the initial control count
+from Gate18 and pairs four multi-defect cases with cross-file state traces.
+Check the ten standard inspections separately from the pooled totals.
+
 ## Parser-Fidelity Benchmark
 
 `evals/benchmark-corpus.json` is a FROZEN corpus of 30 real, model-generated reports (one per curated sample, across all six modes) each paired with an independently-graded finding inventory. `scripts/benchmark.mjs` (`npm run benchmark`) runs the shipped parser (`report-parse.mjs` / `sarif.mjs`) against it and reports severity-count fidelity, risk-code precision/recall, and SARIF validity; `npm test` guards the same as a deterministic regression. This is distinct from the eval suite: it benchmarks the **parser/SARIF plumbing**, not model judgment. The corpus is a frozen artifact — regenerate it only by re-running the generation workflow and hand-checking the new ground truth; do NOT hand-edit `report` or `truth` to make a failing parser pass.

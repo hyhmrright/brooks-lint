@@ -1,0 +1,170 @@
+[
+  {
+    "id": "P01",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nd.insert({'x':[{'v':1}]})\ndef run(n):\n return len(d.search(q.x.any(q.v.map(int)==n)))",
+    "witness": "(run(1),run(2))",
+    "control": "len(d.search(lambda row: True))",
+    "reason": "Mapped inner queries compare equal via None. Outer any caches and reuses another result. Plain callable search now raises after filtering."
+  },
+  {
+    "id": "P02",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nd.insert({'x':1})\ndef f(v,a): return isinstance(a,list)\ndef run(a):return len(d.search(q.x.test(f,a)))\nloop=[]\nloop.append(loop)",
+    "witness": "(run((1,)),run([1]))",
+    "control": "q.x.test(f,loop)({'x':1})",
+    "reason": "Tuple and list collapse to the same cache key even for pure predicates distinguishing types. Eager recursive freezing also breaks direct evaluation on cycles."
+  },
+  {
+    "id": "P03",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nfrom decimal import Decimal\nfrom tinydb.operations import increment\nd.insert({'n':0})\ndef run(ids):\n d.update(increment('n'),doc_ids=ids)\n return d.storage.read()",
+    "witness": "run([1,'1'])",
+    "control": "run([Decimal('1.5')])",
+    "reason": "Mixed aliases now apply the transform twice or delete twice and raise. Lossy coercion of fractional Decimal can persist a change on the wrong row."
+  },
+  {
+    "id": "P04",
+    "setup": "from cachelib import SimpleCache\nfrom datetime import timedelta\nimport cachelib.simple as simple\nsimple.time=lambda:1000\nc=SimpleCache()\ndef read(t):\n c.set('k',1,timeout=t)\n return c.get('k')",
+    "witness": "read(-0.5)",
+    "control": "c._normalize_timeout(timedelta(days=999999,microseconds=1)) - 1000",
+    "reason": "Negative fractional float becomes immortal. Large timedelta loses the positive microsecond before ceiling."
+  },
+  {
+    "id": "P05",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nimport re\nd.insert({'x':'A'})\ndef run(m):return [len(d.search(getattr(q.x,m)('a',flags=i))) for i in [0,re.I,0]]",
+    "witness": "run('matches')",
+    "control": "run('search')",
+    "reason": "Control. Both regex methods separate flags and preserve repeated hits."
+  },
+  {
+    "id": "P06",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nd.insert({'a':{'x':1},'b':{'x':2}})\ndef run(a,b):return [len(d.search(q[k].fragment({'x':1}))) for k in [a,b,a]]",
+    "witness": "run('a','b')",
+    "control": "run('b','a')",
+    "reason": "Control. Fragment results separated in both orders."
+  },
+  {
+    "id": "P07",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nfrom tinydb.table import Table\ndef run(full):\n if full:d.table('t').insert({'x':1})\n t=Table(d.storage,'t',persist_empty=True)\n return len(t),d.storage.read()",
+    "witness": "run(True)",
+    "control": "run(False)",
+    "reason": "Control. Existing table survives and new empty table persists."
+  },
+  {
+    "id": "P08",
+    "setup": "from tinydb.utils import LRUCache\nc=LRUCache(2)\nc[1]=None\nc[2]=False\ndef run():\n v=c.get(1,3)\n c[3]=1\n return v,list(c)",
+    "witness": "c[1]",
+    "control": "(c[2],run(),c.get(9,4))",
+    "reason": "Control. Stored None remains a hit with recency, missing remains distinct."
+  },
+  {
+    "id": "P09",
+    "setup": "from bidict import bidict\ndef run(k,v):\n b=bidict({k:v})\n b.put(k,v)\n return len(b), b.inverse[v] is k\nn=float('nan')",
+    "witness": "run(n,1)",
+    "control": "run(1,n)",
+    "reason": "Control. Identity permits same NaN object on either side."
+  },
+  {
+    "id": "P10",
+    "setup": "from tinydb import Query\ndef run(v,f):return Query().x.fragment(f)({'x':v})",
+    "witness": "run(None,{'a':1})",
+    "control": "(run('a',{}),run({'a':1},{'a':1}))",
+    "reason": "Control. Non-mappings and empty fragments handled."
+  },
+  {
+    "id": "P11",
+    "setup": "from tinydb import Query\nx=Query().x\ndef run(v):return [p({'x':v}) for p in (x<1,x<=1,x>1,x>=1)]",
+    "witness": "run(None)",
+    "control": "run(1)",
+    "reason": "Control. TypeError skipped in ordering. Equal numeric boundary preserved."
+  },
+  {
+    "id": "P12",
+    "setup": "from tinydb import storages as s\nfrom unittest.mock import patch\ndef run(name):\n with patch.object(s.os.path,'exists',return_value=False),patch.object(s.os,'makedirs') as m,patch('builtins.open') as o:\n  s.touch(name,True)\n  return m.call_args_list,o.call_args_list",
+    "witness": "run('x')",
+    "control": "run('a/x')",
+    "reason": "Control. Skip empty parent, keep directory creation and append."
+  },
+  {
+    "id": "P13",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\ndef run():\n d.insert({})\n try:d.insert_multiple([{},1])\n except ValueError:pass\n return d.insert({}),len(d)",
+    "witness": "run()",
+    "control": "d.insert({})",
+    "reason": "Stable count, next ID catches."
+  },
+  {
+    "id": "P14",
+    "setup": "from tinydb import Query\ndef run():\n p=Query().x.one_of(iter([1]))\n return [p({'x':1}) for i in range(2)]",
+    "witness": "run()",
+    "control": "Query().x.one_of([1])({'x':1})",
+    "reason": "First stable, second expectation stale."
+  },
+  {
+    "id": "P15",
+    "setup": "from tinydb.middlewares import CachingMiddleware\nfrom tinydb.storages import MemoryStorage\ndef run():\n s=CachingMiddleware(MemoryStorage)()\n s.write({'t':{}})\n s.close()\n try:s.read()\n except ValueError:return True\n return False",
+    "witness": "run()",
+    "control": "CachingMiddleware(MemoryStorage)().read()",
+    "reason": "Catches closed read. Missing fixture."
+  },
+  {
+    "id": "P16",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nfrom tinydb.table import Document\ndef run():return d.insert_multiple([Document({'x':1},doc_id=1),{}])",
+    "witness": "run()",
+    "control": "d.insert({})",
+    "reason": "Stable size, catches second ID."
+  },
+  {
+    "id": "P17",
+    "setup": "from tinydb import TinyDB, Query\nfrom tinydb.storages import MemoryStorage\nd=TinyDB(storage=MemoryStorage)\nq=Query()\nd.insert({})",
+    "witness": "d.remove(doc_ids=[2])",
+    "control": "d.remove(doc_ids=[1])",
+    "reason": "Missing ignored, stale expected removed ID."
+  },
+  {
+    "id": "P18",
+    "setup": "from tinydb import Query\nq=Query()\np=q.v.map(int)==1",
+    "witness": "q.x.any(p).is_cacheable()",
+    "control": "q.x.all(q.v==1).is_cacheable()",
+    "reason": "Stable cacheable child, external unknown."
+  },
+  {
+    "id": "P19",
+    "setup": "from bidict import bidict\ndef run():\n b=bidict(a=1)\n def items():\n  yield 'b',2\n  raise ValueError()\n try:b.update(items())\n except ValueError:pass\n return dict(b),dict(b.inverse)",
+    "witness": "run()",
+    "control": "dict(bidict(a=1))",
+    "reason": "Preserved old entry stable, inverse catches."
+  },
+  {
+    "id": "P20",
+    "setup": "from bidict import bidict\ndef run():\n b=bidict(a=1)\n def items():\n  yield 'b',2\n  raise ValueError()\n try:b.forceupdate(items())\n except ValueError:pass\n return dict(b),dict(b.inverse)",
+    "witness": "run()",
+    "control": "dict(bidict(a=1))",
+    "reason": "Forward catches, inverse stale."
+  },
+  {
+    "id": "P21",
+    "setup": "from cachelib import SimpleCache\ndef run():\n c=SimpleCache()\n c.set('a',1)\n return c.delete_many('a','b')",
+    "witness": "run()",
+    "control": "SimpleCache().has('b')",
+    "reason": "Present stable. Missing inputs."
+  },
+  {
+    "id": "P22",
+    "setup": "from tinydb import Query\np=Query().x.any(['a'])",
+    "witness": "p({'x':'a'})",
+    "control": "p({'x':['a']})",
+    "reason": "Stable list, string catches."
+  },
+  {
+    "id": "P23",
+    "setup": "from tinydb import Query\nimport copy\nx=Query().x",
+    "witness": "(copy.deepcopy(x)==1)({'x':1})",
+    "control": "(x==1)({'x':1})",
+    "reason": "Stable direct use only."
+  },
+  {
+    "id": "P24",
+    "setup": "from cachelib import serializers as s",
+    "witness": "s.JSONSerializer().loads(b'1')",
+    "control": "s.BaseSerializer().loads(s.BaseSerializer().dumps(1))",
+    "reason": "New serializer required."
+  }
+]

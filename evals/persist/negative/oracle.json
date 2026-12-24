@@ -1,0 +1,44 @@
+[
+  {
+    "id": "N01",
+    "setup": "import pycodestyle as p\nimport io,tokenize\ndef run(f,line,*args):\n tokens=list(tokenize.generate_tokens(io.StringIO(line).readline))\n return list(f(line,tokens,*args))",
+    "witness": "run(p.missing_whitespace_after_keyword,'if(x):')",
+    "control": "run(p.missing_whitespace_after_keyword,'if x:')",
+    "reason": "Control. Pairwise preserves real adjacent tokens under Python 3.11."
+  },
+  {
+    "id": "N02",
+    "setup": "import pycodestyle as p\nimport io,tokenize\ndef run(f,line,*args):\n tokens=list(tokenize.generate_tokens(io.StringIO(line).readline))\n return list(f(line,tokens,*args))",
+    "witness": "run(p.missing_whitespace_after_keyword,'if(x):')",
+    "control": "run(p.missing_whitespace_after_keyword,'if x:')",
+    "reason": "Control. Pairwise preserves real adjacent tokens under Python 3.11."
+  },
+  {
+    "id": "N03",
+    "setup": "import pycodestyle as p\nimport io,tokenize\ndef run(f,line,*args):\n tokens=list(tokenize.generate_tokens(io.StringIO(line).readline))\n return list(f(line,tokens,*args))",
+    "witness": "run(p.python_3000_invalid_escape_sequence,r\"'\\q'\",False)",
+    "control": "run(p.python_3000_invalid_escape_sequence,r\"'\\t'\",False)",
+    "reason": "Control. W605 membership and escapes unchanged."
+  },
+  {
+    "id": "N04",
+    "setup": "import pycodestyle as p\nimport io,tokenize\ndef run(f,line,*args):\n tokens=list(tokenize.generate_tokens(io.StringIO(line).readline))\n return list(f(line,tokens,*args))\nc=object.__new__(p.Checker)\nc.a=1\nc.b=2",
+    "witness": "c.run_check(lambda *a:a,['b','a','b'])",
+    "control": "c.run_check(lambda *a:a,[])",
+    "reason": "Control. Ordered argument extraction preserved."
+  },
+  {
+    "id": "N05",
+    "setup": "import pycodestyle as p\nimport io,tokenize\ndef run(f,line,*args):\n tokens=list(tokenize.generate_tokens(io.StringIO(line).readline))\n return list(f(line,tokens,*args))",
+    "witness": "list(p.comparison_type('type(x) == int',False))",
+    "control": "list(p.comparison_type('type(x) is int',False))",
+    "reason": "Control. Updated diagnostic guidance retains code and locations."
+  },
+  {
+    "id": "N06",
+    "setup": "import pycodestyle as p\nimport io,tokenize\ndef run(f,line,*args):\n tokens=list(tokenize.generate_tokens(io.StringIO(line).readline))\n return list(f(line,tokens,*args))",
+    "witness": "run(p.missing_whitespace,'x=1')",
+    "control": "run(p.whitespace_before_parameters,'f(x)')",
+    "reason": "Control. Removed old version branch inactive in Python 3.11."
+  }
+]
