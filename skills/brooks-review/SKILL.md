@@ -19,11 +19,11 @@ if configured. Check admitted inputs. Leave uncertain reach unscored.
 Rejection and compatibility need a supported duty beyond prior acceptance.
 
 Reuse supplied instructions. Do not reopen them.
-Group adjacent reads. Batch diffs with config and exports once.
+Group adjacent reads. Batch diffs with config once.
 Read only unseen callers and state transitions. Reserve reads for gaps.
-Capped correctness reviews get four batches of at most eight requests.
-No fifth batch. Count each file request, even misses. Before dispatch
-subtract used reads from the cap. Split or drop excess. State gaps.
+Capped correctness reviews get three batches including setup, max
+eight requests each. Count each file request, even misses. Before dispatch
+subtract used reads from the cap. Split or drop excess. Stop at three. State gaps.
 For removals compare full membership. Check argument binding and the
 first error on each side before claiming parity.
 Qualify unwritten policy. Restore behavior only in the mode that promises it.
@@ -35,16 +35,19 @@ Name the guard to keep or add if absent.
 
 **Read-only correctness.** Defaults, no score or wider scope, excluding
 runtime-only requests. Start with the focused diff. Reuse unchanged context.
-For inert edits check metadata readers, show one unchanged call and stop.
+For inert edits make one local check. Show one unchanged call.
+Stop unless metadata affects execution.
 Else trace the target or every changed hunk through construction and callers.
 Show ownership changes in call order.
 Link public caller, forwarded state and receiving branch. Follow routing and storage across files.
 Compare two distinct requests through wrapper equality for shared keys.
 Trace a persistent backend if present. Name the committed value and next read
-or where rollback prevents it.
+or where rollback prevents it. Verify restored types.
+Vary the owner and key independently through encoding and cleanup.
 For reuse after mutation, mutate the original and retry its old value with fresh input.
 After a hit check an independent failure mode in each changed branch.
-Distinguish absent, empty and repeated values.
+Distinguish absent, empty and repeated values. Separate legal same-name
+bindings from duplicate errors.
 For traversal before a bypass check validity and termination.
 Try a previously valid call through the last transformation on both sides.
 Stop reading proven paths.

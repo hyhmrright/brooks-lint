@@ -28,6 +28,9 @@ Complete setup needs no request, even with a wrong assertion.
 is requested with defaults, no score and no verification, batch relevant diffs
 with the asserted entry points and config. Read unchanged code once.
 Batch only missing branches within the remaining budget. Skip inactive options.
+Under a read cap include setup in three batches of up to eight requests each.
+Subtract each request before dispatch. Stop earlier at the host limit.
+Trace shared setup once and reuse its evidence across fresh predictions.
 Respect the excerpt boundary. Stop at the comparison or first uncaught error.
 
 1. For complete inputs and one duty compare directly.

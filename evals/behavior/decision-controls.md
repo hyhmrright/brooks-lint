@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 4129 | — |
-| review.quick | 10591 | 7267 | 31.4% |
-| review.standard | 11519 | 12427 | -7.9% |
-| review.runtime | 4852 | 6175 | -27.3% |
-| review.stream | — | 14253 | — |
-| review.configured | — | 19944 | — |
+| review.contract | — | 4308 | — |
+| review.quick | 10591 | 7446 | 29.7% |
+| review.standard | 11519 | 12606 | -9.4% |
+| review.runtime | 4852 | 6354 | -31.0% |
+| review.stream | — | 14432 | — |
+| review.configured | — | 20123 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 5411 | — |
-| test.cutoff | — | 13301 | — |
-| test.inspection | — | 5411 | — |
-| test.standard | 15978 | 14950 | 6.4% |
-| test.clean.zh | — | 25110 | — |
-| test.stateful | 17775 | 18793 | -5.7% |
-| test.numeric | 27576 | 28547 | -3.5% |
-| test.replay | 31259 | 25199 | 19.4% |
+| test.excerpt | — | 5633 | — |
+| test.cutoff | — | 13523 | — |
+| test.inspection | — | 5633 | — |
+| test.standard | 15978 | 15172 | 5.0% |
+| test.clean.zh | — | 25332 | — |
+| test.stateful | 17775 | 19015 | -7.0% |
+| test.numeric | 27576 | 28769 | -4.3% |
+| test.replay | 31259 | 25421 | 18.7% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 28018 | — |
-| test.numeric.t5 | — | 29064 | — |
+| test.replay.t5 | — | 28240 | — |
+| test.numeric.t5 | — | 29286 | — |
 
 ## Focused patch and excerpt checks
 
@@ -126,7 +126,11 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Compatibility | Preserve the default mode's documented inputs | Opt-in mode deliberately rejects them | Policy unavailable | A type relationship alone cannot establish a promise |
 | Limit arithmetic | A separator consumes the last slot before an empty item | Exact fit with room for payload | External length missing | A neighboring failure does not make both probes effective |
 | Excerpt scope | State the standalone error and request the missing data | Complete visible controls still count | Hidden outcome unresolved | A failure in an unexercised caller lies outside an excerpt-only answer |
-| Capped inspection | Stop after the fourth batch even with unused reads | A smaller host limit binds first | Unseen state stays unresolved | Dividing a batch consumes another batch |
+| Capped inspection | Count setup as batch one and stop after batch three on both capped inspection paths | A smaller host limit binds first | Unseen state stays unresolved | Dividing a batch consumes another batch |
 | Inert edit | Give a stable caller result for a comment change | Unobserved wording needs no dependency scan | Dynamic consumers may be unavailable | A reader of changed metadata needs tracing |
 | Deferred comparison | Resolve pending aliases before judging identity | A separate value assertion still passes | Missing object graph stays unknown | Equal values can have distinct identities |
 | Multiple passes | First invalid fragment stops validation before construction | Valid fragments reach construction | Missing validator prevents message claims | A later guard could raise the same exception type |
+| Restored contract | A declared count loads as text after reopening | Explicit decoding restores the integer | Opaque reader leaves the type unknown | A display label may legitimately remain text |
+| Key ownership | Deleting one tenant's entry removes a neighbor with a shared prefix | Exact owner lookup leaves the neighbor intact | Unknown encoding blocks collision claims | Similar filenames alone establish no deletion |
+| Argument identity | A positional-only name may also occur in extra keywords | An ordinary parameter rejects duplicate binding | Unknown wrapper signature limits attribution | Two spellings of one normal argument may share a key |
+| Shared setup | Read the common initializer once and reset state per assertion | A mutating assertion cannot seed the next prediction | Unread branches stay open | Distinct fixtures require separate traces |
