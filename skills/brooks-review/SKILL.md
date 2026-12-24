@@ -20,11 +20,13 @@ unscored. Require a supported duty for rejection or compatibility. Prior
 acceptance alone cannot justify restoring invalid input.
 
 Reuse supplied instructions. Do not reopen complete evidence.
-Group adjacent reads. Fetch only unseen branches by symbol.
-Before claiming removal, compare full membership on both sides.
-Check argument binding before inferring a downstream failure.
+Group adjacent reads. Batch diffs, then callers with related reads and writes.
+Fetch only unseen branches by symbol. Reserve reads for unresolved links.
+Skip unrelated setup and redundant searches.
+For removals compare full membership on both sides.
+Check argument binding before tracing failures.
 
-For attribution lead with the same target input. Fail to pass means fixed.
+Compare the same target input. Fail to pass means fixed.
 Missing base means unknown. Separate residual failures by origin.
 Show a neighboring valid case passing on each visible revision.
 Name the guard to keep or add if absent.
@@ -32,15 +34,17 @@ Name the guard to keep or add if absent.
 **Read-only correctness.** Defaults, no score or wider scope, excluding
 runtime-only requests. Start with the focused diff. Reuse unchanged context.
 Trace a named target directly. Otherwise inspect every changed hunk through
-construction and callers. Show ownership changes, writer and reader across
-files in call order. Include the public caller, forwarded state and
-receiving branch in the finding even with a local reproducer.
+construction and callers. Show ownership changes in call order.
+Link public caller, forwarded state and receiving branch. For persistent
+effects name the committed value and next read, or where rollback prevents it.
+For shared keys compare two distinct requests through wrapper equality,
+write and later lookup. Separate collisions from reuse after mutation.
 After a hit check an independent failure mode there.
 For traversal before a bypass check validity and termination.
-Try a previously valid call and nearby control. Stop reading proven paths.
-Separate inherited failures. Match each title to the traced outcome.
-Use a self-contained witness. Qualify unknown library behavior.
-Locate the actual failing step. Give locations, before/after evidence,
+Try a previously valid call. Stop reading proven paths.
+Match each title to the traced outcome.
+Give a self-contained witness. Qualify library assumptions.
+Locate the actual failing step. Give before/after evidence,
 impact, repair and regression check, or checked paths and limits.
 Stop here without secondary guides. For ambiguity or unresolved duties expand below.
 

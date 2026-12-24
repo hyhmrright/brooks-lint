@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 3564 | — |
-| review.quick | 10591 | 6702 | 36.7% |
-| review.standard | 11519 | 11862 | -3.0% |
-| review.runtime | 4852 | 5610 | -15.6% |
-| review.stream | — | 13688 | — |
-| review.configured | — | 19379 | — |
+| review.contract | — | 3749 | — |
+| review.quick | 10591 | 6887 | 35.0% |
+| review.standard | 11519 | 12047 | -4.6% |
+| review.runtime | 4852 | 5795 | -19.4% |
+| review.stream | — | 13873 | — |
+| review.configured | — | 19564 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -110,3 +110,6 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Membership change | Removed option reaches the fallback | A reordered option remains recognized | A clipped diff needs the complete declaration | Argument binding can reject the call before dispatch |
 | Delegated state | Report the public call, inherited policy and destructive branch | Existing sibling survives delegation | Missing caller leaves propagation unresolved | A direct helper call alone proves only local behavior |
 | Asserted duties | Separate type and value checks need the inline scan | One exercised duty plus an untested promise stays focused | Missing rows require the scan and a request | A shared predicate with two inputs remains one duty |
+| State visibility | A duplicated operation commits twice the expected amount and the next reader sees it | Only a private copy changes | Commit path unavailable | An exception rolls back the transaction before publication |
+| Shared keys | Two distinct requests become equal after wrapping and the second reads the first result | Separate namespaces isolate equal keys | Equality rule missing | The second lookup bypasses stored results |
+| Read allocation | Group related writer and reader lookups | Reuse an already traced writer | Reserve capacity for the unknown reader | A different implementation requires its own branch check |
