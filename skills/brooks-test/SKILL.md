@@ -42,7 +42,9 @@ Respect the excerpt boundary. Stop at the comparison or first uncaught error.
    Distinguish sequential results. On each side apply each guard in order.
    At limits check remaining space before consuming even empty items.
    Test exact fit and one step across. Reject a witness with equal outcomes.
-   Check error stage and message. Label predictions.
+   Verify the earliest failure and message across passes.
+   Resolve deferred links. Check identity and value separately.
+   Derive the verdict and table from final predictions. Remove contradictions.
    Correct wrong expectations first. Require a passing current baseline and
    failure for the stated reason. Keep a distinguishing assertion and a nearby
    control passing on both. Allow any conforming alternative.

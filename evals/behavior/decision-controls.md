@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 4046 | — |
-| review.quick | 10591 | 7184 | 32.2% |
-| review.standard | 11519 | 12344 | -7.2% |
-| review.runtime | 4852 | 6092 | -25.6% |
-| review.stream | — | 14170 | — |
-| review.configured | — | 19861 | — |
+| review.contract | — | 4129 | — |
+| review.quick | 10591 | 7267 | 31.4% |
+| review.standard | 11519 | 12427 | -7.9% |
+| review.runtime | 4852 | 6175 | -27.3% |
+| review.stream | — | 14253 | — |
+| review.configured | — | 19944 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 5263 | — |
-| test.cutoff | — | 13153 | — |
-| test.inspection | — | 5263 | — |
-| test.standard | 15978 | 14802 | 7.4% |
-| test.clean.zh | — | 24962 | — |
-| test.stateful | 17775 | 18645 | -4.9% |
-| test.numeric | 27576 | 28399 | -3.0% |
-| test.replay | 31259 | 25051 | 19.9% |
+| test.excerpt | — | 5411 | — |
+| test.cutoff | — | 13301 | — |
+| test.inspection | — | 5411 | — |
+| test.standard | 15978 | 14950 | 6.4% |
+| test.clean.zh | — | 25110 | — |
+| test.stateful | 17775 | 18793 | -5.7% |
+| test.numeric | 27576 | 28547 | -3.5% |
+| test.replay | 31259 | 25199 | 19.4% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 27870 | — |
-| test.numeric.t5 | — | 28916 | — |
+| test.replay.t5 | — | 28018 | — |
+| test.numeric.t5 | — | 29064 | — |
 
 ## Focused patch and excerpt checks
 
@@ -126,3 +126,7 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Compatibility | Preserve the default mode's documented inputs | Opt-in mode deliberately rejects them | Policy unavailable | A type relationship alone cannot establish a promise |
 | Limit arithmetic | A separator consumes the last slot before an empty item | Exact fit with room for payload | External length missing | A neighboring failure does not make both probes effective |
 | Excerpt scope | State the standalone error and request the missing data | Complete visible controls still count | Hidden outcome unresolved | A failure in an unexercised caller lies outside an excerpt-only answer |
+| Capped inspection | Stop after the fourth batch even with unused reads | A smaller host limit binds first | Unseen state stays unresolved | Dividing a batch consumes another batch |
+| Inert edit | Give a stable caller result for a comment change | Unobserved wording needs no dependency scan | Dynamic consumers may be unavailable | A reader of changed metadata needs tracing |
+| Deferred comparison | Resolve pending aliases before judging identity | A separate value assertion still passes | Missing object graph stays unknown | Equal values can have distinct identities |
+| Multiple passes | First invalid fragment stops validation before construction | Valid fragments reach construction | Missing validator prevents message claims | A later guard could raise the same exception type |
