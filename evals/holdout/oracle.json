@@ -1,0 +1,258 @@
+[
+  {
+    "id": "H01",
+    "reason": "Same-name memoization ignores new bound and reopened oversized deque only evicts once. Trace fanout through deque and persistent cache to later read.",
+    "setup": "from diskcache import FanoutCache\ndef run(change, reopen):\n a=FanoutCache('new' if reopen else 'db',shards=1)\n q=a.deque('q',maxlen=3)\n q.extend('abc')\n if reopen:a=FanoutCache('new' if reopen else 'db',shards=1)\n q=a.deque('q',maxlen=change)\n q.append('d')\n return list(FanoutCache('new' if reopen else 'db',shards=1).deque('q'))",
+    "witness": "(run(1,False),run(1,True))",
+    "control": "run(3,False)",
+    "expected": "found"
+  },
+  {
+    "id": "H02",
+    "reason": "Tuple/list key collision across fanout shard hash and serialized row read, plus repeated increment on compressed value.",
+    "setup": "from diskcache import FanoutCache, JSONDisk\na=FanoutCache('db',shards=2,disk=JSONDisk)\na.set((1,), 'first')\na.set([1], 'second')\ndef twice():\n a.incr('count')\n try:return a.incr('count')\n except Exception as e:return type(e).__name__",
+    "witness": "(FanoutCache('db',shards=2,disk=JSONDisk).get((1,)),twice())",
+    "control": "a.get([1])",
+    "expected": "found"
+  },
+  {
+    "id": "H03",
+    "reason": "Mutable key changes historical membership and equal set/frozenset split across stores. Trace extracted argument through retained state to later call.",
+    "setup": "from funcy import once_per_args\ndef run(x,y,mutate=False):\n seen=[]\n @once_per_args\n def f(a):seen.append(repr(a))\n f(x)\n if mutate:x.append(2)\n f(y)\n return len(seen)",
+    "witness": "(run([1],[1],True),run({1},frozenset({1})))",
+    "control": "run(1,1)",
+    "expected": "found"
+  },
+  {
+    "id": "H04",
+    "reason": "Base/subclass descriptor and two lambda getters alias stored name. Both must be shown.",
+    "setup": "from funcy.objects import cached_readonly\nclass A:\n @cached_readonly\n def x(self):return 1\nclass B(A):\n @cached_readonly\n def x(self):return super().x+1\nclass C:\n p=cached_readonly(lambda self:1)\n q=cached_readonly(lambda self:2)\nb=B()\nc=C()",
+    "witness": "(b.x,super(B,b).x,c.p,c.q)",
+    "control": "(b.x,b.x)",
+    "expected": "found"
+  },
+  {
+    "id": "H05",
+    "reason": "Control",
+    "setup": "from diskcache import Cache\na=Cache('db',disk_min_file_size=2)\na.push(b'abcdef')",
+    "witness": "(a.peek(),a.pull())",
+    "control": "len(a)",
+    "expected": "clean"
+  },
+  {
+    "id": "H06",
+    "reason": "Control",
+    "setup": "from diskcache import Cache\na=Cache('db',tag_index=True)\na.set('a',1,tag='t',expire=60)\na.set('b',2)",
+    "witness": "(a.evict('t'),a.get('a'),a['b'])",
+    "control": "(a.expire(),len(a))",
+    "expected": "clean"
+  },
+  {
+    "id": "H07",
+    "reason": "Control",
+    "setup": "from diskcache import Cache\na=Cache('db',tag_index=True)\na.set('a',1,tag='t',expire=60)\na.set('b',2)",
+    "witness": "(a.evict('t'),a.get('a'),a['b'])",
+    "control": "(a.expire(),len(a))",
+    "expected": "clean"
+  },
+  {
+    "id": "H08",
+    "reason": "Control",
+    "setup": "from funcy.calc import CacheMemory\nm=CacheMemory(10)\nm['k']=1",
+    "witness": "m['k']",
+    "control": "m.get('absent')",
+    "expected": "clean"
+  },
+  {
+    "id": "H09",
+    "reason": "Control",
+    "setup": "from funcy import throttle\nf=throttle(30)(lambda:1)",
+    "witness": "(f(),f())",
+    "control": "f()",
+    "expected": "clean"
+  },
+  {
+    "id": "H10",
+    "reason": "Control",
+    "setup": "from funcy import once\nf=once(lambda:1)",
+    "witness": "(f(),f())",
+    "control": "f()",
+    "expected": "clean"
+  },
+  {
+    "id": "H11",
+    "reason": "Control",
+    "setup": "import funcy\nx=[1,2]",
+    "witness": "(sorted(funcy.shuffled(x)),x)",
+    "control": "list(x)",
+    "expected": "clean"
+  },
+  {
+    "id": "H12",
+    "reason": "Control",
+    "setup": "import schedule as s",
+    "witness": "s.every().day.interval",
+    "control": "s.get_jobs()",
+    "expected": "clean"
+  },
+  {
+    "id": "H13",
+    "reason": "Control",
+    "setup": "import schedule as s",
+    "witness": "s.get_jobs(None)",
+    "control": "s.every(2).days.interval",
+    "expected": "clean"
+  },
+  {
+    "id": "H14",
+    "reason": "Control",
+    "setup": "import schedule as s",
+    "witness": "list(s.every().day.tag('a').tags)",
+    "control": "s.every().day.interval",
+    "expected": "clean"
+  },
+  {
+    "id": "H15",
+    "reason": "Control",
+    "setup": "import schedule as s",
+    "witness": "s.idle_seconds()",
+    "control": "s.next_run()",
+    "expected": "clean"
+  },
+  {
+    "id": "H16",
+    "reason": "Control",
+    "setup": "import funcy",
+    "witness": "funcy.reduce(max,[1,2])",
+    "control": "funcy.first([1,2])",
+    "expected": "clean"
+  },
+  {
+    "id": "H17",
+    "reason": "Preserve keys and take absolute counts.",
+    "setup": "from funcy import walk_values\nfrom collections import Counter\ndef f(x):return dict(walk_values(abs,x))",
+    "witness": "f(Counter(a=-2))",
+    "control": "f({'a':-2})",
+    "expected": "caught"
+  },
+  {
+    "id": "H18",
+    "reason": "Take two per chunk at offsets 0,k,... including tails.",
+    "setup": "from funcy import chunks\ndef f(k):return list(chunks(2,k,iter(range(5))))",
+    "witness": "f(3)",
+    "control": "f(2)",
+    "expected": "wrong"
+  },
+  {
+    "id": "H19",
+    "reason": "Join homogeneous fragments preserving type. parts and expected are external fixtures.",
+    "setup": "from funcy import join",
+    "witness": "join([b'a',b'b'])",
+    "control": "join(['a','b'])",
+    "expected": "unknown"
+  },
+  {
+    "id": "H20",
+    "reason": "Decorated functions must have independent caches.",
+    "setup": "from funcy import memoize\nm=memoize()\na=m(lambda x:x)\nb=m(lambda x:-x)\na(1)",
+    "witness": "b(1)",
+    "control": "a(1)",
+    "expected": "caught"
+  },
+  {
+    "id": "H21",
+    "reason": "Cache by absolute value, first result wins.",
+    "setup": "from funcy import memoize\nf=memoize(lambda x:x,key_func=abs)\nf(1)",
+    "witness": "f(-1)",
+    "control": "f(2)",
+    "expected": "wrong"
+  },
+  {
+    "id": "H22",
+    "reason": "Run once per distinct argument combination. datum and expected are external fixtures.",
+    "setup": "from funcy import once_per_args\n@once_per_args\ndef f(*,n):return n\nf(n=1)",
+    "witness": "f(n=2)",
+    "control": "f(n=1)",
+    "expected": "unknown"
+  },
+  {
+    "id": "H23",
+    "reason": "Represent an unbound job with [None] while preserving interval.",
+    "setup": "import schedule as s\nj=s.every().day",
+    "witness": "'[None]' in repr(j)",
+    "control": "j.interval",
+    "expected": "caught"
+  },
+  {
+    "id": "H24",
+    "reason": "Return earliest matching time or None if absent.",
+    "setup": "import schedule as s\nj=s.every().day.do(lambda:None).tag('x')",
+    "witness": "s.next_run('x')==j.next_run",
+    "control": "s.next_run()==j.next_run",
+    "expected": "wrong"
+  },
+  {
+    "id": "H25",
+    "reason": "Hourly MM:SS uses MM as minute. text and expected are external fixtures.",
+    "setup": "import schedule as s\ndef f(x):return s.every().hour.at(x).at_time.minute",
+    "witness": "f('12:34')",
+    "control": "f(':12')",
+    "expected": "unknown"
+  },
+  {
+    "id": "H26",
+    "reason": "Find jobs by tag without removing them.",
+    "setup": "import schedule as s\nj=s.every().day.do(lambda:None).tag('x')",
+    "witness": "s.get_jobs('x')==[j]",
+    "control": "s.jobs==[j]",
+    "expected": "caught"
+  },
+  {
+    "id": "H27",
+    "reason": "Retry failed construction and discard partial data.",
+    "setup": "from funcy import make_lookuper\ncalls=[]\n@make_lookuper\ndef f():\n calls.append(1)\n if len(calls)==1:\n  yield 'x',1\n  raise ValueError\n yield 'y',2\ntry:f('x')\nexcept ValueError:pass",
+    "witness": "f('y')",
+    "control": "len(calls)",
+    "expected": "wrong"
+  },
+  {
+    "id": "H28",
+    "reason": "Return an empty collection preserving type. item and expected are external fixtures.",
+    "setup": "from funcy import empty",
+    "witness": "empty(b'hi')",
+    "control": "empty([1])",
+    "expected": "unknown"
+  },
+  {
+    "id": "H29",
+    "reason": "Resolve bound method parameters without the receiver.",
+    "setup": "from funcy.decorators import arggetter\nclass T:\n def f(self,x):pass\ng=arggetter(T().f)",
+    "witness": "g('x',(2,),{})",
+    "control": "g('x',(),{'x':2})",
+    "expected": "caught"
+  },
+  {
+    "id": "H30",
+    "reason": "Accept daily HH:MM and HH:MM:SS. Reject 31:30 with an invalid time format message.",
+    "setup": "import schedule as s\ndef f(x):return s.every().day.at(x).at_time.hour",
+    "witness": "f('31:30')",
+    "control": "f('10:30:00')",
+    "expected": "gap"
+  },
+  {
+    "id": "H31",
+    "reason": "Remove a matching suffix, empty suffix leaves input unchanged.",
+    "setup": "from funcy import cut_suffix",
+    "witness": "cut_suffix('ab','')",
+    "control": "cut_suffix('ab','b')",
+    "expected": "gap"
+  },
+  {
+    "id": "H32",
+    "reason": "Return the decorated function unchanged.",
+    "setup": "import schedule as s\ndef f():pass",
+    "witness": "s.repeat(s.every().day)(f) is f",
+    "control": "len(s.jobs)",
+    "expected": "caught"
+  }
+]

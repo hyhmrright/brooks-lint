@@ -101,6 +101,8 @@ guide calls alongside pooled input, including cached tokens.
 [Persist24](../evals/persist/README.md) doubles the initial control count
 from Gate18 and pairs four multi-defect cases with cross-file state traces.
 Check the ten standard inspections separately from the pooled totals.
+[Holdout32](../evals/holdout/README.md) separates disk persistence from
+in-process reuse and checks denial counts and paired Test outcomes.
 
 ## Parser-Fidelity Benchmark
 
