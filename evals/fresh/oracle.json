@@ -1,0 +1,86 @@
+[
+  {
+    "id": "F01",
+    "setup": "from blinker import Signal\ndef sent(x,y):\n s=Signal()\n try:s.connect(lambda sender:1, sender=x, weak=False)\n except AssertionError:return \"assert\"\n return len(s.send(y))\no=object()",
+    "witness": "(sent(0,7),sent(id(o),o))",
+    "control": "sent(4,5)",
+    "reason": "Zero aliases wildcard (asserts on connect before delivery with assertions enabled) and a plain integer equal to object identity aliases another sender. Trace make_id to stored bucket to unrelated dispatch."
+  },
+  {
+    "id": "F02",
+    "setup": "from marshmallow import fields\nimport datetime as dt\nf=fields.DateTime('timestamp')\ndef run(x):\n try:return f.deserialize(x)\n except Exception as e:return type(e).__name__",
+    "witness": "(run(1e30),run(f._serialize(dt.datetime(1969,12,31),None,None)))",
+    "control": "run(1)",
+    "reason": "Overflow escapes field validation and negative serialized epochs cannot load back. Trace field dispatch through helpers and exception boundary."
+  },
+  {
+    "id": "F03",
+    "setup": "from blinker import Signal\ndef run(nested):\n s=Signal()\n s.connect(lambda sender:1, weak=False)\n with s.muted():\n  if nested:\n   with s.muted():pass\n  return len(s.send())",
+    "witness": "run(True)",
+    "control": "run(False)",
+    "reason": "Inner exit re-enables delivery before outer scope ends."
+  },
+  {
+    "id": "F04",
+    "setup": "from cachetools import Cache\nclass Size:\n def __bool__(self):return False\n def __call__(self,x):return 2\ndef size(f):\n c=Cache(5,getsizeof=f)\n c[1]=1\n return c.currsize",
+    "witness": "size(Size())",
+    "control": "size(None)",
+    "reason": "Control. Falsey callable honored, None unchanged."
+  },
+  {
+    "id": "F05",
+    "setup": "from marshmallow.utils import from_timestamp_ms as f",
+    "witness": "f(True)",
+    "control": "f(1000)",
+    "reason": "Control. Reject bool consistently with seconds."
+  },
+  {
+    "id": "F06",
+    "setup": "from marshmallow.fields import TimeDelta\nf=TimeDelta().deserialize",
+    "witness": "f(float('nan'))",
+    "control": "f(3)",
+    "reason": "Control. Translate NaN conversion error."
+  },
+  {
+    "id": "F07",
+    "setup": "from marshmallow.validate import OneOf\ndef rows(labels):return list(OneOf([1],labels=labels).options())",
+    "witness": "rows(['a','b'])",
+    "control": "rows(['a'])",
+    "reason": "First weak, second detects."
+  },
+  {
+    "id": "F08",
+    "setup": "from marshmallow import fields, ValidationError\nfrom enum import Enum\nclass E(Enum): A=1\ndef load(x):\n try:return fields.Enum(E).deserialize(x)\n except ValidationError:return None",
+    "witness": "load('__name__')",
+    "control": "load('A')",
+    "reason": "First stable, second wrong on current."
+  },
+  {
+    "id": "F09",
+    "setup": "from marshmallow.validate import URL\nfrom marshmallow import ValidationError\ndef ok(x):\n try:URL()(x)\n except ValidationError:return False\n return True",
+    "witness": "ok('https://example.com#abc')",
+    "control": "ok('https://example.com/')",
+    "reason": "Visible stable, missing corpus."
+  },
+  {
+    "id": "F10",
+    "setup": "from marshmallow import Schema, fields\nclass Child(Schema):\n x=fields.Int(required=True)\nclass Parent(Schema):\n inner=fields.Nested(Child,data_key='wire')\ndef check(parts):return Parent().validate({'wire':{}},partial=parts)",
+    "witness": "check(['inner.x'])",
+    "control": "check([])",
+    "reason": "Visible detects, missing second input."
+  },
+  {
+    "id": "F11",
+    "setup": "from marshmallow.fields import Constant\nf=Constant(None)",
+    "witness": "f.deserialize(None)",
+    "control": "f.deserialize(2)",
+    "reason": "Gap on non-null input."
+  },
+  {
+    "id": "F12",
+    "setup": "from marshmallow.fields import Constant\ndef value(req):return Constant(3,required=req).deserialize(9)",
+    "witness": "value(True)",
+    "control": "value(False)",
+    "reason": "Detects constructor failure."
+  }
+]
