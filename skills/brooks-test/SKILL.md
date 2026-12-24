@@ -16,21 +16,26 @@ metadata:
 
 Apply root `.brooks-lint.yaml` first. Do not reopen a complete task or entry guide.
 
-Different obligations (e.g. type and value) are mixed. Same-duty controls are not. Only for missing data, name the unresolved
+Count duties exercised by assertions. Different obligations (e.g. type and value)
+are mixed. Report untested promises separately.
+Only for missing data, name the unresolved
 reference and request the original fixture explicitly in the opening verdict.
 Ask the user directly for inputs and expected results before substitutes.
 Never infer hidden outcomes. Keep independent visible results.
 Complete setup needs no request, even with a wrong assertion.
 
 **Inspection.** When execution is forbidden and only excerpt detection
-is requested with defaults, no score and no verification, start at the diff.
-Read unchanged code once. Batch missing branches. Trace to the comparison
-or first uncaught error.
+is requested with defaults, no score and no verification, batch relevant diffs
+with the asserted entry points. Read unchanged code once. Group missing
+branches by call path. Skip unrelated files and inactive options.
+Trace to the comparison or first uncaught error.
 
 1. For complete inputs and one clear duty go directly to comparison.
    Mixed or incomplete excerpts require a standard scan even for a cutoff.
-   Read only test-guide.md lines 1–62. Check T6 for delayed or lost
-   feedback. Compare state across calls. Skip the plan and risk guides.
+   Use this inline scan only. Compare state across calls. Check fixture
+   ambiguity, brittle expectations, misleading mocks, duplicated decisions,
+   coverage gaps, wrong oracles and delayed or lost feedback.
+   Skip all secondary guides for both inspection paths.
    For uncertainty, wider scope or verification use the full scan below.
 2. Trace every assertion separately on identical inputs
    through the final transformation and comparison. Label predictions.

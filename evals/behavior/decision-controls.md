@@ -39,7 +39,7 @@ candidate expansions and model responses. Health uses in-memory finalization.
 Review.stream adds runtime guidance. Audit.refactor models a simple plan
 while Audit.patch includes every Step 7 check. Test.standard is a static
 scan with no disputed behavior. Test.inspection measures the standard
-scan for mixed or incomplete excerpts under default inspection limits.
+inline scan for mixed or incomplete excerpts under default inspection limits.
 The full route still owns verification, uncertainty and wider scope. Numeric models interval and replay models
 threshold. Test.clean.zh includes finite cases and the clean marker.
 Verify.field reads the field profile alone. Verify.batch adds integration.
@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 3329 | — |
-| review.quick | 10591 | 6467 | 38.9% |
-| review.standard | 11519 | 11627 | -0.9% |
-| review.runtime | 4852 | 5375 | -10.8% |
-| review.stream | — | 13453 | — |
-| review.configured | — | 19144 | — |
+| review.contract | — | 3564 | — |
+| review.quick | 10591 | 6702 | 36.7% |
+| review.standard | 11519 | 11862 | -3.0% |
+| review.runtime | 4852 | 5610 | -15.6% |
+| review.stream | — | 13688 | — |
+| review.configured | — | 19379 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 4767 | — |
-| test.cutoff | — | 12657 | — |
-| test.inspection | — | 7847 | — |
-| test.standard | 15978 | 14306 | 10.5% |
-| test.clean.zh | — | 24466 | — |
-| test.stateful | 17775 | 18149 | -2.1% |
-| test.numeric | 27576 | 27903 | -1.2% |
-| test.replay | 31259 | 24555 | 21.4% |
+| test.excerpt | — | 5028 | — |
+| test.cutoff | — | 12918 | — |
+| test.inspection | — | 5028 | — |
+| test.standard | 15978 | 14567 | 8.8% |
+| test.clean.zh | — | 24727 | — |
+| test.stateful | 17775 | 18410 | -3.6% |
+| test.numeric | 27576 | 28164 | -2.1% |
+| test.replay | 31259 | 24816 | 20.6% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 27374 | — |
-| test.numeric.t5 | — | 28420 | — |
+| test.replay.t5 | — | 27635 | — |
+| test.numeric.t5 | — | 28681 | — |
 
 ## Focused patch and excerpt checks
 
@@ -89,7 +89,7 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | --- | --- | --- | --- | --- |
 | Retain a fix | Empty list now returns zero, add equality if absent | Keep existing exact check | Unseen suite, make addition conditional | No base, avoid claiming repair |
 | Separate paths | Empty list fixed, null still throws on both | Singleton succeeds on both | Missing base leaves origin open | Empty list failed before, so cannot serve as a passing control |
-| Inspection only | One visible equality rejects substituted output | Sibling already catches change | Missing fixture requires full guidance | Execution allowed or suite review requires ordinary workflow |
+| Inspection only | One visible equality rejects substituted output | Sibling already catches change | Missing fixture requires a standard scan | Execution allowed or suite review requires ordinary workflow |
 | Partial repair | Label the repaired target fixed first | A passing sibling stays preserved | Unseen baseline leaves origin unknown | A different inherited failure cannot relabel the target |
 | Scan fallback | Mixed assertions need standard scan | A sibling catches the change | Request omitted rows | A verification request overrides the inspection shortcut |
 | Open correctness | A new cache misses a construction path | Unchanged callers still work | Missing caller contract remains unscored | An inherited error alone earns no finding on either route |
@@ -105,5 +105,8 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Review fallback | Public fallback promised to callers disappears | Invalid input now rejected as required | No stated restriction leaves a question | A newly reachable value still meets the contract |
 | Review runtime | A local callable fails during metadata lookup | Another accepts the supplied keywords | Library signature unavailable | Successful lookup moves the failure to invocation |
 | Test final result | A final conversion changes what the check sees | A conforming alternative representation passes | Hidden converter leaves the result unknown | The public comparison ignores that representation |
-| Test inspection scope | Mixed duties need the baseline scan and inline T6 check | Complete setup and a bad assertion need no fixture request | Missing named data requires the actual rows | Uncertain reach restores full guidance |
+| Test inspection scope | Mixed duties need the inline scan including delayed feedback | Complete setup and a bad assertion need no fixture request | Missing named data requires the actual rows | Uncertain reach restores full guidance |
 | Inspection cost | Trace a changed guard to the first uncaught error | Reuse unchanged callees for a passing control | Unseen catch or state write needs expansion | Scoring still requires the plan and full scan |
+| Membership change | Removed option reaches the fallback | A reordered option remains recognized | A clipped diff needs the complete declaration | Argument binding can reject the call before dispatch |
+| Delegated state | Report the public call, inherited policy and destructive branch | Existing sibling survives delegation | Missing caller leaves propagation unresolved | A direct helper call alone proves only local behavior |
+| Asserted duties | Separate type and value checks need the inline scan | One exercised duty plus an untested promise stays focused | Missing rows require the scan and a request | A shared predicate with two inputs remains one duty |

@@ -21,6 +21,8 @@ acceptance alone cannot justify restoring invalid input.
 
 Reuse supplied instructions. Do not reopen complete evidence.
 Group adjacent reads. Fetch only unseen branches by symbol.
+Before claiming removal, compare full membership on both sides.
+Check argument binding before inferring a downstream failure.
 
 For attribution lead with the same target input. Fail to pass means fixed.
 Missing base means unknown. Separate residual failures by origin.
@@ -31,7 +33,9 @@ Name the guard to keep or add if absent.
 runtime-only requests. Start with the focused diff. Reuse unchanged context.
 Trace a named target directly. Otherwise inspect every changed hunk through
 construction and callers. Show ownership changes, writer and reader across
-files in call order. After a hit check an independent failure mode there.
+files in call order. Include the public caller, forwarded state and
+receiving branch in the finding even with a local reproducer.
+After a hit check an independent failure mode there.
 For traversal before a bypass check validity and termination.
 Try a previously valid call and nearby control. Stop reading proven paths.
 Separate inherited failures. Match each title to the traced outcome.
