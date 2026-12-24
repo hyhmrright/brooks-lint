@@ -53,11 +53,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.quick | 10591 | 5461 | 48.4% |
-| review.standard | 11519 | 10528 | 8.6% |
-| review.runtime | 4852 | 4092 | 15.7% |
-| review.stream | — | 12354 | — |
-| review.configured | — | 18045 | — |
+| review.contract | — | 3450 | — |
+| review.quick | 10591 | 6588 | 37.8% |
+| review.standard | 11519 | 11748 | -2.0% |
+| review.runtime | 4852 | 5496 | -13.3% |
+| review.stream | — | 13574 | — |
+| review.configured | — | 19265 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -65,15 +66,28 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.cutoff | — | 11054 | — |
-| test.standard | 15978 | 12532 | 21.6% |
-| test.clean.zh | — | 22599 | — |
-| test.stateful | 17775 | 16282 | 8.4% |
-| test.numeric | 27576 | 26036 | 5.6% |
-| test.replay | 31259 | 22688 | 27.4% |
+| test.excerpt | — | 4047 | — |
+| test.cutoff | — | 11937 | — |
+| test.standard | 15978 | 13586 | 15.0% |
+| test.clean.zh | — | 23746 | — |
+| test.stateful | 17775 | 17429 | 1.9% |
+| test.numeric | 27576 | 27183 | 1.4% |
+| test.replay | 31259 | 23835 | 23.7% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 25507 | — |
-| test.numeric.t5 | — | 26553 | — |
+| test.replay.t5 | — | 26654 | — |
+| test.numeric.t5 | — | 27700 | — |
+
+## Focused patch and excerpt checks
+
+| Check | Support | Protected | Unknown | Counterexample |
+| --- | --- | --- | --- | --- |
+| Retain a fix | Empty list now returns zero, add equality if absent | Keep existing exact check | Unseen suite, make addition conditional | No base, avoid claiming repair |
+| Separate paths | Empty list fixed, null still throws on both | Singleton succeeds on both | Missing base leaves origin open | Empty list failed before, so cannot serve as a passing control |
+| Inspection only | One visible equality rejects substituted output | Sibling already catches change | Missing fixture requires full guidance | Execution allowed or suite review requires ordinary workflow |
+| Partial repair | Label the repaired target fixed first | A passing sibling stays preserved | Unseen baseline leaves origin unknown | A different inherited failure cannot relabel the target |
+| Scan fallback | Mixed assertions need standard scan | A sibling catches the change | Request omitted rows | A verification request overrides the inspection shortcut |
+| Open correctness | A new cache misses a construction path | Unchanged callers still work | Missing caller contract remains unscored | An inherited error alone earns no finding on either route |
+| Expectation check | Correct a contradictory expectation before credit | A passing sibling distinguishes versions | Missing rows leave only those rows unknown | A current failure cannot prove detection in either scan |
