@@ -2,7 +2,8 @@
 
 [Read the frozen protocol](protocol.md) before using the [30 PRs](cases.json).
 This is a development set for Review and Test. It is separate from the parser
-benchmark and structural scenarios. See the [exploratory A/B baseline and 3.1 plan](ab-v1.md) for live results.
+benchmark and structural scenarios. See the [exploratory A/B baseline and 3.1 plan](ab-v1.md) and the
+[fresh A/B/C comparison](abc-v1.md) for live results.
 
 The selection favors small Python and JavaScript libraries with inspectable
 behavior and dependency-light replay. Each GitHub pull request URL, merged time
