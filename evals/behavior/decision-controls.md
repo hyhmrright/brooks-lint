@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 4632 | — |
-| review.quick | 10591 | 7770 | 26.6% |
-| review.standard | 11519 | 12930 | -12.2% |
-| review.runtime | 4852 | 6678 | -37.6% |
-| review.stream | — | 14756 | — |
-| review.configured | — | 20447 | — |
+| review.contract | — | 5061 | — |
+| review.quick | 10591 | 8199 | 22.6% |
+| review.standard | 11519 | 13359 | -16.0% |
+| review.runtime | 4852 | 7107 | -46.5% |
+| review.stream | — | 15185 | — |
+| review.configured | — | 20876 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 5854 | — |
-| test.cutoff | — | 13744 | — |
-| test.inspection | — | 5854 | — |
-| test.standard | 15978 | 15393 | 3.7% |
-| test.clean.zh | — | 25553 | — |
-| test.stateful | 17775 | 19236 | -8.2% |
-| test.numeric | 27576 | 28990 | -5.1% |
-| test.replay | 31259 | 25642 | 18.0% |
+| test.excerpt | — | 5929 | — |
+| test.cutoff | — | 13819 | — |
+| test.inspection | — | 5929 | — |
+| test.standard | 15978 | 15468 | 3.2% |
+| test.clean.zh | — | 25628 | — |
+| test.stateful | 17775 | 19311 | -8.6% |
+| test.numeric | 27576 | 29065 | -5.4% |
+| test.replay | 31259 | 25717 | 17.7% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 28461 | — |
-| test.numeric.t5 | — | 29507 | — |
+| test.replay.t5 | — | 28536 | — |
+| test.numeric.t5 | — | 29582 | — |
 
 ## Focused patch and excerpt checks
 
@@ -142,3 +142,7 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Destination conflict | An existing non-directory makes a new write fail before return | The expected directory already exists | Target type unavailable | A prior unreadable input prevents both revisions reaching creation |
 | Ambient defaults | State results with a clean default and isolate inherited settings | A complete example needs no request | A missing external operand needs its inputs and expectations | A supplied fixture explicitly selects a different configuration |
 | Capped discovery | Count the initial inventory as the first batch | Reuse the supplied inventory without a read | Report unresolved callers at the cap | A single batch containing three requests costs three reads |
+| Storage conversion | Reopening loses a promised field even though save succeeds | A rejected write leaves the previous record intact | Unseen adapter leaves conversion uncertain | A documented normalization preserves the public contract |
+| Exception boundary | A new handler propagates an error through a public call | A wrapper catches it and returns a valid default | An unseen dependency may accept a legacy argument | A deprecated argument still handled by a shim does not prove a crash |
+| Registration precedence | Selection violates guaranteed extension priority | Built-ins have documented precedence | A hypothetical collision is conditional | A registration that hides an existing built-in is independently checkable |
+| Dispatch count | An inventory followed by three groups exceeds three batches | Combine setup with the initial diff | An unobserved boundary limits counting | Three calls in one dispatch are three requests and one batch |

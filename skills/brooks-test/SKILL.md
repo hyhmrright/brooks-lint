@@ -32,6 +32,7 @@ with the asserted entry points and config. Read unchanged code once.
 Skip seen branches and inactive options.
 Under a cap include setup in three batches of at most eight reads each.
 Subtract each request from the remaining budget before dispatch. Discovery counts.
+Mark each dispatch 1/3, 2/3 or 3/3 internally. A listing alone spends 1/3.
 Third batch is final. Answer with gaps, no retries.
 Honor tighter host limits. Skip absent files.
 Trace shared setup once for fresh predictions.

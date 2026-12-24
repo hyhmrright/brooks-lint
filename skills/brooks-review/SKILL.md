@@ -18,7 +18,8 @@ Check root `.brooks-lint.yaml` and scope. Apply ../_shared/common.md 98–174
 if configured. Check admitted inputs. Leave uncertain reach unscored.
 For changed policy cite a supported duty still violated. Prior acceptance,
 old comments or missing aliases alone are insufficient.
-Changed representation alone is a compatibility note. Show a broken duty or caller.
+Changed representation alone is a compatibility note. Require a broken duty.
+Keep hypothetical plugin collisions conditional unless precedence is promised.
 
 Reuse supplied instructions. Do not reopen them.
 Group adjacent reads. Batch diffs with config once.
@@ -50,12 +51,17 @@ reopen, or where rollback prevents it. Verify restored types.
 Vary the owner and key independently through encoding and cleanup.
 For reuse after mutation, mutate the original and retry its old value with fresh input.
 After a hit check an independent failure mode in each changed branch.
+For storage test both rejected writes and silent conversion on successful reads.
+Report each as caller → writer → stored fields → reader or exact abort.
+Prefer full chains over extra warnings.
 Distinguish absent, empty and repeated values. Separate legal same-name
 bindings from duplicate errors.
 For traversal before a bypass check validity and termination.
 Try a previously valid call through the last transformation on both sides.
 Stop reading proven paths.
-Match each title to the traced outcome.
+Follow exception handlers and wrappers to the public result.
+Check compatibility shims before claiming a dependency fails.
+If unseen, qualify the assumption. Match each title to the traced outcome.
 Give a self-contained witness and dependency assumptions.
 Locate the actual failing step. Give before/after evidence,
 impact, repair and regression check, or checked paths and limits.
