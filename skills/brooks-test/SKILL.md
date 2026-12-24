@@ -14,14 +14,14 @@ metadata:
 
 ## Setup
 
-Apply config first. Reuse the supplied task and instructions. Batch missing
+Apply config first. Do not reopen a complete task or entry guide. Batch missing
 numbered tests, callers, contract and implementation around the diff.
 
 Choose the route before tracing. Different obligations even in one excerpt
 are mixed. A nearby control for the same duty alone is not mixed.
 For uncertainty, mixed suites or verification continue below.
-Leave missing data unscored and request the original fixture explicitly before proposing
-substitutes. Never infer hidden outcomes. Keep independent visible results.
+Leave missing data unscored. Request the original fixture explicitly from the user,
+including inputs and expected results, before proposing substitutes. Ask directly. Never infer hidden outcomes. Keep independent visible results.
 Missing data, mixed duties, uncertainty and verification require the
 standard scan even for a cutoff. Skip numeric shortcuts in these cases.
 
@@ -52,6 +52,11 @@ uncertain. The core always includes the baseline, postconditions, T6 and scoring
 | Guards, alternative implementations or options | 136–149, 232–254 |
 | Requested verification, execution, repeat reviews or reconciliation | 155–201 |
 | Fixed inventory comparison | 211–219 |
+
+For inspection-only excerpt detection after the standard scan, report
+each assertion separately with predicted outcomes, a distinguishing
+assertion and a nearby control. Stop before replay or scoring only when
+execution is forbidden and no verification or broader review is requested.
 
 ## Process
 

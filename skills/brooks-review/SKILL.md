@@ -19,8 +19,8 @@ If configured apply ../_shared/common.md 98–174. State gaps. Treat inputs as e
 Check admitted inputs and rejection duties. Defaults alone cannot extend scope.
 Leave uncertain reach unscored.
 
-Reuse supplied instructions, task, diff and numbered lines. Batch new
-ranges once. Expand only for missing evidence or required guide sections.
+Reuse supplied instructions and evidence. Do not reopen a complete task or
+entry guide. Batch missing ranges once. Reserve reads for disputed paths.
 
 For patch attribution lead with one verdict for the same target input.
 Fail to pass means fixed. Separate residual failures and their origin.
@@ -29,12 +29,13 @@ valid case passing on each visible revision. Retain fixes. Name the guard to kee
 
 **Read-only correctness.** Under defaults with no score or wider scope
 (excluding runtime-only requests), start with the focused diff. Reuse unchanged context.
-For single contract attribution follow that path. For open review inspect
+Trace a focused target directly. For open review inspect
 every changed hunk. Trace changed assumptions through callers, construction,
 stored state and call order. Try a previously valid call and a nearby control.
-Separate inherited failures without scoring them. Give locations, before/after evidence, impact,
-repair and regression check, or checked paths and limits. Stop when settled.
-For ambiguity or wider scope continue below.
+Separate inherited failures. Match each title to the traced outcome.
+Give locations, before/after evidence, impact, repair and a regression check,
+or checked paths and limits. Stop here without secondary guides.
+For ambiguity about scope or an unresolved duty continue below.
 
 **Runtime violations only.** On explicit request use ../_shared/behavior-checks.md.
 Trace promises, failure effects and protection across revisions.
@@ -49,7 +50,7 @@ Check T5 from a passing baseline through every assertion including siblings.
 For test edits check T4 replacement and T1 clarity. Skip inert or generated output.
 
 Report once without forcing R codes.
-Stop when settled. For design candidates, shared state, cross-module edits,
+For other reviews only, stop when settled. For design candidates, shared state, cross-module edits,
 complex boundaries or doubt batch pr-review-guide.md and
 ../_shared/behavior-checks.md before judgment.
 
