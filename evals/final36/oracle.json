@@ -1,0 +1,290 @@
+[
+  {
+    "id": "F01",
+    "reason": "Parameterized content type newly exposes order-sensitive arrays to sorting and form bodies to loss of explicit blank fields.",
+    "setup": "from requests_cache import CachedSession\nfrom requests import Request, Response\ndef run(a,b,**kw):\n def db():return CachedSession('db',backend='sqlite',serializer=__import__('pickle'),**kw).cache\n def req(x):return Request('POST','https://example.org/',**x).prepare()\n c=db()\n for arg,label in [(a,b'first'),(b,b'second')]:\n  r=Response();from urllib3 import HTTPResponse;r.raw=HTTPResponse(body=__import__(\"io\").BytesIO(label),preload_content=False)\n  r.request=req(arg)\n  r.url=r.request.url\n  r.status_code=200\n  r._content=label\n  r._content_consumed=True\n  c.save_response(r)\n fresh=db()\n return fresh.get_response(fresh.create_key(req(a))).content\ndef form(x):return dict(data=x,headers={'Content-Type':'application/x-www-form-urlencoded'})\ndef data(x):return dict(data=x,headers={'Content-Type':'application/json; charset=utf-8'})\ndef url(x):return dict(data=x,headers={'Content-Type':'application/x-www-form-urlencoded; charset=utf-8'})",
+    "witness": "(run(data('[2,1]'),data('[1,2]')),run(url('a=1&b='),url('a=1')))",
+    "control": "run(data('[2,1]'),data('[1,3]'))",
+    "expected": "found"
+  },
+  {
+    "id": "F02",
+    "reason": "Value sort collapses duplicate order when order matters. Bare ignored parameter no longer filtered.",
+    "setup": "from requests_cache import CachedSession\nfrom requests import Request, Response\ndef run(a,b,**kw):\n def db():return CachedSession('db',backend='sqlite',serializer=__import__('pickle'),**kw).cache\n def req(x):return Request('POST','https://example.org/',**x).prepare()\n c=db()\n for arg,label in [(a,b'first'),(b,b'second')]:\n  r=Response();from urllib3 import HTTPResponse;r.raw=HTTPResponse(body=__import__(\"io\").BytesIO(label),preload_content=False)\n  r.request=req(arg)\n  r.url=r.request.url\n  r.status_code=200\n  r._content=label\n  r._content_consumed=True\n  c.save_response(r)\n fresh=db()\n return fresh.get_response(fresh.create_key(req(a))).content\ndef form(x):return dict(data=x,headers={'Content-Type':'application/x-www-form-urlencoded'})",
+    "witness": "(run(form('a=1&a=2'),form('a=2&a=1')),run(form('a'),form(''),ignored_parameters=['a']))",
+    "control": "run(form('a=1'),form('a=2'))",
+    "expected": "found"
+  },
+  {
+    "id": "F03",
+    "reason": "Positional allowable_codes shifted. Selected scalar strings sorted into lists so distinct values collide (option new, compare default).",
+    "setup": "from requests_cache import CachedSession\nfrom requests import Request, Response\ndef run(a,b,**kw):\n def db():return CachedSession('db',backend='sqlite',serializer=__import__('pickle'),**kw).cache\n def req(x):return Request('POST','https://example.org/',**x).prepare()\n c=db()\n for arg,label in [(a,b'first'),(b,b'second')]:\n  r=Response();from urllib3 import HTTPResponse;r.raw=HTTPResponse(body=__import__(\"io\").BytesIO(label),preload_content=False)\n  r.request=req(arg)\n  r.url=r.request.url\n  r.status_code=200\n  r._content=label\n  r._content_consumed=True\n  c.save_response(r)\n fresh=db()\n return fresh.get_response(fresh.create_key(req(a))).content\ndef form(x):return dict(data=x,headers={'Content-Type':'application/x-www-form-urlencoded'})\ndef pos():return CachedSession('c','memory',None,-1,None,False,(201,)).settings.allowable_codes\ndef val(x):return dict(json={'root':x})",
+    "witness": "(pos(),run(val('ba'),val('ab'),content_root_key='root'))",
+    "control": "run(val('ba'),val('ab'))",
+    "expected": "found"
+  },
+  {
+    "id": "F04",
+    "reason": "Deferred insertions duplicate uppercase mappings for repeated pairs.",
+    "setup": "from slugify.special import add_uppercase_char as upper",
+    "witness": "upper([('a','a')]*2)",
+    "control": "upper([('a','a')])",
+    "expected": "found"
+  },
+  {
+    "id": "F05",
+    "reason": "Control",
+    "setup": "from requests_cache.policy.actions import CacheActions, CacheDirectives\ndef age(x):\n a=CacheActions()\n a._update_from_response_headers(CacheDirectives(max_age=x))\n return a.expire_after",
+    "witness": "age(-1)",
+    "control": "age(10)",
+    "expected": "clean"
+  },
+  {
+    "id": "F06",
+    "reason": "Control",
+    "setup": "from requests_cache.policy.actions import CacheActions\nfrom types import SimpleNamespace\ndef vary(v):\n r=SimpleNamespace(headers={'Vary':v},history=[],request=None)\n from requests_cache.policy.settings import CacheSettings\n a=CacheActions();a._settings=CacheSettings()\n return a._validate_vary(r,lambda *a,**kw:'k')",
+    "witness": "vary('Accept, *')",
+    "control": "vary('*')",
+    "expected": "clean"
+  },
+  {
+    "id": "F07",
+    "reason": "Control",
+    "setup": "from requests_cache.backends.base import BaseStorage\nimport pickle\nfrom types import SimpleNamespace\ndef load(x):return BaseStorage.deserialize(SimpleNamespace(serializer=pickle),'k',x)",
+    "witness": "load(b'')",
+    "control": "load(pickle.dumps(1))",
+    "expected": "clean"
+  },
+  {
+    "id": "F08",
+    "reason": "Control",
+    "setup": "from requests_cache.policy.expiration import get_expiration_datetime as dt",
+    "witness": "dt('')",
+    "control": "dt(None)",
+    "expected": "clean"
+  },
+  {
+    "id": "F09",
+    "reason": "Control",
+    "setup": "from requests_cache.policy.actions import CacheActions, CacheDirectives\ndef expires(x):\n a=CacheActions()\n a._update_from_response_headers(CacheDirectives(expires=x))\n return a.expire_after",
+    "witness": "expires('bad')",
+    "control": "expires(None)",
+    "expected": "clean"
+  },
+  {
+    "id": "F10",
+    "reason": "Control",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nt.horizontal_align_char='='",
+    "witness": "t.horizontal_align_char",
+    "control": "t.junction_char",
+    "expected": "clean"
+  },
+  {
+    "id": "F11",
+    "reason": "Control",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nclass Rows(list):\n def __bool__(self):raise ValueError()\ndef rows(x):\n t.add_rows(x)\n return t.rows",
+    "witness": "rows(Rows([[1]]))",
+    "control": "rows([[1]])",
+    "expected": "clean"
+  },
+  {
+    "id": "F12",
+    "reason": "Control",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nt.align['x']='l'; t.field_names=['y']",
+    "witness": "'x' in t.align",
+    "control": "t.align['y']",
+    "expected": "clean"
+  },
+  {
+    "id": "F13",
+    "reason": "Control",
+    "setup": "from prettytable import from_html\ndef rows(v):return from_html('<table><tr><th>a</th><th>b</th></tr><tr><td>1</td>'+v+'</tr></table>')[0].rows",
+    "witness": "rows('')",
+    "control": "rows('<td>2</td>')",
+    "expected": "clean"
+  },
+  {
+    "id": "F14",
+    "reason": "Control",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nt.int_format={'x':'03'}",
+    "witness": "dict(t.copy().int_format)",
+    "control": "dict(t.int_format)",
+    "expected": "clean"
+  },
+  {
+    "id": "F15",
+    "reason": "Control",
+    "setup": "from slugify import slugify as f\nimport re",
+    "witness": "f('a!b',algorithm='modern',regex_pattern=re.compile(''))",
+    "control": "f('a!b',algorithm='modern')",
+    "expected": "clean"
+  },
+  {
+    "id": "F16",
+    "reason": "Control",
+    "setup": "from slugify import slugify as f\n",
+    "witness": "f('&#X41;',algorithm='modern')",
+    "control": "f('&#x41;',algorithm='modern')",
+    "expected": "clean"
+  },
+  {
+    "id": "F17",
+    "reason": "Control",
+    "setup": "from slugify import slugify as f\n",
+    "witness": "f('test',max_length=True)",
+    "control": "f('test',max_length=1)",
+    "expected": "clean"
+  },
+  {
+    "id": "F18",
+    "reason": "Control",
+    "setup": "from slugify.special import add_uppercase_char as upper",
+    "witness": "upper([('a','a'),('b','b')])",
+    "control": "upper([('a','a')])",
+    "expected": "clean"
+  },
+  {
+    "id": "F19",
+    "reason": "Hard cuts drop trailing post-replacement delimiters.",
+    "setup": "from slugify import slugify as f\ndef out(n):return f('value',algorithm='modern',replacements=[('value','one--two')],replacement_stage='post',allow_unicode=True,max_length=n)",
+    "witness": "out(4)",
+    "control": "out(6)",
+    "expected": "caught"
+  },
+  {
+    "id": "F20",
+    "reason": "Adding zero rows is a no-op.",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\ndef count():\n t.add_rows([])\n return t.rowcount",
+    "witness": "count()",
+    "control": "t.rowcount",
+    "expected": "wrong"
+  },
+  {
+    "id": "F21",
+    "reason": "Normalize byte header values to text. headers and expected are external.",
+    "setup": "from requests_cache.cache_keys import normalize_headers as h",
+    "witness": "h({'A':b'gzip'})",
+    "control": "h({'A':'gzip'})",
+    "expected": "unknown"
+  },
+  {
+    "id": "F22",
+    "reason": "CSV should honor integer formatting.",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nt.add_row([7]);t.int_format['x']='03'",
+    "witness": "t.get_csv_string()",
+    "control": "'007' in t.get_string()",
+    "expected": "caught"
+  },
+  {
+    "id": "F23",
+    "reason": "Preserve spelling marks within Hindi words.",
+    "setup": "from slugify import slugify as f\ndef m(x):return f(x,algorithm='modern',allow_unicode=True)",
+    "witness": "m('\u0915\u093f\u0924\u093e\u092c')",
+    "control": "m('abc')",
+    "expected": "wrong"
+  },
+  {
+    "id": "F24",
+    "reason": "Expand tabs in text cells. cell and expected are external.",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\ndef render(v):\n t.add_row([v])\n return t.get_string()",
+    "witness": "'\\t' in render('a\\tb')",
+    "control": "'ab' in render('ab')",
+    "expected": "unknown"
+  },
+  {
+    "id": "F25",
+    "reason": "Parse numeric percent formats as well as strings.",
+    "setup": "from pythonjsonlogger.jsonlogger import JsonFormatter as J",
+    "witness": "J('%(lineno)d').parse()",
+    "control": "J('%(name)s').parse()",
+    "expected": "caught"
+  },
+  {
+    "id": "F26",
+    "reason": "Accept a declared column as initial sort key.",
+    "setup": "from prettytable import PrettyTable as P",
+    "witness": "P(['x'],sortby='x').sortby",
+    "control": "P(['x']).field_names",
+    "expected": "wrong"
+  },
+  {
+    "id": "F27",
+    "reason": "Budget and retain delimiter runs between words. limit and expected are external.",
+    "setup": "from slugify import slugify as f\ndef out(n):return f('value',algorithm='modern',replacements=[('value','one--two--three')],replacement_stage='post',allow_unicode=True,word_boundary=True,max_length=n)",
+    "witness": "out(13)",
+    "control": "out(30)",
+    "expected": "unknown"
+  },
+  {
+    "id": "F28",
+    "reason": "Saturate expiration arithmetic at UTC datetime bounds.",
+    "setup": "from requests_cache.policy.expiration import get_expiration_datetime as dt\nfrom datetime import datetime,timezone\ntop=datetime.max.replace(tzinfo=timezone.utc)",
+    "witness": "dt(10,start_time=top)",
+    "control": "dt(0,start_time=top)",
+    "expected": "caught"
+  },
+  {
+    "id": "F29",
+    "reason": "Wrap values at configured width even with implicit columns.",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(max_width=10)\nt.add_row(['a','abcdefghijklmnop','b'])",
+    "witness": "'abcdefghijklmnop' in t.get_string()",
+    "control": "'abc' in t.get_string()",
+    "expected": "wrong"
+  },
+  {
+    "id": "F30",
+    "reason": "Keep fitting post-replacement text intact. limit and expected are external.",
+    "setup": "from slugify import slugify as f\ndef out(n):return f('value',algorithm='modern',replacements=[('value','one--two')],replacement_stage='post',allow_unicode=True,word_boundary=True,max_length=n)",
+    "witness": "out(8)",
+    "control": "out(3)",
+    "expected": "unknown"
+  },
+  {
+    "id": "F31",
+    "reason": "Formatted HTML should render the autoindex. The initial table has only x.",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nt.format=True\nt.add_row([1])\ndef html():\n t.add_autoindex('I')\n return t.get_html_string()",
+    "witness": "'<table' in html()",
+    "control": "'<table' in t.get_html_string()",
+    "expected": "wrong"
+  },
+  {
+    "id": "F32",
+    "reason": "Rename extra log fields.",
+    "setup": "import logging\nfrom pythonjsonlogger.jsonlogger import merge_record_extra as merge\ndef log(opts):\n r=logging.makeLogRecord({'city':'A'})\n return merge(r,{},[],opts)",
+    "witness": "log({'city':'town'})['town']",
+    "control": "logging.makeLogRecord({'city':'A'}).city",
+    "expected": "caught"
+  },
+  {
+    "id": "F33",
+    "reason": "Multiline titles need separately bordered lines.",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nt.title='one\\ntwo'",
+    "witness": "t.get_string().splitlines()[:3]",
+    "control": "'x' in t.get_string()",
+    "expected": "gap"
+  },
+  {
+    "id": "F34",
+    "reason": "The modern opt-in should work without changing ordinary legacy defaults.",
+    "setup": "from slugify import slugify as f\n",
+    "witness": "f('&#65;',algorithm='modern')",
+    "control": "f('abc')",
+    "expected": "gap"
+  },
+  {
+    "id": "F35",
+    "reason": "Markdown titles should use bold captions.",
+    "setup": "from prettytable import PrettyTable\nt=PrettyTable(['x'])\nfrom prettytable import TableStyle\nt.set_style(TableStyle.MARKDOWN);t.title='News'",
+    "witness": "t.get_string().splitlines()[0]",
+    "control": "'x' in t.get_string()",
+    "expected": "gap"
+  },
+  {
+    "id": "F36",
+    "reason": "Allow disabling lowercasing.",
+    "setup": "from slugify import slugify as f\n",
+    "witness": "f('ABC',lowercase=False)",
+    "control": "f('ABC')",
+    "expected": "caught"
+  }
+]

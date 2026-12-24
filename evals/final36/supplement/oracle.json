@@ -1,0 +1,50 @@
+[
+  {
+    "id": "N01",
+    "reason": "Control",
+    "setup": "from outcome import capture\ndef run():\n try:capture(lambda:1/0).unwrap()\n except ZeroDivisionError as e:\n  tb=e.__traceback__.tb_next\n  return 'captured_error' in tb.tb_frame.f_locals",
+    "witness": "run()",
+    "control": "capture(int,'3').unwrap()",
+    "expected": "clean"
+  },
+  {
+    "id": "N02",
+    "reason": "Control",
+    "setup": "from outcome import Value\na=Value(1)\na.unwrap()",
+    "witness": "a==Value(1)",
+    "control": "a==Value(2)",
+    "expected": "clean"
+  },
+  {
+    "id": "N03",
+    "reason": "Control",
+    "setup": "from outcome import capture,Outcome",
+    "witness": "'outcome.capture' in Outcome.unwrap.__doc__",
+    "control": "capture(int,'4').unwrap()",
+    "expected": "clean"
+  },
+  {
+    "id": "N04",
+    "reason": "Control",
+    "setup": "from cattrs import Converter\nc=Converter()\ndef hook(x,t):\n if x=='x':\n  err=ValueError()\n  err.add_note('inner')\n  raise err\n return int(x)\nc.register_structure_hook(int,hook)\ndef run():\n try:c.structure(('x',),tuple[int])\n except Exception as e:return list(e.exceptions[0].__notes__)",
+    "witness": "run()",
+    "control": "c.structure(['1'],list[int])",
+    "expected": "clean"
+  },
+  {
+    "id": "N05",
+    "reason": "Control",
+    "setup": "from cattrs.strategies import include_subclasses\nfrom cattrs import Converter\nimport inspect",
+    "witness": "str(inspect.signature(include_subclasses).parameters['converter'].annotation)",
+    "control": "Converter().structure('1',int)",
+    "expected": "clean"
+  },
+  {
+    "id": "N06",
+    "reason": "Control",
+    "setup": "from cattrs import _compat as c",
+    "witness": "'TypeAlias' in c.__all__",
+    "control": "c.is_typeddict(int)",
+    "expected": "clean"
+  }
+]

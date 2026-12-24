@@ -103,6 +103,8 @@ from Gate18 and pairs four multi-defect cases with cross-file state traces.
 Check the ten standard inspections separately from the pooled totals.
 [Holdout32](../evals/holdout/README.md) separates disk persistence from
 in-process reuse and checks denial counts and paired Test outcomes.
+[Final36](../evals/final36/README.md) checks three persistent cache paths
+and separates paired assertion judgments from probe effectiveness.
 
 ## Parser-Fidelity Benchmark
 
