@@ -69,6 +69,10 @@ raw runs are ignored. See `docs/codex-behavior-evals.md` for isolation, evidence
 limitations, and authentication. Never run live evaluation as an implicit offline
 validation step. The historical Anthropic runner remains separate.
 
+## Real PR comparisons
+
+The [PR30 study kit](../evals/pr30/README.md) freezes 30 upstream pull requests and a paired Review/Test grading protocol for 3.1 development. Its offline checks supply no model results.
+
 ## Parser-Fidelity Benchmark
 
 `evals/benchmark-corpus.json` is a FROZEN corpus of 30 real, model-generated reports (one per curated sample, across all six modes) each paired with an independently-graded finding inventory. `scripts/benchmark.mjs` (`npm run benchmark`) runs the shipped parser (`report-parse.mjs` / `sarif.mjs`) against it and reports severity-count fidelity, risk-code precision/recall, and SARIF validity; `npm test` guards the same as a deterministic regression. This is distinct from the eval suite: it benchmarks the **parser/SARIF plumbing**, not model judgment. The corpus is a frozen artifact — regenerate it only by re-running the generation workflow and hand-checking the new ground truth; do NOT hand-edit `report` or `truth` to make a failing parser pass.

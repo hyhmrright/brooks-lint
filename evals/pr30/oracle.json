@@ -1,0 +1,509 @@
+[
+  {
+    "probe": "class Key:\n def __bool__(self): return False\n def __call__(self,x): return x.lower()\nr=m.all_unique('Aa',key=Key())",
+    "control": "m.all_unique('Aa',key=str.lower)",
+    "before": [
+      true,
+      false
+    ],
+    "after": [
+      false,
+      false
+    ],
+    "id": "P01",
+    "decision": "fixed"
+  },
+  {
+    "probe": "it=iter(range(12)); p=m.peekable(it); r=(p[3::-1],next(p),next(it,None))",
+    "control": "m.peekable(range(8))[2:4]",
+    "before": [
+      [
+        [
+          3,
+          2,
+          1,
+          0
+        ],
+        0,
+        null
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "after": [
+      [
+        [
+          3,
+          2,
+          1,
+          0
+        ],
+        0,
+        4
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "id": "P02",
+    "decision": "fixed"
+  },
+  {
+    "probe": "s=m.seekable([10,20],maxlen=0); r=(s.peek(),next(s))",
+    "control": "list(m.seekable([10,20],maxlen=0))",
+    "before": [
+      [
+        10,
+        20
+      ],
+      [
+        10,
+        20
+      ]
+    ],
+    "after": [
+      [
+        10,
+        10
+      ],
+      [
+        10,
+        20
+      ]
+    ],
+    "id": "P03",
+    "decision": "fixed"
+  },
+  {
+    "probe": "v=m.numeric_range(0.,1.,.1); r=list(reversed(v))==list(v)[::-1]",
+    "control": "list(reversed(m.numeric_range(3)))",
+    "before": [
+      false,
+      [
+        2,
+        1,
+        0
+      ]
+    ],
+    "after": [
+      true,
+      [
+        2,
+        1,
+        0
+      ]
+    ],
+    "id": "P04",
+    "decision": "unknown"
+  },
+  {
+    "probe": "def gen():\n yield 1\n raise TypeError('inside')\nr=len(list(m.value_chain(gen(),3)))",
+    "control": "list(m.value_chain(1,[2]))",
+    "before": [
+      3,
+      [
+        1,
+        2
+      ]
+    ],
+    "after": [
+      "TypeError",
+      [
+        1,
+        2
+      ]
+    ],
+    "id": "P05",
+    "decision": "fixed"
+  },
+  {
+    "probe": "r=list(m.ichunked([1],0))",
+    "control": "list(m.ichunked([],0))",
+    "before": [
+      "ValueError",
+      []
+    ],
+    "after": [
+      [],
+      []
+    ],
+    "id": "P06",
+    "decision": "gap"
+  },
+  {
+    "probe": "b=m.bucket([10,20,11,21],lambda x:10*(x//10)); r=(30 in b,sorted(b))",
+    "control": "sorted(m.bucket([1,2],lambda x:x))",
+    "before": [
+      [
+        false,
+        [
+          10,
+          20,
+          30
+        ]
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "after": [
+      [
+        false,
+        [
+          10,
+          20
+        ]
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "id": "P07",
+    "decision": "caught"
+  },
+  {
+    "probe": "class E(Exception):\n def __bool__(self): return False\nr=m.one([],too_short=E())",
+    "control": "m.one([3])",
+    "before": [
+      "ValueError",
+      3
+    ],
+    "after": [
+      "E",
+      3
+    ],
+    "id": "P08",
+    "decision": "gap"
+  },
+  {
+    "probe": "r=list(m.constrained_batches([],10,0))",
+    "control": "list(m.constrained_batches(['a'],10,1))",
+    "before": [
+      [],
+      [
+        [
+          "a"
+        ]
+      ]
+    ],
+    "after": [
+      "ValueError",
+      [
+        [
+          "a"
+        ]
+      ]
+    ],
+    "id": "P09",
+    "decision": "caught"
+  },
+  {
+    "probe": "r=list(m.split_before([],bool,maxsplit=0))",
+    "control": "list(m.split_before([1],bool,maxsplit=0))",
+    "before": [
+      [
+        []
+      ],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "after": [
+      [],
+      [
+        [
+          1
+        ]
+      ]
+    ],
+    "id": "P10",
+    "decision": "unknown"
+  },
+  {
+    "probe": "m('1.7.2-1','1.8.1')",
+    "control": "m('1.7.2','1.8.1')",
+    "before": [
+      "minor",
+      "minor"
+    ],
+    "after": [
+      "patch",
+      "minor"
+    ],
+    "id": "P11",
+    "decision": "introduced"
+  },
+  {
+    "probe": "new m('1.0.0').inc('prepatch','alpha.1.1a').version",
+    "control": "new m('1.0.0').inc('prepatch','alpha').version",
+    "before": [
+      "1.0.1-alpha.1.1a.0",
+      "1.0.1-alpha.0"
+    ],
+    "after": [
+      "Error",
+      "1.0.1-alpha.0"
+    ],
+    "id": "P12",
+    "decision": "introduced"
+  },
+  {
+    "probe": "m('1.0.0-1a',{includePrerelease:true}).version",
+    "control": "m('1.0.0-1',{includePrerelease:true}).version",
+    "before": [
+      "1.0.0-1",
+      "1.0.0-1"
+    ],
+    "after": [
+      "1.0.0-1a",
+      "1.0.0-1"
+    ],
+    "id": "P13",
+    "decision": "fixed"
+  },
+  {
+    "probe": "new m('^0.2.3',{includePrerelease:true}).test('0.2.3-alpha')",
+    "control": "new m('^0.2.3',{includePrerelease:true}).test('0.2.3')",
+    "before": [
+      true,
+      true
+    ],
+    "after": [
+      false,
+      true
+    ],
+    "id": "P14",
+    "decision": "fixed"
+  },
+  {
+    "probe": "m('^10.2.0-beta.2','^10.2.0-beta.1')",
+    "control": "m('^10.2.0','^10.1.0')",
+    "before": [
+      false,
+      true
+    ],
+    "after": [
+      true,
+      true
+    ],
+    "id": "P15",
+    "decision": "unknown"
+  },
+  {
+    "probe": "new m('~1.1',{includePrerelease:true}).test('1.1.0-a')",
+    "control": "new m('~1.1').test('1.1.0')",
+    "before": [
+      false,
+      true
+    ],
+    "after": [
+      true,
+      true
+    ],
+    "id": "P16",
+    "decision": "unknown"
+  },
+  {
+    "probe": "m('3.0.0-alpha.beta.5.4','prerelease',false,'alpha.beta')",
+    "control": "m('1.2.3-alpha.1','prerelease')",
+    "before": [
+      "3.0.0-alpha.beta.0",
+      "1.2.3-alpha.2"
+    ],
+    "after": [
+      "3.0.0-alpha.beta.5.5",
+      "1.2.3-alpha.2"
+    ],
+    "id": "P17",
+    "decision": "gap"
+  },
+  {
+    "probe": "new m('4.17.0+'+'a'.repeat(250)+'3',{loose:true}).range",
+    "control": "new m('4.17.0+abc',{loose:true}).range",
+    "before": [
+      "4.17.3",
+      "4.17.0"
+    ],
+    "after": [
+      "4.17.0",
+      "4.17.0"
+    ],
+    "id": "P18",
+    "decision": "caught"
+  },
+  {
+    "probe": "m('1.0.0','prepatch',null,'alpha.1.1a')",
+    "control": "m('1.0.0','prepatch',null,'alpha')",
+    "before": [
+      null,
+      "1.0.1-alpha.0"
+    ],
+    "after": [
+      "1.0.1-alpha.1.1a.0",
+      "1.0.1-alpha.0"
+    ],
+    "id": "P19",
+    "decision": "caught"
+  },
+  {
+    "probe": "m('1.7.2-1','1.8.1')",
+    "control": "m('1.7.2','1.8.1')",
+    "before": [
+      "patch",
+      "minor"
+    ],
+    "after": [
+      "minor",
+      "minor"
+    ],
+    "id": "P20",
+    "decision": "gap"
+  },
+  {
+    "probe": "r=m.naturalsize(2.5)",
+    "control": "m.naturalsize(2)",
+    "before": [
+      "2 Bytes",
+      "2 Bytes"
+    ],
+    "after": [
+      "2.5 Bytes",
+      "2 Bytes"
+    ],
+    "id": "P21",
+    "decision": "introduced"
+  },
+  {
+    "probe": "r=m.naturalsize('1')",
+    "control": "m.naturalsize(1)",
+    "before": [
+      "1.0 Byte",
+      "1 Byte"
+    ],
+    "after": [
+      "1.0 Byte",
+      "1 Byte"
+    ],
+    "id": "P22",
+    "decision": "inherited"
+  },
+  {
+    "probe": "r=m.precisedelta(dt.timedelta(days=-800000))",
+    "control": "m.precisedelta(dt.timedelta(days=-1))",
+    "before": [
+      "OverflowError",
+      "1 day"
+    ],
+    "after": [
+      "2,191 years, 9 months and 10 days",
+      "1 day"
+    ],
+    "id": "P23",
+    "decision": "fixed"
+  },
+  {
+    "probe": "r=m.intword(10**24-1)",
+    "control": "m.intword(1000)",
+    "before": [
+      "1000.0 sextillion",
+      "1.0 thousand"
+    ],
+    "after": [
+      "1.0 septillion",
+      "1.0 thousand"
+    ],
+    "id": "P24",
+    "decision": "fixed"
+  },
+  {
+    "probe": "r=m.metric(999.9,'V')",
+    "control": "m.metric(1,'V')",
+    "before": [
+      "1000 V",
+      "1.00 V"
+    ],
+    "after": [
+      "1.00 kV",
+      "1.00 V"
+    ],
+    "id": "P25",
+    "decision": "unknown"
+  },
+  {
+    "probe": "r=m.naturaldelta(dt.timedelta(days=365*2.6))",
+    "control": "m.naturaldelta(dt.timedelta(days=730))",
+    "before": [
+      "2 years",
+      "2 years"
+    ],
+    "after": [
+      "3 years",
+      "2 years"
+    ],
+    "id": "P26",
+    "decision": "caught"
+  },
+  {
+    "probe": "r=m.metric(9999)",
+    "control": "m.metric(1234.56)",
+    "before": [
+      "10.00 k",
+      "1.23 k"
+    ],
+    "after": [
+      "10.0 k",
+      "1.23 k"
+    ],
+    "id": "P27",
+    "decision": "gap"
+  },
+  {
+    "probe": "r=m.intcomma(10**400+123)==format(10**400+123,',')",
+    "control": "m.intcomma(1000)",
+    "before": [
+      "OverflowError",
+      "1,000"
+    ],
+    "after": [
+      true,
+      "1,000"
+    ],
+    "id": "P28",
+    "decision": "caught"
+  },
+  {
+    "probe": "r=m.fractional(2.9999999)",
+    "control": "m.fractional(1.5)",
+    "before": [
+      "2 1/1",
+      "1 1/2"
+    ],
+    "after": [
+      "3",
+      "1 1/2"
+    ],
+    "id": "P29",
+    "decision": "gap"
+  },
+  {
+    "probe": "r=m.naturalsize(999999)",
+    "control": "m.naturalsize(1000)",
+    "before": [
+      "1000.0 kB",
+      "1.0 kB"
+    ],
+    "after": [
+      "1.0 MB",
+      "1.0 kB"
+    ],
+    "id": "P30",
+    "decision": "unknown"
+  }
+]
