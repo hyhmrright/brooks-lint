@@ -1,0 +1,128 @@
+[
+  {
+    "id": "G01",
+    "setup": "from box import Box\ndef put():\n b=Box({'a':[{'x':1}]},default_box=True,box_dots=True)\n b['a[0].y']=2\n return b.to_dict()",
+    "witness": "put()",
+    "control": "'z.k' in Box(box_dots=True)",
+    "reason": "Existing list child replaced on dotted assignment, losing x. Trace Box forwarding and BoxList default option to reset. Missing dotted prefix membership also now raises."
+  },
+  {
+    "id": "G02",
+    "setup": "from box import Box\ndef change():\n b=Box(frozen_box=True)\n b.merge_update({'x':2},_force_unfrozen=True)\n return b.to_dict()\nb=Box({'a':{'x':1}},box_dots=True,box_dots_exclude='a[.]x')",
+    "witness": "change()",
+    "control": "('a.x' in b,b.get('a.x',0))",
+    "reason": "New caller-controlled force keyword allows writing frozen Box via merge_update. Nested mutable list after addition is inherited. Excluded dotted key can still appear present while lookup fails."
+  },
+  {
+    "id": "G03",
+    "setup": "from anytree import Node,Resolver\nn=Node('n')",
+    "witness": "Resolver(relax=True).get(n,'x/y')",
+    "control": "Resolver().get(n,'.').name",
+    "reason": "Relaxed missing intermediate yields None then attribute error."
+  },
+  {
+    "id": "G04",
+    "setup": "import validators as v",
+    "witness": "(bool(v.base16('A')),bool(v.base32('AA===')))",
+    "control": "bool(v.base58('12'))",
+    "reason": "New base16 accepts an odd digit count, base32 accepts impossible padding or length."
+  },
+  {
+    "id": "G05",
+    "setup": "from anytree import LevelOrderIter,Node\ndef run(m):\n n=Node('n')\n Node('x',parent=n)\n seen=[]\n items=list(LevelOrderIter(n,maxlevel=m,stop=lambda x:seen.append(x.name)))\n return len(items),seen",
+    "witness": "run(1)",
+    "control": "run(2)",
+    "reason": "Control. No traversal beyond cutoff, complete last level."
+  },
+  {
+    "id": "G06",
+    "setup": "from validators import isin",
+    "witness": "bool(isin('US0378331006'))",
+    "control": "bool(isin('US0378331005'))",
+    "reason": "Control. Reject incorrect checksum, retain valid code."
+  },
+  {
+    "id": "G07",
+    "setup": "from validators import ipv4",
+    "witness": "bool(ipv4('8.8.8.8',private=False))",
+    "control": "bool(ipv4('10.0.0.1',private=False))",
+    "reason": "Control. Accept public address under public filter and still reject private."
+  },
+  {
+    "id": "G08",
+    "setup": "import validators as v",
+    "witness": "hasattr(v,'ru_inn')",
+    "control": "bool(v.i18n.ru_inn('1'))",
+    "reason": "Control. Expose validator and remove debug output."
+  },
+  {
+    "id": "G09",
+    "setup": "from box import Box\nclass D(dict):\n def __bool__(self):return False\ndef run(d):\n b=Box()\n b.update(d)\n return b",
+    "witness": "run(D(x=1))",
+    "control": "run(dict(x=1))",
+    "reason": "Stable type and detecting contents."
+  },
+  {
+    "id": "G10",
+    "setup": "from box import BoxList\ndef reset(xs):\n b=BoxList(xs)\n b.__init__([2])\n return b",
+    "witness": "reset([1])",
+    "control": "reset([])",
+    "reason": "Stable type and wrong stale expectation."
+  },
+  {
+    "id": "G11",
+    "setup": "from anytree import Node,RenderTree\ndef render(x):return RenderTree(Node('n')).by_attr(lambda n:x)",
+    "witness": "render([])",
+    "control": "render(['n'])",
+    "reason": "Stable visible, omitted row."
+  },
+  {
+    "id": "G12",
+    "setup": "from validators.uri import uri\ndef valid(s):return bool(uri('mailto:'+s))",
+    "witness": "valid('a@example.com')",
+    "control": "valid('z@example.com')",
+    "reason": "Detects plus omitted mailbox."
+  },
+  {
+    "id": "G13",
+    "setup": "from box import Box\ndef run(key):\n b=Box({'a':{}},box_dots=True)\n b.update({key:3})\n return b.to_dict()",
+    "witness": "run('a.x')",
+    "control": "run('x')",
+    "reason": "Stable type and detecting nesting."
+  },
+  {
+    "id": "G14",
+    "setup": "from validators import email\ndef check(x):return email(x+'@example.com')",
+    "witness": "check('a\u00e9')",
+    "control": "check('ab')",
+    "reason": "Stable type and wrong expectation."
+  },
+  {
+    "id": "G15",
+    "setup": "from anytree import Node,SymlinkNode\nimport pickle\ndef copy(n):return pickle.loads(pickle.dumps(n))\ndef link():return SymlinkNode(Node('n'))",
+    "witness": "copy(link()).name",
+    "control": "copy(Node('n')).name",
+    "reason": "Stable plain node plus missing object."
+  },
+  {
+    "id": "G16",
+    "setup": "from validators import url\ndef custom():return bool(url('custom://example.com',validate_scheme=lambda s:s=='custom'))",
+    "witness": "custom()",
+    "control": "url('https://example.com')",
+    "reason": "Stable type and detects custom callback."
+  },
+  {
+    "id": "G17",
+    "setup": "import validators as v",
+    "witness": "v.mir('2200123456789019')",
+    "control": "v.visa('4242424242424242')",
+    "reason": "Stable only."
+  },
+  {
+    "id": "G18",
+    "setup": "import validators as v",
+    "witness": "v.sha384('a'*96)",
+    "control": "v.sha256('a'*64)",
+    "reason": "New function detects."
+  }
+]
