@@ -14,24 +14,25 @@ metadata:
 
 ## Setup
 
-Apply root `.brooks-lint.yaml` first. Do not reopen a complete task or entry guide.
+Apply root `.brooks-lint.yaml` first. Reuse supplied task and guide.
 
-Count duties exercised by assertions. Different obligations are mixed.
-Separate untested promises.
+Count duties exercised by assertions. Different obligations are mixed. Separate untested promises.
 Only for missing data, name the gap in the opening verdict. Ask the user
 for the original fixture explicitly (inputs and expected results) before substitutes.
 Separate a literal standalone error from missing fixture behavior.
 Never infer hidden outcomes. Keep independent visible results.
-Complete setup needs no request, even with a wrong assertion.
+Complete setup needs no request even for a wrong assertion. For library fallback predict the
+unmocked result first under stated assumptions. Separate mocked probes.
 
 **Inspection.** When execution is forbidden and only excerpt detection
 is requested with defaults, no score and no verification, batch relevant diffs
 with the asserted entry points and config. Read unchanged code once.
-Batch only missing branches within the remaining budget. Skip inactive options.
-Under a read cap include setup in three batches of up to eight requests each.
-Subtract each request before dispatch. Stop earlier at the host limit.
-Trace shared setup once and reuse its evidence across fresh predictions.
-Respect the excerpt boundary. Stop at the comparison or first uncaught error.
+Skip seen branches and inactive options.
+Under a cap include setup in three batches of at most eight reads each.
+Subtract each request from the remaining budget before dispatch. Third batch is final.
+Honor tighter host limits. Skip absent files.
+Trace shared setup once for fresh predictions.
+Respect the excerpt boundary and first uncaught error.
 
 1. For complete inputs and one duty compare directly.
    Mixed or incomplete excerpts require a standard scan even for a cutoff.
@@ -51,7 +52,7 @@ Respect the excerpt boundary. Stop at the comparison or first uncaught error.
    Correct wrong expectations first. Require a passing current baseline and
    failure for the stated reason. Keep a distinguishing assertion and a nearby
    control passing on both. Allow any conforming alternative.
-   Stop after comparison, including after the standard scan. Skip replay guides.
+   Stop after comparison, including after the standard scan.
 
 **Full scan outside inspection.** Missing data, mixed duties, uncertainty or verification
 bypass numeric shortcuts and require the standard guide below.

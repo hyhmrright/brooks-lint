@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 4308 | — |
-| review.quick | 10591 | 7446 | 29.7% |
-| review.standard | 11519 | 12606 | -9.4% |
-| review.runtime | 4852 | 6354 | -31.0% |
-| review.stream | — | 14432 | — |
-| review.configured | — | 20123 | — |
+| review.contract | — | 4370 | — |
+| review.quick | 10591 | 7508 | 29.1% |
+| review.standard | 11519 | 12668 | -10.0% |
+| review.runtime | 4852 | 6416 | -32.2% |
+| review.stream | — | 14494 | — |
+| review.configured | — | 20185 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 5633 | — |
-| test.cutoff | — | 13523 | — |
-| test.inspection | — | 5633 | — |
-| test.standard | 15978 | 15172 | 5.0% |
-| test.clean.zh | — | 25332 | — |
-| test.stateful | 17775 | 19015 | -7.0% |
-| test.numeric | 27576 | 28769 | -4.3% |
-| test.replay | 31259 | 25421 | 18.7% |
+| test.excerpt | — | 5669 | — |
+| test.cutoff | — | 13559 | — |
+| test.inspection | — | 5669 | — |
+| test.standard | 15978 | 15208 | 4.8% |
+| test.clean.zh | — | 25368 | — |
+| test.stateful | 17775 | 19051 | -7.2% |
+| test.numeric | 27576 | 28805 | -4.5% |
+| test.replay | 31259 | 25457 | 18.6% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 28240 | — |
-| test.numeric.t5 | — | 29286 | — |
+| test.replay.t5 | — | 28276 | — |
+| test.numeric.t5 | — | 29322 | — |
 
 ## Focused patch and excerpt checks
 
@@ -134,3 +134,6 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Key ownership | Deleting one tenant's entry removes a neighbor with a shared prefix | Exact owner lookup leaves the neighbor intact | Unknown encoding blocks collision claims | Similar filenames alone establish no deletion |
 | Argument identity | A positional-only name may also occur in extra keywords | An ordinary parameter rejects duplicate binding | Unknown wrapper signature limits attribution | Two spellings of one normal argument may share a key |
 | Shared setup | Read the common initializer once and reset state per assertion | A mutating assertion cannot seed the next prediction | Unread branches stay open | Distinct fixtures require separate traces |
+| Persistent effect | A write skipped in another transaction vanishes through a public lookup after reopen | A separately committed update survives | No public reader leaves impact unknown | An unrelated connection leak cannot complete the write trace |
+| Changed policy | A promised preservation mode trims an admitted suffix | An explicit normalization policy removes it | An old comment leaves current obligations open | A documented alias remains usable despite an absent synonym |
+| External fallback | A default resolver returns a different offset and the assertion fails | An explicit offset stays stable | An omitted input still needs a direct request | A mock can discriminate without proving the unmocked outcome |

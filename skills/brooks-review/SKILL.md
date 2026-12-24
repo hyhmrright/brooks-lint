@@ -16,16 +16,17 @@ metadata:
 
 Check root `.brooks-lint.yaml` and scope. Apply ../_shared/common.md 98–174
 if configured. Check admitted inputs. Leave uncertain reach unscored.
-Rejection and compatibility need a supported duty beyond prior acceptance.
+For changed policy cite a supported duty still violated. Prior acceptance,
+old comments or missing aliases alone are insufficient.
 
 Reuse supplied instructions. Do not reopen them.
 Group adjacent reads. Batch diffs with config once.
 Read only unseen callers and state transitions. Reserve reads for gaps.
-Capped correctness reviews get three batches including setup, max
-eight requests each. Count each file request, even misses. Before dispatch
-subtract used reads from the cap. Split or drop excess. Stop at three. State gaps.
+Capped correctness only. Use three batches including setup, max eight requests each.
+Count each file request. Subtract used reads before dispatch. Split or drop
+excess. Third batch is final. State gaps.
 For removals compare full membership. Check argument binding and the
-first error on each side before claiming parity.
+first error on each side.
 Qualify unwritten policy. Restore behavior only in the mode that promises it.
 
 Compare the same target input. Fail to pass means fixed.
@@ -35,14 +36,14 @@ Name the guard to keep or add if absent.
 
 **Read-only correctness.** Defaults, no score or wider scope, excluding
 runtime-only requests. Start with the focused diff. Reuse unchanged context.
-For inert edits make one local check. Show one unchanged call.
+For inert edits make one local check with one unchanged call.
 Stop unless metadata affects execution.
-Else trace the target or every changed hunk through construction and callers.
-Show ownership changes in call order.
+Else trace the target or every changed hunk through construction and ownership changes in call order.
 Link public caller, forwarded state and receiving branch. Follow routing and storage across files.
 Compare two distinct requests through wrapper equality for shared keys.
-Trace a persistent backend if present. Name the committed value and next read
-or where rollback prevents it. Verify restored types.
+Trace the same failure across modules for a persistent backend.
+Name the writer, committed value and next read via a public caller after
+reopen, or where rollback prevents it. Verify restored types.
 Vary the owner and key independently through encoding and cleanup.
 For reuse after mutation, mutate the original and retry its old value with fresh input.
 After a hit check an independent failure mode in each changed branch.
@@ -52,7 +53,7 @@ For traversal before a bypass check validity and termination.
 Try a previously valid call through the last transformation on both sides.
 Stop reading proven paths.
 Match each title to the traced outcome.
-Give a self-contained witness. Qualify library assumptions.
+Give a self-contained witness and dependency assumptions.
 Locate the actual failing step. Give before/after evidence,
 impact, repair and regression check, or checked paths and limits.
 Stop here without secondary guides. For ambiguity or unresolved duties expand below.
