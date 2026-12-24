@@ -175,3 +175,16 @@ test('inspection limits secondary reads without changing the full scan', () => {
   assert.match(full, /reading-plan[.]md/);
   assert.match(full, /202,210p/);
 });
+
+test('default assumptions, durable effects and budget stops precede expansion', () => {
+  const review = setup('review').split('**Runtime violations only.**')[0];
+  const inspection = setup('test').split('**Full scan outside inspection.**')[0];
+  assert.match(review, /representation alone/i);
+  assert.match(review, /ordinary fallback/i);
+  assert.match(review, /conflicting entry/i);
+  assert.match(review, /unreadable/i);
+  assert.match(inspection, /ambient settings/i);
+  assert.match(inspection, /omitted operand/i);
+  for (const guide of [review, inspection])
+    assert.match(guide, /discovery counts/i);
+});

@@ -18,13 +18,14 @@ Check root `.brooks-lint.yaml` and scope. Apply ../_shared/common.md 98–174
 if configured. Check admitted inputs. Leave uncertain reach unscored.
 For changed policy cite a supported duty still violated. Prior acceptance,
 old comments or missing aliases alone are insufficient.
+Changed representation alone is a compatibility note. Show a broken duty or caller.
 
 Reuse supplied instructions. Do not reopen them.
 Group adjacent reads. Batch diffs with config once.
 Read only unseen callers and state transitions. Reserve reads for gaps.
 Capped correctness only. Use three batches including setup, max eight requests each.
-Count each file request. Subtract used reads before dispatch. Split or drop
-excess. Third batch is final. State gaps.
+Count each file request. Subtract used reads before dispatch. Discovery counts.
+Split or drop excess. Third batch is final. Answer with gaps, no retries.
 For removals compare full membership. Check argument binding and the
 first error on each side.
 Qualify unwritten policy. Restore behavior only in the mode that promises it.
@@ -42,6 +43,8 @@ Else trace the target or every changed hunk through construction and ownership c
 Link public caller, forwarded state and receiving branch. Follow routing and storage across files.
 Compare two distinct requests through wrapper equality for shared keys.
 Trace the same failure across modules for a persistent backend.
+Check implicit writes on ordinary fallback and explicit targets. Try absence and
+a conflicting entry. Separate unreadable input from absence.
 Name the writer, committed value and next read via a public caller after
 reopen, or where rollback prevents it. Verify restored types.
 Vary the owner and key independently through encoding and cleanup.

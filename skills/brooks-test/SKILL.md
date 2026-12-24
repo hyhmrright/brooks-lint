@@ -17,8 +17,10 @@ metadata:
 Apply root `.brooks-lint.yaml` first. Reuse supplied task and guide.
 
 Count duties exercised by assertions. Different obligations are mixed. Separate untested promises.
-Only for missing data, name the gap in the opening verdict. Ask the user
-for the original fixture explicitly (inputs and expected results) before substitutes.
+For ambient settings assume stated defaults, isolate and qualify. Never request them.
+Only for missing data blocking a prediction (such as an omitted operand),
+name the gap in the opening verdict. Ask the user for the original fixture explicitly
+(inputs and expected results) before substitutes.
 Separate a literal standalone error from missing fixture behavior.
 Never infer hidden outcomes. Keep independent visible results.
 Complete setup needs no request even for a wrong assertion. For library fallback predict the
@@ -29,7 +31,8 @@ is requested with defaults, no score and no verification, batch relevant diffs
 with the asserted entry points and config. Read unchanged code once.
 Skip seen branches and inactive options.
 Under a cap include setup in three batches of at most eight reads each.
-Subtract each request from the remaining budget before dispatch. Third batch is final.
+Subtract each request from the remaining budget before dispatch. Discovery counts.
+Third batch is final. Answer with gaps, no retries.
 Honor tighter host limits. Skip absent files.
 Trace shared setup once for fresh predictions.
 Respect the excerpt boundary and first uncaught error.

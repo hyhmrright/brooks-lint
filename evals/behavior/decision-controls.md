@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 4370 | — |
-| review.quick | 10591 | 7508 | 29.1% |
-| review.standard | 11519 | 12668 | -10.0% |
-| review.runtime | 4852 | 6416 | -32.2% |
-| review.stream | — | 14494 | — |
-| review.configured | — | 20185 | — |
+| review.contract | — | 4632 | — |
+| review.quick | 10591 | 7770 | 26.6% |
+| review.standard | 11519 | 12930 | -12.2% |
+| review.runtime | 4852 | 6678 | -37.6% |
+| review.stream | — | 14756 | — |
+| review.configured | — | 20447 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 5669 | — |
-| test.cutoff | — | 13559 | — |
-| test.inspection | — | 5669 | — |
-| test.standard | 15978 | 15208 | 4.8% |
-| test.clean.zh | — | 25368 | — |
-| test.stateful | 17775 | 19051 | -7.2% |
-| test.numeric | 27576 | 28805 | -4.5% |
-| test.replay | 31259 | 25457 | 18.6% |
+| test.excerpt | — | 5854 | — |
+| test.cutoff | — | 13744 | — |
+| test.inspection | — | 5854 | — |
+| test.standard | 15978 | 15393 | 3.7% |
+| test.clean.zh | — | 25553 | — |
+| test.stateful | 17775 | 19236 | -8.2% |
+| test.numeric | 27576 | 28990 | -5.1% |
+| test.replay | 31259 | 25642 | 18.0% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 28276 | — |
-| test.numeric.t5 | — | 29322 | — |
+| test.replay.t5 | — | 28461 | — |
+| test.numeric.t5 | — | 29507 | — |
 
 ## Focused patch and excerpt checks
 
@@ -137,3 +137,8 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Persistent effect | A write skipped in another transaction vanishes through a public lookup after reopen | A separately committed update survives | No public reader leaves impact unknown | An unrelated connection leak cannot complete the write trace |
 | Changed policy | A promised preservation mode trims an admitted suffix | An explicit normalization policy removes it | An old comment leaves current obligations open | A documented alias remains usable despite an absent synonym |
 | External fallback | A default resolver returns a different offset and the assertion fails | An explicit offset stays stable | An omitted input still needs a direct request | A mock can discriminate without proving the unmocked outcome |
+| Representation duty | A new escape changes decoded data after a round trip | Two encodings decode to the same value | Raw byte compatibility is unspecified | A documented exact wire contract requires canonical bytes |
+| Implicit creation | A reader now writes a fallback in an unconfigured account | An explicit destination permits creation | Creation policy unavailable | The default itself is a documented creation target |
+| Destination conflict | An existing non-directory makes a new write fail before return | The expected directory already exists | Target type unavailable | A prior unreadable input prevents both revisions reaching creation |
+| Ambient defaults | State results with a clean default and isolate inherited settings | A complete example needs no request | A missing external operand needs its inputs and expectations | A supplied fixture explicitly selects a different configuration |
+| Capped discovery | Count the initial inventory as the first batch | Reuse the supplied inventory without a read | Report unresolved callers at the cap | A single batch containing three requests costs three reads |
