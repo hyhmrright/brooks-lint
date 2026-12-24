@@ -1,0 +1,130 @@
+[
+  {
+    "id": "R01",
+    "reason": "Trim trailing space",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://h/a '))",
+    "control": "str(URL('http://h/a'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R02",
+    "reason": "Retain IPvFuture brackets",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://[v1.fe]/',mode='rfc'))",
+    "control": "str(URL('http://h/',mode='rfc'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R03",
+    "reason": "Reserved path encoding",
+    "setup": "from yarl import URL",
+    "witness": "URL('http://h/a%3Ab').raw_path",
+    "control": "URL('http://h/a').raw_path",
+    "expected": "clean"
+  },
+  {
+    "id": "R04",
+    "reason": "Reject port without host",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('sc://:77/'))",
+    "control": "str(URL('sc://h:77/'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R05",
+    "reason": "Reject text before bracket",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://x[::1]/'))",
+    "control": "str(URL('http://[::1]/'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R06",
+    "reason": "Reject trailing text",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://[::1]x/'))",
+    "control": "str(URL('http://[::1]/'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R07",
+    "reason": "Preserve empty query",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://h/a?'))",
+    "control": "str(URL('http://h/a?q'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R08",
+    "reason": "RFC scheme resolution",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://h/a',mode='rfc').join(URL('http:b',mode='rfc')))",
+    "control": "str(URL('http://h/a',mode='rfc').join(URL('b',mode='rfc')))",
+    "expected": "clean"
+  },
+  {
+    "id": "R09",
+    "reason": "RFC empty userinfo",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://@h/',mode='rfc'))",
+    "control": "str(URL('http://h/',mode='rfc'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R10",
+    "reason": "Preserve IPv6 in RFC mode",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('http://[0:0:0:0:0:0:0:1]/',mode='rfc'))",
+    "control": "str(URL('http://[::1]/',mode='rfc'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R11",
+    "reason": "Decimal input",
+    "setup": "import arrow",
+    "witness": "arrow.get(__import__('decimal').Decimal('123.25')).microsecond",
+    "control": "arrow.get(123.25).microsecond",
+    "expected": "clean"
+  },
+  {
+    "id": "R12",
+    "reason": "ISO week token",
+    "setup": "import arrow",
+    "witness": "arrow.get(2017,5,19).format('W')",
+    "control": "arrow.get(2017,5,19).format('YYYY')",
+    "expected": "clean"
+  },
+  {
+    "id": "R13",
+    "reason": "Normalize repeated spaces",
+    "setup": "import arrow",
+    "witness": "arrow.get('2020  01','YYYY MM',normalize_whitespace=True).month",
+    "control": "arrow.get('2020 01','YYYY MM').month",
+    "expected": "clean"
+  },
+  {
+    "id": "R14",
+    "reason": "Russian quarter",
+    "setup": "import arrow",
+    "witness": "arrow.locales.get_locale('ru').describe('quarter',1)",
+    "control": "arrow.locales.get_locale('ru').describe('day',1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R15",
+    "reason": "Azerbaijani second",
+    "setup": "import arrow",
+    "witness": "arrow.locales.get_locale('az').describe('second',1)",
+    "control": "arrow.locales.get_locale('az').describe('day',1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R16",
+    "reason": "Norwegian ordinals",
+    "setup": "import arrow",
+    "witness": "arrow.locales.get_locale('nb').ordinal_number(3)",
+    "control": "arrow.locales.get_locale('nb').month_name(1)",
+    "expected": "clean"
+  }
+]

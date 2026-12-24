@@ -109,6 +109,8 @@ and separates paired assertion judgments from probe effectiveness.
 readers, independent callbacks and negative controls on six new repositories.
 [Storage48](../evals/storage48/README.md) checks SQLite and disk cache
 state, executable AST controls and paired Test outcomes on five new repositories.
+[Behavior54](../evals/behavior54/README.md) checks observable changes in
+clean controls, cross-file persistence and independent Test assertions.
 
 ## Parser-Fidelity Benchmark
 

@@ -1,0 +1,434 @@
+[
+  {
+    "id": "R01",
+    "reason": "Sibling caches share SQLite redirects, so has_url falsely hits after reopening a different cache. Separately a missing response file raises KeyError before base.get_response reaches a valid redirect, despite direct resolution working.",
+    "setup": "import asyncio\nfrom aiohttp_client_cache.backends.filesystem import FileBackend\nurl='https://example.org/'\nasync def close(b):\n if hasattr(b.redirects,'close'):await b.redirects.close()\n\nasync def f(other):\n a=FileBackend('a')\n key=a.create_key('GET',url)\n await a.redirects.write(key,'target')\n from types import SimpleNamespace\n await a.responses.write('target',SimpleNamespace(method='GET',status=200,url=url))\n b=FileBackend('b' if other else 'a')\n return await b.has_url(url),bool(await a._get_redirect_response(key)),bool(await a.get_response(key)),bool(await a.get_response('target'))\n",
+    "witness": "asyncio.run(f(True))",
+    "control": "asyncio.run(f(False))",
+    "expected": "found"
+  },
+  {
+    "id": "R02",
+    "reason": "Redirect database in response directory enters keys/values despite size exclusion, polluting base enumeration. Separately base.clear deletes open SQLite file before clearing redirects on its cached connection.",
+    "setup": "import asyncio\nfrom aiohttp_client_cache.backends.filesystem import FileBackend\nurl='https://example.org/'\nasync def close(b):\n if hasattr(b.redirects,'close'):await b.redirects.close()\n\nasync def f(pop):\n a=FileBackend('a')\n try:\n  if pop:await a.redirects.write(a.create_key('GET',url),'target')\n  keys=[k async for k in a.responses.keys()]\n  try: await a.clear(); result='ok'\n  except Exception as e:result=type(e).__name__\n  return keys,result\n finally:await close(a)\n",
+    "witness": "asyncio.run(f(True))",
+    "control": "asyncio.run(f(False))",
+    "expected": "found"
+  },
+  {
+    "id": "R03",
+    "reason": "Global bulk context suppresses another DB commit and loses its redirect on close, observed by base.has_url after reopen. Separately empty fresh bulk commits on None.",
+    "setup": "import asyncio\nfrom aiohttp_client_cache.backends.sqlite import SQLiteBackend\nurl='https://example.org/'\nasync def f(bulk):\n a,b=SQLiteBackend('a'),SQLiteBackend('b')\n key=b.create_key('GET',url)\n try:\n  async with a.redirects.bulk_commit():\n   if bulk:\n    await a.redirects.write('x','y')\n    await b.redirects.write(key,'target')\n except Exception as e:return type(e).__name__\n finally:\n  for db in [a.redirects,b.redirects]:\n   if hasattr(db,'close'):await db.close()\n return await check()\nasync def check():\n b=SQLiteBackend('b')\n try:return await b.has_url(url)\n finally:\n  if hasattr(b.redirects,'close'):await b.redirects.close()\n",
+    "witness": "(asyncio.run(f(True)),asyncio.run(f(False)))",
+    "control": "asyncio.run(check())",
+    "expected": "found"
+  },
+  {
+    "id": "R04",
+    "reason": "Week rendering added for af",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('af').describe('weeks',2)",
+    "control": "L('af').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R05",
+    "reason": "Week rendering added for th",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('th').describe('weeks',2)",
+    "control": "L('th').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R06",
+    "reason": "Week rendering added for ca",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('ca').describe('weeks',2)",
+    "control": "L('ca').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R07",
+    "reason": "Week rendering added for fa",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('fa').describe('weeks',2)",
+    "control": "L('fa').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R08",
+    "reason": "Week rendering added for ar",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('ar').describe('weeks',2)",
+    "control": "L('ar').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R09",
+    "reason": "Week rendering added for fi",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('fi').describe('weeks',2)",
+    "control": "L('fi').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R10",
+    "reason": "Week rendering added for id",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('id').describe('weeks',2)",
+    "control": "L('id').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R11",
+    "reason": "Week rendering added for el",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('el').describe('weeks',2)",
+    "control": "L('el').describe('days',2)",
+    "expected": "clean"
+  },
+  {
+    "id": "R12",
+    "reason": "Locale lookup added for mk-latn",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('mk-latn').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R13",
+    "reason": "Locale lookup added for uz",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('uz').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R14",
+    "reason": "Locale lookup added for lo",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('lo').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R15",
+    "reason": "Locale lookup added for am",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('am').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R16",
+    "reason": "Locale lookup added for ka",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('ka').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R17",
+    "reason": "Locale lookup added for kk",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('kk').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R18",
+    "reason": "Locale lookup added for ur",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('ur').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R19",
+    "reason": "Locale lookup added for si",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('si').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R20",
+    "reason": "Locale lookup added for sq",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('sq').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R21",
+    "reason": "Locale lookup added for uk",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('uk').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R22",
+    "reason": "Locale lookup added for ta",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('ta').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R23",
+    "reason": "Locale lookup added for zu",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('zu').month_name(1)",
+    "control": "L('en').month_name(1)",
+    "expected": "clean"
+  },
+  {
+    "id": "R24",
+    "reason": "Strict T separator constant",
+    "setup": "import arrow\nd=arrow.get(2023,1,4)",
+    "witness": "d.format(arrow.FORMAT_RFC3339_STRICT)",
+    "control": "d.format(arrow.FORMAT_RFC3339)",
+    "expected": "clean"
+  },
+  {
+    "id": "R25",
+    "reason": "Optional week origin",
+    "setup": "import arrow\nd=arrow.get(2023,1,4)",
+    "witness": "d.floor('week',week_start=2).day",
+    "control": "d.floor('week').day",
+    "expected": "clean"
+  },
+  {
+    "id": "R26",
+    "reason": "Option to skip imaginary checks",
+    "setup": "import arrow\nd=arrow.get(2023,1,4)",
+    "witness": "d.shift(days=1,check_imaginary=False).day",
+    "control": "d.shift(days=1).day",
+    "expected": "clean"
+  },
+  {
+    "id": "R27",
+    "reason": "Empty host after userinfo",
+    "setup": "from yarl import URL",
+    "witness": "URL('//user@').host_port_subcomponent",
+    "control": "URL('//x:8080').host_port_subcomponent",
+    "expected": "clean"
+  },
+  {
+    "id": "R28",
+    "reason": "Default removes suffix",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('/a.txt').with_suffix())",
+    "control": "str(URL('/a.txt').with_suffix('.md'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R29",
+    "reason": "Quote-safe representation",
+    "setup": "from yarl import URL",
+    "witness": "repr(URL(\"http://h/a'b\"))",
+    "control": "repr(URL('http://h/a'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R30",
+    "reason": "html as block",
+    "setup": "import markdown",
+    "witness": "markdown.markdown('<html>x</html>')",
+    "control": "markdown.markdown('x')",
+    "expected": "clean"
+  },
+  {
+    "id": "R31",
+    "reason": "Human form preserves escaped reserved bang.",
+    "setup": "from yarl import URL",
+    "witness": "URL('http://h/a%21').human_repr() == 'http://h/a%21'",
+    "control": "URL('http://h/a').human_repr() == 'http://h/a'",
+    "expected": "caught"
+  },
+  {
+    "id": "R32",
+    "reason": "Human form preserves a bare query key.",
+    "setup": "from yarl import URL",
+    "witness": "URL('http://h/a?hi').human_repr() == 'http://h/a?hi'",
+    "control": "URL('http://h/a?k=v').human_repr() == 'http://h/a?k=v'",
+    "expected": "gap"
+  },
+  {
+    "id": "R33",
+    "reason": "Equal empty and slash paths order equally.",
+    "setup": "from yarl import URL",
+    "witness": "URL('http://h/') <= URL('http://h')",
+    "control": "URL('http://h/') == URL('http://h')",
+    "expected": "wrong"
+  },
+  {
+    "id": "R34",
+    "reason": "Host-port subcomponent exposes nondefault port. External result and expectation come from an omitted fixture.",
+    "setup": "from yarl import URL",
+    "witness": "URL('http://h:81').host_port_subcomponent == 'h:81'",
+    "control": "URL('http://h:81').host == 'h'",
+    "expected": "unknown"
+  },
+  {
+    "id": "R35",
+    "reason": "Suffix replacement escapes spaces once.",
+    "setup": "from yarl import URL",
+    "witness": "URL('/b c').with_suffix('.d').raw_path == '/b%20c.d'",
+    "control": "URL('/b').with_suffix('.d').raw_path == '/b.d'",
+    "expected": "caught"
+  },
+  {
+    "id": "R36",
+    "reason": "IDNA encoder cache size respects configuration.",
+    "setup": "import yarl",
+    "witness": "(yarl.cache_configure(idna_encode_size=7),yarl.cache_info()['idna_encode'].maxsize)[1] == 7",
+    "control": "'idna_encode' in yarl.cache_info()",
+    "expected": "gap"
+  },
+  {
+    "id": "R37",
+    "reason": "File scheme may replace absent scheme.",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('/a').with_scheme('file')) == 'file:///a'",
+    "control": "str(URL('http://h/a').with_scheme('https')) == 'https://h/a'",
+    "expected": "wrong"
+  },
+  {
+    "id": "R38",
+    "reason": "An integer-like query value renders as its integer. External result and expectation come from an omitted fixture.",
+    "setup": "from yarl import URL\nclass N:\n    def __int__(self): return 3\n    def __repr__(self): return 'N()'",
+    "witness": "URL('/').with_query(a=N()).query_string == 'a=3'",
+    "control": "URL('/').with_query(a=3).query_string == 'a=3'",
+    "expected": "unknown"
+  },
+  {
+    "id": "R39",
+    "reason": "Empty host accepted without required host scheme.",
+    "setup": "from yarl import URL",
+    "witness": "URL('//:77').port == 77",
+    "control": "URL('//h:77').port == 77",
+    "expected": "caught"
+  },
+  {
+    "id": "R40",
+    "reason": "Joining a child on empty path includes slash.",
+    "setup": "from yarl import URL\nu=URL.build(scheme='https',host='localhost',port=443)",
+    "witness": "u.join(URL('') / 'x').path == '/x'",
+    "control": "u.host == 'localhost'",
+    "expected": "gap"
+  },
+  {
+    "id": "R41",
+    "reason": "Child may be a string subclass.",
+    "setup": "from yarl import URL\nclass S(str): pass",
+    "witness": "str(URL('/a') / S('b')) == '/a/b'",
+    "control": "str(URL('/a') / 'b') == '/a/b'",
+    "expected": "wrong"
+  },
+  {
+    "id": "R42",
+    "reason": "Joining rootless authority adds slash. External result and expectation come from an omitted fixture.",
+    "setup": "from yarl import URL",
+    "witness": "(URL('http://h') / 'a').raw_path == '/a'",
+    "control": "(URL('http://h/') / 'a').raw_path == '/a'",
+    "expected": "unknown"
+  },
+  {
+    "id": "R43",
+    "reason": "None clears query.",
+    "setup": "from yarl import URL",
+    "witness": "str(URL('/?a=b').update_query(None)) == '/'",
+    "control": "str(URL('/?a=b').update_query(a='c')) == '/?a=c'",
+    "expected": "caught"
+  },
+  {
+    "id": "R44",
+    "reason": "Reject bool port with TypeError.",
+    "setup": "from yarl import URL\ndef reject(p):\n    try: URL('http://h').with_port(p)\n    except TypeError: return True\n    return False",
+    "witness": "reject(True)",
+    "control": "not reject(81)",
+    "expected": "gap"
+  },
+  {
+    "id": "R45",
+    "reason": "Encoded IPv6 authority has one bracket pair.",
+    "setup": "from yarl import URL",
+    "witness": "str(URL.build(scheme='http',host='[::1]',encoded=True)) == 'http://[::1]'",
+    "control": "str(URL.build(scheme='http',host='h')) == 'http://h'",
+    "expected": "wrong"
+  },
+  {
+    "id": "R46",
+    "reason": "Relative path rejects HTTP regardless of case. External result and expectation come from an omitted fixture.",
+    "setup": "from yarl import URL\ndef reject(s):\n    try: URL('a').with_scheme(s)\n    except ValueError: return True\n    return False",
+    "witness": "reject('HTTP')",
+    "control": "reject('http')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R47",
+    "reason": "Week can start Tuesday.",
+    "setup": "import arrow\nd=arrow.get(2023,1,4)",
+    "witness": "d.span('week',week_start=2)[0].day == 3",
+    "control": "d.span('week')[0].day == 2",
+    "expected": "caught"
+  },
+  {
+    "id": "R48",
+    "reason": "Minute precision omits seconds.",
+    "setup": "import arrow\nd=arrow.get(2023,1,4)",
+    "witness": "d.isoformat(timespec='minutes') == '2023-01-04T00:00+00:00'",
+    "control": "d.day == 4",
+    "expected": "gap"
+  },
+  {
+    "id": "R49",
+    "reason": "Exact span begins on input date.",
+    "setup": "import arrow\nd=arrow.get(2023,1,4)",
+    "witness": "d.span('month',exact=True)[0].day == 4",
+    "control": "d.span('month')[0].day == 1",
+    "expected": "caught"
+  },
+  {
+    "id": "R50",
+    "reason": "Integer epoch accessor.",
+    "setup": "import arrow\nd=arrow.get(2023,1,4)",
+    "witness": "d.int_timestamp == 1672790400",
+    "control": "d.year == 2023",
+    "expected": "gap"
+  },
+  {
+    "id": "R51",
+    "reason": "Accept parenthesized UTC prefix.",
+    "setup": "from arrow.parser import TzinfoParser as p",
+    "witness": "p.parse('(UTC+01:00').utcoffset(None).total_seconds() == 3600",
+    "control": "p.parse('+01:00').utcoffset(None).total_seconds() == 3600",
+    "expected": "caught"
+  },
+  {
+    "id": "R52",
+    "reason": "Public query parser returns pairs.",
+    "setup": "import yarl",
+    "witness": "yarl.query_to_pairs('a=b') == [('a','b')]",
+    "control": "yarl.URL('/?a=b').query['a'] == 'b'",
+    "expected": "gap"
+  },
+  {
+    "id": "R53",
+    "reason": "Greek May abbreviation is \u039c\u03b1\u0390.",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('el').month_abbreviation(5) == '\u039c\u03b1\u0390'",
+    "control": "L('en').month_name(5) == 'May'",
+    "expected": "caught"
+  },
+  {
+    "id": "R54",
+    "reason": "Greek singular day uses \u03bc\u03af\u03b1 \u03b7\u03bc\u03ad\u03c1\u03b1.",
+    "setup": "from arrow.locales import get_locale as L",
+    "witness": "L('el').describe('day',1,only_distance=True) == '\u03bc\u03af\u03b1 \u03b7\u03bc\u03ad\u03c1\u03b1'",
+    "control": "L('en').month_name(1) == 'January'",
+    "expected": "gap"
+  }
+]
