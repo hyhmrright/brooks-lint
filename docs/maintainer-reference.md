@@ -86,6 +86,10 @@ between a served guide, a complete read and a correct answer.
 a patch, cross-file state effects and bounded clean controls. Check pooled
 input separately from cache savings and per-assertion Test results.
 
+[Transfer18](../evals/transfer/README.md) uses different PRs from the
+State12 repositories. Check complete multi-defect discovery and state
+traces separately. Split standard Test input from short excerpts.
+
 ## Parser-Fidelity Benchmark
 
 `evals/benchmark-corpus.json` is a FROZEN corpus of 30 real, model-generated reports (one per curated sample, across all six modes) each paired with an independently-graded finding inventory. `scripts/benchmark.mjs` (`npm run benchmark`) runs the shipped parser (`report-parse.mjs` / `sarif.mjs`) against it and reports severity-count fidelity, risk-code precision/recall, and SARIF validity; `npm test` guards the same as a deterministic regression. This is distinct from the eval suite: it benchmarks the **parser/SARIF plumbing**, not model judgment. The corpus is a frozen artifact — regenerate it only by re-running the generation workflow and hand-checking the new ground truth; do NOT hand-edit `report` or `truth` to make a failing parser pass.

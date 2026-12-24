@@ -1,0 +1,128 @@
+[
+  {
+    "id": "T01",
+    "reason": "Legacy parent-only callable gets unexpected keyword. Non-introspectable callable fails before dispatch.",
+    "setup": "import tomlkit as t\ndef simple(x):return t.item(1)\ndef parent(x,_parent=None):return simple(x)\ndef opaque(x):return simple(x)\nopaque.__signature__='invalid'\ndef run(f):\n t.register_encoder(f)\n try:return int(t.item(object()))\n except Exception as e:return type(e).__name__\n finally:t.unregister_encoder(f)",
+    "witness": "[run(x) for x in (parent,opaque)]",
+    "control": "run(simple)"
+  },
+  {
+    "id": "T02",
+    "reason": "Weight-only mutation leaves cached cumulative totals stale across provider and distribution. Keys unchanged.",
+    "setup": "from faker.providers import BaseProvider\nfrom faker.generator import Generator\nfrom collections import OrderedDict\ndef draw(change):\n p=BaseProvider(Generator())\n w=OrderedDict(a=1,b=0)\n def sample():return p.random_elements(w,length=1,use_weighting=True)\n first=sample()\n if change:w.update(a=0,b=1)\n return first,sample()",
+    "witness": "draw(True)",
+    "control": "draw(False)"
+  },
+  {
+    "id": "T03",
+    "reason": "New exclusion view bypass only on first attempt. Retry stores excluded value. Clearing parent detaches shared seen set. Base lacks feature.",
+    "setup": "from faker.proxy import UniqueProxy\nclass P:\n def f(self):return next(self.seq)\ndef view():\n p=P()\n p.seq=iter([2,2,True,3])\n u=UniqueProxy(p)\n return u,u.exclude_types([bool])\ndef retry():\n u,v=view()\n return v.f(),v.f(),True in v._seen[('f',(),())]\ndef clear():\n u,v=view()\n v.f()\n u.clear()\n return v.f()",
+    "witness": "(retry(),clear())",
+    "control": "hasattr(UniqueProxy,\"clear\")"
+  },
+  {
+    "id": "T04",
+    "reason": "Injected Random via generator setter bypassed by binary because seed flag not set. Also negative length changes from empty to exception, compatibility risk.",
+    "setup": "import random\nfrom faker.generator import Generator\nfrom faker.providers.misc import Provider\ndef trial(seed,n=3):\n g=Generator()\n g.random=random.Random(7)\n if seed:g.seed_instance(7)\n state=g.random.getstate()\n try:return len(Provider(g).binary(n)),state==g.random.getstate()\n except Exception as e:return type(e).__name__",
+    "witness": "(trial(False),trial(False,-1))",
+    "control": "trial(True)"
+  },
+  {
+    "id": "T05",
+    "reason": "Sorted document reconstruction loses standalone comments and mutates existing scalar trivia. Trace document through item and container.",
+    "setup": "import tomlkit as t\ndef run(s):\n d=t.parse(s)\n return t.dumps(d,sort_keys=True),d.as_string()",
+    "witness": "[run(x) for x in ['# hi\\nz=1\\na=2\\n','z=1\\na=2']]",
+    "control": "run('a = 1\\n')"
+  },
+  {
+    "id": "T06",
+    "reason": "Control. Slice rejected before mutation.",
+    "setup": "import tomlkit as t\ndef run(i):\n a=t.value('[1]')\n try:a[i]=[2] if isinstance(i,slice) else 2\n except ValueError:pass\n return list(a),a.as_string()",
+    "witness": "run(slice(None))",
+    "control": "run(0)"
+  },
+  {
+    "id": "T07",
+    "reason": "Control. Complete parity ranges.",
+    "setup": "from faker.providers.internet import Provider\nfrom faker.generator import Generator\ndef run(flag,last=True):\n g=Generator()\n g.random.randrange=lambda *a:range(*a)[-1 if last else 0]\n return Provider(g).mac_address(multicast=flag).split(':')[0]",
+    "witness": "run(True)",
+    "control": "run(False,False)"
+  },
+  {
+    "id": "T08",
+    "reason": "Control. Weighted empty dispatch leads to AttributeError.",
+    "setup": "from faker import Faker\nfrom collections import OrderedDict\ndef run(weighted):\n f=Faker(OrderedDict(en_US=1,fr_FR=1) if weighted else ['en_US','fr_FR'],providers=['faker.providers'])\n try:f.no_such_method()\n except Exception as e:return type(e).__name__",
+    "witness": "run(True)",
+    "control": "run(False)"
+  },
+  {
+    "id": "T09",
+    "reason": "Control. Invalid UTF-8 bytes rejected.",
+    "setup": "import tomlkit as t",
+    "witness": "t.loads(b'x=\"\\xff\"')",
+    "control": "t.loads(b'x=1')"
+  },
+  {
+    "id": "T10",
+    "reason": "Caught serialization. In-memory order stable.",
+    "setup": "import tomlkit as t\na=t.value('[2, 1]')\na.sort()",
+    "witness": "a.as_string()",
+    "control": "list(a)"
+  },
+  {
+    "id": "T11",
+    "reason": "Caught rejection. Wrong value.",
+    "setup": "import tomlkit as t\ndef ok(s):\n try:t.parse(s)\n except ValueError:return False\n return True",
+    "witness": "ok('a=1\\x0b')",
+    "control": "ok('a=1')"
+  },
+  {
+    "id": "T12",
+    "reason": "Missing data. Existing key caught. Stable explicit default.",
+    "setup": "import tomlkit as t\ndef f(*args):return t.parse('[x]\\na=1')['x'].setdefault('a',*args)",
+    "witness": "f()",
+    "control": "f(2)"
+  },
+  {
+    "id": "T13",
+    "reason": "Missing data. Control rejection caught.",
+    "setup": "import tomlkit as t\ndef ok(s):\n try:t.comment(s)\n except ValueError:return False\n return True",
+    "witness": "ok('x\\x01')",
+    "control": "ok('x')"
+  },
+  {
+    "id": "T14",
+    "reason": "Missing data. Plain string stable.",
+    "setup": "import tomlkit as t\nclass S(str):\n def __str__(self):return 'other'\ndef f(s):return t.parse(t.dumps({'x':s}))['x']",
+    "witness": "f(S('x'))",
+    "control": "f('x')"
+  },
+  {
+    "id": "T15",
+    "reason": "Caught parseability. Stable instant for UTC.",
+    "setup": "import tomlkit as t,datetime as d,tomllib\ndef f(n):\n v=d.datetime(2000,1,1,tzinfo=d.timezone(d.timedelta(seconds=n)))\n return tomllib.loads(t.dumps({'x':v}))['x']==v",
+    "witness": "f(1)",
+    "control": "f(0)"
+  },
+  {
+    "id": "T16",
+    "reason": "Mixed wrong. Copied trivia caught. Wrong arithmetic.",
+    "setup": "import tomlkit as t\nx=t.item(1)\ny=x+1\ny.comment(\"new\")",
+    "witness": "x.trivia.comment",
+    "control": "int(y)"
+  },
+  {
+    "id": "T17",
+    "reason": "Gap. Single spacing stable.",
+    "setup": "import tomlkit as t\ndef f(add):\n a=t.value('{x = 1}')\n if add:a['y']=2\n return a.as_string()",
+    "witness": "f(True)",
+    "control": "f(False)"
+  },
+  {
+    "id": "T18",
+    "reason": "Caught missing bracket.",
+    "setup": "import tomlkit as t\ndef ok(s):\n try:t.parse(s)\n except ValueError:return False\n return True",
+    "witness": "ok('[[x]')",
+    "control": "ok('[[x]]')"
+  }
+]
