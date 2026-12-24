@@ -82,6 +82,10 @@ from excerpt detection. Keep private witnesses out of diagnostic inputs.
 pooled input and Test fallback after Open18. Preserve the distinction
 between a served guide, a complete read and a correct answer.
 
+[State12](../evals/state/README.md) scores distinct mechanisms within
+a patch, cross-file state effects and bounded clean controls. Check pooled
+input separately from cache savings and per-assertion Test results.
+
 ## Parser-Fidelity Benchmark
 
 `evals/benchmark-corpus.json` is a FROZEN corpus of 30 real, model-generated reports (one per curated sample, across all six modes) each paired with an independently-graded finding inventory. `scripts/benchmark.mjs` (`npm run benchmark`) runs the shipped parser (`report-parse.mjs` / `sarif.mjs`) against it and reports severity-count fidelity, risk-code precision/recall, and SARIF validity; `npm test` guards the same as a deterministic regression. This is distinct from the eval suite: it benchmarks the **parser/SARIF plumbing**, not model judgment. The corpus is a frozen artifact — regenerate it only by re-running the generation workflow and hand-checking the new ground truth; do NOT hand-edit `report` or `truth` to make a failing parser pass.

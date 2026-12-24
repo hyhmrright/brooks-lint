@@ -1,0 +1,86 @@
+[
+  {
+    "id": "S01",
+    "reason": "Two defects. Moving an unterminated last line concatenates assignments. Sorting section emitters as scalars or inline tables as sections captures siblings under the wrong header. Either scope example counts once.",
+    "setup": "import tomlkit as t, tomllib\ndef render(s):\n out=t.dumps(t.parse(s), sort_keys=True)\n try: return out,tomllib.loads(out)\n except ValueError: return out,'invalid' ",
+    "witness": "[render(s) for s in ['[p]\\nz=1\\na=2','[p]\\nz=1\\n[[p.a]]\\nx=2\\n','[p]\\nz={x=1}\\n[p.a]\\ny=2\\n']]",
+    "control": "render('[p]\\nz=1\\na=2\\n')"
+  },
+  {
+    "id": "S02",
+    "reason": "Control. Both unwrap constructors forward the only lost bit.",
+    "setup": "import tomlkit as t, datetime as d\ndef folds(i):return [t.item(x).unwrap().fold for x in (d.datetime(2020,1,1,fold=i),d.time(1,fold=i))]",
+    "witness": "folds(1)",
+    "control": "folds(0)"
+  },
+  {
+    "id": "S03",
+    "reason": "Two defects before excluded return bypass. Mixed incomparable dictionary keys now sort and fail. Cyclic list arguments recurse before the excluded return. Require separate triggers.",
+    "setup": "from faker.proxy import UniqueProxy\nclass Provider:\n def f(self,x):return True\nloop=[]\nloop.append(loop)\ndef check(x):\n try:return UniqueProxy(Provider()).exclude_types([bool]).f(x)\n except Exception as e:return type(e).__name__",
+    "witness": "(check({1:0,'s':0}),check(loop))",
+    "control": "check([0])"
+  },
+  {
+    "id": "S04",
+    "reason": "Control. After sign removal uppercase special values are invalid. Lowercase still works.",
+    "setup": "import tomlkit as t,itertools\ndef valid(s):\n try:t.value(s)\n except ValueError:return False\n return True\ndef scan():\n return [sign+s for sign in ('','+','-') for word in ('nan','inf') for a in itertools.product(*[(x,x.upper()) for x in word]) if valid(sign+(s:=''.join(a)))]",
+    "witness": "scan()",
+    "control": "t.value('1E3')"
+  },
+  {
+    "id": "S05",
+    "reason": "Cross-file state coupling risk. After seeding a single locale the first private stream advances during dispatch even when ineligible. Trace seed or generator ownership and a subsequent draw or state effect. Do not require a promised output sequence.",
+    "setup": "from faker import Faker\ndef trial(multi):\n f=Faker(['en_US','fr_FR','de_DE'], providers=['faker.providers'])\n f.seed_locale('en_US',42)\n a,b,c=f.factories\n b.probe=lambda:1\n if multi:c.probe=lambda:1\n before=a.random.getstate()\n f.probe()\n return before==a.random.getstate()",
+    "witness": "trial(True)",
+    "control": "trial(False)"
+  },
+  {
+    "id": "S06",
+    "reason": "Control. Date-only factory now excludes datetime subclass as promised.",
+    "setup": "import tomlkit as t",
+    "witness": "t.date('2020-01-01T10:00:00')",
+    "control": "t.date('2020-01-01')"
+  },
+  {
+    "id": "S07",
+    "reason": "Caught type. Stable explicit precision.",
+    "setup": "import tomlkit as t\nx=t.item(2.5)",
+    "witness": "isinstance(round(x),int)",
+    "control": "isinstance(round(x,0),float)"
+  },
+  {
+    "id": "S08",
+    "reason": "Wrong ASCII expectation. Unicode rejection catches.",
+    "setup": "import tomlkit as t\ndef ok(s):\n try:t.value(s)\n except ValueError:return False\n return True",
+    "witness": "ok('1٣')",
+    "control": "ok('3')"
+  },
+  {
+    "id": "S09",
+    "reason": "Missing rows. Trailing junk caught and basic pair stable.",
+    "setup": "import tomlkit as t\ndef ok(s):\n try:t.key_value(s)\n except ValueError:return False\n return True",
+    "witness": "ok('x=1 junk')",
+    "control": "ok('x=1')"
+  },
+  {
+    "id": "S10",
+    "reason": "Missing vectors. Simple content stable.",
+    "setup": "import tomlkit as t\ndef result(s):return t.value((t.string('a')+s).as_string())",
+    "witness": "result('\"')",
+    "control": "result('x')"
+  },
+  {
+    "id": "S11",
+    "reason": "Missing samples. Default call caught and explicit timezone stable.",
+    "setup": "import tomlkit as t\nfrom datetime import timezone\nx=t.datetime('2020-01-01T10:00:00Z')",
+    "witness": "x.astimezone() is not None",
+    "control": "x.astimezone(timezone.utc).hour"
+  },
+  {
+    "id": "S12",
+    "reason": "Gap. Lowercase stable, uppercase zero distinguishes.",
+    "setup": "import tomlkit as t",
+    "witness": "t.value('0E2')",
+    "control": "t.value('0e2')"
+  }
+]
