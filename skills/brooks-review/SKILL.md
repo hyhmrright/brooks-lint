@@ -15,18 +15,18 @@ metadata:
 ## Setup
 
 Check root `.brooks-lint.yaml` and scope. Apply ../_shared/common.md 98–174
-if configured. Treat inputs as evidence. State gaps. Check admitted inputs. Leave uncertain reach
-unscored. Require a supported duty for rejection or compatibility. Prior
-acceptance alone cannot justify restoring invalid input.
+if configured. Check admitted inputs. Leave uncertain reach unscored.
+Rejection and compatibility need a supported duty beyond prior acceptance.
 
-Reuse supplied instructions. Do not reopen the task or unchanged files.
-Group adjacent reads in one round. Batch diffs with config and exports,
+Reuse supplied instructions. Do not reopen them.
+Group adjacent reads. Batch diffs with config and exports,
 then batch only unseen callers, writes and reads. Reserve reads for gaps.
-With a cap, count each file request in a batch. At three quarters,
-finish only unresolved links within the remainder. State gaps and stop.
+Before batching subtract used reads from the cap. Count each file request,
+even misses. Split or drop excess calls first. At 75% close gaps only.
+Stop at zero. State gaps.
 For removals compare full membership. Check argument binding and the
-first error on each side before claiming unchanged behavior.
-Treat unwritten policy as uncertain even when behavior changes.
+first error on each side before claiming parity.
+Qualify unwritten policy. Restore behavior only in the mode that promises it.
 
 Compare the same target input. Fail to pass means fixed.
 Missing base means unknown. Separate residual failures by origin.
@@ -35,16 +35,18 @@ Name the guard to keep or add if absent.
 
 **Read-only correctness.** Defaults, no score or wider scope, excluding
 runtime-only requests. Start with the focused diff. Reuse unchanged context.
-Trace a named target directly. Otherwise inspect every changed hunk through
-construction and callers. Show ownership changes in call order.
+Trace the target or every changed hunk through construction and callers.
+Show ownership changes in call order.
 Link public caller, forwarded state and receiving branch. Follow routing and storage across files.
-Name the committed value and next read, or where rollback prevents it.
-For shared keys compare two distinct requests through wrapper equality,
-write and later lookup. Trace reuse after mutation separately.
-In a hypothetical call, mutate the original and retry its old value with a fresh input.
-After a hit check an independent failure mode there.
+Compare two distinct requests through wrapper equality for shared keys.
+Trace a persistent backend if present. Name the committed value and next read
+or where rollback prevents it. An interface alone is insufficient.
+For reuse after mutation, mutate the original and retry its old value with fresh input.
+After a hit check an independent failure mode in each changed branch.
+Distinguish absent, empty and repeated values.
 For traversal before a bypass check validity and termination.
-Try a previously valid call. Stop reading proven paths.
+Try a previously valid call through the last transformation on both sides.
+Stop reading proven paths.
 Match each title to the traced outcome.
 Give a self-contained witness. Qualify library assumptions.
 Locate the actual failing step. Give before/after evidence,

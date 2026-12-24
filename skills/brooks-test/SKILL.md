@@ -16,36 +16,36 @@ metadata:
 
 Apply root `.brooks-lint.yaml` first. Do not reopen a complete task or entry guide.
 
-Count duties exercised by assertions. Different obligations (e.g. type and value)
-are mixed. Report untested promises separately.
-Only for missing data, name the unresolved
-reference and request the original fixture explicitly in the opening verdict.
-Ask the user directly for inputs and expected results before substitutes.
+Count duties exercised by assertions. Different obligations are mixed.
+Separate untested promises.
+Only for missing data, name the gap in the opening verdict. Ask the user
+for the original fixture explicitly (inputs and expected results) before substitutes.
+Separate a literal standalone error from missing fixture behavior.
 Never infer hidden outcomes. Keep independent visible results.
 Complete setup needs no request, even with a wrong assertion.
 
 **Inspection.** When execution is forbidden and only excerpt detection
 is requested with defaults, no score and no verification, batch relevant diffs
-with the asserted entry points. Read unchanged code once. Group missing
-branches by call path. Skip unrelated files and inactive options.
-Trace to the comparison or first uncaught error.
+with the asserted entry points and config. Read unchanged code once.
+Batch only missing branches within the remaining budget. Skip inactive options.
+Respect the excerpt boundary. Stop at the comparison or first uncaught error.
 
-1. For complete inputs and one clear duty go directly to comparison.
+1. For complete inputs and one duty compare directly.
    Mixed or incomplete excerpts require a standard scan even for a cutoff.
    Use this inline scan only. Compare state across calls. Check fixture
    ambiguity, brittle expectations, misleading mocks, duplicated decisions,
    coverage gaps, wrong oracles and delayed or lost feedback.
    Skip all secondary guides for both inspection paths.
    For uncertainty, wider scope or verification use the full scan below.
-2. Trace every assertion separately through final transformation and comparison. For independent
-   checks reset setup and remove sibling assertions including side effects.
-   Distinguish sequential results. On identical inputs apply each guard
-   in order on both sides. Reject a witness with the same outcome.
-   For error contracts check the actual failure stage and message. Label predictions.
-   Correct expectations against the contract first. Require a passing current baseline and a
-   failure for the stated reason. Keep an adequate detector and a nearby
-   control passing on both. Reject proposals that exclude a conforming
-   alternative. Give a distinguishing assertion.
+2. Trace every assertion separately through final transformation.
+   Reset setup and remove sibling assertions with their effects.
+   Distinguish sequential results. On each side apply each guard in order.
+   At limits check remaining space before consuming even empty items.
+   Test exact fit and one step across. Reject a witness with equal outcomes.
+   Check error stage and message. Label predictions.
+   Correct wrong expectations first. Require a passing current baseline and
+   failure for the stated reason. Keep a distinguishing assertion and a nearby
+   control passing on both. Allow any conforming alternative.
    Stop after comparison, including after the standard scan. Skip replay guides.
 
 **Full scan outside inspection.** Missing data, mixed duties, uncertainty or verification

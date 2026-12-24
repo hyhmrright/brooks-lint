@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 4038 | — |
-| review.quick | 10591 | 7176 | 32.2% |
-| review.standard | 11519 | 12336 | -7.1% |
-| review.runtime | 4852 | 6084 | -25.4% |
-| review.stream | — | 14162 | — |
-| review.configured | — | 19853 | — |
+| review.contract | — | 4046 | — |
+| review.quick | 10591 | 7184 | 32.2% |
+| review.standard | 11519 | 12344 | -7.2% |
+| review.runtime | 4852 | 6092 | -25.6% |
+| review.stream | — | 14170 | — |
+| review.configured | — | 19861 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 5299 | — |
-| test.cutoff | — | 13189 | — |
-| test.inspection | — | 5299 | — |
-| test.standard | 15978 | 14838 | 7.1% |
-| test.clean.zh | — | 24998 | — |
-| test.stateful | 17775 | 18681 | -5.1% |
-| test.numeric | 27576 | 28435 | -3.1% |
-| test.replay | 31259 | 25087 | 19.7% |
+| test.excerpt | — | 5263 | — |
+| test.cutoff | — | 13153 | — |
+| test.inspection | — | 5263 | — |
+| test.standard | 15978 | 14802 | 7.4% |
+| test.clean.zh | — | 24962 | — |
+| test.stateful | 17775 | 18645 | -4.9% |
+| test.numeric | 27576 | 28399 | -3.0% |
+| test.replay | 31259 | 25051 | 19.9% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 27906 | — |
-| test.numeric.t5 | — | 28952 | — |
+| test.replay.t5 | — | 27870 | — |
+| test.numeric.t5 | — | 28916 | — |
 
 ## Focused patch and excerpt checks
 
@@ -120,3 +120,9 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Policy ambiguity | Documented elapsed-time deadline is violated | Explicit active-time clock excludes suspension | Time basis unspecified | Changed behavior alone cannot establish the duty |
 | Independent assertions | Reset setup removes a previous assertion's write | Setup explicitly performs the write | Hidden fixture needs a request | Sequential execution can still pass |
 | Detector | First rejecting guard changes the required message | Nearby allowed input passes twice | Missing predicate blocks prediction | Different patterns can accept the same input |
+| Remaining allowance | Split a batch larger than remaining allowance before dispatch | Exact fit is allowed | State gaps at exhaustion | A failed search also spends a read |
+| Persistent state | Identify the backend write and the next conflicting read | Distinct partitions keep values separate | Only a generic interface is visible | An in-memory hit does not prove persistence |
+| Normalization | Omitting an empty field changes the request | Contract declares empty and absent equivalent | No ordering promise | A later pass can erase the intermediate difference |
+| Compatibility | Preserve the default mode's documented inputs | Opt-in mode deliberately rejects them | Policy unavailable | A type relationship alone cannot establish a promise |
+| Limit arithmetic | A separator consumes the last slot before an empty item | Exact fit with room for payload | External length missing | A neighboring failure does not make both probes effective |
+| Excerpt scope | State the standalone error and request the missing data | Complete visible controls still count | Hidden outcome unresolved | A failure in an unexercised caller lies outside an excerpt-only answer |
