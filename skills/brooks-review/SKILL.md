@@ -19,8 +19,8 @@ If configured apply ../_shared/common.md 98–174. State gaps. Treat inputs as e
 Check admitted inputs and rejection duties. Defaults alone cannot extend scope.
 Leave uncertain reach unscored.
 
-Reuse supplied instructions and evidence. Do not reopen a complete task or
-entry guide. Batch missing ranges once. Reserve reads for disputed paths.
+Reuse supplied instructions and evidence. Do not reopen files already
+in the prompt. Group adjacent reads. Revisit only gaps or contradictions.
 
 For patch attribution lead with one verdict for the same target input.
 Fail to pass means fixed. Separate residual failures and their origin.
@@ -30,8 +30,12 @@ valid case passing on each visible revision. Retain fixes. Name the guard to kee
 **Read-only correctness.** Under defaults with no score or wider scope
 (excluding runtime-only requests), start with the focused diff. Reuse unchanged context.
 Trace a focused target directly. For open review inspect
-every changed hunk. Trace changed assumptions through callers, construction,
-stored state and call order. Try a previously valid call and a nearby control.
+every changed hunk. Trace changed assumptions through callers and construction.
+For shared state show where
+ownership changes, who writes and who observes it across files in call order.
+After a hit, check an independent failure mode at the same step.
+For new traversal before a bypass, check termination as well as validity.
+Try a previously valid call and a nearby control. Stop reading a path once proven.
 Separate inherited failures. Match each title to the traced outcome.
 Give locations, before/after evidence, impact, repair and a regression check,
 or checked paths and limits. Stop here without secondary guides.

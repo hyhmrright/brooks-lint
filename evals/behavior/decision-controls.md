@@ -53,12 +53,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 3158 | — |
-| review.quick | 10591 | 6296 | 40.6% |
-| review.standard | 11519 | 11456 | 0.5% |
-| review.runtime | 4852 | 5204 | -7.3% |
-| review.stream | — | 13282 | — |
-| review.configured | — | 18973 | — |
+| review.contract | — | 3405 | — |
+| review.quick | 10591 | 6543 | 38.2% |
+| review.standard | 11519 | 11703 | -1.6% |
+| review.runtime | 4852 | 5451 | -12.3% |
+| review.stream | — | 13529 | — |
+| review.configured | — | 19220 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -66,19 +66,19 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 4506 | — |
-| test.cutoff | — | 12396 | — |
-| test.standard | 15978 | 14045 | 12.1% |
-| test.clean.zh | — | 24205 | — |
-| test.stateful | 17775 | 17888 | -0.6% |
-| test.numeric | 27576 | 27642 | -0.2% |
-| test.replay | 31259 | 24294 | 22.3% |
+| test.excerpt | — | 4642 | — |
+| test.cutoff | — | 12532 | — |
+| test.standard | 15978 | 14181 | 11.2% |
+| test.clean.zh | — | 24341 | — |
+| test.stateful | 17775 | 18024 | -1.4% |
+| test.numeric | 27576 | 27778 | -0.7% |
+| test.replay | 31259 | 24430 | 21.8% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 27113 | — |
-| test.numeric.t5 | — | 28159 | — |
+| test.replay.t5 | — | 27249 | — |
+| test.numeric.t5 | — | 28295 | — |
 
 ## Focused patch and excerpt checks
 
@@ -96,3 +96,6 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Evidence reuse | A complete task and guide are already supplied | Changed files still need tracing | Truncated evidence needs expansion | Unresolved obligations require the wider route |
 | Consistent claims | A changed result needs a matching title | Keep the working call visible | Unknown reach stays unscored | A working load with altered output is no load failure |
 | Inspection fallback | Scan mixed assertions separately before reporting | Preserve a passing control | Request both original inputs and expectations | Verification still requires replay gates |
+| Independent failures | Check another failure mode after the first hit in one hunk | An early return still precedes fallible work | An unseen provider leaves reach unknown | Two examples with the same mechanism count once |
+| State ownership | Trace a new write through the owner to the later reader | A separate owner stays unchanged | A changed sequence alone proves no promise | A shared default may already alias on the base |
+| Incomplete excerpt | Ask for original inputs and expectations in the opening verdict | Retain visible type and value checks | An omitted row stays unresolved | A new assertion cannot stand in for the missing row |
