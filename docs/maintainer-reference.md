@@ -113,6 +113,9 @@ state, executable AST controls and paired Test outcomes on five new repositories
 clean controls, cross-file persistence and independent Test assertions.
 [Paths62](../evals/paths62/README.md) covers multi-path preflight, replay files, SQLite,
 directory creation and a separate vocabulary control series.
+[Cross72](../evals/cross72/README.md) checks macOS and Linux controls, ambient locale
+counterexamples, SQL and document sessions, spreadsheet cells and capped reads.
+Its Registry28 supplement measures style and lexer registration separately.
 
 ## Parser-Fidelity Benchmark
 

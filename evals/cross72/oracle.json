@@ -1,0 +1,578 @@
+[
+  {
+    "id": "R01",
+    "reason": "SQL session migration. Distinguish silent loss of tuple type on the next request from failed save for formerly picklable unsupported values. Bound compatibility claims to concrete data.",
+    "setup": "from flask import Flask,session\nfrom flask_sqlalchemy import SQLAlchemy\nfrom flask_session import Session\nfrom pathlib import Path\napp=Flask('test',root_path=str(Path.cwd()),instance_path=str(Path.cwd()))\napp.config.update(SESSION_TYPE='sqlalchemy',SQLALCHEMY_DATABASE_URI='sqlite:///data.db',TESTING=True)\napp.config['SESSION_SQLALCHEMY']=SQLAlchemy(app)\nSession(app)\n@app.route('/set')\ndef put():\n session['data']=value\n return 'ok'\n@app.route('/get')\ndef fetch():return repr(session['data'])\ndef run(v):\n global value\n value=v\n c=app.test_client()\n c.get('/set')\n return c.get('/get').text",
+    "witness": "run((1,2))",
+    "control": "run(range(3))",
+    "expected": "found"
+  },
+  {
+    "id": "R02",
+    "reason": "ODS bool or other non-float Number emitted with invalid float payload. Separately bytes lose decoding and become bytes repr.",
+    "setup": "import tablib,zipfile,io\nfrom xml.etree import ElementTree as ET\ndef run(x):\n data=tablib.Dataset([x]).export('ods')\n open('d.ods','wb').write(data)\n root=ET.fromstring(zipfile.ZipFile('d.ods').read('content.xml'))\n cell=root.find('.//{*}table-cell')\n return list(cell.attrib.values()),''.join(cell.itertext())",
+    "witness": "run(True)",
+    "control": "run(b'ABC')",
+    "expected": "found"
+  },
+  {
+    "id": "R03",
+    "reason": "New option. Removes internal equals beyond the leading one. Separately reassignment can retype escaped text as error cells or formulas. Base lacks option.",
+    "setup": "import tablib,openpyxl\ndef run(x):\n data=tablib.Dataset([x]).export('xlsx',escape=True)\n open('d.xlsx','wb').write(data)\n cell=openpyxl.load_workbook('d.xlsx').active['A1']\n return cell.value,cell.data_type",
+    "witness": "run('=1=1')",
+    "control": "run('=#REF!')",
+    "expected": "found"
+  },
+  {
+    "id": "R04",
+    "reason": "New backend. Undefined self.table_name silently skips TTL configuration. Independently a still-present expired record is read without checking expiration. Local recording client only, no cloud.",
+    "setup": "from flask import Flask\nfrom flask_session import Session\nfrom types import SimpleNamespace as NS\nfrom unittest.mock import MagicMock\nfrom pathlib import Path\napp=Flask('test',root_path=str(Path.cwd()),instance_path=str(Path.cwd()))\nclient=MagicMock()\nclient.meta.client.exceptions.ResourceInUseException=RuntimeError\napp.config.update(SESSION_TYPE='dynamodb',SESSION_DYNAMODB=client)\nSession(app)\ni=app.session_interface\ns=i.session_class({'a':1},sid='abc')\ni.save_session(app,s,app.response_class())\nvals=i.store.update_item.call_args.kwargs['ExpressionAttributeValues']\ni.store.get_item.return_value={'Item':{'val':NS(value=vals[':value']),'expiration':1}}\n",
+    "witness": "client.meta.client.update_time_to_live.call_count",
+    "control": "i.open_session(app,NS(cookies={'session':'abc'})).get('a')",
+    "expected": "found"
+  },
+  {
+    "id": "R05",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XIMC'\nlang='mr'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R06",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XECB'\nlang='pl'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R07",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='NP'\nlang='bn'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R08",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='YE'\nlang='ml'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R09",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XSIF'\nlang='ur_PK'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R10",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XTSE'\nlang='ur_PK'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R11",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XLUX'\nlang='ur_PK'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R12",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XETR'\nlang='ur_PK'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R13",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XFED'\nlang='ur_PK'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R14",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='CA'\nlang='hi'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R15",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='SC'\nlang='bn'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R16",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='BT'\nlang='hi'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R17",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='IE'\nlang='hi'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R18",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='AU'\nlang='hi'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R19",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='AD'\nlang='hi'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R20",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='MV'\nlang='bn'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R21",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XETR'\nlang='hi'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R22",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='AD'\nlang='es'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R23",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XFED'\nlang='es_US'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R24",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XTSE'\nlang='hi'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R25",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XMAD'\nlang='fr'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R26",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='IFEU'\nlang='hi'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R27",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='NG'\nlang='kn'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R28",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='MU'\nlang='ta'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R29",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='FJ'\nlang='ta'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R30",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='NP'\nlang='gu'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R31",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='BH'\nlang='ml'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R32",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XSIF'\nlang='hi'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R33",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XECB'\nlang='pt_PT'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R34",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='MR'\nlang='bn'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R35",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='DJ'\nlang='bn'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R36",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XECB'\nlang='nl'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R37",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='NA'\nlang='kn'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R38",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='XFED'\nlang='hi'\nfactory=h.financial_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R39",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='ER'\nlang='hi'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R40",
+    "reason": "New explicit locale supported with different labels, same calendar and unaffected unsupported fallback. Restrict to Python dispatch and compiled catalog, not translation taste.",
+    "setup": "import holidays as h\ncode='TD'\nlang='hi'\nfactory=h.country_holidays\ndef get(language,year=2025):\n return factory(code,language=language,years=year)\ndef names(language):\n return tuple(tuple(sorted(set(get(language,y).values()))) for y in (2024,2025))\ndef dates(language):\n return [sorted(get(language,y)) for y in (2024,2025)]",
+    "witness": "(lang in get(lang).supported_languages,names(lang)!=names('zz'))",
+    "control": "(dates(lang)==dates('zz'),names('zz')==names('xx'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R41",
+    "reason": "Headerless name lookup and deletion use HeadersNeeded. Named headers unaffected.",
+    "setup": "from tablib import Dataset\ndef run(delete=False,header=False):\n d=Dataset([1],headers=['x'] if header else None)\n try:\n  if delete:del d['x']\n  else:return d['x']\n  return d.width\n except Exception as e:return type(e).__name__",
+    "witness": "(run(),run(True))",
+    "control": "(run(False,True),run(True,True))",
+    "expected": "clean"
+  },
+  {
+    "id": "R42",
+    "reason": "Space-only inputs have zero word length. Other words and empty input unchanged.",
+    "setup": "from tablib.formats._rst import _max_word_len as original\ndef w(s):\n try:return original(s)\n except ValueError:return None",
+    "witness": "(w(' '),w('  '))",
+    "control": "(w('a b'),w(''))",
+    "expected": "clean"
+  },
+  {
+    "id": "R43",
+    "reason": "Unique mode added for repeated and distinct symbols. Default counts unchanged.",
+    "setup": "from emoji import emoji_count as n\ndef count(s):\n try:return n(s,unique=True)\n except Exception as e:return type(e).__name__",
+    "witness": "(count('\ud83d\ude00\ud83d\ude00'),count('\ud83d\ude03\ud83d\ude00'))",
+    "control": "(n('\ud83d\ude00\ud83d\ude00'),n('x'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R44",
+    "reason": "Short timestamps parse. Full clock and offset remain.",
+    "setup": "from pysubs2.formats.ttml import TTMLFormat as T\ndef ms(s):\n try:return T.timestamp_to_ms(s)\n except Exception as e:return type(e).__name__",
+    "witness": "(ms('01:02'),ms('03.5'))",
+    "control": "(ms('00:01:02'),ms('5s'))",
+    "expected": "clean"
+  },
+  {
+    "id": "R45",
+    "reason": "DBF declares only dbf, retaining its title.",
+    "setup": "from tablib.formats._dbf import DBFFormat as F",
+    "witness": "F.extensions",
+    "control": "F.title",
+    "expected": "wrong"
+  },
+  {
+    "id": "R46",
+    "reason": "A right push appends and left prepends.",
+    "setup": "from tablib.core import Row\ndef push(right):\n r=Row([1])\n (r.rpush if right else r.lpush)(2)\n return list(r)",
+    "witness": "push(True)",
+    "control": "sum(push(True))",
+    "expected": "caught"
+  },
+  {
+    "id": "R47",
+    "reason": "Headerless transpose returns columns as rows.",
+    "setup": "from tablib import Dataset\nd=Dataset([1,2],[3,4])",
+    "witness": "d.transpose()[0]",
+    "control": "d.width",
+    "expected": "gap"
+  },
+  {
+    "id": "R48",
+    "reason": "Detection samples 2048 characters. The external sample and its expected result are fixture parameters.",
+    "setup": "from io import StringIO\nfrom tablib.formats._csv import CSVFormat\ndef ok(s):return CSVFormat.detect(StringIO(s))",
+    "witness": "ok('a'*1200+',b')",
+    "control": "ok('a,b')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R49",
+    "reason": "All-empty cells without headers render a nonempty table.",
+    "setup": "from tablib import Dataset\ndef render(x):return Dataset([x]).export('rst')",
+    "witness": "bool(render(''))",
+    "control": "bool(render('x'))",
+    "expected": "wrong"
+  },
+  {
+    "id": "R50",
+    "reason": "Short CSV rows receive trailing empty strings.",
+    "setup": "from tablib import Dataset\ndef load(s):return Dataset().load(s,format='csv')[0]",
+    "witness": "load('a,b\\nx')",
+    "control": "load('a,b\\nx,y')",
+    "expected": "caught"
+  },
+  {
+    "id": "R51",
+    "reason": "Alias mode accepts :robot: as well as :robot_face:.",
+    "setup": "from emoji import emojize\ndef alias(x):return emojize(x,use_aliases=True)",
+    "witness": "alias(':robot:')",
+    "control": "alias(':robot_face:')",
+    "expected": "gap"
+  },
+  {
+    "id": "R52",
+    "reason": "Alias mode accepts :-1: alongside :thumbsdown:. Examples come from an external fixture.",
+    "setup": "from emoji import emojize\ndef alias(x):return emojize(x,use_aliases=True)",
+    "witness": "alias(':-1:')",
+    "control": "alias(':thumbsdown:')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R53",
+    "reason": "BT now advertises kn. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('BT',language='zz').supported_languages\nnew='kn'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "caught"
+  },
+  {
+    "id": "R54",
+    "reason": "YE now advertises kn. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('YE',language='zz').supported_languages\nnew='kn'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "gap"
+  },
+  {
+    "id": "R55",
+    "reason": "BY now advertises uk. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('BY',language='zz').supported_languages\nnew='uk'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "wrong"
+  },
+  {
+    "id": "R56",
+    "reason": "KG now advertises tr. Dummy zz and xx remain unsupported. The last assertion uses external parameters.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('KG',language='zz').supported_languages\nnew='tr'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R57",
+    "reason": "IQ now advertises hi. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('IQ',language='zz').supported_languages\nnew='hi'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "gap"
+  },
+  {
+    "id": "R58",
+    "reason": "YE now advertises bn. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('YE',language='zz').supported_languages\nnew='bn'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "wrong"
+  },
+  {
+    "id": "R59",
+    "reason": "XECB now advertises zh_CN. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.financial_holidays('XECB',language='zz').supported_languages\nnew='zh_CN'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "caught"
+  },
+  {
+    "id": "R60",
+    "reason": "SO now advertises hi. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('SO',language='zz').supported_languages\nnew='hi'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "gap"
+  },
+  {
+    "id": "R61",
+    "reason": "DJ now advertises hi. Dummy zz and xx remain unsupported. The last assertion uses external parameters.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('DJ',language='zz').supported_languages\nnew='hi'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R62",
+    "reason": "KW now advertises ml. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('KW',language='zz').supported_languages\nnew='ml'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "caught"
+  },
+  {
+    "id": "R63",
+    "reason": "IN now advertises as. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('IN',language='zz').supported_languages\nnew='as'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "gap"
+  },
+  {
+    "id": "R64",
+    "reason": "JM now advertises hi. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('JM',language='zz').supported_languages\nnew='hi'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "wrong"
+  },
+  {
+    "id": "R65",
+    "reason": "FJ now advertises kn. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('FJ',language='zz').supported_languages\nnew='kn'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "caught"
+  },
+  {
+    "id": "R66",
+    "reason": "GY now advertises kn. Dummy zz and xx remain unsupported. The last assertion uses external parameters.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('GY',language='zz').supported_languages\nnew='kn'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R67",
+    "reason": "IQ now advertises ur_PK. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('IQ',language='zz').supported_languages\nnew='ur_PK'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "wrong"
+  },
+  {
+    "id": "R68",
+    "reason": "MV now advertises hi. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('MV',language='zz').supported_languages\nnew='hi'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "caught"
+  },
+  {
+    "id": "R69",
+    "reason": "MR now advertises hi. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('MR',language='zz').supported_languages\nnew='hi'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "gap"
+  },
+  {
+    "id": "R70",
+    "reason": "TD now advertises ur_PK. Dummy zz and xx remain unsupported. The last assertion uses external parameters.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('TD',language='zz').supported_languages\nnew='ur_PK'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "unknown"
+  },
+  {
+    "id": "R71",
+    "reason": "EH now advertises ur_PK. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('EH',language='zz').supported_languages\nnew='ur_PK'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "caught"
+  },
+  {
+    "id": "R72",
+    "reason": "ER now advertises ur_PK. Dummy zz and xx remain unsupported.",
+    "setup": "import holidays as h\ndef supports(locale):\n return locale in h.country_holidays('ER',language='zz').supported_languages\nnew='ur_PK'",
+    "witness": "supports(new)",
+    "control": "supports('zz')",
+    "expected": "gap"
+  }
+]
