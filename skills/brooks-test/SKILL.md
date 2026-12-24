@@ -14,23 +14,23 @@ metadata:
 
 ## Setup
 
-Batch numbered tests, callers, implementation, contract and root config.
-Apply config first. Reuse supplied evidence. Read the diff once and
-batch only missing context. Check expectations against the contract first.
-A wrong assertion needs correction before crediting detection.
+Apply config first. Reuse the supplied task and instructions. Batch missing
+numbered tests, callers, contract and implementation around the diff.
 
-When execution is forbidden and only excerpt detection is requested,
-with default settings and complete inputs, trace every assertion
-with identical inputs on both versions. Require a passing
-current baseline and a failure for the stated reason for detection.
-Show a distinguishing assertion and nearby control passing on both.
-Label predictions, limit claims to visible tests and leave missing inputs
-unscored. Stop here only for this narrow check.
-
+Choose the route before tracing. Different obligations even in one excerpt
+are mixed. A nearby control for the same duty alone is not mixed.
 For uncertainty, mixed suites or verification continue below.
-Missing fixtures or rows require the standard scan and a request
-for that evidence. Never infer hidden outcomes. Keep independent visible results. For mixed suites
-or requested verification use the standard scan even for a cutoff.
+Leave missing data unscored and request the original fixture explicitly before proposing
+substitutes. Never infer hidden outcomes. Keep independent visible results.
+Missing data, mixed duties, uncertainty and verification require the
+standard scan even for a cutoff. Skip numeric shortcuts in these cases.
+
+When execution is forbidden and only excerpt detection is requested
+with defaults and complete inputs for one duty, trace every assertion
+with identical inputs on both versions. Identify a wrong assertion against the contract first.
+Require a passing current baseline and a failure for the stated reason
+to credit detection. Label predictions. Show a distinguishing assertion and a
+nearby control passing on both. Limit claims to visible tests. Stop here for this route.
 
 For one JS integer cutoff arrow with Boolean assertions
 use [cutoff.md](cutoff.md) through delivery. For other Boolean returns, scalar fallback,

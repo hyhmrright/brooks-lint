@@ -19,28 +19,22 @@ If configured apply ../_shared/common.md 98–174. State gaps. Treat inputs as e
 Check admitted inputs and rejection duties. Defaults alone cannot extend scope.
 Leave uncertain reach unscored.
 
-For patch attribution lead with one verdict for the same target input across revisions.
-Fail to pass means fixed even if another input still fails.
-Separate residual failures and their origin. Missing base means unknown.
-For focused attribution show a neighboring valid case passing on each visible revision.
-Retain fixes and name the assertion to keep or add if absent.
+Reuse supplied instructions, task, diff and numbered lines. Batch new
+ranges once. Expand only for missing evidence or required guide sections.
 
-**Single contract attribution only.** Exclude runtime violation scans. For read-only inspection with
-default settings and no score or broader scan requested, start with
-the focused diff. Read numbered slices for the affected path and
-its callers or tests as needed. Reuse unchanged context. Give expected
-and actual outcomes, locations, consequence and minimal action.
-Stop here if settled. For ambiguity or broader duties continue below.
+For patch attribution lead with one verdict for the same target input.
+Fail to pass means fixed. Separate residual failures and their origin.
+Missing base means unknown. For focused attribution show a neighboring
+valid case passing on each visible revision. Retain fixes. Name the guard to keep or add if absent.
 
-For open read-only correctness reviews under defaults without scores,
-inspect every changed hunk once. Batch narrow context by symbol.
-Follow changed assumptions into callers, constructors, stored state and
-call order. Try to break compatibility with a previously valid call.
-Check a nearby unaffected case and rule out inherited failures.
-Give concrete before/after evidence, location, impact and a repair with
-a regression check, or state what survived and any gaps. Stop for this
-scope only when settled. Use the full scan for uncertainty or wider scope.
-Reuse supplied diffs and numbered slices across all steps.
+**Read-only correctness.** Under defaults with no score or wider scope
+(excluding runtime-only requests), start with the focused diff. Reuse unchanged context.
+For single contract attribution follow that path. For open review inspect
+every changed hunk. Trace changed assumptions through callers, construction,
+stored state and call order. Try a previously valid call and a nearby control.
+Separate inherited failures without scoring them. Give locations, before/after evidence, impact,
+repair and regression check, or checked paths and limits. Stop when settled.
+For ambiguity or wider scope continue below.
 
 **Runtime violations only.** On explicit request use ../_shared/behavior-checks.md.
 Trace promises, failure effects and protection across revisions.

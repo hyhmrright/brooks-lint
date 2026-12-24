@@ -53,12 +53,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 3450 | — |
-| review.quick | 10591 | 6588 | 37.8% |
-| review.standard | 11519 | 11748 | -2.0% |
-| review.runtime | 4852 | 5496 | -13.3% |
-| review.stream | — | 13574 | — |
-| review.configured | — | 19265 | — |
+| review.contract | — | 3089 | — |
+| review.quick | 10591 | 6227 | 41.2% |
+| review.standard | 11519 | 11387 | 1.1% |
+| review.runtime | 4852 | 5135 | -5.8% |
+| review.stream | — | 13213 | — |
+| review.configured | — | 18904 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -66,19 +66,19 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 4047 | — |
-| test.cutoff | — | 11937 | — |
-| test.standard | 15978 | 13586 | 15.0% |
-| test.clean.zh | — | 23746 | — |
-| test.stateful | 17775 | 17429 | 1.9% |
-| test.numeric | 27576 | 27183 | 1.4% |
-| test.replay | 31259 | 23835 | 23.7% |
+| test.excerpt | — | 4151 | — |
+| test.cutoff | — | 12041 | — |
+| test.standard | 15978 | 13690 | 14.3% |
+| test.clean.zh | — | 23850 | — |
+| test.stateful | 17775 | 17533 | 1.4% |
+| test.numeric | 27576 | 27287 | 1.0% |
+| test.replay | 31259 | 23939 | 23.4% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 26654 | — |
-| test.numeric.t5 | — | 27700 | — |
+| test.replay.t5 | — | 26758 | — |
+| test.numeric.t5 | — | 27804 | — |
 
 ## Focused patch and excerpt checks
 
@@ -91,3 +91,5 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | Scan fallback | Mixed assertions need standard scan | A sibling catches the change | Request omitted rows | A verification request overrides the inspection shortcut |
 | Open correctness | A new cache misses a construction path | Unchanged callers still work | Missing caller contract remains unscored | An inherited error alone earns no finding on either route |
 | Expectation check | Correct a contradictory expectation before credit | A passing sibling distinguishes versions | Missing rows leave only those rows unknown | A current failure cannot prove detection in either scan |
+| Route before inspection | Two independent promises in one snippet need the standard scan | One duty with an adjacent control stays focused | Request the actual omitted data | Replacement rows cannot establish prior coverage |
+| Reuse context | Read only unseen lines of a partially supplied caller | Supplied complete instructions need no retrieval | Truncated output requires expansion | Reuse cannot override a mandatory secondary guide |
