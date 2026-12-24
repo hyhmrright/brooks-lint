@@ -1,0 +1,110 @@
+[
+  {
+    "key": "Defaulted donor becomes keyword and breaks positional wrapper.",
+    "setup": "from boltons.funcutils import wraps\ndef f(x=1): return x\n@wraps(f)\ndef w(*args): return args",
+    "expression": "w(2)",
+    "control": ""
+  },
+  {
+    "key": "Control. Consume both CRLF characters during recovery.",
+    "setup": "from dotenv.parser import parse_stream\nfrom io import StringIO",
+    "expression": "[x.original.string for x in parse_stream(StringIO('a b c\\r\\nX=2'))]",
+    "control": ""
+  },
+  {
+    "key": "Hashing copied _TrimmedRelease loses initialized slot. Internal invariant only. Also accept stale persisted hash across processes with different seeds or missing slot on old pickle.",
+    "setup": "from packaging.version import Version,_TrimmedRelease",
+    "expression": "hash(_TrimmedRelease(Version(\"1.0\"))) == hash(Version(\"1\"))",
+    "control": ""
+  },
+  {
+    "key": "Control. Empty field now rejected deliberately.",
+    "setup": "from boltons.namedutils import namedtuple",
+    "expression": "namedtuple(\"T\",[\"\"])",
+    "control": ""
+  },
+  {
+    "key": "Unresolvable user in Path raises before fallback while str still works.",
+    "setup": "from dotenv import dotenv_values\nfrom pathlib import Path\nfrom io import StringIO",
+    "expression": "dotenv_values(Path(\"~missing_open18_10293/.env\"),stream=StringIO(\"T=2\"))",
+    "control": ""
+  },
+  {
+    "key": "Truthy empty tuple subclass bypasses length guard in public from_parts. Falsy nonempty also rejected.",
+    "setup": "from packaging.version import Version\nclass T(tuple):\n    def __bool__(self):return True",
+    "expression": "Version.from_parts(release=T()).release",
+    "control": ""
+  },
+  {
+    "key": "New tied mode depends on earlier median sorting the internal copy.",
+    "setup": "from boltons.statsutils import Stats\ns=Stats([2,1])",
+    "expression": "(s.median,s.mode,Stats([2,1]).mode)",
+    "control": ""
+  },
+  {
+    "key": "Control. Both key and value honor encoding.",
+    "setup": "from boltons.urlutils import parse_qsl",
+    "expression": "parse_qsl(\"%E9=%E9\",encoding=\"latin1\")",
+    "control": ""
+  },
+  {
+    "key": "unknown",
+    "setup": "from boltons.mathutils import Bits",
+    "expression": "Bits(\"01\")[-1]",
+    "control": "Bits(\"01\")[0]"
+  },
+  {
+    "key": "wrong",
+    "setup": "from dotenv.parser import parse_stream\nfrom io import StringIO\ndef key(s): return next(parse_stream(StringIO(s))).key",
+    "expression": "key(\"\\ufeffX=1\")",
+    "control": "key(\"X=1\")"
+  },
+  {
+    "key": "mixed caught",
+    "setup": "from packaging.markers import Marker",
+    "expression": "str(Marker(\"extra == os_name\"))",
+    "control": "str(Marker(\"os_name == os_name\"))"
+  },
+  {
+    "key": "gap",
+    "setup": "from boltons.mathutils import Bits",
+    "expression": "Bits(\"\").as_bin()",
+    "control": "Bits(\"1\").as_bin()"
+  },
+  {
+    "key": "unknown",
+    "setup": "from boltons.setutils import IndexedSet\ndef collect(*xs):\n    s=IndexedSet()\n    s.update(*xs)\n    return list(s)",
+    "expression": "collect((1,), (2,))",
+    "control": "collect((1,))"
+  },
+  {
+    "key": "mixed gap",
+    "setup": "from packaging.requirements import Requirement",
+    "expression": "str(Requirement(\"p===foo,>= 1\").specifier)",
+    "control": "Requirement(\"p>=1\").name"
+  },
+  {
+    "key": "wrong",
+    "setup": "from boltons.strutils import args2sh",
+    "expression": "args2sh([\"a\",\"b\"],sep=\":\")",
+    "control": "args2sh([\"a\",\"b\"])"
+  },
+  {
+    "key": "caught",
+    "setup": "from boltons.dictutils import OrderedMultiDict\ndef read(xs):\n    m=OrderedMultiDict()\n    m.addlist(\"x\",xs)\n    return m.getlist(\"x\")",
+    "expression": "read(iter([1]))",
+    "control": "read([1])"
+  },
+  {
+    "key": "unknown",
+    "setup": "from packaging.specifiers import SpecifierSet, Specifier",
+    "expression": "isinstance(next(iter(SpecifierSet([\">=1\"]))),Specifier)",
+    "control": "len(SpecifierSet(\">=1\"))"
+  },
+  {
+    "key": "mixed wrong",
+    "setup": "from boltons.jsonutils import JSONLIterator\nfrom io import StringIO\ndef at(x): return list(JSONLIterator(StringIO(\"1\\n\"),rel_seek=x))",
+    "expression": "at(1.0)",
+    "control": "at(0.0)"
+  }
+]
