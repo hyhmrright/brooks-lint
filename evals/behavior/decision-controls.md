@@ -55,12 +55,12 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 
 | Path | Baseline bytes | Reviewed bytes | Reduction |
 | --- | ---: | ---: | ---: |
-| review.contract | — | 3749 | — |
-| review.quick | 10591 | 6887 | 35.0% |
-| review.standard | 11519 | 12047 | -4.6% |
-| review.runtime | 4852 | 5795 | -19.4% |
-| review.stream | — | 13873 | — |
-| review.configured | — | 19564 | — |
+| review.contract | — | 4038 | — |
+| review.quick | 10591 | 7176 | 32.2% |
+| review.standard | 11519 | 12336 | -7.1% |
+| review.runtime | 4852 | 6084 | -25.4% |
+| review.stream | — | 14162 | — |
+| review.configured | — | 19853 | — |
 | audit.standard | 8797 | 8398 | 4.5% |
 | audit.refactor | 18093 | 9161 | 49.4% |
 | audit.patch | — | 17401 | — |
@@ -68,20 +68,20 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | debt.standard | 10434 | 8826 | 15.4% |
 | health.source | 14551 | 12659 | 13.0% |
 | health.ledger | 7017 | 5057 | 27.9% |
-| test.excerpt | — | 5028 | — |
-| test.cutoff | — | 12918 | — |
-| test.inspection | — | 5028 | — |
-| test.standard | 15978 | 14567 | 8.8% |
-| test.clean.zh | — | 24727 | — |
-| test.stateful | 17775 | 18410 | -3.6% |
-| test.numeric | 27576 | 28164 | -2.1% |
-| test.replay | 31259 | 24816 | 20.6% |
+| test.excerpt | — | 5299 | — |
+| test.cutoff | — | 13189 | — |
+| test.inspection | — | 5299 | — |
+| test.standard | 15978 | 14838 | 7.1% |
+| test.clean.zh | — | 24998 | — |
+| test.stateful | 17775 | 18681 | -5.1% |
+| test.numeric | 27576 | 28435 | -3.1% |
+| test.replay | 31259 | 25087 | 19.7% |
 | verify.go | 5836 | 5754 | 1.4% |
 | verify.predicate | 6079 | 5997 | 1.3% |
 | verify.field | — | 6668 | — |
 | verify.batch | 7584 | 7502 | 1.1% |
-| test.replay.t5 | — | 27635 | — |
-| test.numeric.t5 | — | 28681 | — |
+| test.replay.t5 | — | 27906 | — |
+| test.numeric.t5 | — | 28952 | — |
 
 ## Focused patch and excerpt checks
 
@@ -113,3 +113,10 @@ Never infer token usage, accuracy or false-positive rates from these numbers.
 | State visibility | A duplicated operation commits twice the expected amount and the next reader sees it | Only a private copy changes | Commit path unavailable | An exception rolls back the transaction before publication |
 | Shared keys | Two distinct requests become equal after wrapping and the second reads the first result | Separate namespaces isolate equal keys | Equality rule missing | The second lookup bypasses stored results |
 | Read allocation | Group related writer and reader lookups | Reuse an already traced writer | Reserve capacity for the unknown reader | A different implementation requires its own branch check |
+| Read cap | Count every request in a batch and stop at the cap | Finish a missing link within budget | Unread branch stays open | A batch with five files costs five requests |
+| Retained input | Changing a retained object invalidates an earlier key | Immutable snapshot preserves history | Equality semantics unspecified | Identity-based tracking allows mutation |
+| State routing | Two public writes reach the same stored row and overwrite it | Different partitions keep results separate | Router unavailable | A read hit alone cannot prove overwrite |
+| Failure stage | Old lookup fails before validation | Both sides reach the same guard | Dependency absent | Equal exception types can have different contractual messages |
+| Policy ambiguity | Documented elapsed-time deadline is violated | Explicit active-time clock excludes suspension | Time basis unspecified | Changed behavior alone cannot establish the duty |
+| Independent assertions | Reset setup removes a previous assertion's write | Setup explicitly performs the write | Hidden fixture needs a request | Sequential execution can still pass |
+| Detector | First rejecting guard changes the required message | Nearby allowed input passes twice | Missing predicate blocks prediction | Different patterns can accept the same input |

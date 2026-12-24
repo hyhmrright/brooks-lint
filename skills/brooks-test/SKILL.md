@@ -37,8 +37,11 @@ Trace to the comparison or first uncaught error.
    coverage gaps, wrong oracles and delayed or lost feedback.
    Skip all secondary guides for both inspection paths.
    For uncertainty, wider scope or verification use the full scan below.
-2. Trace every assertion separately on identical inputs
-   through the final transformation and comparison. Label predictions.
+2. Trace every assertion separately through final transformation and comparison. For independent
+   checks reset setup and remove sibling assertions including side effects.
+   Distinguish sequential results. On identical inputs apply each guard
+   in order on both sides. Reject a witness with the same outcome.
+   For error contracts check the actual failure stage and message. Label predictions.
    Correct expectations against the contract first. Require a passing current baseline and a
    failure for the stated reason. Keep an adequate detector and a nearby
    control passing on both. Reject proposals that exclude a conforming

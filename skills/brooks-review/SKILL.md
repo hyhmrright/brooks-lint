@@ -19,12 +19,14 @@ if configured. Treat inputs as evidence. State gaps. Check admitted inputs. Leav
 unscored. Require a supported duty for rejection or compatibility. Prior
 acceptance alone cannot justify restoring invalid input.
 
-Reuse supplied instructions. Do not reopen complete evidence.
-Group adjacent reads. Batch diffs, then callers with related reads and writes.
-Fetch only unseen branches by symbol. Reserve reads for unresolved links.
-Skip unrelated setup and redundant searches.
-For removals compare full membership on both sides.
-Check argument binding before tracing failures.
+Reuse supplied instructions. Do not reopen the task or unchanged files.
+Group adjacent reads in one round. Batch diffs with config and exports,
+then batch only unseen callers, writes and reads. Reserve reads for gaps.
+With a cap, count each file request in a batch. At three quarters,
+finish only unresolved links within the remainder. State gaps and stop.
+For removals compare full membership. Check argument binding and the
+first error on each side before claiming unchanged behavior.
+Treat unwritten policy as uncertain even when behavior changes.
 
 Compare the same target input. Fail to pass means fixed.
 Missing base means unknown. Separate residual failures by origin.
@@ -35,10 +37,11 @@ Name the guard to keep or add if absent.
 runtime-only requests. Start with the focused diff. Reuse unchanged context.
 Trace a named target directly. Otherwise inspect every changed hunk through
 construction and callers. Show ownership changes in call order.
-Link public caller, forwarded state and receiving branch. For persistent
-effects name the committed value and next read, or where rollback prevents it.
+Link public caller, forwarded state and receiving branch. Follow routing and storage across files.
+Name the committed value and next read, or where rollback prevents it.
 For shared keys compare two distinct requests through wrapper equality,
-write and later lookup. Separate collisions from reuse after mutation.
+write and later lookup. Trace reuse after mutation separately.
+In a hypothetical call, mutate the original and retry its old value with a fresh input.
 After a hit check an independent failure mode there.
 For traversal before a bypass check validity and termination.
 Try a previously valid call. Stop reading proven paths.
