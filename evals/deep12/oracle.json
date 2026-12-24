@@ -1,0 +1,86 @@
+[
+  {
+    "id": "D01",
+    "reason": "Cache hit computes set difference on globals items. Lists are unhashable.",
+    "setup": "from jinja2 import Environment,DictLoader\ndef hit(v):\n e=Environment(loader=DictLoader({'x':'hi'}))\n e.get_template('x')\n return e.get_template('x',globals={'v':v}).render()",
+    "witness": "hit([])",
+    "control": "hit(1)"
+  },
+  {
+    "id": "D02",
+    "reason": "Non-generator single pass iterable loses head after islice. Separate list repair.",
+    "setup": "from jinja2.nativetypes import native_concat",
+    "witness": "native_concat(iter('abc'))",
+    "control": "native_concat(x for x in 'abc')"
+  },
+  {
+    "id": "D03",
+    "reason": "Omitted enable_async overwrites inherited True.",
+    "setup": "from jinja2 import Environment",
+    "witness": "Environment(enable_async=True).overlay().is_async",
+    "control": "Environment().overlay().is_async"
+  },
+  {
+    "id": "D04",
+    "reason": "In-place union with itself appends to the live list being traversed. Sentinel after four adds bounds replay. Base returns but may corrupt internal storage.",
+    "setup": "from werkzeug.datastructures import MultiDict\nclass Limited(MultiDict):\n def add(self,k,v):\n  if len(self.getlist(k))>=5: raise RuntimeError('live growth')\n  super().add(k,v)\ndef merge(same):\n x=Limited({'a':1})\n x |= x if same else MultiDict({'b':2})\n return 'returned'",
+    "witness": "merge(True)",
+    "control": "merge(False)"
+  },
+  {
+    "id": "D05",
+    "reason": "Control. Caller-owned binary stream stays open.",
+    "setup": "from werkzeug.datastructures import FileStorage\nfrom io import BytesIO\ndef save(n):\n out=BytesIO()\n FileStorage(BytesIO(b'abc')).save(out,n)\n return out.getvalue()",
+    "witness": "save(1)",
+    "control": "save(4096)"
+  },
+  {
+    "id": "D06",
+    "reason": "Control. Aggregate lists in source order while preserving flat priority.",
+    "setup": "from werkzeug.datastructures import MultiDict, CombinedMultiDict\nx=CombinedMultiDict([MultiDict(a) for a in [{'k':1},{'k':2}]])",
+    "witness": "x.to_dict(False)",
+    "control": "x.to_dict(True)"
+  },
+  {
+    "id": "D07",
+    "reason": "Mixed. Both caught by distinct paths.",
+    "setup": "from werkzeug.datastructures import MultiDict, CombinedMultiDict",
+    "witness": "MultiDict([('k',None)]).getlist('k',int)",
+    "control": "MultiDict([('k','3')]).getlist('k',int)"
+  },
+  {
+    "id": "D08",
+    "reason": "Mixed. Default coalescing caught. Explicit sensitivity raises on base. First spelling expectation wrong.",
+    "setup": "from jinja2 import Environment\ndef keys(rows,**kw):\n return [g[0] for g in Environment().call_filter('groupby',rows,args=['k'],kwargs=kw)]\nrows=[{'k':'B'},{'k':'b'}]",
+    "witness": "keys(rows)",
+    "control": "keys([{'k':'B'}])"
+  },
+  {
+    "id": "D09",
+    "reason": "Mixed. Visible sorting stable, omitted fallback unassessable.",
+    "setup": "from jinja2 import Environment\ndef group(rows,**kw):\n return [g[0] for g in Environment().call_filter('groupby',rows,args=['k'],kwargs=kw)]",
+    "witness": "group([{}],default='z')",
+    "control": "group([{'k':'a'}])"
+  },
+  {
+    "id": "D10",
+    "reason": "Missing. Cannot infer whether absent key is exercised.",
+    "setup": "from jinja2 import Environment\ndef mapped(rows):\n return Environment().from_string('{{ rows|map(attribute=\"k\",default=False)|list }}').render(rows=rows)",
+    "witness": "mapped([{}])",
+    "control": "mapped([{'k':1}])"
+  },
+  {
+    "id": "D11",
+    "reason": "Mixed missing. String conversion stable, visible membership caught. Unknown fixture independent.",
+    "setup": "from jinja2 import Undefined, UndefinedError\ndef rejects(v):\n try: 'x' in v\n except UndefinedError: return True\n return False",
+    "witness": "rejects(Undefined())",
+    "control": "str(Undefined())"
+  },
+  {
+    "id": "D12",
+    "reason": "Complete single duty. Sync control alone misses async behavior.",
+    "setup": "import asyncio\nfrom jinja2 import ChainableUndefined\nasync def collect(v):\n return [i async for i in v]",
+    "witness": "asyncio.run(collect(ChainableUndefined()))",
+    "control": "list(ChainableUndefined())"
+  }
+]

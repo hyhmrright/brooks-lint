@@ -78,6 +78,10 @@ The [PR30 study kit](../evals/pr30/README.md) freezes 30 upstream pull requests 
 [Open18](../evals/open18/README.md) separates open correctness discovery
 from excerpt detection. Keep private witnesses out of diagnostic inputs.
 
+[Deep12](../evals/deep12/README.md) tests state-dependent discovery,
+pooled input and Test fallback after Open18. Preserve the distinction
+between a served guide, a complete read and a correct answer.
+
 ## Parser-Fidelity Benchmark
 
 `evals/benchmark-corpus.json` is a FROZEN corpus of 30 real, model-generated reports (one per curated sample, across all six modes) each paired with an independently-graded finding inventory. `scripts/benchmark.mjs` (`npm run benchmark`) runs the shipped parser (`report-parse.mjs` / `sarif.mjs`) against it and reports severity-count fidelity, risk-code precision/recall, and SARIF validity; `npm test` guards the same as a deterministic regression. This is distinct from the eval suite: it benchmarks the **parser/SARIF plumbing**, not model judgment. The corpus is a frozen artifact — regenerate it only by re-running the generation workflow and hand-checking the new ground truth; do NOT hand-edit `report` or `truth` to make a failing parser pass.
